@@ -121,7 +121,7 @@ function done() {
             </ul>
         </div>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('edu_website.common.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" :disabled="!chosen.length" @click="done">
                 {{ multiple ? t('edu_website.media.use_count', { count: formatNumber(chosen.length) }) : t('edu_website.media.use') }}
             </AppButton>

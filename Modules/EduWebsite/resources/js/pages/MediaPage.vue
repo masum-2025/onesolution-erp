@@ -82,7 +82,7 @@ function size(bytes) {
 </script>
 
 <template>
-    <PageFrame :title="t('edu_website.media.title')" :description="t('edu_website.media.text')" width="full" class="space-y-6">
+    <PageFrame guide="edu_website.guide.media" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="t('edu_website.media.title')" :description="t('edu_website.media.text')" width="full" class="space-y-6">
         <template v-if="site && canManage" #actions>
             <input ref="input" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" multiple @change="upload" />
             <AppButton variant="primary" :icon="Upload" :loading="uploading.length > 0" @click="input?.click()">{{ t('edu_website.media.upload') }}</AppButton>

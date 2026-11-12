@@ -9,6 +9,7 @@ use App\Platform\Notifications\Services\Notifier;
 use App\Platform\Notifications\Services\Recipients;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
+use App\Platform\Support\Digits;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Services\OrganizationSettingsResolver;
 use Illuminate\Validation\ValidationException;
@@ -153,8 +154,8 @@ class Enquiries
     /** A mobile number of the company's country, its own or from a level above (E.164); any 6 to 15 digits when none is known. */
     private function mobile(Organization $company, string $input): ?string
     {
-        // Bangla digits are digits too (০১৭১১…).
-        $input = strtr($input, array_combine(['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'], range(0, 9)));
+        // Bangla digits are digits too (০১৭১১…): the shared reader.
+        $input = Digits::latin($input);
         $country = $this->settings->values($company)['country_code'] ?? null;
         if (is_string($country) && $country !== '') {
             return PhoneNumber::normalize($input, $country);

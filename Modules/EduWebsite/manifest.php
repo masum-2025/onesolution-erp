@@ -151,10 +151,11 @@ return [
             'dashboard' => false,
             'children' => [
                 ['key' => 'overview', 'label' => 'edu_website::module.menu_overview', 'route' => '/website', 'permission' => 'edu_website.view'],
-                ['key' => 'pages', 'label' => 'edu_website::module.menu_pages', 'route' => '/website/pages', 'permission' => 'edu_website.view'],
+                // Daily work first (notices, enquiries); pages and pictures change less often.
                 ['key' => 'notices', 'label' => 'edu_website::module.menu_notices', 'route' => '/website/notices', 'permission' => 'edu_website.view'],
-                ['key' => 'media', 'label' => 'edu_website::module.menu_media', 'route' => '/website/media', 'permission' => 'edu_website.view'],
                 ['key' => 'enquiries', 'label' => 'edu_website::module.menu_enquiries', 'route' => '/website/enquiries', 'permission' => 'edu_website.enquiries'],
+                ['key' => 'pages', 'label' => 'edu_website::module.menu_pages', 'route' => '/website/pages', 'permission' => 'edu_website.view'],
+                ['key' => 'media', 'label' => 'edu_website::module.menu_media', 'route' => '/website/media', 'permission' => 'edu_website.view'],
             ],
         ],
     ],

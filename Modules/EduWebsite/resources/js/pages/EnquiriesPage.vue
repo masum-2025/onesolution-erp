@@ -132,7 +132,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('edu_website.enquiries.title')" :description="t('edu_website.enquiries.text')" width="full" class="space-y-6" :export="exported">
+    <PageFrame guide="edu_website.guide.enquiries" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="t('edu_website.enquiries.title')" :description="t('edu_website.enquiries.text')" width="full" class="space-y-6" :export="exported">
         <template #actions>
             <AppButton :icon="Download" :loading="downloading" :disabled="!rows.length" @click="download">{{ t('edu_website.enquiries.download') }}</AppButton>
         </template>
@@ -189,8 +189,8 @@ const exported = computed(() => ({
                 <textarea :id="id" v-model="note" rows="4" class="field-input" maxlength="2000" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="noting = null">{{ t('edu_website.common.cancel') }}</AppButton>
-                <AppButton variant="primary" :loading="saving" @click="saveNote">{{ t('edu_website.common.save') }}</AppButton>
+                <AppButton variant="ghost" @click="noting = null">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" :loading="saving" @click="saveNote">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
     </PageFrame>

@@ -4,6 +4,7 @@ namespace Modules\EduWebsite\Http\Requests;
 
 use App\Platform\Localization\LanguageRegistry;
 use App\Platform\Sites\SiteResolver;
+use App\Platform\Support\FreePhone;
 use App\Platform\Support\Http\StrictFormRequest;
 use Modules\EduWebsite\Http\Requests\Concerns\MainLocale;
 
@@ -15,6 +16,14 @@ use Modules\EduWebsite\Http\Requests\Concerns\MainLocale;
 class SiteRequest extends StrictFormRequest
 {
     use MainLocale;
+
+    protected function prepareForValidation(): void
+    {
+        $contact = $this->input('contact');
+        if (is_array($contact) && array_key_exists('phone', $contact)) {
+            $this->merge(['contact' => [...$contact, 'phone' => FreePhone::read($contact['phone'])]]);
+        }
+    }
 
     /**
      * @return array<string, mixed>
@@ -48,7 +57,8 @@ class SiteRequest extends StrictFormRequest
             'contact.address.*' => ['nullable', 'string', 'max:300'],
             'contact.hours' => ['nullable', 'array:'.implode(',', $locales)],
             'contact.hours.*' => ['nullable', 'string', 'max:200'],
-            'contact.phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\-\s]+$/'],
+            // Mobile or landline, Bangla digits read as 0-9 (one check for every free phone field).
+            'contact.phone' => FreePhone::rules(),
             'contact.email' => ['nullable', 'email', 'max:150'],
             'contact.map_url' => ['nullable', 'url:https', 'max:500'],
             'logo_media_id' => ['sometimes', 'nullable', 'string', 'size:26'],

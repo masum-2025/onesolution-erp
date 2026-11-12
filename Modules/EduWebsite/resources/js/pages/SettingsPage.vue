@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { Check, Globe, ImagePlus, Save, TriangleAlert, X } from 'lucide-vue-next';
+import { Check, Globe, ImagePlus, Save, SlidersHorizontal, TriangleAlert, X } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
@@ -138,7 +138,10 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('edu_website.settings.title')" :description="t('edu_website.settings.text')" width="full" class="space-y-6">
+    <PageFrame guide="edu_website.guide.settings" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="t('edu_website.settings.title')" :description="t('edu_website.settings.text')" width="full" class="space-y-6">
+        <template #actions>
+            <AppButton variant="ghost" :icon="SlidersHorizontal" :to="{ name: 'module-settings', params: { module: 'edu_website' } }">{{ t('edu_website.settings.all_rules') }}</AppButton>
+        </template>
 
         <ErrorState v-if="resource.error.value" :error="resource.error.value" @retry="resource.reload()" />
         <SkeletonRows v-else-if="!resource.data.value" :rows="6" />
@@ -261,8 +264,8 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
                 <TranslatedFields :required-locale="form.default_locale" v-model="form.contact.address" :label="t('edu_website.settings.contact_address')" multiline :maxlength="300" :errors="errors" error-prefix="contact.address" />
                 <TranslatedFields :required-locale="form.default_locale" v-model="form.contact.hours" :label="t('edu_website.settings.contact_hours')" :maxlength="200" :errors="errors" error-prefix="contact.hours" />
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <AppField v-slot="{ id }" :label="t('edu_website.settings.contact_phone')" :error="fieldError('contact.phone')" optional>
-                        <input :id="id" v-model="form.contact.phone" class="field-input" dir="ltr" inputmode="tel" maxlength="40" />
+                    <AppField v-slot="{ id }" :label="t('edu_website.settings.contact_phone')" :hint="t('core.words.phone_hint')" :error="fieldError('contact.phone')" optional>
+                        <input :id="id" v-model="form.contact.phone" class="field-input" dir="ltr" inputmode="tel" maxlength="30" placeholder="01XXXXXXXXX" />
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('edu_website.settings.contact_email')" :error="fieldError('contact.email')" optional>
                         <input :id="id" v-model="form.contact.email" type="email" class="field-input" dir="ltr" maxlength="150" />
@@ -294,7 +297,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
             <div v-if="canManage" class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
                 <p class="me-auto text-[12.5px] text-muted">{{ t('edu_website.settings.save_hint') }}</p>
                 <AppButton variant="ghost" @click="fill(site)">{{ t('edu_website.common.undo_changes') }}</AppButton>
-                <AppButton variant="primary" type="submit" :icon="Save" :loading="saving" :disabled="!canSave">{{ t('edu_website.common.save') }}</AppButton>
+                <AppButton variant="primary" type="submit" :icon="Save" :loading="saving" :disabled="!canSave">{{ t('core.actions.save') }}</AppButton>
             </div>
 
             <MediaPicker :open="picking !== null" :web="web" kind="image" :selected="picking && form[picking] ? [form[picking]] : []" :max-mb="meta.max_media_mb?.value ?? 5" :can-upload="canManage" @close="picking = null" @pick="pickPicture" />

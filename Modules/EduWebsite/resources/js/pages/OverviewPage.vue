@@ -11,6 +11,7 @@ import { formatNumber, formatRelative } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 import StartSiteForm from '../components/StartSiteForm.vue';
 import { useSite } from '../useSite';
 
@@ -81,14 +82,7 @@ async function run(key, call, done) {
     }
 }
 
-async function copy() {
-    try {
-        await navigator.clipboard.writeText(site.value.addresses.site);
-        toast.success(t('edu_website.overview.copied'));
-    } catch {
-        toast.error(t('edu_website.overview.copy_failed'));
-    }
-}
+const copy = () => copyText(site.value.addresses.site, { done: t('edu_website.overview.copied') });
 
 const live = computed(() => site.value?.status === 'published');
 const shortcuts = computed(() => [
@@ -100,7 +94,7 @@ const shortcuts = computed(() => [
 </script>
 
 <template>
-    <PageFrame :title="t('edu_website.overview.title')" :description="t('edu_website.overview.text')" width="full" class="space-y-6">
+    <PageFrame guide="edu_website.guide.overview" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="t('edu_website.overview.title')" :description="t('edu_website.overview.text')" width="full" class="space-y-6">
 
         <ErrorState v-if="resource.error.value" :error="resource.error.value" @retry="resource.reload()" />
         <SkeletonRows v-else-if="!resource.data.value" :rows="4" />
@@ -142,7 +136,7 @@ const shortcuts = computed(() => [
                             </button>
                             <AppMenu
                                 v-if="canPublish && live"
-                                :label="t('edu_website.common.more')"
+                                :label="t('core.actions.more')"
                                 :items="[{ key: 'offline', label: t('edu_website.overview.offline'), icon: PowerOff, danger: true, onSelect: takeOffline }]"
                             >
                                 <template #trigger="{ toggle, attrs }">

@@ -134,7 +134,7 @@ async function preview() {
 </script>
 
 <template>
-    <PageFrame :title="page ? pick(page.title) : ''" :description="page ? t('edu_website.editor.text') : ''" width="full" class="space-y-6">
+    <PageFrame guide="edu_website.guide.editor" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="page ? pick(page.title) : ''" :description="page ? t('edu_website.editor.text') : ''" width="full" class="space-y-6">
         <template #before>
             <RouterLink to="/website/pages" class="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg">
                 <ArrowLeft class="size-4" aria-hidden="true" />{{ t('edu_website.pages.title') }}
@@ -212,8 +212,8 @@ async function preview() {
             </form>
             <template #footer>
                 <div class="flex justify-end gap-2 border-t border-line px-5 py-3">
-                    <AppButton variant="ghost" @click="editing = null">{{ t('edu_website.common.cancel') }}</AppButton>
-                    <AppButton variant="primary" type="submit" form="website-block" :icon="Save" :loading="saving">{{ t('edu_website.common.save') }}</AppButton>
+                    <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
+                    <AppButton variant="primary" type="submit" form="website-block" :icon="Save" :loading="saving">{{ t('core.actions.save') }}</AppButton>
                 </div>
             </template>
         </AppDrawer>
