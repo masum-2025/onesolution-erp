@@ -166,7 +166,7 @@ onBeforeRouteLeave(keepOrDiscard);
 </script>
 
 <template>
-    <PageFrame :title="page ? pick(page.title) : t('website.title')" :description="t('website.editor.text')" :resource="resource" width="full">
+    <PageFrame guide="website.guide.editor" :title="page ? pick(page.title) : t('website.title')" :description="t('website.editor.text')" :resource="resource" width="full">
         <template #actions>
             <AppButton :icon="ArrowLeft" @click="$router.push('/partner/website/pages')">{{ t('website.nav.pages') }}</AppButton>
             <AppButton v-if="page" :icon="Eye" @click="openPreview(page.is_home ? null : page.slug).catch((error) => toast.error(error.message))">{{ t('website.overview.preview') }}</AppButton>

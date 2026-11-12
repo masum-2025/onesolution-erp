@@ -111,7 +111,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('partner.clients.title')" :description="t('partner.clients.text')" width="full" :export="exported">
+    <PageFrame guide="partner.guide.clients" :guide-settings="{ name: 'partner-rules' }" :title="t('partner.clients.title')" :description="t('partner.clients.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="canCreate" variant="primary" :icon="Plus" @click="creating = true">{{ t('partner.clients.new') }}</AppButton>
         </template>

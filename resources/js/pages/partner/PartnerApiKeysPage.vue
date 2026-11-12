@@ -15,6 +15,7 @@ import { confirmAction } from '@/lib/dialogs';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * Partner console: API keys for the partner's own systems (website, CRM)
@@ -55,14 +56,7 @@ async function create() {
     }
 }
 
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t('partner.api.copied'));
-    } catch {
-        // Clipboard can be blocked; the key stays selectable on screen.
-    }
-}
+const copy = (text) => copyText(text);
 
 async function revoke(key) {
     const answer = await confirmAction({ title: t('partner.api.revoke_title', { name: key.name }), message: t('partner.api.revoke_text'), danger: true, confirmLabel: t('partner.api.revoke') });
@@ -102,7 +96,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('partner.api.title')" :description="t('partner.api.text')" width="full" :export="exported">
+    <PageFrame guide="partner.guide.api" :title="t('partner.api.title')" :description="t('partner.api.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="primary" :icon="Plus" @click="openCreate">{{ t('partner.api.new') }}</AppButton>
         </template>

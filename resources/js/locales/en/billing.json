@@ -293,6 +293,37 @@
             "mistakes": {
                 "1": "While it is still pending, do not pay again; look again in a few minutes."
             }
+        },
+        "partner": {
+            "title": "How to see your bills and your share",
+            "steps": {
+                "1": "The cards at the top show your unpaid bills, what clients owe and your share.",
+                "2": "In the \"Invoices to you\" tab open our bills to read or print them.",
+                "3": "In the \"Client invoices\" tab see what each client owes.",
+                "4": "In the \"Your share\" and \"Payouts\" tabs see commissions and the money paid to you.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Bills are made on the 1st of each month. Some tabs depend on your agreement."
+            },
+            "settings": "Payment deadlines and reminder days are in the billing settings."
+        },
+        "plans": {
+            "title": "How to make your own plans",
+            "steps": {
+                "1": "Press \"New plan\" and type the name your clients will see.",
+                "2": "Under \"Built on\" pick one of our plans; it sets the most modules and limits.",
+                "3": "Keep \"Include every module\", or leave some modules out.",
+                "4": "With \"Add a price\" give the currency, period (monthly or yearly) and amount, then \"Create plan\".",
+                "5": "On the clients page use a row's \"More actions\" → \"Change plan\" to give a client the plan."
+            },
+            "tips": {
+                "1": "To stop offering an old plan, press \"Archive\"."
+            },
+            "mistakes": {
+                "1": "Without a price in the client's billing currency the plan cannot be changed; add that price first."
+            },
+            "settings": "Payment deadlines and reminder days are in the billing settings."
         }
     }
 }

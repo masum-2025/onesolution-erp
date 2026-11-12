@@ -13,6 +13,7 @@ import { confirmAction } from '@/lib/dialogs';
 import { formatDateTime } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * Partner console: how messages reach its clients. Email from the partner's
@@ -81,18 +82,11 @@ async function removeSenderId() {
     if (answer) call('remove-sender', '/api/partner/messaging/sms-sender', { method: 'DELETE' });
 }
 
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t('messaging.copied'));
-    } catch {
-        // Clipboard can be blocked; the value stays selectable on screen.
-    }
-}
+const copy = (text) => copyText(text);
 </script>
 
 <template>
-    <PageFrame :title="t('messaging.title')" :description="t('messaging.text')" width="full">
+    <PageFrame guide="messaging.guide.messaging" :title="t('messaging.title')" :description="t('messaging.text')" width="full">
         <template #actions>
             <AppButton to="/partner/templates" :icon="MessageSquareText">{{ t('messaging.edit_wording') }}</AppButton>
         </template>
@@ -160,12 +154,12 @@ async function copy(text) {
                                     <dt class="text-muted">{{ t('messaging.mail.name') }}</dt>
                                     <dd class="flex min-w-0 items-center gap-1.5">
                                         <code class="min-w-0 truncate font-mono text-fg-2" dir="ltr">{{ domain.records[check].name }}</code>
-                                        <AppButton size="icon-sm" variant="ghost" :icon="Copy" :aria-label="t('messaging.copy')" @click="copy(domain.records[check].name)" />
+                                        <AppButton size="icon-sm" variant="ghost" :icon="Copy" :aria-label="t('core.words.copy')" @click="copy(domain.records[check].name)" />
                                     </dd>
                                     <dt class="text-muted">{{ t('messaging.mail.value') }}</dt>
                                     <dd class="flex min-w-0 items-start gap-1.5">
                                         <code class="min-w-0 font-mono break-all text-fg-2" dir="ltr">{{ domain.records[check].value }}</code>
-                                        <AppButton size="icon-sm" variant="ghost" :icon="Copy" :aria-label="t('messaging.copy')" @click="copy(domain.records[check].value)" />
+                                        <AppButton size="icon-sm" variant="ghost" :icon="Copy" :aria-label="t('core.words.copy')" @click="copy(domain.records[check].value)" />
                                     </dd>
                                 </dl>
                             </li>

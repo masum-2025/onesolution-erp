@@ -103,7 +103,7 @@ const exported = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="t('billing.partner.title')" :description="mode ? t(`billing.partner.text_${mode}`) : ''" width="full" :export="exported">
+    <PageFrame guide="billing.guide.partner" :guide-settings="{ name: 'partner-rules', query: { module: 'billing' } }" :title="t('billing.partner.title')" :description="mode ? t(`billing.partner.text_${mode}`) : ''" width="full" :export="exported">
 
         <SkeletonRows v-if="summary.loading.value && !summary.data.value" :rows="3" />
         <ErrorState v-else-if="summary.error.value" :error="summary.error.value" @retry="summary.reload()" />

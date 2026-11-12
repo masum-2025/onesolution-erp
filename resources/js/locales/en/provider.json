@@ -83,7 +83,6 @@
         "create": "Create code",
         "code_once": "Give this code to the client now. It is shown only once.",
         "copy": "Copy the code",
-        "copied": "Copied.",
         "until": "valid until {date}",
         "codes": "Transfer codes",
         "codes_text": "Each code works once, for one client, until it expires.",
@@ -116,7 +115,7 @@
         "language": "Language",
         "mode": "View",
         "write": "Write",
-        "preview": "Preview",
+        "preview": "How it looks",
         "doc_title": "Title",
         "body": "Text",
         "body_hint": "Plain text. A line starting with \"# \" is a heading; a blank line starts a paragraph.",
@@ -149,6 +148,36 @@
             },
             "mistakes": {
                 "1": "Your old web address stops working after the move; tell everyone the new one."
+            }
+        },
+        "transfers": {
+            "title": "How to bring another provider's client to you",
+            "steps": {
+                "1": "Press \"New transfer code\", type the client's name under \"For whom\" and \"Create code\".",
+                "2": "Press \"Copy the code\" and send it to the client straight away.",
+                "3": "When the client uses it, it shows under \"Coming to you\"; press \"Accept\" or \"Reject\".",
+                "4": "Under \"Leaving you\" see which clients are moving to another provider."
+            },
+            "tips": {
+                "1": "All of the client's data, members and settings come along."
+            },
+            "mistakes": {
+                "1": "Modules you do not offer are turned off for the client when you accept; check first."
+            }
+        },
+        "legal": {
+            "title": "How to publish terms and privacy policy",
+            "steps": {
+                "1": "Next to the document press \"Publish a new version\".",
+                "2": "Pick the language, give the title and text; press \"How it looks\" to check.",
+                "3": "Write a short \"What changed\"; clients see it when asked to accept.",
+                "4": "Press \"Publish\"; clients' owners are asked to accept again."
+            },
+            "tips": {
+                "1": "Without your own version the platform's default document applies."
+            },
+            "mistakes": {
+                "1": "A published version cannot be changed; to fix a mistake publish a new version."
             }
         }
     }

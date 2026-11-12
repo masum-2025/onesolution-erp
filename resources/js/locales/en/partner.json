@@ -42,7 +42,7 @@
         "owner_name_hint": "Needed only if the owner has no account yet."
     },
     "rules": {
-        "title": "Partner rules",
+        "title": "Settings for all clients",
         "text": "Defaults for all your clients. Clients can adjust them unless you lock them."
     },
     "limits": {
@@ -101,7 +101,7 @@
         "privacy_url": "Privacy page (https)",
         "powered_by": "Show \"Powered by\"",
         "powered_by_locked": "Your agreement keeps \"Powered by\" visible.",
-        "preview": "Preview",
+        "preview": "How it looks",
         "preview_button": "Sign in",
         "saved": "Brand saved.",
         "read_only": "Only partner owners can change the brand.",
@@ -140,8 +140,6 @@
         "record_type": "Type",
         "record_name": "Name",
         "record_value": "Value",
-        "copy": "Copy",
-        "copied": "Copied.",
         "verify": "Check now",
         "verified": "Verified {date}",
         "last_checked": "Last checked {date}",
@@ -186,7 +184,6 @@
         "create": "Create key",
         "once": "Copy this key now and keep it safe. It is shown only once.",
         "copy": "Copy the key",
-        "copied": "Copied.",
         "until": "Valid until {date}.",
         "status": {
             "active": "Active",
@@ -243,10 +240,7 @@
             "webhook": "Webhooks → Page: callback URL (fields: feed, messages)",
             "verify_token": "Webhooks → Page: verify token"
         },
-        "permissions": "Ask Meta (App review) for: pages_show_list, pages_read_engagement, pages_manage_posts, pages_manage_metadata, pages_read_user_content, pages_manage_engagement, pages_messaging.",
-        "copy": "Copy",
-        "copied": "Copied.",
-        "copy_failed": "Could not copy. Select the text and copy it."
+        "permissions": "Ask Meta (App review) for: pages_show_list, pages_read_engagement, pages_manage_posts, pages_manage_metadata, pages_read_user_content, pages_manage_engagement, pages_messaging."
     },
     "export": {
         "name": "Name",
@@ -276,5 +270,120 @@
         "made_by": "Made by",
         "last_used": "Last used",
         "expires": "Expires"
+    },
+    "guide": {
+        "clients": {
+            "title": "How to add and look after clients",
+            "steps": {
+                "1": "@core.guide_steps.search_open",
+                "2": "Press \"New client\"; give the name, sector, plan and owner's email, then press \"Create client\".",
+                "3": "An owner with an account can sign in straight away; anyone else gets an invitation by email.",
+                "4": "From a row's \"More actions\", \"Change plan\", or \"Limits\" for users, branches and storage.",
+                "5": "If they do not pay, \"Suspend\"; once paid, \"Reactivate\". Nothing is deleted.",
+                "6": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "You only see account details. To look at a client's work, ask for \"Support access\"."
+            },
+            "mistakes": {
+                "1": "A wrong country code (for example BD) gives the wrong language, currency and holidays."
+            },
+            "settings": "Starting values for all clients are in \"Settings for all clients\"."
+        },
+        "api": {
+            "title": "How to make an API key",
+            "steps": {
+                "1": "Press \"New API key\" and give it a name, such as \"Website\".",
+                "2": "Under \"What it may do\" pick only what is needed, then \"Create key\".",
+                "3": "Press \"Copy the key\" and keep it somewhere safe; it is not shown again.",
+                "4": "Put the key in your system; the \"How to use it\" part shows how.",
+                "5": "When a key is no longer needed or someone else learned it, press \"Revoke\"."
+            },
+            "tips": {
+                "1": "\"last used\" tells you which keys are still in use."
+            },
+            "mistakes": {
+                "1": "Never put a key in an email, a chat or a website's open code."
+            }
+        },
+        "meta": {
+            "title": "How to connect your own Meta app",
+            "steps": {
+                "1": "Make an app of the Business type at developers.facebook.com.",
+                "2": "Press \"Add your Meta app\", give the App id, App secret and your password, then \"Check and save\".",
+                "3": "\"Copy\" the addresses under \"Enter these in your Meta app\" into Meta.",
+                "4": "The app starts once another partner owner presses \"Approve\"."
+            },
+            "tips": {
+                "1": "Without a second owner it starts by itself after a few hours."
+            },
+            "mistakes": {
+                "1": "Without asking Meta's App review for the needed permissions, clients cannot connect their pages."
+            }
+        },
+        "brand": {
+            "title": "How to set up your brand",
+            "steps": {
+                "1": "Under \"Identity\" give the product name; it shows in the browser tab, the sign-in page and emails.",
+                "2": "Under \"Colors\" pick the main and second colour; if it does not say \"Readable\", pick a darker one.",
+                "3": "Under \"Images\" \"Upload\" the logo and the browser tab icon.",
+                "4": "Under \"Texts\" give the tagline and the sign-in text in Bangla and English.",
+                "5": "Give the support email and phone, and check the \"How it looks\" part.",
+                "6": "@core.guide_steps.save_live"
+            },
+            "tips": {
+                "1": "Images in PNG, WebP or JPEG, up to 512 KB."
+            },
+            "mistakes": {
+                "1": "A very light colour makes text unreadable on a white page."
+            }
+        },
+        "domains": {
+            "title": "How to connect your own web address (domain)",
+            "steps": {
+                "1": "Press \"Add domain\" and type the address, such as erp.yourcompany.com.",
+                "2": "Under \"Opens\" pick the app or the website; for one client only, choose that client.",
+                "3": "\"Copy\" the DNS record shown into the DNS where you bought the domain.",
+                "4": "After a while press \"Check now\"; once it says \"Active\", the address works."
+            },
+            "tips": {
+                "1": "A DNS change can take a few minutes to a few hours."
+            },
+            "mistakes": {
+                "1": "\"Remove\" stops the address at once; tell everyone first."
+            }
+        },
+        "modules": {
+            "title": "How to turn modules on or off for all clients",
+            "steps": {
+                "1": "Type a module's name in the search box.",
+                "2": "Pick \"On\", \"Off\" or \"Client decides\".",
+                "3": "To keep it the same for everyone, \"Lock\" it; clients then cannot change it.",
+                "4": "@core.guide_steps.confirm",
+                "5": "@core.guide_steps.save_live"
+            },
+            "tips": {
+                "1": "When a module needs another, that one is turned on too."
+            },
+            "mistakes": {
+                "1": "Turning off deletes nothing, but clients can no longer do that work."
+            },
+            "settings": "The modules' values are in \"Settings for all clients\"."
+        },
+        "rules": {
+            "title": "How to change settings for all clients",
+            "steps": {
+                "1": "@core.guide_steps.rule_find",
+                "2": "@core.guide_steps.rule_open",
+                "3": "Give the new value; to stop clients changing it, \"Lock\" it.",
+                "4": "@core.guide_steps.inherited"
+            },
+            "tips": {
+                "1": "Without a lock it is only a starting value; each client can set their own."
+            },
+            "mistakes": {
+                "1": "Some big changes need another person's approval and do not apply before it."
+            }
+        }
     }
 }

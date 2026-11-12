@@ -425,5 +425,104 @@
         "share_once": "Copy it now: it is shown only once.",
         "share_end_confirm": "The person with the link will no longer see the panel.",
         "share_needs_live": "Publish the website at its address first; then you can make a look link."
+    },
+    "guide": {
+        "overview": {
+            "title": "How to start your company website",
+            "steps": {
+                "1": "The first time, press \"Start the website\"; we write the first pages for you.",
+                "2": "Change texts and images in \"Pages\", and pick the look in \"Customize\".",
+                "3": "Press \"Preview\" to check, then \"Publish\".",
+                "4": "Without a public address, \"Connect a domain\".",
+                "5": "If something wrong went live, use \"Go back to this\" under \"Published versions\"."
+            },
+            "tips": {
+                "1": "Changes stay as drafts; visitors only see them once published."
+            },
+            "mistakes": {
+                "1": "\"Take offline\" hides the website until you publish again."
+            }
+        },
+        "pages": {
+            "title": "How to add and arrange website pages",
+            "steps": {
+                "1": "Press \"Add page\" and give the page name and address (small English letters, such as about-us).",
+                "2": "Keep \"In the menu\" on to show it in the menu; move it up or down to change the order.",
+                "3": "Press \"Edit page\" to arrange its sections.",
+                "4": "Finally \"Publish\" from the overview."
+            },
+            "mistakes": {
+                "1": "Deleting a page removes all its sections from the draft."
+            }
+        },
+        "editor": {
+            "title": "How to arrange a page's sections",
+            "steps": {
+                "1": "Press \"Add section\" and pick a type, such as slider, text or contact form.",
+                "2": "Open the section and fill in text, images and links.",
+                "3": "Move sections up or down to set the order; \"Hide section\" if needed.",
+                "4": "Use \"When it shows\" to show a section on certain dates.",
+                "5": "Check how it looks on desktop and phone at the side."
+            },
+            "tips": {
+                "1": "All changes stay as drafts; visitors see them once published."
+            }
+        },
+        "customize": {
+            "title": "How to change the whole website's look",
+            "steps": {
+                "1": "Pick a template; the pages stay, only the look changes.",
+                "2": "Set the slider effect and how long each slide shows.",
+                "3": "Pick a ready colour set or your own colours.",
+                "4": "To show someone, press \"Make a look link\" and send it."
+            },
+            "tips": {
+                "1": "Changes are saved to the draft straight away; visitors see them once published."
+            },
+            "mistakes": {
+                "1": "Anyone with the link can see it; \"End the link\" when you are done."
+            }
+        },
+        "media": {
+            "title": "How to keep website pictures",
+            "steps": {
+                "1": "Press \"Upload pictures\" and add pictures of your office, team or products.",
+                "2": "Press \"Name and description\" and write what is in the picture.",
+                "3": "In a page section use \"Choose picture\" to use one from here."
+            },
+            "tips": {
+                "1": "Allowed types and size are written next to the upload button."
+            },
+            "mistakes": {
+                "1": "Without a description, people who cannot see the picture will not know what it shows."
+            }
+        },
+        "leads": {
+            "title": "How to read messages from the website",
+            "steps": {
+                "1": "Messages from the contact form come here, newest first.",
+                "2": "Search by name, phone or email.",
+                "3": "Open a message, change its status and write what you did under \"Your note\".",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Notes are seen only by your staff."
+            },
+            "mistakes": {
+                "1": "\"Remove\" removes the name, phone and message for good."
+            }
+        },
+        "settings": {
+            "title": "How to change website settings",
+            "steps": {
+                "1": "Pick colours, languages, menu, notice bar or contact from the tabs at the top.",
+                "2": "Pick the \"Main language\"; other languages open at addresses like /bn.",
+                "3": "Keep the menu button and the \"Sign-in link\" right, so clients can reach the login.",
+                "4": "Fix any fields marked red, save, then \"Publish\"."
+            },
+            "tips": {
+                "1": "With an empty menu, pages marked \"In the menu\" are shown."
+            }
+        }
     }
 }

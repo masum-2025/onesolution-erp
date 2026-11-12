@@ -115,7 +115,7 @@ async function reset() {
 </script>
 
 <template>
-    <PageFrame :title="data ? data.name : ''" :description="data ? data.description : ''" :resource="template" :skeleton-rows="6" width="full">
+    <PageFrame guide="messaging.guide.template" :title="data ? data.name : ''" :description="data ? data.description : ''" :resource="template" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton class="mb-3" variant="ghost" size="sm" :icon="ArrowLeft" to="/partner/templates">{{ t('messaging.templates.back') }}</AppButton>
         </template>

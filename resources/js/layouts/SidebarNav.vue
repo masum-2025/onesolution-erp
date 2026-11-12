@@ -73,11 +73,12 @@ const platformSections = computed(() => {
                 key: 'partner',
                 label: t('core.nav.partner_console'),
                 items: [
+                    // Daily work first (EB-6b): clients, support, money; rarer work after.
                     { to: '/partner/organizations', label: t('core.nav.clients'), icon: Handshake },
-                    { to: '/partner/plans', label: t('core.nav.partner_plans'), icon: Package },
-                    ...(['owner', 'billing'].includes(context?.role) ? [{ to: '/partner/billing', label: t('core.nav.partner_billing'), icon: Receipt }] : []),
-                    { to: '/partner/addons', label: t('core.nav.partner_addons'), icon: PackagePlus },
                     { to: '/partner/support', label: t('core.nav.partner_support'), icon: LifeBuoy },
+                    ...(['owner', 'billing'].includes(context?.role) ? [{ to: '/partner/billing', label: t('core.nav.partner_billing'), icon: Receipt }] : []),
+                    { to: '/partner/plans', label: t('core.nav.partner_plans'), icon: Package },
+                    { to: '/partner/addons', label: t('core.nav.partner_addons'), icon: PackagePlus },
                     { to: '/partner/transfers', label: t('core.nav.partner_transfers'), icon: ArrowRightLeft },
                     { to: '/partner/legal', label: t('core.nav.partner_legal'), icon: FileText },
                 ],
@@ -86,16 +87,17 @@ const platformSections = computed(() => {
                 key: 'partner_settings',
                 label: t('core.nav.partner_settings'),
                 items: [
-                    ...(context?.role === 'owner' ? [{ to: '/partner/api-keys', label: t('core.nav.partner_api'), icon: Code }] : []),
-                    ...(context?.role === 'owner' ? [{ to: '/partner/meta-app', label: t('core.nav.partner_meta'), icon: Facebook }] : []),
+                    // How clients see you first; technical connections last.
                     { to: '/partner/brand', label: t('core.nav.partner_brand'), icon: Palette },
+                    { to: '/partner/website', label: t('core.nav.partner_website'), icon: MonitorSmartphone },
+                    { to: '/partner/domains', label: t('core.nav.partner_domains'), icon: Globe },
                     { to: '/partner/messaging', label: t('core.nav.partner_messaging'), icon: Mail },
                     { to: '/partner/templates', label: t('core.nav.partner_templates'), icon: MessageSquareText },
                     { to: '/partner/languages', label: t('core.nav.partner_languages'), icon: Languages },
-                    { to: '/partner/domains', label: t('core.nav.partner_domains'), icon: Globe },
-                    { to: '/partner/website', label: t('core.nav.partner_website'), icon: MonitorSmartphone },
                     { to: '/partner/modules', label: t('core.nav.partner_modules'), icon: Blocks },
                     { to: '/partner/rules', label: t('core.nav.partner_rules'), icon: SlidersHorizontal },
+                    ...(context?.role === 'owner' ? [{ to: '/partner/api-keys', label: t('core.nav.partner_api'), icon: Code }] : []),
+                    ...(context?.role === 'owner' ? [{ to: '/partner/meta-app', label: t('core.nav.partner_meta'), icon: Facebook }] : []),
                 ],
             },
         ];

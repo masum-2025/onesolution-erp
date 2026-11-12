@@ -9,7 +9,7 @@ const adapter = partnerRules();
 </script>
 
 <template>
-    <PageFrame :title="t('partner.rules.title')" :description="t('partner.rules.text')" width="full">
+    <PageFrame guide="partner.guide.rules" :title="t('partner.rules.title')" :description="t('partner.rules.text')" width="full">
         <RulesBrowser :adapter="adapter" :scope-name="session.me?.context?.name ?? ''" />
     </PageFrame>
 </template>

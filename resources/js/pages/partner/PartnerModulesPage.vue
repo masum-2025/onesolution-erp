@@ -60,7 +60,7 @@ async function change(module, state, lock) {
 </script>
 
 <template>
-    <PageFrame :title="t('partner.modules.title')" :description="t('partner.modules.text')" width="full">
+    <PageFrame guide="partner.guide.modules" :guide-settings="{ name: 'partner-rules' }" :title="t('partner.modules.title')" :description="t('partner.modules.text')" width="full">
 
         <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="relative w-full sm:max-w-xs">

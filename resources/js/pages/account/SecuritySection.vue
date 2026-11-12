@@ -15,6 +15,7 @@ import { loadMe } from '@/lib/session';
 import { addPasskey, passkeyErrorMessage, passkeysSupported } from '@/lib/passkeys';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * My account → Security (Phase 8-1): two-step sign-in with an
@@ -81,14 +82,7 @@ async function removeApp() {
     }
 }
 
-async function copySecret() {
-    try {
-        await navigator.clipboard.writeText(setup.value.secret);
-        toast.success(t('security.copied'));
-    } catch {
-        toast.error(t('security.copy_failed'));
-    }
-}
+const copySecret = () => copyText(setup.value.secret);
 
 // ── Passkeys ──
 const naming = ref(null); // { id?, name }
@@ -154,14 +148,7 @@ async function newCodes() {
     }
 }
 
-async function copyCodes() {
-    try {
-        await navigator.clipboard.writeText(codes.value.join('\n'));
-        toast.success(t('security.copied'));
-    } catch {
-        toast.error(t('security.copy_failed'));
-    }
-}
+const copyCodes = () => copyText(codes.value.join('\n'));
 
 function downloadCodes() {
     const blob = new Blob([`${t('security.codes.file_title')}\n\n${codes.value.join('\n')}\n`], { type: 'text/plain' });

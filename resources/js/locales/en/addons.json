@@ -111,6 +111,20 @@
                 "1": "Some add-ons need another module first; the card says which."
             },
             "settings": "Trial days and self-purchase are in the billing settings."
+        },
+        "partner": {
+            "title": "How to set add-on prices",
+            "steps": {
+                "1": "Search a module; next to it see the platform price and what you pay us.",
+                "2": "Type a price under \"Your price / month\" and press \"Save\".",
+                "3": "To sell in another currency, \"Add a currency\".",
+                "4": "To stop selling, \"Stop selling\"; to go back to the platform price, \"Use platform's price\".",
+                "5": "Below, under \"A client's add-ons\", choose a client and \"Add\" for them."
+            },
+            "tips": {
+                "1": "Clients pay a new price from the next month."
+            },
+            "settings": "Payment deadlines and reminder days are in the billing settings."
         }
     }
 }
