@@ -362,3 +362,17 @@ it('keeps recruitment to the company and to the module being on', function () {
     $this->get('/careers/c1-jobs')->assertNotFound();
     expect(Application::query()->withoutGlobalScopes()->count())->toBe(1);
 });
+
+it('reads a candidate phone typed in Bangla digits and still refuses letters (EB-9)', function () {
+    $job = ($this->opening)();
+    ($this->added)($job, ['phone' => '০১৭১১ ০০০৩৩৩']);
+    $phones = fn () => Candidate::query()->withoutGlobalScopes()->get()->pluck('phone')->all();
+    expect($phones())->toContain('01711 000333');
+    $this->asToken($this->hr)->postJson(($this->api)('applications'), [
+        'opening_id' => $job['id'], 'name' => 'Rina Akter', 'email' => 'rina@example.test', 'source' => 'referral', 'phone' => '01711abc',
+    ])->assertUnprocessable()->assertJsonValidationErrors('phone');
+
+    ($this->careers)();
+    ($this->apply)($job, ['email' => 'nila@example.test', 'phone' => '+৮৮০১৭১১০০০৪৪৪'])->assertRedirect();
+    expect($phones())->toContain('+8801711000444');
+});

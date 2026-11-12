@@ -1,10 +1,43 @@
 {
-    "common": { "all": "All", "cancel": "Cancel", "save": "Save" },
-    "stages": { "goals": "Goals", "self": "Self review", "manager": "Manager review", "acknowledge": "Result", "done": "Done" },
-    "history": { "goals": "Started", "goals_sent": "Goals sent", "self": "Goals approved", "manager": "Ready for the manager", "acknowledge": "Manager review done", "done": "Acknowledged" },
-    "cycle_status": { "draft": "Draft", "open": "Open", "closed": "Closed" },
-    "rows": { "manager": "Manager: {name}", "due": "By {date}", "goals_sent": "goals sent" },
-    "export": { "code": "Code", "employee": "Employee", "cycle": "Cycle", "manager": "Manager", "stage": "Step", "due": "Due by", "score": "Score (%)" },
+    "common": {
+        "all": "All",
+        "cancel": "Cancel",
+        "save": "Save"
+    },
+    "stages": {
+        "goals": "Goals",
+        "self": "Self review",
+        "manager": "Manager review",
+        "acknowledge": "Result",
+        "done": "Done"
+    },
+    "history": {
+        "goals": "Started",
+        "goals_sent": "Goals sent",
+        "self": "Goals approved",
+        "manager": "Ready for the manager",
+        "acknowledge": "Manager review done",
+        "done": "Acknowledged"
+    },
+    "cycle_status": {
+        "draft": "Draft",
+        "open": "Open",
+        "closed": "Closed"
+    },
+    "rows": {
+        "manager": "Manager: {name}",
+        "due": "By {date}",
+        "goals_sent": "goals sent"
+    },
+    "export": {
+        "code": "Code",
+        "employee": "Employee",
+        "cycle": "Cycle",
+        "manager": "Manager",
+        "stage": "Step",
+        "due": "Due by",
+        "score": "Score (%)"
+    },
     "me": {
         "title": "My appraisal",
         "text": "Your goals, your self review and your result, cycle by cycle.",
@@ -117,5 +150,99 @@
         "active": "In use",
         "off": "Not in use",
         "saved": "Competency saved."
+    },
+    "guide": {
+        "me": {
+            "title": "My appraisal",
+            "steps": {
+                "1": "Your appraisal for each cycle shows here.",
+                "2": "Open one, write your goals and press \"Send to my manager\".",
+                "3": "At the self review step, rate each goal and competency.",
+                "4": "When the result comes, read it and press \"I have read my result\"."
+            },
+            "tips": {
+                "1": "Each step's last day shows at the top."
+            },
+            "mistakes": {
+                "1": "If your login is not linked to an employee, ask HR to link it."
+            }
+        },
+        "team": {
+            "title": "My team's appraisals",
+            "steps": {
+                "1": "The \"Waiting for me\" tab has the people whose step is with you.",
+                "2": "Open a person.",
+                "3": "Approve the goals, or give ratings and a summary.",
+                "4": "The \"All\" tab shows where everyone in the team stands."
+            },
+            "tips": {
+                "1": "A word on why next to each rating helps the person understand."
+            },
+            "mistakes": {
+                "1": "If a step's last day has passed, tell HR."
+            }
+        },
+        "cycles": {
+            "title": "How to run an appraisal cycle",
+            "steps": {
+                "1": "Press \"New cycle\".",
+                "2": "Give a name, the period, who takes part and the last day of each step.",
+                "3": "When the draft is right press \"Open\"; everyone's appraisal starts.",
+                "4": "When all are done press \"Close\"."
+            },
+            "tips": {
+                "1": "In an open cycle only the steps' last days can change."
+            },
+            "mistakes": {
+                "1": "Set the \"Competencies\" first; a cycle takes those in use when it opens."
+            },
+            "settings": "Goal and competency shares, the rating scale and result bands are in Appraisals settings."
+        },
+        "cycle": {
+            "title": "Who stands where in a cycle",
+            "steps": {
+                "1": "See \"By step\" at the top for how many are at each step.",
+                "2": "@core.guide_steps.search_open",
+                "3": "Open a person to see their appraisal."
+            },
+            "tips": {
+                "1": "If someone is stuck, remind their manager."
+            },
+            "mistakes": {
+                "1": "If it moved on by mistake, open it and press \"Send back a step\"."
+            },
+            "settings": "Rating and result rules are in Appraisals settings."
+        },
+        "review": {
+            "title": "How to fill in an appraisal",
+            "steps": {
+                "1": "See the current step and its last day at the top.",
+                "2": "Press \"Add a goal\", give the goal, how it is measured and a weight %; weights must add to 100.",
+                "3": "Save and \"Send to my manager\"; the manager presses \"Approve the goals\".",
+                "4": "At the rating step rate each goal and competency and write a summary.",
+                "5": "The result shows the overall score; the person presses \"I have read my result\"."
+            },
+            "tips": {
+                "1": "\"History\" at the bottom shows who did what and when."
+            },
+            "mistakes": {
+                "1": "When \"Goal weights add to 100\" is on in settings, it cannot be sent until they do."
+            }
+        },
+        "competencies": {
+            "title": "How to set competencies",
+            "steps": {
+                "1": "The first time, press \"Add the usual ones\" (quality, teamwork, communication…).",
+                "2": "For your own, press \"Add a competency\" and give a code and name.",
+                "3": "Switch off the ones you do not need."
+            },
+            "tips": {
+                "1": "A cycle takes the competencies in use when it opens; open cycles do not change."
+            },
+            "mistakes": {
+                "1": "Do not remove one in use; switch it off."
+            },
+            "settings": "How much competencies count in the overall score is in Appraisals settings."
+        }
     }
 }

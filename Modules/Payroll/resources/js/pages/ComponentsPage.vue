@@ -80,7 +80,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.components.title')" :description="t('payroll.components.text')" width="full">
+    <PageFrame guide="payroll.guide.components" :title="t('payroll.components.title')" :description="t('payroll.components.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'payroll-employees' }" :icon="ArrowLeft">{{ t('payroll.common.back') }}</AppButton>
             <AppButton v-if="can('payroll.run')" variant="primary" :icon="Plus" @click="edit()">{{ t('payroll.components.add') }}</AppButton>

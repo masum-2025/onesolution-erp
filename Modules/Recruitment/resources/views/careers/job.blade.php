@@ -60,7 +60,7 @@
                         </label>
                         <label class="field">
                             <span>{{ $ui('phone') }} <em>{{ $ui('optional') }}</em></span>
-                            <input name="phone" value="{{ $old('phone') }}" maxlength="30" inputmode="tel" autocomplete="tel" dir="ltr" @if ($error('phone')) aria-invalid="true" @endif>
+                            <input name="phone" value="{{ $old('phone') }}" maxlength="30" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01XXXXXXXXX" @if ($error('phone')) aria-invalid="true" @endif>
                             @if ($error('phone'))<small class="err">{{ $error('phone') }}</small>@endif
                         </label>
                         <label class="field">

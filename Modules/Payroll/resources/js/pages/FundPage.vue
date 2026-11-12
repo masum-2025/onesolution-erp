@@ -36,7 +36,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.fund.title')" :description="t('payroll.fund.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.fund" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="t('payroll.fund.title')" :description="t('payroll.fund.text')" width="full" :export="exported">
 
         <section v-if="rows.length" class="card mb-5 p-5">
             <p class="text-[12.5px] text-muted">{{ t('payroll.fund.total') }}</p>

@@ -45,7 +45,7 @@ watch(search, () => {
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.employees.title')" :description="t('payroll.employees.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.employees" :title="t('payroll.employees.title')" :description="t('payroll.employees.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('payroll.view')" variant="ghost" :icon="Tags" :to="{ name: 'payroll-components' }">{{ t('payroll.components.title') }}</AppButton>
             <AppButton v-if="can('payroll.view')" variant="ghost" :icon="Layers" :to="{ name: 'payroll-structures' }">{{ t('payroll.structures.title') }}</AppButton>

@@ -55,7 +55,7 @@ async function start(person) {
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.settlements.title')" :description="t('payroll.settlements.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.settlements" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="t('payroll.settlements.title')" :description="t('payroll.settlements.text')" width="full" :export="exported">
 
         <section v-if="due.length" class="card mb-5">
             <header class="border-b border-line px-5 py-3">

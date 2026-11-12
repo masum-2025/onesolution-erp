@@ -99,7 +99,7 @@ async function savePayment() {
 </script>
 
 <template>
-    <PageFrame :title="data ? data.employee.name : ''" :description="data ? t('payroll.pay.text') : ''" :resource="record" :skeleton-rows="6" width="full">
+    <PageFrame guide="payroll.guide.pay" :title="data ? data.employee.name : ''" :description="data ? t('payroll.pay.text') : ''" :resource="record" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'payroll-employees' }" :icon="ArrowLeft" class="mb-3">{{ t('payroll.employees.title') }}</AppButton>
         </template>

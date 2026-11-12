@@ -8,6 +8,7 @@ use App\Platform\Localization\LanguageRegistry;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Notifications\Services\LinkBuilder;
 use App\Platform\Notifications\Services\Notifier;
+use App\Platform\Support\FreePhone;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -162,6 +163,10 @@ class PublicCareersController extends Controller
         $locale = $this->locale($request, $company);
         $ui = fn (string $text) => __("recruitment::careers.{$text}", [], $locale);
         $old = array_map('strval', $request->only(['name', 'email', 'phone', 'cover_note']));
+        // A phone number typed with Bangla digits reads as 0-9 (EB-9).
+        if (isset($old['phone'])) {
+            $old['phone'] = FreePhone::read($old['phone']);
+        }
         $again = fn (array $errors, int $status) => $this->page('recruitment::careers.job', $company, $slug, $locale, [
             'job' => $this->job($company, $found, $locale, strtolower($slug)), 'form' => [...$this->form($company, false), 'errors' => $errors, 'old' => $old],
         ], ['Cache-Control' => 'no-store'])->setStatusCode($status);
@@ -177,7 +182,7 @@ class PublicCareersController extends Controller
         $validator = Validator::make([...$old, 'cv' => $request->file('cv'), 'consent' => $request->input('consent')], [
             'name' => ['required', 'string', 'min:2', 'max:150'],
             'email' => ['required', 'email', 'max:190'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{5,30}$/'],
+            'phone' => FreePhone::rules(),
             'cover_note' => ['nullable', 'string', 'max:3000'],
             'cv' => ['required', 'file'],
             'consent' => ['accepted'],

@@ -25,7 +25,7 @@ const open = (letter) => ({ name: portal ? 'letters-portal-letter' : 'letters-my
 </script>
 
 <template>
-    <PageFrame
+    <PageFrame guide="letters.guide.mine"
         :title="t('letters.mine.title')"
         :description="t('letters.mine.text')"
         width="lg"

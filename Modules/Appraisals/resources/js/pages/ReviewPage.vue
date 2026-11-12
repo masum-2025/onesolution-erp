@@ -101,7 +101,7 @@ const shown = (item, which) => item[`${which}_rating`] !== null && item[`${which
 </script>
 
 <template>
-    <PageFrame :title="review ? review.employee.name : ''" :description="review ? `${review.cycle.name}${review.manager_name ? ' · ' + t('appraisals.rows.manager', { name: review.manager_name }) : ''}` : ''" :resource="view" :skeleton-rows="6" width="full" class="space-y-5">
+    <PageFrame guide="appraisals.guide.review" :title="review ? review.employee.name : ''" :description="review ? `${review.cycle.name}${review.manager_name ? ' · ' + t('appraisals.rows.manager', { name: review.manager_name }) : ''}` : ''" :resource="view" :skeleton-rows="6" width="full" class="space-y-5">
         <template #actions>
             <AppBadge :tone="stageTone(review.stage)">{{ t(`appraisals.stages.${review.stage}`) }}</AppBadge>
             <AppButton v-if="can.send_back" variant="ghost" :icon="Undo2" :loading="busy" @click="sendBack">{{ t('appraisals.review.send_back') }}</AppButton>

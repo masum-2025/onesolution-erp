@@ -31,7 +31,7 @@ const exported = computed(() => (cycle.value ? { module: 'appraisals', page: 'ap
 </script>
 
 <template>
-    <PageFrame :title="cycle ? cycle.name : ''" :description="cycle ? cycle.unit_name : ''" :resource="view" :export="exported" :skeleton-rows="4" width="full" class="space-y-5">
+    <PageFrame guide="appraisals.guide.cycle" :guide-settings="{ name: 'module-settings', params: { module: 'appraisals' } }" :title="cycle ? cycle.name : ''" :description="cycle ? cycle.unit_name : ''" :resource="view" :export="exported" :skeleton-rows="4" width="full" class="space-y-5">
         <template #actions><AppBadge :tone="cycleTone(cycle.status)">{{ t(`appraisals.cycle_status.${cycle.status}`) }}</AppBadge></template>
         <template v-if="cycle">
             <RouterLink to="/appraisals/cycles" class="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg"><ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />{{ t('appraisals.cycles.back') }}</RouterLink>

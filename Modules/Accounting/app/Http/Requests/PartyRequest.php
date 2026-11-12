@@ -2,6 +2,7 @@
 
 namespace Modules\Accounting\Http\Requests;
 
+use App\Platform\Support\FreePhone;
 use App\Platform\Support\Http\StrictFormRequest;
 
 /**
@@ -22,7 +23,7 @@ class PartyRequest extends StrictFormRequest
             'is_customer' => ['sometimes', 'boolean'],
             'is_vendor' => ['sometimes', 'boolean'],
             'code' => ['nullable', 'string', 'max:30', 'alpha_dash'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{5,30}$/'],
+            'phone' => FreePhone::rules(),
             'email' => ['nullable', 'email', 'max:190'],
             'address' => ['nullable', 'array:line1,line2,area,city,postcode'],
             'address.*' => ['nullable', 'string', 'max:150'],

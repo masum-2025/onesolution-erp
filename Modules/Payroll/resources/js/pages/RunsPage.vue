@@ -67,7 +67,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.runs.title')" :description="t('payroll.runs.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.runs" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="t('payroll.runs.title')" :description="t('payroll.runs.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('payroll.run')" variant="primary" :icon="CalendarPlus" @click="open">{{ t('payroll.runs.open') }}</AppButton>
         </template>

@@ -128,7 +128,7 @@ async function saveLine(back = false) {
 </script>
 
 <template>
-    <PageFrame :title="round ? round.title : ''" :description="round ? day(round.effective_from) : ''" :resource="record" :skeleton-rows="6" :export="exported" width="full">
+    <PageFrame guide="payroll.guide.increment_round" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="round ? round.title : ''" :description="round ? day(round.effective_from) : ''" :resource="record" :skeleton-rows="6" :export="exported" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'payroll-increments' }" :icon="ArrowLeft" class="mb-3">{{ t('payroll.increments.title') }}</AppButton>
         </template>

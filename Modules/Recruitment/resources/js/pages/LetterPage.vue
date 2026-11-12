@@ -68,7 +68,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('recruitment.letter.title')" :description="t('recruitment.letter.text')" width="full" class="space-y-5">
+    <PageFrame guide="recruitment.guide.letter" :title="t('recruitment.letter.title')" :description="t('recruitment.letter.text')" width="full" class="space-y-5">
         <template v-if="data?.can_manage" #actions>
             <AppButton variant="primary" :icon="Save" :loading="saving" :disabled="!body.en?.trim()" @click="save">{{ t('recruitment.common.save') }}</AppButton>
         </template>

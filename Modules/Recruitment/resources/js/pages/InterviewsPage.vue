@@ -59,7 +59,7 @@ function saved() {
 </script>
 
 <template>
-    <PageFrame :title="t('recruitment.mine.title')" :description="t('recruitment.mine.text')" width="full" class="space-y-5" :export="exported">
+    <PageFrame guide="recruitment.guide.interviews" :title="t('recruitment.mine.title')" :description="t('recruitment.mine.text')" width="full" class="space-y-5" :export="exported">
 
         <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="4" />
         <ErrorState v-else-if="list.error.value" :error="list.error.value" @retry="list.reload()" />

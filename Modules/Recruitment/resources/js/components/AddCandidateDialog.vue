@@ -58,8 +58,8 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
             <AppField v-slot="{ id }" :label="t('recruitment.add.email')" :error="fieldError('email')">
                 <input :id="id" v-model="form.email" type="email" class="field-input" maxlength="190" dir="ltr" autocomplete="off" />
             </AppField>
-            <AppField v-slot="{ id }" :label="t('recruitment.add.phone')" :error="fieldError('phone')" optional>
-                <input :id="id" v-model="form.phone" class="field-input" maxlength="30" inputmode="tel" dir="ltr" autocomplete="off" />
+            <AppField v-slot="{ id }" :label="t('recruitment.add.phone')" :hint="t('core.words.phone_hint')" :error="fieldError('phone')" optional>
+                <input :id="id" v-model="form.phone" type="tel" class="field-input" maxlength="30" dir="ltr" autocomplete="off" placeholder="01XXXXXXXXX" />
             </AppField>
             <AppField v-slot="{ id }" :label="t('recruitment.add.source')" :error="fieldError('source')">
                 <select :id="id" v-model="form.source" class="field-input">

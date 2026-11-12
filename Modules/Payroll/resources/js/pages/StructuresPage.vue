@@ -116,7 +116,7 @@ const itemError = (index) => errors.value[`items.${index}`]?.[0] ?? errors.value
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.structures.title')" :description="t('payroll.structures.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.structures" :title="t('payroll.structures.title')" :description="t('payroll.structures.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'payroll-employees' }" :icon="ArrowLeft">{{ t('payroll.common.back') }}</AppButton>
             <AppButton v-if="can('payroll.run')" variant="primary" :icon="Plus" @click="edit()">{{ t('payroll.structures.add') }}</AppButton>

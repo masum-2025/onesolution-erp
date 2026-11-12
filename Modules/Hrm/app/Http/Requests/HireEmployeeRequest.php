@@ -3,6 +3,7 @@
 namespace Modules\Hrm\Http\Requests;
 
 use App\Platform\Support\Digits;
+use App\Platform\Support\FreePhone;
 use App\Platform\Support\Http\StrictFormRequest;
 
 /**
@@ -21,7 +22,7 @@ class HireEmployeeRequest extends StrictFormRequest
             'full_name_local' => ['nullable', 'string', 'max:150'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'gender' => ['nullable', 'string', 'in:female,male,other,undisclosed'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{5,30}$/'],
+            'phone' => FreePhone::rules(),
             'email' => ['nullable', 'email', 'max:190'],
             'address' => ['nullable', 'array:line1,line2,city,district,postcode,country'],
             'address.*' => ['nullable', 'string', 'max:150'],

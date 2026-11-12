@@ -73,7 +73,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.bonuses.title')" :description="t('payroll.bonuses.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.bonuses" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="t('payroll.bonuses.title')" :description="t('payroll.bonuses.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('payroll.run')" variant="primary" :icon="Plus" @click="open">{{ t('payroll.bonuses.open') }}</AppButton>
         </template>

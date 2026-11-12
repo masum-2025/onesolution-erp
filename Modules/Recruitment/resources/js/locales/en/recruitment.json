@@ -219,7 +219,7 @@
         "on": "On",
         "off": "Off",
         "stages": "Steps of an application",
-        "rules_hint": "These come from the rules (Settings › Rules) and can be set for your company there."
+        "rules_hint": "These come from the rules (Recruitment settings) and can be set for your company there."
     },
     "offer_status": {
         "draft": "Draft",
@@ -240,7 +240,7 @@
         "salary": "Monthly salary ({currency})",
         "start_on": "First day",
         "respond_by": "Answer by",
-        "hint": "The letter is filled in from your offer letter (Settings › Offer letter) when it is sent.",
+        "hint": "The letter is filled in from your offer letter (Recruitment settings › Offer letter) when it is sent.",
         "save": "Save draft",
         "saved": "Offer saved.",
         "a_month": "a month",
@@ -313,5 +313,86 @@
         "mode": "How",
         "place": "Where",
         "feedback": "Feedback"
+    },
+    "guide": {
+        "openings": {
+            "title": "How to post a job opening",
+            "steps": {
+                "1": "Press \"New opening\" and give the title, description, how many are needed and the salary range.",
+                "2": "Choose whether it shows on the careers page, then press \"Open\".",
+                "3": "Tap an opening to open its board of candidates.",
+                "4": "When filled, press \"Close\"."
+            },
+            "tips": {
+                "1": "If the careers page has no address, press \"Set the address\" first."
+            },
+            "mistakes": {
+                "1": "An opening cannot open after its apply-by day; change the day."
+            },
+            "settings": "Application steps and applying from the careers page are in Recruitment settings."
+        },
+        "pipeline": {
+            "title": "How to move candidates along",
+            "steps": {
+                "1": "Each column is a step; drag a card to another column to move it.",
+                "2": "To add someone by hand press \"Add candidate\".",
+                "3": "Open a card to set an interview, make an offer or hire.",
+                "4": "@core.guide_steps.search_open"
+            },
+            "tips": {
+                "1": "Phone numbers can be typed in Bangla digits.",
+                "2": "The interview score shows on the card."
+            },
+            "mistakes": {
+                "1": "Hiring adds the person to HR; check the joining day first."
+            },
+            "settings": "Application steps are in Recruitment settings."
+        },
+        "interviews": {
+            "title": "My interviews",
+            "steps": {
+                "1": "Interviews you are asked to take show here and by email.",
+                "2": "After the interview press \"Give feedback\".",
+                "3": "Give a score and a comment, then save.",
+                "4": "To change it press \"Change my feedback\"."
+            },
+            "tips": {
+                "1": "Feedback given right after the interview is more accurate."
+            },
+            "mistakes": {
+                "1": "A cancelled interview takes no feedback."
+            }
+        },
+        "careers": {
+            "title": "How to set up the careers page",
+            "steps": {
+                "1": "Give the \"Name in the address\": small letters, digits and hyphens, like abc-school-jobs.",
+                "2": "Save.",
+                "3": "Copy the link and put it on your website, Facebook or ads.",
+                "4": "Press \"Open\" to see how the page looks."
+            },
+            "tips": {
+                "1": "Only open jobs marked \"On the careers page\" show there."
+            },
+            "mistakes": {
+                "1": "If you change the address the old link stops working."
+            },
+            "settings": "Applying from the careers page and application steps are in Recruitment settings."
+        },
+        "letter": {
+            "title": "How to write the offer letter",
+            "steps": {
+                "1": "Choose the language at the top.",
+                "2": "Choose \"Your own\" to change the wording, or keep the \"Standard wording\".",
+                "3": "Press a placeholder to put it in the text (like the candidate's name or salary).",
+                "4": "Check the sample in \"How it reads\", then save."
+            },
+            "tips": {
+                "1": "Each language keeps its own wording."
+            },
+            "mistakes": {
+                "1": "Do not delete a placeholder's braces, or its value will not appear."
+            }
+        }
     }
 }

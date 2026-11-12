@@ -64,6 +64,8 @@ commit and merge. Push only when the owner asks.
 - Bangla digits on the server: `App\Platform\Support\Digits::latin()` (EB-8; used by `PhoneNumber` and Hrm's
   requests). Copies still in Education, SocialCommerce, Accounting's bank file, Diagnostics and EduWebsite move
   to it in their steps. A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
+- A free phone field's server check is `App\Platform\Support\FreePhone::rules()` (EB-9; Hrm, Accounting, Compliance and
+  Recruitment use it), and `FreePhone::read()` reads Bangla digits before the check.
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
@@ -108,6 +110,10 @@ barcode, scan). Everything else in Bangla.
 | import (CSV) | আমদানি |
 | document (paper) | কাগজ |
 | attendance machine | হাজিরা মেশিন (its people: ব্যবহারকারী) |
+| provident fund | প্রভিডেন্ট ফান্ড (menu: প্রভিডেন্ট ফান্ড (PF)) |
+| final settlement | চাকরি ছাড়ার হিসাব |
+| appraisal cycle | মূল্যায়নের পর্ব |
+| increment round / band | বেতন বৃদ্ধির রাউন্ড / মূল্যায়নের ফল |
 
 ## Steps (Education first)
 
@@ -122,7 +128,7 @@ barcode, scan). Everything else in Bangla.
 | EB-6b | Core: partner console (24 pages, website pages included) | 24 | done |
 | EB-7 | Accounting, Expenses | 27 | done |
 | EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | done |
-| EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | |
+| EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | done |
 | EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | |
 | EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | |
 | EB-12 | Health and pharmacy check (guides exist; menus, forms, the pages left) | ~45 | |
@@ -137,6 +143,8 @@ barcode, scan). Everything else in Bangla.
 
 ## Pages left without a guide on purpose
 
+- EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
+  papers), and the letter design editor (a full-screen tool without a frame).
 - EB-6b: the partner's invoice (a printed paper).
 - EB-7: the portal's single invoice (a printed paper without a frame).
 - EB-6a: login, signup, forgot password, invitation, first password, welcome, choose a

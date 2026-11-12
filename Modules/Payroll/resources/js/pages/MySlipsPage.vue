@@ -41,7 +41,7 @@ const left = (loan) => (loan.schedule ?? []).filter((row) => ['due', 'planned'].
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.mine.title')" :description="t('payroll.mine.text')" width="md" class="space-y-6">
+    <PageFrame guide="payroll.guide.mine" :title="t('payroll.mine.title')" :description="t('payroll.mine.text')" width="md" class="space-y-6">
 
         <section class="card">
             <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="4" />

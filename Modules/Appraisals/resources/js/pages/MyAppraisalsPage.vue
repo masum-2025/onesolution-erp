@@ -19,7 +19,7 @@ const items = computed(() => list.data.value?.data ?? []);
 </script>
 
 <template>
-    <PageFrame :title="t('appraisals.me.title')" :description="t('appraisals.me.text')" width="full" class="space-y-5">
+    <PageFrame guide="appraisals.guide.me" :title="t('appraisals.me.title')" :description="t('appraisals.me.text')" width="full" class="space-y-5">
         <section v-if="list.error.value?.code === 'not_linked'" class="card">
             <EmptyState :icon="UserX" :title="t('appraisals.me.not_linked')" :text="t('appraisals.me.not_linked_text')" />
         </section>

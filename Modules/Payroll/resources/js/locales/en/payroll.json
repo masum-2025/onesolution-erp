@@ -517,5 +517,260 @@
         "saved": "Saved.",
         "no_lines": "Nobody employed on this day has a salary yet",
         "no_lines_text": "Set salaries on the Employees page of Payroll, then fill this round again."
+    },
+    "guide": {
+        "runs": {
+            "title": "How to run a month's payroll",
+            "steps": {
+                "1": "Press \"Start a month\" and choose the month.",
+                "2": "Open the month from the list.",
+                "3": "On its page press \"Calculate\", then \"Send for approval\".",
+                "4": "Once approved, pay, then press \"Mark paid\".",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Fix attendance and leave first; salaries are worked out from them."
+            },
+            "mistakes": {
+                "1": "Do not start the same month twice; open the one already there."
+            },
+            "settings": "The pay cycle, approval levels and cuts for absence and late arrival are in Payroll settings."
+        },
+        "run": {
+            "title": "How to finish a month's payroll",
+            "steps": {
+                "1": "Press \"Calculate\"; everyone's slip is made.",
+                "2": "Check each person's earnings, deductions, income tax and net pay.",
+                "3": "For a bonus, arrear or deduction, add it under \"One-off additions and deductions\", then \"Calculate\" again.",
+                "4": "When it is right, \"Send for approval\"; the approver presses \"Approve\" or \"Send back\".",
+                "5": "After approval take the \"Bank file\", send the money, then \"Mark paid\"."
+            },
+            "tips": {
+                "1": "You can press \"Calculate\" as often as you like before sending.",
+                "2": "If it was sent back, the reason shows at the top; fix it and send again."
+            },
+            "mistakes": {
+                "1": "After \"Mark paid\" nothing can change; check the bank transfer went first."
+            },
+            "settings": "Approval levels and cut rules are in Payroll settings."
+        },
+        "employees": {
+            "title": "How to see everyone's salary",
+            "steps": {
+                "1": "@core.guide_steps.search_open",
+                "2": "People with no salary show \"No salary\".",
+                "3": "Open a person, give a \"New salary\" and set where pay goes.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Add new staff in HR first; then they appear here.",
+                "2": "\"Pay components\" and \"Pay structures\" are the buttons at the top."
+            },
+            "mistakes": {
+                "1": "Anyone without a salary shows as a problem in the month's payroll."
+            }
+        },
+        "pay": {
+            "title": "How to set a person's salary",
+            "steps": {
+                "1": "Press \"New salary\".",
+                "2": "Choose a pay structure and type the monthly basic salary.",
+                "3": "Set the start day and the reason, then save.",
+                "4": "Under \"Paid to\" press \"Change\" and give the bank or wallet account."
+            },
+            "tips": {
+                "1": "The old salary ends the day before the new one starts; the history keeps all."
+            },
+            "mistakes": {
+                "1": "Without an account number this person is left out of the bank file."
+            }
+        },
+        "mine": {
+            "title": "My payslips",
+            "steps": {
+                "1": "Your approved payslips are here, newest first.",
+                "2": "Tap a month to open the full slip; print it from there.",
+                "3": "Below, see bonuses, provident fund and loans still left."
+            },
+            "tips": {
+                "1": "A slip shows only after the month's payroll is approved."
+            },
+            "mistakes": {
+                "1": "If a slip looks wrong, tell HR or accounts."
+            }
+        },
+        "loans": {
+            "title": "How to give a loan or advance",
+            "steps": {
+                "1": "Press \"New loan\" and choose the person.",
+                "2": "Set the type (loan or salary advance), amount and instalments (months).",
+                "3": "Set the pay-out day, the month recovery starts and the reason.",
+                "4": "Press \"Send for approval\"; someone else approves it."
+            },
+            "tips": {
+                "1": "Each approved payroll takes the instalment by itself."
+            },
+            "mistakes": {
+                "1": "You cannot approve a loan you entered yourself."
+            },
+            "settings": "The most instalments and the largest loan are in Payroll settings."
+        },
+        "loan": {
+            "title": "How to follow a loan",
+            "steps": {
+                "1": "See lent, each month, recovered and left at the top.",
+                "2": "The approver presses \"Approve and pay out\" or \"Reject\".",
+                "3": "To skip a month, press \"Hold this month back\" on it and give a reason.",
+                "4": "To recover it again, press \"Recover this month again\"."
+            },
+            "tips": {
+                "1": "Holding a month back makes the loan one month longer."
+            },
+            "mistakes": {
+                "1": "If it is wrong before approval, \"Withdraw\" it and enter it again."
+            },
+            "settings": "Loan limits are in Payroll settings."
+        },
+        "bonuses": {
+            "title": "How to give a festival bonus",
+            "steps": {
+                "1": "Press \"New bonus\".",
+                "2": "Give a name (e.g. Eid-ul-Fitr) and the day it is for.",
+                "3": "Give a % of basic, or leave it empty for the company's usual share.",
+                "4": "Open the bonus and press \"Calculate\"."
+            },
+            "tips": {
+                "1": "Everyone employed that day gets a line."
+            },
+            "mistakes": {
+                "1": "A wrong day counts service wrongly."
+            },
+            "settings": "The bonus share, the service needed and tax on bonuses are in Payroll settings."
+        },
+        "bonus": {
+            "title": "How to finish a bonus",
+            "steps": {
+                "1": "Press \"Calculate\"; who gets how much shows.",
+                "2": "To leave someone out or set an amount by hand, press \"Change\" by their name.",
+                "3": "\"Send for approval\"; after approval take the \"Bank file\".",
+                "4": "Send the money, then \"Mark paid\"."
+            },
+            "tips": {
+                "1": "An amount set by hand counts even with short service."
+            },
+            "mistakes": {
+                "1": "After \"Mark paid\" nothing can change."
+            },
+            "settings": "The bonus share and tax on bonuses are in Payroll settings."
+        },
+        "increments": {
+            "title": "How to give salary increments",
+            "steps": {
+                "1": "Press \"New increment round\".",
+                "2": "Give a name and the day the new basics start.",
+                "3": "Choose an appraisal; its bands suggest each rate. Without one, set rates by hand.",
+                "4": "Open the round to see everyone's new salary."
+            },
+            "tips": {
+                "1": "A round is usually opened after an appraisal cycle closes."
+            },
+            "mistakes": {
+                "1": "A month already sent or approved cannot be the start (unless arrears are on in settings)."
+            },
+            "settings": "Rates by band, the largest raise and arrears are in Payroll settings."
+        },
+        "increment_round": {
+            "title": "How to finish an increment round",
+            "steps": {
+                "1": "See each person's basic now, rate and new basic.",
+                "2": "To treat someone differently, press \"Change\" and give a rate or new basic and a reason.",
+                "3": "\"Send for approval\"; after approval press \"Apply\".",
+                "4": "If you like, press \"Issue increment letters\" to give everyone a letter."
+            },
+            "tips": {
+                "1": "If salaries or results changed, press \"Fill again\"."
+            },
+            "mistakes": {
+                "1": "Check the arrears before you apply."
+            },
+            "settings": "The largest raise and rounding are in Payroll settings."
+        },
+        "settlements": {
+            "title": "How to start a final settlement",
+            "steps": {
+                "1": "At the top see people who left without a settlement.",
+                "2": "Press \"Start\" by the name.",
+                "3": "Open it to see what they are owed.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "A name shows only after HR records the exit day."
+            },
+            "mistakes": {
+                "1": "If the exit day is wrong, fix it in HR first."
+            },
+            "settings": "Gratuity and provident fund rules are in Payroll settings."
+        },
+        "settlement": {
+            "title": "How to finish a final settlement",
+            "steps": {
+                "1": "Press \"Calculate\"; gratuity, provident fund and loans left come in.",
+                "2": "For notice pay or leave money, press \"Add a line\".",
+                "3": "\"Send for approval\"; after approval take the \"Bank file\" or \"Print\".",
+                "4": "Pay, then \"Mark paid\"."
+            },
+            "tips": {
+                "1": "If the person would owe money, it says so at the top."
+            },
+            "mistakes": {
+                "1": "After \"Mark paid\" nothing can change."
+            },
+            "settings": "Gratuity and provident fund rules are in Payroll settings."
+        },
+        "fund": {
+            "title": "How to see the provident fund",
+            "steps": {
+                "1": "See the total held at the top.",
+                "2": "Each person's own share and the company's share are in the list.",
+                "3": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Each approved month adds both shares."
+            },
+            "mistakes": {
+                "1": "Nothing is added while the fund is off; turn it on in settings."
+            },
+            "settings": "Turning the fund on and both shares are in Payroll settings."
+        },
+        "components": {
+            "title": "How to add pay components",
+            "steps": {
+                "1": "Press \"New component\".",
+                "2": "Give a code, a name and the type (earning or deduction).",
+                "3": "Choose whether it counts for income tax and is cut for days not worked.",
+                "4": "Save; then add it to a pay structure."
+            },
+            "tips": {
+                "1": "For example: house rent, medical, transport."
+            },
+            "mistakes": {
+                "1": "The type cannot change once made; choose carefully."
+            }
+        },
+        "structures": {
+            "title": "How to make a pay structure",
+            "steps": {
+                "1": "Press \"New structure\".",
+                "2": "Give a code and a name, like Officer or Worker.",
+                "3": "Press \"Add component\" and give each one as a fixed amount or a % of basic.",
+                "4": "Save; choose it when you set a person's salary."
+            },
+            "tips": {
+                "1": "Keep one structure for each kind of staff."
+            },
+            "mistakes": {
+                "1": "Make the \"Pay components\" first, or there is nothing to choose."
+            }
+        }
     }
 }
