@@ -62,7 +62,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.first_login.page_title')" :description="t('hrm.first_login.page_text')" width="full">
+    <PageFrame guide="hrm.guide.logins" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.first_login.page_title')" :description="t('hrm.first_login.page_text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'hrm' }" :icon="ArrowLeft">{{ t('hrm.profile.back') }}</AppButton>
         </template>

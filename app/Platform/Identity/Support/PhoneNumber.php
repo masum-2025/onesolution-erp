@@ -4,6 +4,7 @@ namespace App\Platform\Identity\Support;
 
 use App\Platform\Countries\CountryCatalog;
 use App\Platform\Countries\CountryDefinition;
+use App\Platform\Support\Digits;
 
 /**
  * Phone numbers in one form (E.164, e.g. +8801712345678), from what people
@@ -18,7 +19,7 @@ final class PhoneNumber
     public static function normalize(string $input, ?string $country): ?string
     {
         // Bangla digits (typed on a Bangla keyboard) read as 0-9.
-        $input = strtr($input, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        $input = Digits::latin($input);
         $digits = preg_replace('/[^\d+]/', '', $input) ?? '';
         $countries = self::formats();
 

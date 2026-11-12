@@ -40,7 +40,7 @@ return [
             'label' => 'zkteco::module.menu',
             'route' => '/zkteco',
             'icon' => 'clock',
-            'order' => 21,
+            'order' => 39, // EB-8: setting up machines is rare work, so it comes last in People.
             'section' => 'people',
             'children' => [
                 ['key' => 'devices', 'label' => 'zkteco::module.menu_devices', 'route' => '/zkteco', 'permission' => 'zkteco.view'],

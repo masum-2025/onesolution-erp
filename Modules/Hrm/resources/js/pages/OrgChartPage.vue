@@ -26,7 +26,7 @@ const total = computed(() => top.data.value?.meta.total ?? 0);
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.org_chart.title')" :description="t('hrm.org_chart.text')" width="full">
+    <PageFrame guide="hrm.guide.org_chart" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.org_chart.title')" :description="t('hrm.org_chart.text')" width="full">
         <template #actions>
             <AppButton to="/hrm" :icon="ArrowLeft">{{ t('hrm.org_chart.back') }}</AppButton>
         </template>

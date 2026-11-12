@@ -87,7 +87,7 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.shifts.title')" :description="t('attendance.shifts.text')" width="full">
+    <PageFrame guide="attendance.guide.shifts" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.shifts.title')" :description="t('attendance.shifts.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'attendance' }" :icon="ArrowLeft">{{ t('attendance.common.back') }}</AppButton>
             <AppButton v-if="can('attendance.manage')" variant="primary" :icon="Plus" @click="edit()">{{ t('attendance.shifts.add') }}</AppButton>

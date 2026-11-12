@@ -303,7 +303,8 @@
         "reason": "Reason",
         "copy": "Copy",
         "copied": "Copied.",
-        "copy_failed": "Could not copy. Select the text and copy it yourself."
+        "copy_failed": "Could not copy. Select the text and copy it yourself.",
+        "phone_hint": "Such as 01XXXXXXXXX. Bangla digits work too."
     },
     "guide_steps": {
         "search_open": "Type a name in the search box at the top, then open the one you need from the list.",

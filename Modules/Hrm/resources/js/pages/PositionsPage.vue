@@ -97,7 +97,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.positions.title')" :description="t('hrm.positions.text')" width="full" :export="exported">
+    <PageFrame guide="hrm.guide.positions" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.positions.title')" :description="t('hrm.positions.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'hrm' }" :icon="ArrowLeft">{{ t('hrm.profile.back') }}</AppButton>
             <AppButton v-if="can('hrm.manage')" variant="primary" :icon="Plus" @click="edit()">{{ t('hrm.positions.add') }}</AppButton>

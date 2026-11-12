@@ -72,7 +72,7 @@ async function decide(item, step) {
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.corrections.title')" :description="t('attendance.corrections.text')" width="full" :export="exported">
+    <PageFrame guide="attendance.guide.corrections" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.corrections.title')" :description="t('attendance.corrections.text')" width="full" :export="exported">
         <template #actions>
             <AppSegmented
                 v-model="status"

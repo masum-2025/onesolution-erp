@@ -65,7 +65,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.today.title')" :description="t('attendance.today.text', { unit: org.name })" width="full" :export="exported">
+    <PageFrame guide="attendance.guide.today" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.today.title')" :description="t('attendance.today.text', { unit: org.name })" width="full" :export="exported">
         <template #actions>
             <AppButton variant="secondary" :icon="CalendarDays" :to="{ name: 'attendance-month' }">{{ t('attendance.month.title') }}</AppButton>
             <AppButton v-if="can('attendance.manage')" variant="secondary" :icon="HardDriveUpload" @click="importing = true">{{ t('attendance.device.title') }}</AppButton>

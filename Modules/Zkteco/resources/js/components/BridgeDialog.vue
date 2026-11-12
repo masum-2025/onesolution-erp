@@ -4,6 +4,7 @@ import { Copy, Download, FileCog, KeyRound } from 'lucide-vue-next';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
+import { copyText } from '@/lib/clipboard';
 import { downloadText } from '@/lib/csv';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
@@ -62,14 +63,8 @@ function iniText() {
 // The exe from the app, with the signed-in session.
 const downloadProgram = () => globalThis.location.assign(props.api.programUrl);
 
-async function copyToken() {
-    try {
-        await navigator.clipboard.writeText(made.value.token);
-        toast.success(t('zkteco.bridge.copied'));
-    } catch {
-        toast.error(t('zkteco.bridge.copy_failed'));
-    }
-}
+// The shared copy, with this dialog's own words (a failed copy points at the .ini download).
+const copyToken = () => copyText(made.value.token, { done: t('zkteco.bridge.copied'), failed: t('zkteco.bridge.copy_failed') });
 </script>
 
 <template>

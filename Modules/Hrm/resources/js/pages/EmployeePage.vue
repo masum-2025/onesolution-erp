@@ -130,7 +130,7 @@ const typeLabel = computed(() => opts.value?.employment_types.find((type) => typ
 </script>
 
 <template>
-    <PageFrame :title="employee ? employee.full_name : ''" :description="employee ? employee.full_name_local ?? '' : ''" :resource="record" :not-found="{ icon: UserX, title: t('hrm.profile.not_found') }" :skeleton-rows="6" width="full">
+    <PageFrame guide="hrm.guide.employee" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="employee ? employee.full_name : ''" :description="employee ? employee.full_name_local ?? '' : ''" :resource="record" :not-found="{ icon: UserX, title: t('hrm.profile.not_found') }" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'hrm' }" :icon="ArrowLeft" class="mb-3">{{ t('hrm.profile.back') }}</AppButton>
         </template>

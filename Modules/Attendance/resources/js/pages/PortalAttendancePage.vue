@@ -23,7 +23,7 @@ const time = (iso) => (iso ? formatDate(iso, { timeStyle: 'short' }) : '—');
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.portal.title')" :description="t('attendance.portal.text')" width="full">
+    <PageFrame guide="attendance.guide.portal" :title="t('attendance.portal.title')" :description="t('attendance.portal.text')" width="full">
         <template #actions>
             <div class="flex items-center gap-1">
                 <AppButton size="icon-sm" variant="ghost" :icon="ChevronLeft" :aria-label="t('attendance.common.previous_month')" @click="month = shiftMonth(month, -1)" />

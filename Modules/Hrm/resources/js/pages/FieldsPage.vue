@@ -111,7 +111,7 @@ const optionsError = computed(() => fieldError('options') ?? Object.entries(erro
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.fields_page.title')" :description="t('hrm.fields_page.text')" width="full">
+    <PageFrame guide="hrm.guide.fields" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.fields_page.title')" :description="t('hrm.fields_page.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'hrm' }" :icon="ArrowLeft">{{ t('hrm.profile.back') }}</AppButton>
             <AppButton v-if="canConfigure" variant="primary" :icon="Plus" :disabled="atLimit" @click="edit()">{{ t('hrm.fields_page.add') }}</AppButton>

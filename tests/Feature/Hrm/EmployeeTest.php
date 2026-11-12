@@ -157,6 +157,19 @@ it('edits details with the version seen, and audits field names only', function 
         ->and(json_encode($entry->toArray()))->not->toContain('9988776655')->not->toContain('+8801999000000');
 });
 
+it('reads phone numbers typed with Bangla digits, and still refuses letters', function () {
+    $data = hireVia($this, $this->w->token, $this->w->c1, ['phone' => '০১৭১২ ৩৪৫৬৭৮', 'emergency_contact' => ['name' => 'Rina', 'relation' => 'sister', 'phone' => '০১৮১১-০০০০০০']])
+        ->assertCreated()->json('data');
+    $employee = Employee::inTenantOf($this->w->c1)->withoutGlobalScope(OrganizationScope::class)->findOrFail($data['id']);
+    expect($employee->phone)->toBe('01712 345678')
+        ->and($employee->emergency_contact['phone'])->toBe('01811-000000');
+
+    $url = "/api/organizations/{$this->w->c1->id}/hrm/employees/{$data['id']}";
+    $this->asToken($this->w->token)->patchJson($url, ['base_version' => 1, 'phone' => '০১৯৯৯০০০০০০'])->assertOk();
+    expect($employee->fresh()->phone)->toBe('01999000000');
+    $this->asToken($this->w->token)->patchJson($url, ['base_version' => 2, 'phone' => 'call me'])->assertUnprocessable()->assertJsonValidationErrors('phone');
+});
+
 it('still refuses moving a record to another unit outside an HR step', function () {
     $id = hireVia($this, $this->w->token, $this->w->c1)->json('data.id');
     actInOrganization($this->w->owner, $this->w->c1);

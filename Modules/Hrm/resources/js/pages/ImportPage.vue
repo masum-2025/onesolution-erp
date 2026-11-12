@@ -160,7 +160,7 @@ const rowTone = (status) => ({ invalid: 'bad', failed: 'bad', skipped: 'outline'
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.import_page.title')" :description="t('hrm.import_page.text')" width="full" class="mx-auto max-w-4xl">
+    <PageFrame guide="hrm.guide.import" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.import_page.title')" :description="t('hrm.import_page.text')" width="full" class="mx-auto max-w-4xl">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'hrm' }" :icon="ArrowLeft">{{ t('hrm.profile.back') }}</AppButton>
         </template>

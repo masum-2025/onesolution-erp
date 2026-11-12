@@ -44,7 +44,7 @@ const title = computed(() => formatDate(`${month.value}-01T00:00:00Z`, { month: 
 </script>
 
 <template>
-    <PageFrame :title="t('leave.calendar.title')" :description="t('leave.calendar.text')" width="full">
+    <PageFrame guide="leave.guide.calendar" :guide-settings="{ name: 'module-settings', params: { module: 'leave' } }" :title="t('leave.calendar.title')" :description="t('leave.calendar.text')" width="full">
         <template #actions>
             <div class="flex items-center gap-1">
                 <AppButton size="icon-sm" variant="ghost" :icon="ChevronLeft" :aria-label="t('leave.calendar.previous')" @click="month = shiftMonth(month, -1)" />

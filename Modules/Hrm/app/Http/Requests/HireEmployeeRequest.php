@@ -2,6 +2,7 @@
 
 namespace Modules\Hrm\Http\Requests;
 
+use App\Platform\Support\Digits;
 use App\Platform\Support\Http\StrictFormRequest;
 
 /**
@@ -33,6 +34,25 @@ class HireEmployeeRequest extends StrictFormRequest
             // Extra fields, key => value; checked against the unit's fields by CustomFields.
             'custom' => ['nullable', 'array', 'max:100'],
         ];
+    }
+
+    /** Phone numbers typed with Bangla digits read as 0-9 before the checks (EB-8). */
+    public static function latinPhones(array $input): array
+    {
+        $out = [];
+        if (is_string($input['phone'] ?? null)) {
+            $out['phone'] = Digits::latin($input['phone']);
+        }
+        if (is_array($input['emergency_contact'] ?? null) && is_string($input['emergency_contact']['phone'] ?? null)) {
+            $out['emergency_contact'] = [...$input['emergency_contact'], 'phone' => Digits::latin($input['emergency_contact']['phone'])];
+        }
+
+        return $out;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(self::latinPhones($this->all()));
     }
 
     /**

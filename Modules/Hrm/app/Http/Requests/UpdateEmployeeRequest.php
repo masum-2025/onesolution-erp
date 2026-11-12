@@ -10,6 +10,11 @@ use App\Platform\Support\Http\StrictFormRequest;
  */
 class UpdateEmployeeRequest extends StrictFormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge(HireEmployeeRequest::latinPhones($this->all()));
+    }
+
     /**
      * @return array<string, mixed>
      */
