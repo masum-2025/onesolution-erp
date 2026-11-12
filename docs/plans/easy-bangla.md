@@ -1,0 +1,75 @@
+# Easy for Bangladeshi users: every module, every page (EB)
+
+Agreed with the owner on 2026-11-12. Goal: a school clerk, a shop keeper or a
+nurse in Bangladesh understands every menu, form, rule and page without
+training. **Each step runs in its own new session.** Start a session by
+reading this file. Show the step's plan, wait for "go", then build, test,
+commit and merge. Push only when the owner asks.
+
+## What every step does for its modules
+
+1. **Menu**: plain Bangla labels people already use at work (and clear English).
+   Daily work comes first and settings or rare work comes last. Every menu
+   item a role cannot use stays hidden, as today.
+2. **Forms**: every label, placeholder and hint in plain Bangla. Show which fields are
+   required and which are optional. Use the shared inputs (`MoneyInput`, `DateInput`, and
+   mobile in 01XXXXXXXXX form). Bangla digits are accepted. Every error says what to do next.
+3. **Guide on every page**: `<PageFrame guide="<module>.guide.<page>">` with title, 3–7
+   steps, tips, common mistakes and `settings` (bn + en), written from the page's
+   real buttons and words. If the page has rules, add `:guide-settings` pointing at the
+   module's settings. Portal pages (parents, students, patients, employees) use
+   even simpler words.
+4. **The module's rules stay in the module**: every rule of the module appears on
+   its own settings page (`/m/<module>/settings`, ModuleSettingsPage), with a
+   Bangla label and a one-line description that says what changes for the user,
+   and grouped by category. The module's menu, or its main page, links to it. The
+   page shows where a value comes from (inherited or locked).
+5. **States**: loading, empty (what to do first) and error texts in plain words.
+6. **Not changed**: business logic, tables and endpoints, unless the owner agrees in
+   the step's plan. A step that needs a code change says so in its plan.
+
+Pages without a guide (printed papers, labels, slips, waiting-room screens,
+login and public pages, 404) are listed in the step's plan with the reason.
+The last step adds a test that every other framed page has a guide.
+
+## Words
+
+Use one word for one thing across all modules. Add to this list as steps go.
+Familiar office English stays in English (SMS, PDF, print, login, password,
+barcode, scan). Everything else in Bangla.
+
+| English | বাংলা |
+|---|---|
+| student | শিক্ষার্থী |
+| class / section | শ্রেণি / শাখা (section) |
+| guardian | অভিভাবক |
+| fee | ফি |
+| due | বকেয়া |
+| receipt | রসিদ |
+| branch (organization) | শাখা অফিস |
+| settings / rules | সেটিং |
+
+## Steps (Education first)
+
+| Step | Modules | Pages | Status |
+|---|---|---|---|
+| EB-1 | Education (students, classes, admission, guardians) | 17 | next |
+| EB-2 | EducationExams | 12 | |
+| EB-3 | EducationFees | 15 | |
+| EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | |
+| EB-5 | EduWebsite | 7 | |
+| EB-6 | Core: organizations, users, roles, modules, rules, brand, billing, account | ~50 | |
+| EB-7 | Accounting, Expenses | 27 | |
+| EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | |
+| EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | |
+| EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | |
+| EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | |
+| EB-12 | Health and pharmacy check (guides exist; menus, forms, the pages left) | ~45 | |
+| EB-13 | Test: every framed page has a guide unless listed | — | |
+
+## Each step's checks
+
+- `tests/Feature/Frontend/FrontendSourceTest.php` (guides have bn + en title and step 1)
+- the module's own test folder, `tests/Feature/Modules/RegistryTest.php` when a manifest changes
+- `npx vite build` and `npx vitest run`
+- one screenshot of the main page in Bangla, only if the owner asks
