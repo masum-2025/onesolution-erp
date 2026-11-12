@@ -28,6 +28,28 @@ commit and merge. Push only when the owner asks.
 6. **Not changed**: business logic, tables and endpoints, unless the owner agrees in
    the step's plan. A step that needs a code change says so in its plan.
 
+## Reusable code (owner's rule, must hold in every step)
+
+- Never copy a component, helper or text into a module. If two modules need the same
+  thing, it goes in the shared layer once (`@/ui`, `resources/js/components`,
+  `resources/js/lib`), and then every module uses it.
+- Common words live in one shared translation namespace (labels such as mobile, name,
+  date, amount, save, cancel, search, and the empty/loading/error texts) and modules
+  use those keys. The word list below becomes these keys in the first step that needs them.
+- Common form fields are shared components (for example a mobile-number input, a
+  person-name input, a class/section picker used by all education modules), with one
+  validation and one error text each. The server side uses shared rules or Form Request
+  traits, not copies.
+- Guides: the shape is shared (`PageFrame guide` + `GuideButton`). A step shared by many
+  pages (for example "search, then open") is one shared text key, used by reference.
+- The module settings link, its "where this value comes from" badge and the rule
+  descriptions use the existing ModuleSettingsPage and rule components. They are never
+  rebuilt per module.
+- Each step's plan lists what it will add to the shared layer and which existing
+  shared pieces it reuses. A new shared piece gets a unit test (Vitest or Pest).
+- Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
+  (reuse existing services) applies.
+
 Pages without a guide (printed papers, labels, slips, waiting-room screens,
 login and public pages, 404) are listed in the step's plan with the reason.
 The last step adds a test that every other framed page has a guide.
