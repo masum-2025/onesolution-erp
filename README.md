@@ -24,7 +24,10 @@ Demo data (local only, only adds, skips what exists): a school tree under the ho
 and a white-label partner **Acme Solutions** (`DemoPartnerSeeder`) at
 `http://erp.acme.localhost:8000` (owner `owner@acme.test`) with a client **Sunrise School**
 at `http://sunrise.acme.localhost:8000` (owner `head@sunrise.test`, own sub-brand). Add it
-to an existing database with `php artisan db:seed --class=DemoPartnerSeeder`. For sign-in on
+to an existing database with `php artisan db:seed --class=DemoPartnerSeeder`. One Solutions
+itself (`DemoHouseSeeder`) gets an owner for the partner console (`owner@onesolutions.test`,
+password `One@2002`) and its company website made from the starter and published, so
+`MARKETING_URL` shows a site after a fresh database. For sign-in on
 those addresses, list them in `SANCTUM_STATEFUL_DOMAINS` (see `.env.example`).
 
 CI (`.github/workflows/tests.yml`) runs the suite on MySQL 8 and PostgreSQL 16.
