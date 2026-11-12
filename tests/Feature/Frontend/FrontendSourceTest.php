@@ -100,6 +100,63 @@ const PAGES_WITHOUT_FRAME = [
     'Modules/EducationFees/resources/js/pages/StudentFeesPage.vue',
 ];
 
+// Framed pages without a "How to" guide (EB-13): printed papers only, nothing to do on them but print.
+// Every other framed page passes guide="<namespace>.guide.<page>" (docs/plans/easy-bangla.md).
+const PAGES_WITHOUT_GUIDE = [
+    'Modules/Patients/resources/js/pages/CardPage.vue', 'Modules/PatientBilling/resources/js/pages/ReceiptPage.vue',
+    'Modules/Diagnostics/resources/js/pages/LabelsPage.vue', 'Modules/Diagnostics/resources/js/pages/ReportPage.vue',
+    'Modules/Outpatient/resources/js/pages/PrescriptionPage.vue', 'Modules/Outpatient/resources/js/pages/SlipPage.vue',
+    'Modules/Inpatient/resources/js/pages/DischargePaperPage.vue',
+];
+
+it('gives every framed page a "How to" guide, except the reviewed printed papers', function () {
+    $missing = [];
+    $seen = [];
+    $pages = (new Finder)->files()->in([resource_path('js/pages'), ...glob(base_path('Modules/*/resources/js/pages'), GLOB_ONLYDIR)])->name('*Page.vue');
+    foreach ($pages as $file) {
+        $path = str_replace([DIRECTORY_SEPARATOR, str_replace(DIRECTORY_SEPARATOR, '/', base_path()).'/'], ['/', ''], $file->getPathname());
+        $source = $file->getContents();
+        if (! str_contains($source, '<PageFrame')) {
+            continue;
+        }
+        if (in_array($path, PAGES_WITHOUT_GUIDE, true)) {
+            $seen[] = $path;
+
+            continue;
+        }
+        // The <PageFrame …> tag itself (its attributes may span lines) carries guide= or :guide=.
+        preg_match('/<PageFrame\b[^>]*>/s', $source, $tag);
+        if (! preg_match('/\s:?guide=/', $tag[0] ?? '')) {
+            $missing[] = $path;
+        }
+    }
+
+    expect($missing)->toBe([])
+        // A listed page that is gone, unframed or now has a guide leaves the list too.
+        ->and(array_values(array_diff(PAGES_WITHOUT_GUIDE, $seen)))->toBe([]);
+});
+
+it('gives every generated list a "How to" guide in Bangla and English', function () {
+    // GeneratedListPage shows <namespace>.guide.<entity> for each entity of a module's schema.js.
+    $checked = 0;
+    foreach (glob(base_path('Modules/*/resources/js/schema.js')) as $schema) {
+        $source = file_get_contents($schema);
+        preg_match('/"key":\s*"([a-z_]+)"/', $source, $key);
+        preg_match_all('/\{\s*"name":\s*"([a-z_]+)",\s*"path"/', $source, $entities);
+        foreach (['bn', 'en'] as $locale) {
+            $file = dirname($schema)."/locales/{$locale}/{$key[1]}.json";
+            $guides = is_file($file) ? (json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR)['guide'] ?? []) : [];
+            foreach ($entities[1] as $entity) {
+                expect(is_string($guides[$entity]['title'] ?? null) && is_string($guides[$entity]['steps']['1'] ?? null))
+                    ->toBeTrue("{$key[1]}.guide.{$entity} has no title or first step in {$locale}");
+                $checked++;
+            }
+        }
+    }
+
+    expect($checked)->toBeGreaterThan(0);
+});
+
 it('draws every page in PageFrame, except the reviewed own-paper, public and full-screen ones', function () {
     $missing = [];
     $seen = [];

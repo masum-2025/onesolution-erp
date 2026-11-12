@@ -43,5 +43,36 @@
                 "motorcycle": "Motorcycle"
             }
         }
+    },
+    "guide": {
+        "vehicle": {
+            "title": "How to keep vehicles",
+            "steps": {
+                "1": "Press \"New vehicle\".",
+                "2": "Give the registration number, make and model, and kind.",
+                "3": "Add the purchase date, price and capacity if you know them; they can come later.",
+                "4": "Save. The vehicle can now be picked on a trip."
+            },
+            "tips": {
+                "1": "Do not delete a sold vehicle; switch \"In use\" off. Earlier trips stay correct."
+            },
+            "settings": "How many kilometres between services is in the fleet settings."
+        },
+        "trip": {
+            "title": "How to record a trip",
+            "steps": {
+                "1": "Press \"New trip\".",
+                "2": "Pick the vehicle, the driver and the date.",
+                "3": "Write the purpose, the destination and the kilometres driven.",
+                "4": "Write the fuel cost."
+            },
+            "tips": {
+                "1": "Record each day's trips that day: the kilometres show when a service is due."
+            },
+            "mistakes": {
+                "1": "Write the distance in kilometres, not metres."
+            },
+            "settings": "How many kilometres between services is in the fleet settings."
+        }
     }
 }
