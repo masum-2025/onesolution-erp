@@ -40,7 +40,7 @@ const byExam = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="t('education_exams.mine.title')" :description="t('education_exams.mine.text')" width="full">
+    <PageFrame guide="education_exams.guide.mine" :title="t('education_exams.mine.title')" :description="t('education_exams.mine.text')" width="full">
 
         <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="5" />
         <ErrorState v-else-if="list.error.value" :error="list.error.value" @retry="list.reload()" />

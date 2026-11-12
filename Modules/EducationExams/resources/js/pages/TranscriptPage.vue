@@ -50,7 +50,7 @@ function choose(student) {
 </script>
 
 <template>
-    <PageFrame :title="t('education_exams.transcript.title')" :description="t('education_exams.transcript.text')" width="full">
+    <PageFrame guide="education_exams.guide.transcript" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="t('education_exams.transcript.title')" :description="t('education_exams.transcript.text')" width="full">
 
         <div class="relative mb-5 sm:w-96">
             <label>

@@ -1,6 +1,4 @@
 {
-    "cancel": "Cancel",
-    "save": "Save",
     "from_rule": "set by your institution's rules",
     "kinds": {
         "term": "Term exam",
@@ -221,7 +219,7 @@
         "all_in": "All handed in"
     },
     "grading": {
-        "title": "Grading",
+        "title": "Grading schemes",
         "text": "How marks become letters and grade points. Your country's published scales are ready to use; add your own if you need to.",
         "new": "New scheme",
         "edit": "Edit scheme",
@@ -416,5 +414,170 @@
         "starts_on": "Starts on",
         "ends_on": "Ends on",
         "status": "Status"
+    },
+    "guide": {
+        "exams": {
+            "title": "How to set up an exam",
+            "steps": {
+                "1": "Pick the session at the top; its exams are shown.",
+                "2": "Press \"New exam\"; give the name, the kind (term, final, class test) and the grading scheme.",
+                "3": "Open the exam, add its papers, then press \"Open for marks\".",
+                "4": "Use the tabs at the top to pick a status: draft, marking, closed or published.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Each exam shows how many of its mark sheets are approved."
+            },
+            "mistakes": {
+                "1": "An exam needs a session; add one in the Education module first."
+            },
+            "settings": "The grading of new exams and whether marks need approval are in the exam settings."
+        },
+        "exam": {
+            "title": "One exam, from papers to published results",
+            "steps": {
+                "1": "On the \"Papers\" tab press \"Add paper\", or take every subject at once with \"From curriculum\".",
+                "2": "Give each paper its full marks, pass marks and date; add parts (creative, MCQ) if needed.",
+                "3": "Press \"Start marking\"; a mark sheet is made for every section.",
+                "4": "On the \"Mark sheets\" tab choose who enters marks; when a sheet is handed in, press \"Approve\" or \"Send back\".",
+                "5": "When every sheet is approved, press \"Close marking\".",
+                "6": "On the \"Results\" tab press \"Work out results\", check them, then \"Publish results\".",
+                "7": "Press \"Send to families\" to tell them by SMS or email, and \"Report cards\" to print."
+            },
+            "tips": {
+                "1": "After closing, \"Open again\" lets teachers enter marks again."
+            },
+            "mistakes": {
+                "1": "Published marks cannot be changed directly; use \"Mark corrections\" with a reason."
+            },
+            "settings": "Approval, pass and fail rules, the 4th subject, merit position and telling families are in the exam settings."
+        },
+        "sheet": {
+            "title": "How to enter marks",
+            "steps": {
+                "1": "Type the marks in each student's box; Enter moves to the box below.",
+                "2": "Type \"a\" for absent, or use the button next to the name to mark every part absent.",
+                "3": "Marks save by themselves; check that \"Saved\" shows at the top.",
+                "4": "Fix the red boxes (above full marks or not a number).",
+                "5": "When all marks are in, press \"Hand in\"."
+            },
+            "tips": {
+                "1": "Bangla digits work too, for example ৮২.৫.",
+                "2": "Search by name or roll to jump to a student's box."
+            },
+            "mistakes": {
+                "1": "If the sheet comes back, read the note at the top, fix the marks and hand in again."
+            },
+            "settings": "Whether handed-in marks need approval is in the exam settings."
+        },
+        "mine": {
+            "title": "Your mark sheets",
+            "steps": {
+                "1": "Press the sheet you enter marks in.",
+                "2": "Type the marks, then press \"Hand in\".",
+                "3": "Open a sheet marked \"Sent back\", read the note and fix it."
+            },
+            "tips": {
+                "1": "Each sheet shows how many students still have no marks."
+            },
+            "mistakes": {
+                "1": "If a sheet is missing, ask the head teacher to choose you as its teacher."
+            }
+        },
+        "grading": {
+            "title": "How to set grading schemes",
+            "steps": {
+                "1": "Your country's published schemes (such as GPA 5) are ready; look through them.",
+                "2": "For your own, press \"New scheme\"; give the name, code and highest grade point.",
+                "3": "Press \"Add band\" and give each band its start %, letter and point.",
+                "4": "Turn \"Passes\" off on bands that fail.",
+                "5": "@core.guide_steps.save_live"
+            },
+            "tips": {
+                "1": "Published results keep their grades; only new workings use the new bands."
+            },
+            "mistakes": {
+                "1": "One band must start at 0%, and no two bands may start at the same %."
+            },
+            "settings": "Which scheme new exams start with is in the exam settings."
+        },
+        "combinations": {
+            "title": "How to make a final result",
+            "steps": {
+                "1": "Pick the session at the top.",
+                "2": "Press \"New final result\"; give the name, class and grading scheme.",
+                "3": "Tick the exams to combine and give each its weight (%); the total must be 100%.",
+                "4": "Press \"Make final result\", then open it to check."
+            },
+            "tips": {
+                "1": "For example: half-yearly 30% + annual 70%."
+            },
+            "mistakes": {
+                "1": "The exams you combine must be published first."
+            },
+            "settings": "Pass and fail rules and GPA by credits are in the exam settings."
+        },
+        "combination": {
+            "title": "Check and publish a final result",
+            "steps": {
+                "1": "Check each student's total, GPA and merit position.",
+                "2": "Press \"Publish results\"; students and guardians can then see it.",
+                "3": "Press \"Send to families\" to tell them by SMS or email.",
+                "4": "Press \"Report cards\" to print."
+            },
+            "tips": {
+                "1": "When a mark in one of its exams is corrected, this result is worked out again."
+            },
+            "mistakes": {
+                "1": "It cannot be published while one of its exams is not published."
+            },
+            "settings": "Merit position, report card signatures and telling families are in the exam settings."
+        },
+        "corrections": {
+            "title": "How to approve mark corrections",
+            "steps": {
+                "1": "A correction is asked from a published mark sheet, with the pencil next to a mark.",
+                "2": "On the \"Waiting\" tab see the old and new marks and the reason.",
+                "3": "If it is right, press \"Approve\"; the results are worked out again.",
+                "4": "If not, press \"Refuse\" and write why."
+            },
+            "tips": {
+                "1": "The \"Applied\" and \"Refused\" tabs keep every past decision."
+            },
+            "mistakes": {
+                "1": "You cannot approve your own request; ask someone else."
+            },
+            "settings": "Whether a correction needs a second person is in the exam settings."
+        },
+        "transcript": {
+            "title": "All results of one student",
+            "steps": {
+                "1": "Search by name (at least two letters), student ID or phone number.",
+                "2": "Pick the student from the list.",
+                "3": "See each published result, the merit position and the CGPA.",
+                "4": "Press \"Report card\" on a result to print it."
+            },
+            "tips": {
+                "1": "Only published results show here."
+            },
+            "mistakes": {
+                "1": "If a student is not found, you may not be allowed to see their results; ask the head teacher."
+            },
+            "settings": "Whether teachers see the whole section's results is in the exam settings."
+        },
+        "portal": {
+            "title": "How to see your child's results",
+            "steps": {
+                "1": "Every published exam result is here.",
+                "2": "Press \"Report card\" on the exam you want to see.",
+                "3": "You can print the report card to keep."
+            },
+            "tips": {
+                "1": "The school may tell you by SMS or email when results are out."
+            },
+            "mistakes": {
+                "1": "If results do not show, contact the school office."
+            }
+        }
     }
 }

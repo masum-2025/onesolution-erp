@@ -8,7 +8,7 @@ return [
     ],
     'default_grading_scheme' => [
         'label' => 'Grading a new exam starts with',
-        'description' => 'The code of one of the institution\'s grading schemes (e.g. bd_school_gpa5, bd_university_ugc, percentage). Each exam may pick another.',
+        'description' => 'Type a grading scheme\'s code (for example bd_school_gpa5); each code is on the "Grading schemes" page. Each exam may pick another scheme.',
     ],
     'moderation_required' => [
         'label' => 'Marks need approval',
@@ -27,7 +27,7 @@ return [
     ],
     'optional_bonus_above' => [
         'label' => 'Optional (4th) subject bonus above',
-        'description' => 'Grade points an optional subject earns above this are added (in hundredths: 200 = 2.00). Empty: no bonus.',
+        'description' => 'Grade points the optional (4th) subject earns above this are added to the GPA. Read it divided by 100: 200 means GP 2.00. Empty: no bonus.',
     ],
     'gpa_by_credits' => [
         'label' => 'Weigh grade points by credits',
