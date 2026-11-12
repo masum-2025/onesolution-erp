@@ -149,7 +149,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('edu_website.pages.title')" :description="t('edu_website.pages.text')" width="full" class="space-y-6">
+    <PageFrame guide="edu_website.guide.pages" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="t('edu_website.pages.title')" :description="t('edu_website.pages.text')" width="full" class="space-y-6">
         <template v-if="site && canManage" #actions>
             <AppButton variant="primary" :icon="FilePlus" :disabled="full" @click="edit()">{{ t('edu_website.pages.add') }}</AppButton>
         </template>
@@ -223,8 +223,8 @@ async function save() {
                 </div>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="editing = null">{{ t('edu_website.common.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="website-page" :loading="saving" :disabled="!form.title[mainLocale]?.trim() || (editing === 'new' && !form.slug)">{{ t('edu_website.common.save') }}</AppButton>
+                <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" type="submit" form="website-page" :loading="saving" :disabled="!form.title[mainLocale]?.trim() || (editing === 'new' && !form.slug)">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
 

@@ -1,13 +1,8 @@
 {
     "common": {
-        "cancel": "Cancel",
-        "save": "Save",
         "remove": "Remove",
         "move_up": "Move up",
         "move_down": "Move down",
-        "more": "More",
-        "back": "Back",
-        "next": "Next",
         "view_only": "You can look at the website here. Changing it needs the website permission; ask the principal or an administrator.",
         "start_first": "Start the website on the overview first.",
         "go_overview": "Go to the overview",
@@ -37,7 +32,6 @@
         "taken_offline": "The website is offline.",
         "copy": "Copy the address",
         "copied": "Address copied.",
-        "copy_failed": "Could not copy. Select the address and copy it by hand.",
         "last_published": "Published {when}",
         "never_published": "Never published",
         "changes_waiting": "Some page changes are not on the internet yet. Look at the preview, then publish.",
@@ -54,7 +48,7 @@
         "title": "Start your website",
         "text": "Three short steps. You can change everything later.",
         "steps": "Steps",
-        "step_template": "Template",
+        "step_template": "Design",
         "step_name": "Name and address",
         "step_language": "Language",
         "language_hint": "Visitors see this language first. They can switch to the other one.",
@@ -100,7 +94,7 @@
         "address_unknown": "Could not check now. It is checked again when you save.",
         "address_publishers": "Only a person who may publish can change the address.",
         "address_change_warning": "The old address stops working at once. Links people saved will no longer open.",
-        "template": "Template",
+        "template": "Design (template)",
         "colours": "Colours",
         "colour_sets": "Ready colour pairs",
         "primary": "Main colour",
@@ -127,7 +121,8 @@
         "share": "Picture for shared links",
         "share_hint": "Shown when the website is shared on Facebook or WhatsApp (1200 × 630 looks best). Without it, the logo.",
         "motto": "Line above every page",
-        "motto_hint": "A motto, or a line in Arabic for a madrasa. Shown as written."
+        "motto_hint": "A motto, or a line in Arabic for a madrasa. Shown as written.",
+        "all_rules": "All settings"
     },
     "pages": {
         "title": "Pages",
@@ -374,5 +369,127 @@
         "sent_on": "Sent on",
         "status": "Status",
         "note": "Note"
+    },
+    "guide": {
+        "overview": {
+            "title": "How to run your website",
+            "steps": {
+                "1": "With no website yet, fill in the three steps (design, name and address, language), then press \"Start the website\".",
+                "2": "Open pages, notices, pictures and files, and settings from \"Website sections\" below.",
+                "3": "\"Preview\" shows the site as visitors will see it; nothing goes on the internet yet.",
+                "4": "When it looks right, press \"Publish\". Then \"Copy the address\" and share the link on Facebook or by SMS.",
+                "5": "To close it for a while, choose \"Take offline\" under \"More actions\"; nothing is deleted."
+            },
+            "tips": {
+                "1": "Notices and settings go live when saved; only page changes need \"Publish\"."
+            },
+            "mistakes": {
+                "1": "No \"Publish\" button means you may not publish; ask the head teacher or an admin."
+            },
+            "settings": "Which designs are offered, how many pages and how big one file can be: in the website settings."
+        },
+        "pages": {
+            "title": "How to arrange the website's pages",
+            "steps": {
+                "1": "Press \"New page\" and write its name; the address is made for you.",
+                "2": "Press \"Edit\" to change the words and pictures on the page.",
+                "3": "Press \"Page settings\" to change its name, address and what Google shows.",
+                "4": "Use the up and down arrows to change the order in the menu.",
+                "5": "Go to the overview and press \"Publish\"; visitors see the change then."
+            },
+            "tips": {
+                "1": "The home page cannot be removed; it shows when the website opens."
+            },
+            "mistakes": {
+                "1": "If \"New page\" is off, your plan's pages are used up; remove a page you do not need."
+            },
+            "settings": "How many pages a website may have: in the website settings."
+        },
+        "editor": {
+            "title": "How to build a page",
+            "steps": {
+                "1": "Press \"Add a block\", then choose one: welcome, text, notice board, picture gallery, contact and more.",
+                "2": "Fill in the block's fields and save.",
+                "3": "Press edit next to a block to change it; use the arrows to change the order.",
+                "4": "\"Preview\" shows the page as a visitor sees it.",
+                "5": "Go to the overview and press \"Publish\"."
+            },
+            "tips": {
+                "1": "Add an \"Admission enquiry\" block to get parents' numbers; they arrive in \"Admission enquiries\"."
+            },
+            "mistakes": {
+                "1": "Saved but not on the website? It has not been published yet."
+            },
+            "settings": "The blocks of a new home page and how big one file can be: in the website settings."
+        },
+        "notices": {
+            "title": "How to put a notice on the website",
+            "steps": {
+                "1": "Press \"New notice\".",
+                "2": "Write the title and the text. Give a date: the notice shows from that day.",
+                "3": "Add a \"PDF file\" for a routine or the full notice.",
+                "4": "Turn on \"Pin to the top\" for an urgent notice.",
+                "5": "Save. With \"Show on the website\" on, it is there at once; no publishing needed."
+            },
+            "tips": {
+                "1": "To take an old notice down without deleting it, turn \"Show on the website\" off."
+            },
+            "mistakes": {
+                "1": "A date in the future keeps the notice \"From its date\"; it is not on the website today."
+            },
+            "settings": "How big a PDF file can be: in the website settings."
+        },
+        "media": {
+            "title": "How to keep pictures and files",
+            "steps": {
+                "1": "Press \"Upload\" and choose pictures (JPEG, PNG, WebP) or PDFs from your phone or computer.",
+                "2": "You can choose several at once; each one joins the list when uploaded.",
+                "3": "Use \"Show\" to see only pictures or only PDF files.",
+                "4": "Pressing \"Choose\" on a page, notice or setting offers the pictures and files kept here."
+            },
+            "tips": {
+                "1": "Pictures are made smaller by themselves, so pages open fast on mobiles."
+            },
+            "mistakes": {
+                "1": "A file marked \"In use\" cannot be removed; take it off the logo, block or notice first."
+            },
+            "settings": "How many MB one file may be: in the website settings."
+        },
+        "enquiries": {
+            "title": "How to handle admission enquiries",
+            "steps": {
+                "1": "The \"New\" tab shows enquiries from the website: student, guardian, number and class.",
+                "2": "Call the guardian, then set the status to \"Contacted\".",
+                "3": "Press \"Add a note\" to remember the talk; only your team sees notes.",
+                "4": "Press \"Start an application\" to admit, then set \"Admitted\".",
+                "5": "@core.guide_steps.search_open",
+                "6": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "A mail comes with each new enquiry (when on in settings); it has no names or numbers."
+            },
+            "mistakes": {
+                "1": "No enquiries at all? No page has an \"Admission enquiry\" block, or the website is not published."
+            },
+            "settings": "How long enquiries are kept, how many per number a day and whether a mail goes: in the website settings."
+        },
+        "settings": {
+            "title": "How to change the website settings",
+            "steps": {
+                "1": "Under \"Name and address\", give the name, a tagline and the line above every page.",
+                "2": "Choose a design and colours; add the logo and the picture for shared links.",
+                "3": "Under \"Contact details\", give the address, office hours, phone, email and map link.",
+                "4": "Choose the languages visitors can read and the main one.",
+                "5": "Press \"Save changes\"; it shows on the website at once.",
+                "6": "@core.guide_steps.inherited"
+            },
+            "tips": {
+                "1": "Own a domain (such as www.yourschool.edu.bd)? Add it under \"Own domain\" below."
+            },
+            "mistakes": {
+                "1": "Changing the address closes the old one at once; links printed before stop opening."
+            },
+            "settings": "Offered designs, page limit, file size and enquiry rules: under \"All settings\"."
+        }
     }
 }

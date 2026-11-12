@@ -110,6 +110,16 @@ it('says which pictures are used, and changes the languages of the website', fun
     $this->asToken($this->token)->patchJson(($this->api)(), ['base_version' => $site['version'] + 1, 'locales' => ['fr']])->assertUnprocessable()->assertJsonValidationErrors('locales.0');
 });
 
+it('reads a contact phone typed in Bangla digits and refuses one that is not a phone (EB-5)', function () {
+    $site = ($this->site)()['data'];
+    $this->asToken($this->token)->patchJson(($this->api)(), ['base_version' => $site['version'], 'contact' => ['phone' => '০১৭১১-০০০০০০']])
+        ->assertOk()->assertJsonPath('data.contact.phone', '01711-000000');
+
+    $site = ($this->site)()['data'];
+    $this->asToken($this->token)->patchJson(($this->api)(), ['base_version' => $site['version'], 'contact' => ['phone' => 'call us']])
+        ->assertUnprocessable()->assertJsonValidationErrors('contact.phone');
+});
+
 it('counts this month\'s notices on the dashboard and tells publishers about unpublished changes', function () {
     $notice = fn (string $date) => $this->asToken($this->token)->postJson(($this->api)('notices'), ['title' => ['en' => 'Notice'], 'published_on' => $date, 'is_published' => true])->assertCreated();
     $notice('2026-10-02');

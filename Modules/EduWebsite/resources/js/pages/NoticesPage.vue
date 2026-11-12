@@ -128,7 +128,7 @@ function pickFile(ids, rows) {
 </script>
 
 <template>
-    <PageFrame :title="t('edu_website.notices.title')" :description="t('edu_website.notices.text')" width="full" class="space-y-6">
+    <PageFrame guide="edu_website.guide.notices" :guide-settings="{ name: 'module-settings', params: { module: 'edu_website' } }" :title="t('edu_website.notices.title')" :description="t('edu_website.notices.text')" width="full" class="space-y-6">
         <template v-if="site && canManage" #actions>
             <AppButton variant="primary" :icon="Plus" @click="edit()">{{ t('edu_website.notices.add') }}</AppButton>
         </template>
@@ -194,8 +194,8 @@ function pickFile(ids, rows) {
                 </div>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="editing = null">{{ t('edu_website.common.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="website-notice" :loading="saving" :disabled="!form.title[mainLocale]?.trim() || !form.published_on">{{ t('edu_website.common.save') }}</AppButton>
+                <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" type="submit" form="website-notice" :loading="saving" :disabled="!form.title[mainLocale]?.trim() || !form.published_on">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
 

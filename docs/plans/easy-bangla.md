@@ -66,10 +66,11 @@ commit and merge. Push only when the owner asks.
 - EB-4: CourseRegistration, EducationLectures and TeacherFeedback now use `core.actions.cancel`, `save`, `close` and
   `core.words.reason` (their own copies are gone). A share rule written in basis points says "out of 10000" with examples.
 - Bangla digits on the server: `App\Platform\Support\Digits::latin()` (EB-8; used by `PhoneNumber` and Hrm's
-  requests). Copies still in SocialCommerce, Accounting's bank file, Diagnostics and EduWebsite move
-  to it in their steps. A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
+  requests). Copies still in SocialCommerce, Accounting's bank file and Diagnostics move
+  to it in their steps (EduWebsite's moved in EB-5). A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
 - A free phone field's server check is `App\Platform\Support\FreePhone::rules()` (EB-9; Hrm, Accounting, Compliance and
-  Recruitment use it), and `FreePhone::read()` reads Bangla digits before the check.
+  Recruitment use it), and `FreePhone::read()` reads Bangla digits before the check. EduWebsite's contact phone uses it
+  too (EB-5; its limit went from 40 to 30 characters), and its enquiry mobile reads digits with `Digits::latin()`.
 - Quantities (thousandths) are `lib/quantities.js` (EB-10): `quantityToMilli(text, { decimals, signed, aboveZero,
   wholeDigits })`, `milliToText`, `formatQuantity(milli, empty)`. Inventory, Pos and Crm wrap it with their limits;
   FactoryErp and Projects still have copies (EB-11). `percentToBp` copies (Accounting, Payroll, Pos, FactoryErp) differ
@@ -157,6 +158,8 @@ barcode, scan). Everything else in Bangla.
 | lecture | লেকচার |
 | feedback round | মূল্যায়ন পর্ব |
 | link (web) | লিংক |
+| template (website) | নকশা (template) |
+| enquiry (admission) | ভর্তির জিজ্ঞাসা |
 
 ## Steps (Education first)
 
@@ -166,7 +169,7 @@ barcode, scan). Everything else in Bangla.
 | EB-2 | EducationExams | 12 | done |
 | EB-3 | EducationFees | 15 | done |
 | EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | done |
-| EB-5 | EduWebsite | 7 | |
+| EB-5 | EduWebsite | 7 | done |
 | EB-6a | Core: workspace, admin, account and portal pages | 26 | done |
 | EB-6b | Core: partner console (24 pages, website pages included) | 24 | done |
 | EB-7 | Accounting, Expenses | 27 | done |
@@ -190,6 +193,7 @@ barcode, scan). Everything else in Bangla.
 - EB-2: the report cards print page and the portal's single report card (printed papers).
 - EB-3: the fee receipt and the portal's receipt (printed papers). The bill has a guide button at the owner's request.
 - EB-4: none. The attendance sheet (a full-screen tool without a frame) has a guide button.
+- EB-5: the public website itself (pages, notices, "missing" and "unavailable" screens: before sign-in, for visitors).
 - EB-10: the POS receipt and the CRM quote (printed papers). The till keeps its own guide button (a full-screen tool).
 - EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
   papers), and the letter design editor (a full-screen tool without a frame).

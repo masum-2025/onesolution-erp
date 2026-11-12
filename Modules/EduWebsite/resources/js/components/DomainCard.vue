@@ -8,6 +8,7 @@ import SourceBadge from '@/components/SourceBadge.vue';
 import { confirmAction } from '@/lib/dialogs';
 import { formatRelative } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 import { toast } from '@/lib/toast';
 
 /**
@@ -57,14 +58,7 @@ async function remove() {
     if (confirmed) await run('remove', () => props.web.removeDomain(), t('edu_website.domain.removed'));
 }
 
-async function copy(value) {
-    try {
-        await navigator.clipboard.writeText(value);
-        toast.success(t('edu_website.overview.copied'));
-    } catch {
-        toast.error(t('edu_website.overview.copy_failed'));
-    }
-}
+const copy = (value) => copyText(value);
 </script>
 
 <template>

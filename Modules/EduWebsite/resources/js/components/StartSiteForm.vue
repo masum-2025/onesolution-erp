@@ -113,9 +113,9 @@ const STEPS = ['template', 'language', 'name'];
         </div>
 
         <div class="flex items-center justify-between gap-3 border-t border-line px-5 py-4 sm:px-6">
-            <AppButton v-if="step > 1" variant="ghost" :icon="ArrowLeft" @click="step--">{{ t('edu_website.common.back') }}</AppButton>
+            <AppButton v-if="step > 1" variant="ghost" :icon="ArrowLeft" @click="step--">{{ t('core.actions.previous') }}</AppButton>
             <span v-else />
-            <AppButton v-if="step < 3" variant="primary" :icon-end="ArrowRight" :disabled="!canNext" @click="step++">{{ t('edu_website.common.next') }}</AppButton>
+            <AppButton v-if="step < 3" variant="primary" :icon-end="ArrowRight" :disabled="!canNext" @click="step++">{{ t('core.actions.next') }}</AppButton>
             <AppButton v-else variant="primary" :icon="Rocket" :loading="saving" :disabled="!canNext" @click="start">{{ t('edu_website.start.start') }}</AppButton>
         </div>
     </section>
