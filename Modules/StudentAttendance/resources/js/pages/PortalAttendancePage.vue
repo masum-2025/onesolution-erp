@@ -26,7 +26,7 @@ function failed(error) {
 </script>
 
 <template>
-    <PageFrame :title="t('student_attendance.portal.title')" :description="student ? t('student_attendance.portal.text', { name: student.name }) : ''" width="full">
+    <PageFrame guide="student_attendance.guide.portal" :title="t('student_attendance.portal.title')" :description="student ? t('student_attendance.portal.text', { name: student.name }) : ''" width="full">
         <section v-if="missing" class="card">
             <EmptyState :icon="UserX" :title="t('student_attendance.portal.no_student')" :text="missing.message" />
         </section>

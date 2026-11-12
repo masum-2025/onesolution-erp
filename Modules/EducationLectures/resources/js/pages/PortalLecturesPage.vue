@@ -43,7 +43,7 @@ function choose(id) {
 </script>
 
 <template>
-    <PageFrame :title="t('education_lectures.portal.title')" :description="meta.student ? t('education_lectures.portal.text', { name: meta.student.name }) : ''" width="full">
+    <PageFrame guide="education_lectures.guide.portal" :title="t('education_lectures.portal.title')" :description="meta.student ? t('education_lectures.portal.text', { name: meta.student.name }) : ''" width="full">
 
         <SkeletonRows v-if="view.loading.value && !view.data.value" :rows="5" />
         <section v-else-if="view.error.value?.status === 404" class="card">

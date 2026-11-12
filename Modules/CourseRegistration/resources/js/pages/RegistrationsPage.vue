@@ -138,7 +138,7 @@ const exported = computed(() => (setup.sessionId.value ? {
 </script>
 
 <template>
-    <PageFrame :title="t('course_registration.registrations.title')" :description="t('course_registration.registrations.text')" width="full" :export="exported">
+    <PageFrame guide="course_registration.guide.registrations" :guide-settings="{ name: 'module-settings', params: { module: 'course_registration' } }" :title="t('course_registration.registrations.title')" :description="t('course_registration.registrations.text')" width="full" :export="exported">
         <template v-if="setup.can('register')" #actions>
             <AppButton :icon="Users" :disabled="!setup.sessionId.value" @click="openSections">{{ t('course_registration.registrations.register_section') }}</AppButton>
             <AppButton variant="primary" :icon="UserPlus" :disabled="!setup.sessionId.value" @click="finding = true; term = ''">{{ t('course_registration.registrations.register') }}</AppButton>
@@ -208,7 +208,7 @@ const exported = computed(() => (setup.sessionId.value ? {
                 </li>
             </ul>
             <template #footer>
-                <AppButton variant="ghost" @click="finding = false">{{ t('course_registration.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="finding = false">{{ t('core.actions.cancel') }}</AppButton>
             </template>
         </AppDialog>
 
@@ -238,7 +238,7 @@ const exported = computed(() => (setup.sessionId.value ? {
                 </template>
             </div>
             <template #footer>
-                <AppButton variant="ghost" @click="sectioning = false">{{ result ? t('course_registration.back') : t('course_registration.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="sectioning = false">{{ result ? t('core.actions.close') : t('core.actions.cancel') }}</AppButton>
                 <AppButton v-if="!result" variant="primary" :loading="registering" :disabled="!sectionId" @click="registerSection">{{ t('course_registration.section_register.register') }}</AppButton>
             </template>
         </AppDialog>

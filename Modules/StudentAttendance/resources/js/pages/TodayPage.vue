@@ -70,7 +70,7 @@ const exported = computed(() => (day.data.value ? {
 </script>
 
 <template>
-    <PageFrame :title="t('student_attendance.today.title')" :description="t('student_attendance.today.text')" width="full" :export="exported">
+    <PageFrame guide="student_attendance.guide.today" :guide-settings="{ name: 'module-settings', params: { module: 'student_attendance' } }" :title="t('student_attendance.today.title')" :description="t('student_attendance.today.text')" width="full" :export="exported">
         <template #actions>
             <div class="flex items-center gap-1.5" role="group" :aria-label="t('student_attendance.today.day')">
                 <AppButton size="icon" variant="ghost" :icon="ChevronLeft" :aria-label="t('student_attendance.today.previous_day')" @click="date = addDays(date, -1)" />

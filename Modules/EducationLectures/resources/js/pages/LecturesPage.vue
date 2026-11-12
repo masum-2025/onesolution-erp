@@ -137,7 +137,7 @@ const goPage = (to) => router.replace({ query: { ...route.query, page: to > 1 ? 
 </script>
 
 <template>
-    <PageFrame :title="t('education_lectures.page.title')" :description="t('education_lectures.page.text')" width="full">
+    <PageFrame guide="education_lectures.guide.lectures" :guide-settings="{ name: 'module-settings', params: { module: 'education_lectures' } }" :title="t('education_lectures.page.title')" :description="t('education_lectures.page.text')" width="full">
         <template v-if="setup.can('post')" #actions>
             <AppButton variant="primary" :icon="Plus" @click="openNew">{{ t('education_lectures.page.new') }}</AppButton>
         </template>
@@ -210,11 +210,11 @@ const goPage = (to) => router.replace({ query: { ...route.query, page: to > 1 ? 
         <LectureDialog :open="dialogOpen" :lecture="editing" :start="{ section_id: section, subject_id: subject }" @close="dialogOpen = false" @saved="saved" @conflict="dialogOpen = false; list.reload()" />
 
         <AppDialog :open="withdrawing !== null" tone="bad" :icon="Undo2" :title="t('education_lectures.actions.withdraw_title')" :description="t('education_lectures.actions.withdraw_text')" @close="withdrawing = null">
-            <AppField v-slot="{ id }" :label="t('education_lectures.actions.reason')">
+            <AppField v-slot="{ id }" :label="t('core.words.reason')">
                 <input :id="id" v-model="reason" class="field-input" maxlength="300" :placeholder="t('education_lectures.actions.reason_hint')" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="withdrawing = null">{{ t('education_lectures.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="withdrawing = null">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="danger" :disabled="reason.trim().length < 3" :loading="busy !== null" @click="withdraw">{{ t('education_lectures.actions.withdraw') }}</AppButton>
             </template>
         </AppDialog>

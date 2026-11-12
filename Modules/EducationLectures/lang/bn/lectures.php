@@ -19,6 +19,6 @@ return [
     'validation' => [
         'file_size' => 'ফাইলটি খুব বড়: লেকচারের ফাইল সর্বোচ্চ :max MB হতে পারে।',
         'file_type' => 'PDF, ছবি (JPG, PNG, WebP), Word (.docx) বা PowerPoint (.pptx) ফাইল দিন।',
-        'video' => ':sites-এর কোনো ভিডিওর https link দিন।',
+        'video' => ':sites-এর কোনো ভিডিওর https লিংক দিন।',
     ],
 ];

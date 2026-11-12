@@ -2,9 +2,6 @@
     "title": "Course registration",
     "session": "Session",
     "no_sessions": "No session yet. Add the academic year and its sessions in Education.",
-    "cancel": "Cancel",
-    "save": "Save",
-    "back": "Back",
     "conflict": "Someone else changed this a moment ago. The latest is shown; make your change again.",
     "credits_one": "{count} credit",
     "credits_other": "{count} credits",
@@ -70,10 +67,10 @@
         "staff_only": "The office registers students"
     },
     "offerings": {
-        "title": "Offered subjects",
+        "title": "Subjects this session",
         "text": "Subjects taught this session, in groups, with seats and teachers.",
-        "add": "Offer a subject",
-        "from_curriculum": "Offer a class's curriculum",
+        "add": "Add a subject",
+        "from_curriculum": "Add all of a class's subjects",
         "empty_title": "Nothing offered in this session yet",
         "empty_text": "Offer a class's whole curriculum at once, then add groups or change seats as needed.",
         "other_level": "Open to every class",
@@ -106,7 +103,7 @@
         "saved": "Saved."
     },
     "curriculum": {
-        "title": "Offer a class's curriculum",
+        "title": "Add all of a class's subjects",
         "text": "Every subject of the class's curriculum in force this session, one group each. Subjects already offered here are left alone.",
         "level": "Class",
         "campus": "Campus",
@@ -115,10 +112,10 @@
         "done_one": "{count} subject offered.",
         "done_other": "{count} subjects offered.",
         "none": "Nothing new to offer: every subject of the curriculum is offered, or the class has no curriculum in force.",
-        "offer": "Offer"
+        "offer": "Add"
     },
     "roster": {
-        "back": "Offered subjects",
+        "back": "Subjects this session",
         "not_found": "This offered subject is not here, or you do not teach it.",
         "holding": "Holding a seat",
         "waiting": "Waiting list",
@@ -131,7 +128,7 @@
         "print": "Print"
     },
     "registrations": {
-        "title": "Registrations",
+        "title": "Student registrations",
         "text": "Each student's subjects this session: handed in, approved or sent back.",
         "search": "Search a student by name, code or phone",
         "all": "All",
@@ -168,7 +165,7 @@
         "confirm_text": "Students who already have these subjects keep them; nobody is registered twice."
     },
     "registration": {
-        "back": "Registrations",
+        "back": "Student registrations",
         "not_found": "This registration is not here.",
         "credits": "Credits",
         "of_max": "of {max}",
@@ -194,7 +191,6 @@
         "drop_text": "The seat goes to the next student waiting.",
         "withdraw_title": "Withdraw from {subject}?",
         "withdraw_text": "Adding and dropping is over: the subject stays on the record as withdrawn.",
-        "reason": "Reason",
         "dropped": "Dropped.",
         "submit": "Hand in",
         "submitted": "Handed in.",
@@ -276,5 +272,87 @@
         "kind": "Kind",
         "teacher": "Teacher",
         "campus": "Campus"
+    },
+    "guide": {
+        "offerings": {
+            "title": "How to set up this session's subjects",
+            "steps": {
+                "1": "Choose the session at the top, and use \"Set the window\" for when registration opens and closes.",
+                "2": "Press \"Add all of a class's subjects\" to add a class's curriculum.",
+                "3": "To add one subject, press \"Add a subject\": give the subject, group, seats and teacher.",
+                "4": "Press a subject to open its student list.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "If a subject has too many students, add another group (B, morning…)."
+            },
+            "mistakes": {
+                "1": "Without registration dates, students cannot register themselves in the portal."
+            },
+            "settings": "Credit limits, waiting lists and whether students register themselves — in the registration settings."
+        },
+        "offering": {
+            "title": "How to see a subject's students",
+            "steps": {
+                "1": "\"Holding a seat\" lists the students of this subject.",
+                "2": "\"Waiting list\" shows, in order, who is waiting for a seat.",
+                "3": "At the end of the session, choose each student's outcome.",
+                "4": "Press \"Print\" for the list on paper."
+            },
+            "tips": {
+                "1": "When someone drops, the first on the waiting list gets the seat by itself."
+            },
+            "settings": "Whether waiting lists are on — in the registration settings."
+        },
+        "registrations": {
+            "title": "How to register students",
+            "steps": {
+                "1": "Choose the session at the top.",
+                "2": "For one student, press \"Register a student\" and find them by name, code or phone.",
+                "3": "For a whole section's compulsory subjects, press \"Register a section\".",
+                "4": "Narrow the list by status; open \"Waiting for approval\" ones to approve them.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Running a section registration again never registers anyone twice."
+            },
+            "mistakes": {
+                "1": "\"Overload\" means more credits than the usual limit; check before approving."
+            },
+            "settings": "Credit limits and whether approval is needed — in the registration settings."
+        },
+        "registration": {
+            "title": "How to fix a registration",
+            "steps": {
+                "1": "See the total credits and the limit at the top.",
+                "2": "Press \"Add a subject\" and choose one; if it is full, the student joins the waiting list.",
+                "3": "Press \"Drop\" on a wrong subject (\"Withdraw\" once add/drop has ended).",
+                "4": "When it is right, press \"Hand in\".",
+                "5": "The adviser presses \"Approve\", or \"Send back\" with what to change."
+            },
+            "tips": {
+                "1": "A subject shows what must be finished before it, if anything is missing."
+            },
+            "mistakes": {
+                "1": "It cannot be handed in below the minimum credits.",
+                "2": "You cannot approve a registration you handed in yourself."
+            },
+            "settings": "Credit limits and prerequisite checks — in the registration settings."
+        },
+        "portal": {
+            "title": "How to choose subjects",
+            "steps": {
+                "1": "From \"Subjects you can take\" below, press \"Add\".",
+                "2": "If it is full, press \"Join waiting list\"; you will be told when a seat opens.",
+                "3": "Press \"Drop\" on a wrong subject.",
+                "4": "When your subjects are right, press \"Hand in\"."
+            },
+            "tips": {
+                "1": "Registration is open only between set dates; the dates are shown at the top."
+            },
+            "mistakes": {
+                "1": "Your registration is not complete until you hand it in."
+            }
+        }
     }
 }

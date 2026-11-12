@@ -20,7 +20,7 @@ const meta = computed(() => view.data.value?.meta ?? {});
 </script>
 
 <template>
-    <PageFrame :title="t('teacher_feedback.mine.title')" :description="t('teacher_feedback.mine.text')" width="full">
+    <PageFrame guide="teacher_feedback.guide.mine" :title="t('teacher_feedback.mine.title')" :description="t('teacher_feedback.mine.text')" width="full">
         <p class="mb-4 flex items-start gap-2 rounded-xl bg-brand-soft px-4 py-3 text-[13px] text-brand-text">
             <Lock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ t('teacher_feedback.mine.privacy', { count: formatNumber(meta.min_responses ?? 5) }) }}
         </p>

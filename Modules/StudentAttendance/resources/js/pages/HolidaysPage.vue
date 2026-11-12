@@ -88,7 +88,7 @@ const levelNames = (ids) => ids.map((id) => textIn(setup.levels.value.find((leve
 </script>
 
 <template>
-    <PageFrame :title="t('student_attendance.holidays.title')" :description="t('student_attendance.holidays.text')" width="full">
+    <PageFrame guide="student_attendance.guide.holidays" :guide-settings="{ name: 'module-settings', params: { module: 'student_attendance' } }" :title="t('student_attendance.holidays.title')" :description="t('student_attendance.holidays.text')" width="full">
         <template #actions>
             <div class="flex items-center gap-1.5" role="group" :aria-label="t('student_attendance.holidays.year')">
                 <AppButton size="icon" variant="ghost" :icon="ChevronLeft" :aria-label="t('student_attendance.holidays.previous_year')" @click="year--" />

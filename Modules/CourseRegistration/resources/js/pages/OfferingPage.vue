@@ -52,7 +52,7 @@ function printPage() {
 </script>
 
 <template>
-    <PageFrame :title="offering ? `${offering.subject?.code ?? ''} · ${textIn(offering.subject?.name)}` : ''" :description="offering ? `${t('course_registration.offerings.group', { name: offering.group_name })} · ${setup.sessionName(offering.session_id)}${offering.level_id ? ` · ${setup.levelText(offering.level_id)}` : ''}` : ''" width="full">
+    <PageFrame guide="course_registration.guide.offering" :guide-settings="{ name: 'module-settings', params: { module: 'course_registration' } }" :title="offering ? `${offering.subject?.code ?? ''} · ${textIn(offering.subject?.name)}` : ''" :description="offering ? `${t('course_registration.offerings.group', { name: offering.group_name })} · ${setup.sessionName(offering.session_id)}${offering.level_id ? ` · ${setup.levelText(offering.level_id)}` : ''}` : ''" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'crs-offerings' }" :icon="ArrowLeft" class="mb-3 print:hidden">{{ t('course_registration.roster.back') }}</AppButton>
         </template>

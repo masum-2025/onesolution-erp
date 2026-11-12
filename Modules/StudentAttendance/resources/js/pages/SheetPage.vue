@@ -7,6 +7,7 @@ import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
+import GuideButton from '@/components/GuideButton.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import { currentOrganization } from '@/lib/session';
 import { enqueueOffline, offline, offlineRecords } from '@/lib/offline';
@@ -187,6 +188,7 @@ onBeforeRouteLeave(async () => {
                     {{ formatDate(route.params.date, { dateStyle: 'full' }) }}<template v-if="state.data?.period"> · {{ textIn(state.data.period.name) }}</template>
                 </p>
             </div>
+            <GuideButton guide="student_attendance.guide.sheet" :settings="{ name: 'module-settings', params: { module: 'student_attendance' } }" />
         </div>
 
         <p v-if="state.offline" class="mb-3 flex items-center gap-2 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn" role="status">

@@ -69,7 +69,6 @@
         "withdraw": "Withdraw",
         "withdraw_title": "Withdraw this lecture?",
         "withdraw_text": "Students and guardians will no longer see it or its files. It stays on this list with your reason.",
-        "reason": "Reason",
         "reason_hint": "e.g. Wrong chapter",
         "withdrawn": "Lecture withdrawn.",
         "delete": "Delete draft",
@@ -105,6 +104,36 @@
         "title": "Lectures",
         "empty": "No lectures for this student's section yet."
     },
-    "cancel": "Cancel",
-    "conflict": "Someone changed this lecture a moment ago. The list is fresh now; try again."
+    "conflict": "Someone changed this lecture a moment ago. The list is fresh now; try again.",
+    "guide": {
+        "lectures": {
+            "title": "How to post a lecture",
+            "steps": {
+                "1": "Press \"New lecture\".",
+                "2": "Give the section, subject, class day and title; notes and a video link are optional.",
+                "3": "Press \"Save draft\", then use \"Add file\" on the lecture to attach files.",
+                "4": "When it is ready, press \"Publish\" (or \"Send for approval\").",
+                "5": "Use the tabs and the section and subject filters to narrow the list."
+            },
+            "tips": {
+                "1": "Only you see a draft; once published, the section's students and guardians see it in the portal."
+            },
+            "mistakes": {
+                "1": "A published lecture cannot be deleted; if it is wrong, \"Withdraw\" it with a reason.",
+                "2": "A file that is too big is refused; make it smaller or split it."
+            },
+            "settings": "Whether approval is needed, file size and which video sites — in the lecture settings."
+        },
+        "portal": {
+            "title": "How to read lectures",
+            "steps": {
+                "1": "New lectures are at the top.",
+                "2": "Press \"Show more\" to read the whole note.",
+                "3": "Press a file name to download it; press a video to open it."
+            },
+            "mistakes": {
+                "1": "If no lecture shows, the teacher has not posted one yet; check again later."
+            }
+        }
+    }
 }

@@ -126,8 +126,8 @@ async function save() {
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="editing = false">{{ t('course_registration.cancel') }}</AppButton>
-            <AppButton variant="primary" type="submit" form="crs-window" :loading="saving" :disabled="!form.opens_on || !form.closes_on || !form.add_drop_until">{{ t('course_registration.save') }}</AppButton>
+            <AppButton variant="ghost" @click="editing = false">{{ t('core.actions.cancel') }}</AppButton>
+            <AppButton variant="primary" type="submit" form="crs-window" :loading="saving" :disabled="!form.opens_on || !form.closes_on || !form.add_drop_until">{{ t('core.actions.save') }}</AppButton>
         </template>
     </AppDialog>
 </template>

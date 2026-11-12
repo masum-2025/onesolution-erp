@@ -53,7 +53,7 @@ const printIt = () => globalThis.print();
 </script>
 
 <template>
-    <PageFrame :title="t('student_attendance.register.title')" :description="t('student_attendance.register.text')" width="full">
+    <PageFrame guide="student_attendance.guide.register" :guide-settings="{ name: 'module-settings', params: { module: 'student_attendance' } }" :title="t('student_attendance.register.title')" :description="t('student_attendance.register.text')" width="full">
         <template #actions>
             <AppButton :icon="Printer" class="print:hidden" :disabled="!data?.dates.length" @click="printIt">{{ t('student_attendance.register.print') }}</AppButton>
             <AppButton :icon="Download" class="print:hidden" :disabled="!data?.dates.length" @click="download">{{ t('student_attendance.register.csv') }}</AppButton>

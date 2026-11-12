@@ -120,7 +120,7 @@ async function save() {
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education_lectures.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton v-if="lecture || setup.postable.value.length" variant="primary" :loading="busy" :disabled="!ready" @click="save">{{ lecture ? t('education_lectures.dialog.change') : t('education_lectures.dialog.save') }}</AppButton>
         </template>
     </AppDialog>

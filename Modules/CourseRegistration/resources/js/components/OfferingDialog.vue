@@ -161,8 +161,8 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('course_registration.cancel') }}</AppButton>
-            <AppButton variant="primary" type="submit" form="crs-offering" :loading="saving" :disabled="!editing && !form.subject_id">{{ t('course_registration.save') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
+            <AppButton variant="primary" type="submit" form="crs-offering" :loading="saving" :disabled="!editing && !form.subject_id">{{ t('core.actions.save') }}</AppButton>
         </template>
     </AppDialog>
 </template>
