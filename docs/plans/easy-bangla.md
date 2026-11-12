@@ -79,6 +79,10 @@ commit and merge. Push only when the owner asks.
   own behaviour through the options; no copy is left. Pos showing a mistake instead of 0 is a later change, if the owner wants it.
 - A phone kept as E.164 is shown with `phoneText()` from `lib/format.js` (EB-10; Crm and Education use it).
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
+- Counts (pieces, quantities, ages, serial limits) are `CountInput` from `@/ui` with `wholeNumber()` from `lib/numbers.js`
+  (EB-12): Bangla digits work, the model is a whole number or null. Never `type="number"`, which refuses Bangla digits.
+- A generated list page links its guide to the module settings when the guide has a `settings` text (EB-12).
+- EB-12 moved Diagnostics' Bangla digit copy to `Digits::latin()` and PatientBilling's percent copy to `bpToPercent()`.
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
 
@@ -169,6 +173,14 @@ barcode, scan). Everything else in Bangla.
 | audit provider (Compliance) | অডিট প্রতিষ্ঠান |
 | service provider (BusinessNetwork) | সেবাদাতা |
 | task template | কাজের ধাপের টেমপ্লেট |
+| test (lab) / test order | টেস্ট / টেস্ট অর্ডার (a billing category stays পরীক্ষা) |
+| referring doctor | রেফার করা ডাক্তার (the commission: রেফারেলের কমিশন) |
+| serial, chamber, follow-up | সিরিয়াল, চেম্বার, ফলো-আপ |
+| admission / discharge paper | ভর্তি / ছাড়পত্র |
+| ward round, vitals | রাউন্ড, প্রেশার-তাপমাত্রা |
+| generic (medicine) | জেনেরিক |
+| prescription template | প্রেসক্রিপশনের টেমপ্লেট |
+| record (patient) | রেকর্ড |
 
 ## Steps (Education first)
 
@@ -186,7 +198,7 @@ barcode, scan). Everything else in Bangla.
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | done |
 | EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | done |
 | EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | done |
-| EB-12 | Health and pharmacy check (guides exist; menus, forms, the pages left) | ~45 | |
+| EB-12 | Pharmacy, Patients, PatientBilling, Diagnostics, Outpatient, Inpatient | 53 | done |
 | EB-13 | Test: every framed page has a guide unless listed | — | |
 
 ## Each step's checks
@@ -208,6 +220,9 @@ barcode, scan). Everything else in Bangla.
   papers), and the letter design editor (a full-screen tool without a frame).
 - EB-6b: the partner's invoice (a printed paper).
 - EB-11: none. The portal pages of Projects and Compliance have guides in simpler words, without a settings link.
+- EB-12: the patient card, the bill receipt, sample labels, the lab report, the prescription, the serial slip and the
+  discharge paper (printed papers), the waiting-room screen (a full-screen tool without a frame) and the public report
+  link (before sign-in). The five portal pages have guides in simpler words, without a settings link.
 - EB-7: the portal's single invoice (a printed paper without a frame).
 - EB-6a: login, signup, forgot password, invitation, first password, welcome, choose a
   workspace, legal, portal join (before sign-in or public); invoice (a printed paper);

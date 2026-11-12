@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, Ban, BadgePercent, CheckCheck, HandCoins, Plus, Printer, ReceiptText, Trash2, Undo2 } from 'lucide-vue-next';
-import { AppButton, AppField, AppSegmented, MoneyInput, PageFrame } from '@/ui';
+import { AppButton, AppField, AppSegmented, CountInput, MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import { useResource } from '@/lib/useResource';
@@ -165,7 +165,7 @@ async function giveRefund() {
                             <option value="" disabled>{{ t('patient_billing.bill.pick_service') }}</option>
                             <option v-for="service in services" :key="service.id" :value="service.id">{{ service.code }} · {{ service.name }} — {{ m(service.price_minor) }}</option>
                         </select>
-                        <input v-model.number="adding.quantity" type="number" min="1" max="10000" class="field-input tabular" :aria-label="t('patient_billing.bill.quantity')" />
+                        <CountInput v-model="adding.quantity" :min="1" :max="10000" :aria-label="t('patient_billing.bill.quantity')" />
                         <AppButton type="submit" :icon="Plus" :disabled="!adding.service_id" :loading="busy">{{ t('patient_billing.bill.add') }}</AppButton>
                     </form>
                 </section>

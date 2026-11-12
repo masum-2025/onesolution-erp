@@ -25,7 +25,7 @@ const patients = computed(() => data.value?.patients ?? []);
 </script>
 
 <template>
-    <PageFrame :title="t('patients.portal.title')" :description="data ? t('patients.portal.text', { org: data.organization }) : ''" :resource="view" width="md"
+    <PageFrame guide="patients.guide.portal" :title="t('patients.portal.title')" :description="data ? t('patients.portal.text', { org: data.organization }) : ''" :resource="view" width="md"
                :empty="{ when: !!data && !patients.length, icon: HeartPulse, title: t('patients.portal.empty'), text: t('patients.portal.empty_text') }">
         <template v-if="(hasBills || hasLab || hasPrescriptions || hasDischarges) && patients.length" #actions>
             <AppButton v-if="hasPrescriptions" :icon="FileText" @click="router.push({ name: 'outpatient-portal' })">{{ t('patients.portal.prescriptions') }}</AppButton>

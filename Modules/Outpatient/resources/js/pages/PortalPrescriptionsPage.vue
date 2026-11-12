@@ -18,7 +18,7 @@ const rows = computed(() => view.data.value?.data?.prescriptions ?? []);
 </script>
 
 <template>
-    <PageFrame :title="t('outpatient.portal.title')" :description="view.data.value?.data?.organization ?? ''" width="md" :resource="view"
+    <PageFrame guide="outpatient.guide.portal" :title="t('outpatient.portal.title')" :description="view.data.value?.data?.organization ?? ''" width="md" :resource="view"
                :empty="{ when: !rows.length, icon: FileText, title: t('outpatient.portal.empty'), text: t('outpatient.portal.empty_text') }">
         <ul class="grid gap-4">
             <li v-for="item in rows" :key="item.id" class="card p-4 text-[13.5px]">

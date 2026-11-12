@@ -308,6 +308,50 @@
             "tips": {
                 "1": "Nothing is deleted: a taken-back line and every payment stay on record, and go into the books when Accounting is on."
             }
+        },
+        "test": {
+            "title": "How to keep the test list",
+            "steps": {
+                "1": "Press \"New test\".",
+                "2": "Give the code, test name, department and sample (blood, urine…).",
+                "3": "In \"Billing service code (price)\", write the code of the patient billing service: the bill uses its price.",
+                "4": "Save. Then set the result fields in \"Test values and normal ranges\"."
+            },
+            "tips": {
+                "1": "Leave the hours to report empty to use the usual time from settings.",
+                "2": "Do not delete a test you no longer do; switch \"Active\" off."
+            },
+            "mistakes": {
+                "1": "A wrong service code means no price on the order: check the code in patient billing's service prices."
+            },
+            "settings": "The usual report time, the order number prefix and SMS are in the diagnostics settings."
+        },
+        "referrer": {
+            "title": "How to keep referring doctors",
+            "steps": {
+                "1": "Press \"New referring doctor\".",
+                "2": "Give the doctor's name, BMDC number and mobile.",
+                "3": "If this doctor has their own commission, write the %; empty means the usual rate.",
+                "4": "Save. The doctor can now be picked on a test order."
+            },
+            "tips": {
+                "1": "Write the mobile as 01XXXXXXXXX; Bangla digits work too."
+            },
+            "mistakes": {
+                "1": "Do not add the same doctor twice: search first, or the commission splits in two."
+            },
+            "settings": "The usual commission rate is in the diagnostics settings."
+        },
+        "portal": {
+            "title": "How to see your reports",
+            "steps": {
+                "1": "Reports appear here by themselves once the lab has checked them.",
+                "2": "Each result shows its normal range beside it.",
+                "3": "A red or yellow mark means outside the range: show it to your doctor."
+            },
+            "tips": {
+                "1": "No report yet? Call the lab and ask whether it has been checked."
+            }
         }
     },
     "public": {

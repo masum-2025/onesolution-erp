@@ -44,7 +44,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('pharmacy.controlled.title')" :description="t('pharmacy.controlled.text')" width="full" :resource="list" :export="exported" guide="pharmacy.guide.controlled">
+    <PageFrame :title="t('pharmacy.controlled.title')" :description="t('pharmacy.controlled.text')" width="full" :resource="list" :export="exported" guide="pharmacy.guide.controlled" :guide-settings="{ name: 'module-settings', params: { module: 'pharmacy' } }">
         <template #top>
             <section class="card mb-4 flex flex-wrap items-end gap-3 p-4 print:hidden">
                 <label class="grid gap-1 text-[12.5px] text-muted">{{ t('pharmacy.controlled.medicine') }}

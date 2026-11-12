@@ -29,6 +29,7 @@ export { default as AppField } from '@/components/AppField.vue';
 export { default as MoneyInput } from '@/components/MoneyInput.vue';
 export { default as DateInput } from '@/components/DateInput.vue';
 export { default as PhoneInput } from '@/components/PhoneInput.vue';
+export { default as CountInput } from '@/components/CountInput.vue';
 export { default as TranslatedFields } from '@/components/TranslatedFields.vue';
 
 // Windows
@@ -41,7 +42,7 @@ export { default as StatusBadge } from '@/components/StatusBadge.vue';
 export { default as SourceBadge } from '@/components/SourceBadge.vue';
 
 // Helpers (no copies in modules: one reader for typed numbers, one "today")
-export { amountToMinor, cleanNumber, latinDigits, minorToText } from '@/lib/numbers';
+export { amountToMinor, cleanNumber, latinDigits, minorToText, wholeNumber } from '@/lib/numbers';
 export { localToday } from '@/lib/dates';
 export { newOpId } from '@/lib/billing';
 export { confirmAction } from '@/lib/dialogs';

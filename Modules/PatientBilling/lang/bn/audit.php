@@ -21,5 +21,5 @@ return [
     'refund_made' => 'রোগীকে টাকা ফেরত',
     'day_opened' => 'ক্যাশ দিন শুরু',
     'day_closed' => 'ক্যাশ দিন বন্ধ',
-    'day_reviewed' => 'Supervisor ক্যাশ দিন মেনে নিলেন',
+    'day_reviewed' => 'সুপারভাইজার ক্যাশ দিন মেনে নিলেন',
 ];

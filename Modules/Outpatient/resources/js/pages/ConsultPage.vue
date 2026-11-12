@@ -121,7 +121,7 @@ const search = async (q) => (await opd.medicines(q)).data;
 
 <template>
     <PageFrame :title="serial ? t('outpatient.consult.title', { name: serial.patient?.name ?? '' }) : ''" width="xl" :resource="view"
-               :not-found="{ icon: Stethoscope, title: t('outpatient.slip.not_found') }" guide="outpatient.guide.consult">
+               :not-found="{ icon: Stethoscope, title: t('outpatient.slip.not_found') }" guide="outpatient.guide.consult" :guide-settings="{ name: 'module-settings', params: { module: 'outpatient' } }">
         <template #before>
             <AppButton variant="ghost" size="sm" :icon="ArrowLeft" @click="router.push({ name: 'outpatient-mine' })">{{ t('outpatient.consult.back') }}</AppButton>
         </template>

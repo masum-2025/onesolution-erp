@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { CalendarClock, Plus, Save, Trash2 } from 'lucide-vue-next';
-import { AppButton, AppField, EmptyState, PageFrame, toast } from '@/ui';
+import { AppButton, AppField, CountInput, EmptyState, PageFrame, toast } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { textIn } from '@/lib/texts';
@@ -142,7 +142,7 @@ async function save() {
                             <input :id="id" v-model="item.ends_at" type="time" class="field-input" dir="ltr" :disabled="!can.manage" />
                         </AppField>
                         <AppField v-slot="{ id }" :label="t('outpatient.schedules.limit')" :error="error(index, 'serial_limit')">
-                            <input :id="id" v-model="item.serial_limit" type="number" min="1" max="500" inputmode="numeric" class="field-input"
+                            <CountInput :id="id" v-model="item.serial_limit" :min="1" :max="500"
                                    :placeholder="t('outpatient.schedules.usual', { count: view.usual_limit })" :disabled="!can.manage" />
                         </AppField>
                         <AppButton v-if="can.manage" size="sm" variant="ghost" :icon="Trash2" :aria-label="t('outpatient.schedules.remove')" @click="sessions.splice(index, 1)" />

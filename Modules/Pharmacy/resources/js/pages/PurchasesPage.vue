@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { PackagePlus, Plus, Trash2 } from 'lucide-vue-next';
-import { DateInput, MoneyInput, PageFrame } from '@/ui';
+import { CountInput, DateInput, MoneyInput, PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -99,7 +99,7 @@ const exported = computed(() => ({
                         </select>
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('pharmacy.sell.quantity')" :error="lineError(index, 'quantity')">
-                        <input :id="id" v-model.number="line.quantity" type="number" min="1" class="field-input tabular" />
+                        <CountInput :id="id" v-model="line.quantity" :min="1" />
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('pharmacy.purchases.cost')" :error="lineError(index, 'pack_cost_minor')">
                         <MoneyInput :id="id" v-model="line.pack_cost_minor" :currency="currency" />

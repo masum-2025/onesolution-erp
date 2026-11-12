@@ -1,7 +1,21 @@
 {
-    "sex": { "male": "Male", "female": "Female", "other": "Other" },
-    "id_type": { "nid": "National ID", "birth_reg": "Birth registration", "passport": "Passport", "none": "None" },
-    "purpose": { "record": "opened the record", "history": "opened the history", "card": "opened the card", "prescription": "opened a prescription at the pharmacy" },
+    "sex": {
+        "male": "Male",
+        "female": "Female",
+        "other": "Other"
+    },
+    "id_type": {
+        "nid": "National ID",
+        "birth_reg": "Birth registration",
+        "passport": "Passport",
+        "none": "None"
+    },
+    "purpose": {
+        "record": "opened the record",
+        "history": "opened the history",
+        "card": "opened the card",
+        "prescription": "opened a prescription at the pharmacy"
+    },
     "sources": {
         "patients": "Registration",
         "patient_billing": "Billing",
@@ -18,7 +32,13 @@
         "page": "Page {page} of {last}",
         "cancel": "Cancel"
     },
-    "list": { "mrn": "Patient no.", "name": "Name", "age": "Age", "sex": "Sex", "mobile": "Mobile" },
+    "list": {
+        "mrn": "Patient no.",
+        "name": "Name",
+        "age": "Age",
+        "sex": "Sex",
+        "mobile": "Mobile"
+    },
     "form": {
         "name": "Name",
         "sex": "Sex",
@@ -98,7 +118,11 @@
         "reject": "Reject",
         "approved": "Merged",
         "rejected": "Rejected",
-        "status": { "pending": "Waiting", "approved": "Merged", "rejected": "Rejected" }
+        "status": {
+            "pending": "Waiting",
+            "approved": "Merged",
+            "rejected": "Rejected"
+        }
     },
     "card": {
         "title": "Card: {name}",
@@ -156,6 +180,17 @@
             },
             "tips": {
                 "1": "You cannot approve your own request."
+            }
+        },
+        "portal": {
+            "title": "How to see your details",
+            "steps": {
+                "1": "Your patient number, contacts and allergies are shown here.",
+                "2": "Use the buttons below to open your bills, lab reports, prescriptions and discharge papers.",
+                "3": "Something wrong? Tell the reception desk and they will correct it."
+            },
+            "tips": {
+                "1": "Keep your patient number: next time you are found faster."
             }
         }
     }

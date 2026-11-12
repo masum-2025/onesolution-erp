@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { PenLine, Pill, Plus, Search, ShieldAlert } from 'lucide-vue-next';
-import { MoneyInput, PageFrame } from '@/ui';
+import { CountInput, MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
@@ -178,10 +178,10 @@ const exported = computed(() => ({
                     <input :id="id" v-model="form.dgda_no" class="field-input font-mono" dir="ltr" maxlength="40" />
                 </AppField>
                 <AppField v-slot="{ id }" :label="t('pharmacy.medicines.per_strip')" :error="errors.pieces_per_strip?.[0]" optional>
-                    <input :id="id" v-model.number="form.pieces_per_strip" type="number" min="1" class="field-input tabular" />
+                    <CountInput :id="id" v-model="form.pieces_per_strip" :min="1" />
                 </AppField>
                 <AppField v-slot="{ id }" :label="t('pharmacy.medicines.per_box')" :error="errors.strips_per_box?.[0]" optional>
-                    <input :id="id" v-model.number="form.strips_per_box" type="number" min="1" class="field-input tabular" />
+                    <CountInput :id="id" v-model="form.strips_per_box" :min="1" />
                 </AppField>
                 <div class="flex flex-col justify-end gap-2">
                     <AppSwitch v-model="form.requires_prescription" :label="t('pharmacy.medicines.rx')" show-label />

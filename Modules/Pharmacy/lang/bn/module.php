@@ -3,7 +3,7 @@
 // Pharmacy: module texts.
 return [
     'name' => 'ফার্মেসি',
-    'description' => 'ওষুধের দোকান: brand ও generic অনুযায়ী ওষুধ, MRP-র মধ্যে পিস, পাতা বা বক্সে বিক্রি, মেয়াদ আর নিয়ন্ত্রিত ওষুধের খাতা।',
+    'description' => 'ওষুধের দোকান: ব্র্যান্ড ও জেনেরিক অনুযায়ী ওষুধ, MRP-র মধ্যে পিস, পাতা বা বক্সে বিক্রি, মেয়াদ আর নিয়ন্ত্রিত ওষুধের খাতা।',
     'menu' => 'ফার্মেসি',
     'menu_sell' => 'বিক্রি (POS)',
     'menu_medicines' => 'ওষুধের তালিকা',
@@ -12,6 +12,6 @@ return [
     'menu_returns' => 'ফেরত',
     'menu_controlled' => 'নিয়ন্ত্রিত ওষুধের খাতা',
     'menu_reports' => 'রিপোর্ট',
-    'menu_generics' => 'Generic',
+    'menu_generics' => 'জেনেরিক',
     'menu_manufacturers' => 'প্রস্তুতকারক',
 ];

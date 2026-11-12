@@ -12,7 +12,7 @@ import { currentOrganization } from '@/lib/session';
 import { confirmAction } from '@/lib/dialogs';
 import { formatNumber } from '@/lib/format';
 import { toast } from '@/lib/toast';
-import { t } from '@/lib/i18n';
+import { has, t } from '@/lib/i18n';
 import { displayValue } from '@/lib/generatedFields';
 import GeneratedEntityDialog from './GeneratedEntityDialog.vue';
 
@@ -28,6 +28,8 @@ const props = defineProps({
 });
 const ns = computed(() => props.schema.key);
 const meta = computed(() => props.schema.entities.find((item) => item.name === props.entity));
+// A guide that names settings also links to the module's settings page.
+const guideSettings = computed(() => (has(`${ns.value}.guide.${props.entity}.settings`) ? { name: 'module-settings', params: { module: ns.value } } : null));
 const base = computed(() => `/api/organizations/${currentOrganization().id}/${props.schema.slug}`);
 const listBase = computed(() => `${base.value}/${meta.value.path}`);
 
@@ -112,7 +114,7 @@ async function remove(record) {
 </script>
 
 <template>
-    <PageFrame :title="t(`${ns}.entities.${meta.name}.plural`)" :description="t(`${ns}.module.description`)" width="full" :export="exported" :guide="`${ns}.guide.${meta.name}`">
+    <PageFrame :title="t(`${ns}.entities.${meta.name}.plural`)" :description="t(`${ns}.module.description`)" width="full" :export="exported" :guide="`${ns}.guide.${meta.name}`" :guide-settings="guideSettings">
         <template v-if="setup.can?.manage" #actions>
             <AppButton variant="primary" :icon="Plus" @click="open(null)">{{ t('generated.new', { name: t(`${ns}.entities.${meta.name}.label`) }) }}</AppButton>
         </template>

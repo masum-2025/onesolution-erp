@@ -352,7 +352,8 @@
             },
             "tips": {
                 "1": "Nothing here can be deleted or changed; each reading is recorded."
-            }
+            },
+            "settings": "Whether a controlled medicine needs a prescription is in the pharmacy settings."
         },
         "reports": {
             "title": "How to read the reports",
