@@ -61,7 +61,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('factory_erp.styles.title')" :description="t('factory_erp.styles.text')" width="full" :export="exported">
+    <PageFrame guide="factory_erp.guide.styles" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="t('factory_erp.styles.title')" :description="t('factory_erp.styles.text')" width="full" :export="exported">
         <template v-if="setup.can('merchandise')" #actions>
             <AppButton variant="primary" :icon="Plus" @click="making = true">{{ t('factory_erp.styles.new') }}</AppButton>
         </template>

@@ -74,7 +74,7 @@ const toggleOrder = (id) => {
 </script>
 
 <template>
-    <PageFrame :title="lc ? lc.number : ''" :description="lc ? `${meta.buyer?.name ?? ''} · ${lc.issuing_bank}` : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.lcs.not_found') }" :skeleton-rows="8" width="full">
+    <PageFrame guide="factory_erp.guide.lc" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="lc ? lc.number : ''" :description="lc ? `${meta.buyer?.name ?? ''} · ${lc.issuing_bank}` : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.lcs.not_found') }" :skeleton-rows="8" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'fac-lcs' }" :icon="ArrowLeft" class="mb-3">{{ t('factory_erp.lcs.title') }}</AppButton>
         </template>

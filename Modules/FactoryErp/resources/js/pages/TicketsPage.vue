@@ -118,7 +118,7 @@ const exported = computed(() => (day.items.length ? {
 </script>
 
 <template>
-    <PageFrame :title="t('factory_erp.tickets.title')" :description="t('factory_erp.tickets.text')" width="md" :export="exported">
+    <PageFrame guide="factory_erp.guide.tickets" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="t('factory_erp.tickets.title')" :description="t('factory_erp.tickets.text')" width="md" :export="exported">
         <template #actions>
             <DateInput v-model="day.date" class="w-40" :max="today" :aria-label="t('factory_erp.issues.day')" @change="load()" />
         </template>

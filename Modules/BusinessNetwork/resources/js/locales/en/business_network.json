@@ -129,5 +129,26 @@
         "modules": "Modules shared",
         "last_used": "Last used",
         "note": "Note"
+    },
+    "guide": {
+        "connections": {
+            "title": "How to make business connections",
+            "steps": {
+                "1": "If you serve others, open \"My clients\", press \"Invite a client\", then \"Make the code\", and give the code to the client.",
+                "2": "If you are served, open \"My service providers\", press \"Enter a code\", type the provider's code, \"Check the code\", then \"Connect\".",
+                "3": "Tick the factories (companies or branches) to share and press \"Save shared factories\".",
+                "4": "Open a connection and tick what they may do in each module, then \"Save\".",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "\"Take back\" stops a permission at once, any time.",
+                "2": "Every change a provider makes is in your audit log with their name."
+            },
+            "mistakes": {
+                "1": "A code shows only once and works for a set number of days: copy and send it at once.",
+                "2": "\"End connection\" cannot be undone; to stop for a while, \"Pause\"."
+            },
+            "settings": "How long invitation codes work and the largest file that can be sent are in the connections settings."
+        }
     }
 }

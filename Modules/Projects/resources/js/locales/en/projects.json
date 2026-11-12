@@ -142,7 +142,7 @@
         "planned": "{reason}"
     },
     "templates": {
-        "title": "Templates",
+        "title": "Task templates",
         "text": "The usual steps of a kind of work. Opening a project from a template adds them as tasks.",
         "add": "New template",
         "edit": "Change {name}",
@@ -327,5 +327,88 @@
         "due_on": "Due",
         "tasks_done": "Tasks done",
         "tasks_total": "Tasks"
+    },
+    "guide": {
+        "list": {
+            "title": "How to open projects",
+            "steps": {
+                "1": "Press \"New project\": give the project's name, client, manager, start and due dates.",
+                "2": "For a usual kind of work pick a template: its steps become tasks by themselves.",
+                "3": "Renewal requests from clients show at the top: \"Accept\" opens a project; if you cannot, \"Decline\" with a reason.",
+                "4": "@core.guide_steps.search_open",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Each row shows how many tasks are done and which are late."
+            },
+            "mistakes": {
+                "1": "A client kept only as a name cannot get quotes or invoices: pick one from the customer list, or add them later on the project's page."
+            },
+            "settings": "The project number's start, how many tasks a project may have and how many people a task may have are in the projects settings."
+        },
+        "project": {
+            "title": "How to run a project",
+            "steps": {
+                "1": "Press \"Add a task\": give the task's name, due date, priority and people.",
+                "2": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
+                "3": "Press a task to open it at the side: change its people and write notes there.",
+                "4": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
+                "5": "Use the buttons at the top to start, hold or finish the project."
+            },
+            "tips": {
+                "1": "People added to a task are told.",
+                "2": "When a client says they have paid, check the money, then press \"Record receipt\"."
+            },
+            "mistakes": {
+                "1": "A finished project's tasks no longer change; \"Reopen\" it if needed.",
+                "2": "Write a reason when you hold or cancel: the client and the team see it."
+            },
+            "settings": "Late task alerts and whether portal clients see task names are in the projects settings."
+        },
+        "mine": {
+            "title": "How to see my tasks",
+            "steps": {
+                "1": "Here are the tasks given to you on all running projects: late ones on top.",
+                "2": "Press a task to open its project; change its status or write a note there.",
+                "3": "Press \"Show done\" to see done tasks as well."
+            },
+            "tips": {
+                "1": "Finish the \"This week\" tasks first."
+            },
+            "mistakes": {
+                "1": "Mark a task done when it is done, or it keeps showing as late."
+            },
+            "settings": "Late task alerts are in the projects settings."
+        },
+        "templates": {
+            "title": "How to make task templates",
+            "steps": {
+                "1": "Press \"New template\" and give a name and (if you like) a service.",
+                "2": "Write each step with \"Add a step\" and the number of days after the start it is due.",
+                "3": "Order the steps with the arrows, then press \"Save\".",
+                "4": "Pick the template when opening a new project."
+            },
+            "tips": {
+                "1": "For example, write all the steps of a BSCI audit once."
+            },
+            "mistakes": {
+                "1": "Do not delete an old template, turn it off: past projects stay right."
+            },
+            "settings": "The most tasks a project may have (template steps too) is in the projects settings."
+        },
+        "portal": {
+            "title": "How to see your projects",
+            "steps": {
+                "1": "Here is every project done for you.",
+                "2": "Each shows when it started, when it is due and how many tasks are done.",
+                "3": "A project past its due date says so."
+            },
+            "tips": {
+                "1": "For any question, ask the people doing the work directly."
+            },
+            "mistakes": {
+                "1": "No project here means the work has not started yet."
+            }
+        }
     }
 }

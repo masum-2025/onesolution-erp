@@ -145,7 +145,7 @@
         "finished_item_none": "Not chosen yet"
     },
     "fields": {
-        "title": "Own fields",
+        "title": "Extra fields",
         "text": "Fields your factory adds to orders and styles (season, GSM, fabric composition…). Key and kind stay once made; a field is switched off, never removed.",
         "add": "Add field",
         "edit": "Change field",
@@ -642,5 +642,223 @@
         "dhu": "DHU (%)",
         "result": "Result",
         "by_type": "Defects by kind"
+    },
+    "guide": {
+        "orders": {
+            "title": "How to keep buyer orders",
+            "steps": {
+                "1": "Press \"New order\", pick a style (its buyer comes with it), and give the buyer's PO number, the ship date and the price per piece.",
+                "2": "Once the order is made, write its pieces by size and colour on the order's page.",
+                "3": "Use the tabs at the top to see draft, confirmed, in production or shipped orders.",
+                "4": "@core.guide_steps.search_open",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "An order always belongs to a style: make the style first under \"Styles and BOM\".",
+                "2": "Orders whose ship date is near show on the home page."
+            },
+            "mistakes": {
+                "1": "Do not enter the same PO twice: search for the PO number first."
+            },
+            "settings": "The order number's start, the currency of new orders and how many days ahead ship dates show are in the factory settings."
+        },
+        "order": {
+            "title": "How to run an order",
+            "steps": {
+                "1": "On the \"Pieces\" tab write the pieces by size and colour, save, then press \"Confirm\".",
+                "2": "On the \"Materials\" tab see what is needed and what the store has. \"Give materials\" sends them from the store to the floor; take extra back with \"Take back\".",
+                "3": "On the \"Cutting\" tab write how many pieces each lay cut. The first lay puts the order into production.",
+                "4": "On the \"Sewing and finished\" tab press \"Into the store\" for good pieces.",
+                "5": "When the final inspection on the \"Quality\" tab passes, make a new shipment on the \"Shipments\" tab."
+            },
+            "tips": {
+                "1": "Pieces and prices no longer change once in production, so check them with the buyer first.",
+                "2": "A wrong lay or entry is not deleted: void it; it stays in the list with its reason."
+            },
+            "mistakes": {
+                "1": "Materials cannot be given and lays cannot be cut before the order is confirmed: press \"Confirm\" first.",
+                "2": "Goods cannot go into the store until the style has a finished-goods item: pick one with \"Edit\" on the style's page."
+            },
+            "settings": "Whether more than the BOM may be issued, how many extra pieces may be cut and whether shipping waits for a passed final are in the factory settings."
+        },
+        "styles": {
+            "title": "How to keep styles",
+            "steps": {
+                "1": "Press \"New style\": pick the buyer (or \"New buyer\"), and write the style number, name and product.",
+                "2": "Write sizes and colours in order with commas, for example S, M, L.",
+                "3": "After saving, open the style and give its bill of materials (BOM) and operation bulletin.",
+                "4": "@core.guide_steps.search_open",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Buyers are kept in the customer list with the \"buyer\" tag, so all their contacts stay in one place."
+            },
+            "mistakes": {
+                "1": "A size or colour with pieces on an order cannot be removed: change the order first."
+            },
+            "settings": "Whether materials are written per dozen or per piece and the wastage of new materials are in the factory settings."
+        },
+        "style": {
+            "title": "How to give the BOM and operations",
+            "steps": {
+                "1": "Press \"Add material\", pick an inventory item (fabric, thread, buttons…), and write how much is needed and the wastage %.",
+                "2": "If a material is for one size or colour only, pick it beside the line; otherwise leave \"All\".",
+                "3": "In the operation bulletin give each sewing job, its minutes (SMV) and piece rate.",
+                "4": "Press \"Save\" at the end."
+            },
+            "tips": {
+                "1": "A line's hourly target and efficiency come from the bulletin's minutes.",
+                "2": "What an order needs on its \"Materials\" tab is worked out from this list."
+            },
+            "mistakes": {
+                "1": "Only the factory manager can change piece rates; others leave the rates as they are."
+            },
+            "settings": "How materials are written, the wastage of new materials and who writes piece rates are in the factory settings."
+        },
+        "output": {
+            "title": "How to write line output",
+            "steps": {
+                "1": "Pick the line and the hour, then the order.",
+                "2": "At the start of the day give the number of operators and helpers under \"On this line today\" to see the hourly target.",
+                "3": "Write good pieces and rejects for each size and colour; the 10 button adds ten at a time.",
+                "4": "Press \"Save\". Today's entries show below."
+            },
+            "tips": {
+                "1": "Works without internet: kept on the phone and sent when the connection returns.",
+                "2": "Void a wrong entry and write it again."
+            },
+            "mistakes": {
+                "1": "You cannot sew more than was cut: check that the cutting was written first."
+            },
+            "settings": "How lines write output, the reject rate that rings an alarm, the working minutes in a day and the target efficiency are in the factory settings."
+        },
+        "qc": {
+            "title": "How to write quality checks",
+            "steps": {
+                "1": "Pick \"End-line\" or \"Final inspection\", then the line and the order.",
+                "2": "End-line: write how many pieces were checked. Final inspection: write the pieces in the lot; the sample size shows by itself.",
+                "3": "Press a defect's button each time you find one; each press counts one.",
+                "4": "Press \"Save the check\". DHU and pass or fail show at once."
+            },
+            "tips": {
+                "1": "An order does not ship until a final inspection passes; fix and check again."
+            },
+            "mistakes": {
+                "1": "A check saved on the wrong order: void it and write it on the right one."
+            },
+            "settings": "The final inspection's AQL, whether shipping waits for a pass and the DHU that rings an alarm are in the factory settings."
+        },
+        "lcs": {
+            "title": "How to keep letters of credit",
+            "steps": {
+                "1": "Press \"New L/C\": give the L/C number, buyer, banks, currency, amount, latest ship date and expiry.",
+                "2": "Tick the documents the bank asks for.",
+                "3": "After saving, open the L/C and pick its orders.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Each row shows how much has shipped and when it expires."
+            },
+            "mistakes": {
+                "1": "A wrong tolerance (±%) shows false discrepancies on shipments: copy it from the L/C paper."
+            },
+            "settings": "Whether shipping stops when an L/C term is not met and how many days before expiry to warn are in the factory settings."
+        },
+        "lc": {
+            "title": "How to read one L/C",
+            "steps": {
+                "1": "At the top see how much has shipped and how much is left within the tolerance.",
+                "2": "Under \"Orders it pays for\" pick the buyer's orders in the same currency.",
+                "3": "Beside a shipment print the bill of exchange, beneficiary certificate and the bank checklist.",
+                "4": "When everything has shipped, press \"Close L/C\"."
+            },
+            "tips": {
+                "1": "An order goes on one L/C only."
+            },
+            "mistakes": {
+                "1": "A closed L/C takes no more shipments: do not close it before everything has shipped."
+            },
+            "settings": "Whether shipping stops when an L/C term is not met and the expiry warning are in the factory settings."
+        },
+        "shipment": {
+            "title": "How to send a shipment",
+            "steps": {
+                "1": "Write the ship date, the mode (sea, air or road), the store it leaves from and the carrier.",
+                "2": "In the packing list press \"Add cartons\": carton numbers from and to, pieces in each, weights and size. For the same again press \"Ten more the same\".",
+                "3": "Press \"Save\", then print the packing list and the commercial invoice.",
+                "4": "When all is right press \"Ship\": the goods leave the store."
+            },
+            "tips": {
+                "1": "The buyer's draft invoice goes to Accounting; the accountant posts it later.",
+                "2": "On the last shipment tick \"This is the order's last shipment\" so the order becomes \"Shipped\"."
+            },
+            "mistakes": {
+                "1": "A shipped shipment no longer changes: check cartons and pieces first."
+            },
+            "settings": "The shipment number's start, the papers' language, whether an export permit is needed and what happens when an L/C term is not met are in the factory settings."
+        },
+        "tickets": {
+            "title": "How to write piece tickets",
+            "steps": {
+                "1": "Pick the day, then find the operator by name or code.",
+                "2": "Pick the order and the operation and write the pieces done. The pay works itself out.",
+                "3": "Press \"Save ticket\". The day's tickets and the month so far show below.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Ticket pay is added to the month's wage when payroll runs."
+            },
+            "mistakes": {
+                "1": "Once the month's payroll is approved its tickets no longer change: check them before.",
+                "2": "No rate, no ticket: ask the manager to set the rate in the style's operation bulletin."
+            },
+            "settings": "Who writes piece rates and whether workers may write their own tickets are in the factory settings."
+        },
+        "lines": {
+            "title": "How to set up sewing lines",
+            "steps": {
+                "1": "Press \"New line\": give a short code (like L-01), a name and the number of machines.",
+                "2": "Press a line's row to change it.",
+                "3": "Turn \"In use\" off when a line is no longer used."
+            },
+            "tips": {
+                "1": "A line turned off keeps its past output; only new output cannot be written."
+            },
+            "mistakes": {
+                "1": "Do not open two lines for the same group of machines, or output gets split."
+            },
+            "settings": "The working minutes of a line's day and the target efficiency are in the factory settings."
+        },
+        "defects": {
+            "title": "How to set up kinds of defect",
+            "steps": {
+                "1": "Press \"New kind\": give a short code and a name in Bangla and English, for example broken stitch.",
+                "2": "Press a kind's row to change it.",
+                "3": "Turn it off when it is no longer needed."
+            },
+            "tips": {
+                "1": "These kinds become the buttons on the quality check page."
+            },
+            "mistakes": {
+                "1": "Turning one off keeps past counts; there is no need to delete it."
+            },
+            "settings": "The DHU that rings an alarm and the final inspection's AQL are in the factory settings."
+        },
+        "fields": {
+            "title": "How to add extra fields",
+            "steps": {
+                "1": "Pick order or style, then press \"Add field\".",
+                "2": "Give the name in Bangla and English and the kind of value (text, number, money, date, choice…).",
+                "3": "Tick \"Needed\" if it must be filled, and \"On printed order sheets\" to print it.",
+                "4": "Press \"Save\". The new field shows on the order or style form."
+            },
+            "tips": {
+                "1": "For example season, payment terms, GSM or fabric content."
+            },
+            "mistakes": {
+                "1": "The key and kind cannot change once made: check before saving."
+            },
+            "settings": "All other factory settings are in the factory settings."
+        }
     }
 }

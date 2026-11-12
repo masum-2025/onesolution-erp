@@ -157,7 +157,7 @@ const invoiceRows = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="shipment ? shipment.number : ''" :description="shipment ? `${meta.order?.number} · ${meta.style?.code} · ${meta.buyer?.name ?? ''}` : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.shipments.not_found') }" :skeleton-rows="8" width="full" own-paper>
+    <PageFrame guide="factory_erp.guide.shipment" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="shipment ? shipment.number : ''" :description="shipment ? `${meta.order?.number} · ${meta.style?.code} · ${meta.buyer?.name ?? ''}` : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.shipments.not_found') }" :skeleton-rows="8" width="full" own-paper>
         <template #before>
             <AppButton v-if="shipment" variant="ghost" size="sm" :to="{ name: 'fac-order', params: { id: shipment.order_id }, query: { tab: 'shipments' } }" :icon="ArrowLeft" class="mb-3 print:hidden">
                 {{ meta.order?.number }}

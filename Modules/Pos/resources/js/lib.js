@@ -1,6 +1,7 @@
 import { currencyDigits } from '@/lib/format';
 import { formatQuantity as sharedFormatQuantity, quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
+import { percentToBp as sharedPercentToBp } from '@/lib/percent';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
 export { amountToMinor, cleanNumber, minorToText };
@@ -55,8 +56,7 @@ export function discountShare(discount, subtotal) {
 
 /** "12.5" (%) -> 1250 basis points; 0 when not a percentage. */
 export function percentToBp(text) {
-    const match = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(cleanNumber(text));
-    return match ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0')) : 0;
+    return sharedPercentToBp(text, { max: null }) ?? 0;
 }
 
 /** Paid against owed: change only from cash; null when short or the change is more than the cash. */

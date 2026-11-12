@@ -1,4 +1,5 @@
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
+import { bpToPercent as sharedBpToPercent, percentToBp as sharedPercentToBp } from '@/lib/percent';
 
 /**
  * Small Accounting helpers for the screens (tested in tests/js/accounting.test.js).
@@ -281,17 +282,14 @@ export function documentTaxTotals(lines, taxCodes, inclusive) {
     return { rows, net, tax, total: net + tax, invalid };
 }
 
-/** "7.5" (Bangla digits too) -> 750 basis points; null when not a percentage with at most 2 decimals. */
+/** "7.5" (Bangla digits too) -> 750 basis points, empty = 0; null when not 0-100 with at most 2 decimals (shared reader). */
 export function percentToBp(text) {
-    const minor = parseAmount(text, 'XXX');
-    return minor === null || minor > 10000 ? null : minor;
+    return sharedPercentToBp(text, { wholeDigits: null, empty: 0 });
 }
 
 /** 750 basis points -> "7.5". */
 export function bpToPercent(bp) {
-    const whole = Math.trunc(bp / 100);
-    const fraction = String(bp % 100).padStart(2, '0').replace(/0+$/, '');
-    return fraction ? `${whole}.${fraction}` : String(whole);
+    return sharedBpToPercent(bp);
 }
 
 /**

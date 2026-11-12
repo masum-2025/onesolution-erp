@@ -26,7 +26,7 @@ const counts = (project) => ({ total: project.tasks_total, done: project.tasks_d
 </script>
 
 <template>
-    <PageFrame :title="t('projects.portal_page.title')" :description="data ? t('projects.portal_page.text', { org: data.organization }) : ''" width="md">
+    <PageFrame guide="projects.guide.portal" :title="t('projects.portal_page.title')" :description="data ? t('projects.portal_page.text', { org: data.organization }) : ''" width="md">
         <SkeletonRows v-if="resource.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="resource.error.value" :error="resource.error.value" @retry="resource.reload()" />
         <template v-else-if="data">

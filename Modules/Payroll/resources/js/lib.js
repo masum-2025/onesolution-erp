@@ -1,5 +1,6 @@
 import { formatNumber } from '@/lib/format';
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
+import { bpToPercent as sharedBpToPercent, percentToBp as sharedPercentToBp } from '@/lib/percent';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
 export { amountToMinor, cleanNumber, minorToText };
@@ -13,16 +14,12 @@ export { amountToMinor, cleanNumber, minorToText };
 
 /** "12.5" (%) -> 1250 basis points; null when not a percentage from 0 to 1000 with at most 2 decimals. */
 export function percentToBp(text) {
-    const match = /^(\d{1,4})(?:\.(\d{1,2}))?$/.exec(cleanNumber(text));
-    if (!match) return null;
-    return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+    return sharedPercentToBp(text, { wholeDigits: 4, max: null });
 }
 
-/** 1250 -> "12.5". */
+/** 1250 -> "12.5"; none reads as "0". */
 export function bpToPercent(bp) {
-    const value = Math.trunc(Number(bp) || 0);
-    const fraction = String(value % 100).padStart(2, '0').replace(/0+$/, '');
-    return fraction ? `${Math.floor(value / 100)}.${fraction}` : String(Math.floor(value / 100));
+    return sharedBpToPercent(Number(bp) || 0);
 }
 
 /** Basis points as a percentage in the reader's digits (1250 -> "12.5", "১২.৫" in Bangla). */

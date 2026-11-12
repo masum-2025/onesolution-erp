@@ -6,5 +6,5 @@ return [
     'menu' => 'প্রজেক্ট',
     'menu_projects' => 'সব প্রজেক্ট',
     'menu_mine' => 'আমার কাজ',
-    'menu_templates' => 'টেমপ্লেট',
+    'menu_templates' => 'কাজের ধাপের টেমপ্লেট',
 ];

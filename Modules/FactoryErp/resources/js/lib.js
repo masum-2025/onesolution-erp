@@ -1,8 +1,11 @@
 import { formatDecimal } from '@/lib/format';
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
 
+import { milliToText, quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
+import { bpToPercent, percentToBp } from '@/lib/percent';
+
 // Shared helpers, passed on so this module's screens keep importing them from here.
-export { amountToMinor, cleanNumber, minorToText };
+export { amountToMinor, bpToPercent, cleanNumber, milliToText, minorToText, percentToBp };
 
 /**
  * Factory helpers for the screens: typed numbers (Bangla digits understood)
@@ -11,37 +14,14 @@ export { amountToMinor, cleanNumber, minorToText };
  * values to and from inputs.
  */
 
-/** "2.5" -> 2500; null when not a quantity above zero with at most 3 decimals. */
+/** "2.5" -> 2500; null when not a quantity above zero with at most 3 decimals (shared reader). */
 export function quantityToMilli(text) {
-    const match = /^(\d{1,9})(?:\.(\d{1,3}))?$/.exec(cleanNumber(text));
-    if (!match) return null;
-    const milli = Number(match[1]) * 1000 + Number((match[2] ?? '').padEnd(3, '0'));
-    return milli > 0 ? milli : null;
-}
-
-/** 2500 -> "2.5" */
-export function milliToText(milli) {
-    if (milli === null || milli === undefined) return '';
-    const whole = Math.trunc(milli / 1000);
-    const rest = String(Math.abs(milli) % 1000).padStart(3, '0').replace(/0+$/, '');
-    return rest ? `${whole}.${rest}` : String(whole);
+    return sharedQuantityToMilli(text, { aboveZero: true, wholeDigits: 9 });
 }
 
 /** Thousandths for reading: the reader's digits and thousands separators ("১৩,৮৬৬.৮"). */
 export function formatMilli(milli) {
     return milli === null || milli === undefined ? '—' : formatDecimal(milliToText(milli));
-}
-
-/** "5" -> 500 basis points; "2.5" -> 250; null when not 0-100 with two decimals at most. */
-export function percentToBp(text) {
-    const match = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(cleanNumber(text));
-    if (!match) return null;
-    const bp = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-    return bp <= 10000 ? bp : null;
-}
-
-export function bpToPercent(bp) {
-    return bp === null || bp === undefined ? '' : String(bp / 100);
 }
 
 /** Pieces as whole numbers (empty is 0); null when not a whole number. */

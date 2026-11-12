@@ -26,7 +26,7 @@ const daysText = (days) => (days === null ? t('compliance.days.none') : days < 0
 </script>
 
 <template>
-    <PageFrame :title="t('compliance.portal_page.title')" :description="data ? t('compliance.portal_page.text', { org: data.organization }) : ''" width="md">
+    <PageFrame guide="compliance.guide.portal" :title="t('compliance.portal_page.title')" :description="data ? t('compliance.portal_page.text', { org: data.organization }) : ''" width="md">
         <SkeletonRows v-if="resource.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="resource.error.value" :error="resource.error.value" @retry="resource.reload()" />
         <template v-else-if="data">

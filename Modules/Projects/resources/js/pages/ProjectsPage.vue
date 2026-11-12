@@ -64,7 +64,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('projects.list.title')" :description="t('projects.list.text')" width="full" :export="exported">
+    <PageFrame guide="projects.guide.list" :guide-settings="{ name: 'module-settings', params: { module: 'projects' } }" :title="t('projects.list.title')" :description="t('projects.list.text')" width="full" :export="exported">
         <template #actions>
             <span class="contents print:hidden">
                 <AppButton v-if="opts?.can.templates" variant="ghost" :icon="LayoutTemplate" :to="{ name: 'projects-templates' }">{{ t('projects.templates.title') }}</AppButton>

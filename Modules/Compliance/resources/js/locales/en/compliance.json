@@ -309,5 +309,90 @@
         "asked_on": "Asked on",
         "planned_on": "Planned for",
         "delivery": "Delivery"
+    },
+    "guide": {
+        "register": {
+            "title": "How to keep the audit register",
+            "steps": {
+                "1": "Press \"Add an audit\": give the factory, audit service, provider, last audit and expiry dates.",
+                "2": "Each row shows the days left and the state: valid, expiring or expired.",
+                "3": "Press a row to open it at the side: change details, \"Set the official dates\" and \"Request renewal\" there.",
+                "4": "Pick a factory or service at the top to narrow the list; \"Clear filters\" shows everything.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "With the last audit date given, the expiry date is proposed from how many months the certificate usually lasts.",
+                "2": "For many audits at once, bring them from an Excel file with \"Import\"."
+            },
+            "mistakes": {
+                "1": "Only permitted people set the official dates: add the audit now and they set the dates.",
+                "2": "Audits cannot be added before the audit services (BSCI, WRAP, ISO…) are added."
+            },
+            "settings": "How many days before expiry reminders go and when an audit shows as \"expiring\" are in the compliance settings."
+        },
+        "renewals": {
+            "title": "How to follow renewals",
+            "steps": {
+                "1": "Under \"Results to check\" see the new dates and results a provider sent.",
+                "2": "If all is right press \"Accept into the register\"; if not, \"Reject\" with a reason.",
+                "3": "Under requests see which renewal requests went out and whether they were answered.",
+                "4": "When a provider's quote comes, \"Accept\" or decline it; when an invoice comes, \"Take into the books\"."
+            },
+            "tips": {
+                "1": "Pick \"Open\" or \"All\" at the top to see older requests too.",
+                "2": "After paying, press \"Tell them we paid\" so the provider can check."
+            },
+            "mistakes": {
+                "1": "Do not accept a result without checking it: accepting changes the register's dates and reminders."
+            },
+            "settings": "How many days before expiry to request renewal, whether requests go by themselves and whether provider results are accepted at once are in the compliance settings."
+        },
+        "import": {
+            "title": "How to import from Excel",
+            "steps": {
+                "1": "Press \"Download the Excel template\".",
+                "2": "Write one audit per row: factory, service, provider and dates (like 31/10/2026).",
+                "3": "Press \"Choose an Excel or CSV file\": it is checked at once and shows which rows are wrong.",
+                "4": "Fix the mistakes and choose it again, or import the rows that are right."
+            },
+            "tips": {
+                "1": "Nothing is kept until you press import, so check without worry.",
+                "2": "A new provider's name is added by itself."
+            },
+            "mistakes": {
+                "1": "The factory name must match the company or branch name exactly."
+            },
+            "settings": "How many rows one import may have is in the compliance settings."
+        },
+        "lists": {
+            "title": "How to set up services, types and providers",
+            "steps": {
+                "1": "\"Add the usual ones\" adds the usual services and types such as BSCI, WRAP and ISO at once.",
+                "2": "For your own service, type or provider press its add button.",
+                "3": "Give a service the months its certificate lasts so expiry dates are proposed.",
+                "4": "If a provider is on the platform, link it to its business connection."
+            },
+            "tips": {
+                "1": "Lists kept by the group reach all its companies; a company can add its own too."
+            },
+            "mistakes": {
+                "1": "Do not delete old ones, take them out of use: past audits stay right."
+            },
+            "settings": "Which services and types \"Add the usual ones\" brings is in the compliance settings."
+        },
+        "portal": {
+            "title": "How to see audit status",
+            "steps": {
+                "1": "Here are the audits of every factory shared with you.",
+                "2": "Each audit shows when it expires and how many days are left.",
+                "3": "Expired or expiring audits say so beside them."
+            },
+            "tips": {
+                "1": "If a date looks wrong, tell the people who keep the register."
+            },
+            "mistakes": {
+                "1": "A factory missing here has not been shared with you yet."
+            }
+        }
     }
 }

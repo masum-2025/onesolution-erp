@@ -2,8 +2,8 @@
 
 // অডিট লগে কারখানার কাজের নাম (factory_erp.*)।
 return [
-    'style_created' => 'Style তৈরি',
-    'style_updated' => 'Style বদল',
+    'style_created' => 'স্টাইল তৈরি',
+    'style_updated' => 'স্টাইল বদল',
     'bom_saved' => 'উপকরণ-তালিকা রাখা হয়েছে',
     'order_created' => 'অর্ডার তৈরি',
     'order_updated' => 'অর্ডার বদল',
@@ -11,8 +11,8 @@ return [
     'order_in_production' => 'অর্ডার উৎপাদনে',
     'order_shipped' => 'অর্ডার শিপ হয়েছে',
     'order_cancelled' => 'অর্ডার বাতিল',
-    'field_created' => 'নিজের ঘর তৈরি',
-    'field_updated' => 'নিজের ঘর বদল',
+    'field_created' => 'বাড়তি তথ্যের ঘর তৈরি',
+    'field_updated' => 'বাড়তি তথ্যের ঘর বদল',
     'materials_issued' => 'ফ্লোরে মাল দেওয়া',
     'materials_returned' => 'ফ্লোর থেকে মাল ফেরত',
     'cutting_recorded' => 'কাটিং লেখা',

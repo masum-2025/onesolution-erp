@@ -79,7 +79,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('compliance.register.title')" :description="t('compliance.register.text')" width="full" :export="exported">
+    <PageFrame guide="compliance.guide.register" :guide-settings="{ name: 'module-settings', params: { module: 'compliance' } }" :title="t('compliance.register.title')" :description="t('compliance.register.text')" width="full" :export="exported">
         <template #actions>
             <span class="contents print:hidden">
                 <AppButton v-if="opts?.can.lists" variant="ghost" :icon="ListChecks" :to="{ name: 'compliance-lists' }">{{ t('compliance.lists.title') }}</AppButton>

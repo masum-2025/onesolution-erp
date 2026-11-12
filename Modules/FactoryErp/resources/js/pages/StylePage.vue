@@ -35,7 +35,7 @@ function bomSaved(data) {
 </script>
 
 <template>
-    <PageFrame :title="style ? `${style.code} · ${style.name}` : ''" :description="style ? buyer?.name ?? '' : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.styles.not_found') }" :skeleton-rows="6" width="full">
+    <PageFrame guide="factory_erp.guide.style" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="style ? `${style.code} · ${style.name}` : ''" :description="style ? buyer?.name ?? '' : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.styles.not_found') }" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'fac-styles' }" :icon="ArrowLeft" class="mb-3">{{ t('factory_erp.styles.back') }}</AppButton>
         </template>
