@@ -11,6 +11,6 @@ return [
     'attention_loans' => 'অনুমোদনের অপেক্ষায় ঋণ',
     'attention_bonuses' => 'অনুমোদনের অপেক্ষায় উৎসব বোনাস',
     'attention_increments' => 'অনুমোদনের অপেক্ষায় বেতন বৃদ্ধি',
-    'attention_settlements_due' => 'চূড়ান্ত হিসাব ছাড়া চলে যাওয়া কর্মী',
-    'attention_settlements' => 'অনুমোদনের অপেক্ষায় চূড়ান্ত হিসাব',
+    'attention_settlements_due' => 'চাকরি ছাড়ার হিসাব ছাড়া চলে যাওয়া কর্মী',
+    'attention_settlements' => 'অনুমোদনের অপেক্ষায় চাকরি ছাড়ার হিসাব',
 ];

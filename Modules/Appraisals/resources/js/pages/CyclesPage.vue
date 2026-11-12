@@ -61,7 +61,7 @@ function saved() {
 </script>
 
 <template>
-    <PageFrame :title="t('appraisals.cycles.title')" :description="t('appraisals.cycles.text')" width="full" class="space-y-5">
+    <PageFrame guide="appraisals.guide.cycles" :guide-settings="{ name: 'module-settings', params: { module: 'appraisals' } }" :title="t('appraisals.cycles.title')" :description="t('appraisals.cycles.text')" width="full" class="space-y-5">
         <template v-if="canManage" #actions>
             <AppButton variant="primary" :icon="Plus" @click="editing = 'new'">{{ t('appraisals.cycles.new') }}</AppButton>
         </template>

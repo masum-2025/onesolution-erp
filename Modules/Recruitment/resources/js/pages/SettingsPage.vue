@@ -61,7 +61,7 @@ async function copy() {
 </script>
 
 <template>
-    <PageFrame :title="t('recruitment.settings.title')" :description="t('recruitment.settings.text')" width="full" class="space-y-5">
+    <PageFrame guide="recruitment.guide.careers" :guide-settings="{ name: 'module-settings', params: { module: 'recruitment' } }" :title="t('recruitment.settings.title')" :description="t('recruitment.settings.text')" width="full" class="space-y-5">
 
         <ErrorState v-if="careers.error.value" :error="careers.error.value" @retry="careers.reload()" />
         <SkeletonRows v-else-if="!data" :rows="3" />

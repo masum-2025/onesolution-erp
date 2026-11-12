@@ -142,7 +142,7 @@ async function bankFile() {
 </script>
 
 <template>
-    <PageFrame :title="settlement ? settlement.employee_name : ''" :description="settlement ? t('payroll.settlement.text', { joined: day(settlement.joined_on), left: day(settlement.left_on), years: formatNumber(settlement.service_years), months: formatNumber(settlement.service_months) }) : ''" :resource="record" :skeleton-rows="6" width="full">
+    <PageFrame guide="payroll.guide.settlement" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="settlement ? settlement.employee_name : ''" :description="settlement ? t('payroll.settlement.text', { joined: day(settlement.joined_on), left: day(settlement.left_on), years: formatNumber(settlement.service_years), months: formatNumber(settlement.service_months) }) : ''" :resource="record" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'payroll-settlements' }" :icon="ArrowLeft" class="mb-3">{{ t('payroll.settlements.title') }}</AppButton>
         </template>

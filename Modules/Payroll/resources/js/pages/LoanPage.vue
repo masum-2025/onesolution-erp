@@ -90,7 +90,7 @@ async function unskip(row) {
 </script>
 
 <template>
-    <PageFrame :title="loan ? loan.employee_name : ''" :description="loan ? t('payroll.loan.text', { kind: t(`payroll.loan_kinds.${loan.kind}`), date: day(loan.paid_out_on) }) : ''" :resource="record" :skeleton-rows="6" width="full">
+    <PageFrame guide="payroll.guide.loan" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="loan ? loan.employee_name : ''" :description="loan ? t('payroll.loan.text', { kind: t(`payroll.loan_kinds.${loan.kind}`), date: day(loan.paid_out_on) }) : ''" :resource="record" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'payroll-loans' }" :icon="ArrowLeft" class="mb-3">{{ t('payroll.loans.title') }}</AppButton>
         </template>

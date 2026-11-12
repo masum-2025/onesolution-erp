@@ -110,7 +110,7 @@ async function toggleAsset(asset) {
 </script>
 
 <template>
-    <PageFrame :title="t('letters.designs.title')" :description="t('letters.designs.text')" width="full" :resource="list">
+    <PageFrame guide="letters.guide.templates" :guide-settings="{ name: 'module-settings', params: { module: 'letters' } }" :title="t('letters.designs.title')" :description="t('letters.designs.text')" width="full" :resource="list">
         <template #actions>
             <template v-if="canDesign">
                 <AppButton :icon="Sparkles" @click="choosing = true">{{ t('letters.designs.ready_made') }}</AppButton>

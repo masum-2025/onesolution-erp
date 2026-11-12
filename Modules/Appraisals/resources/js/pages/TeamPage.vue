@@ -27,7 +27,7 @@ const exported = computed(() => ({ module: 'appraisals', page: 'appraisals.team'
 </script>
 
 <template>
-    <PageFrame :title="t('appraisals.team.title')" :description="t('appraisals.team.text')" width="full" class="space-y-5" :export="exported">
+    <PageFrame guide="appraisals.guide.team" :title="t('appraisals.team.title')" :description="t('appraisals.team.text')" width="full" class="space-y-5" :export="exported">
         <template #actions>
             <AppSegmented v-model="view" size="sm" :label="t('appraisals.team.title')" :options="[{ value: 'waiting', label: t('appraisals.team.waiting') }, { value: 'all', label: t('appraisals.common.all') }]" />
         </template>

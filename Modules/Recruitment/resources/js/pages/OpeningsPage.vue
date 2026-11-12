@@ -98,7 +98,7 @@ const statuses = computed(() => ['open', 'draft', 'closed', 'filled', 'all'].map
 </script>
 
 <template>
-    <PageFrame :title="t('recruitment.openings.title')" :description="t('recruitment.openings.text')" width="full" class="space-y-5" :export="exported">
+    <PageFrame guide="recruitment.guide.openings" :guide-settings="{ name: 'module-settings', params: { module: 'recruitment' } }" :title="t('recruitment.openings.title')" :description="t('recruitment.openings.text')" width="full" class="space-y-5" :export="exported">
         <template #actions>
             <AppSegmented v-model="status" size="sm" :label="t('recruitment.openings.title')" :options="statuses" />
             <AppButton v-if="canManage" variant="primary" :icon="Plus" @click="editing = 'new'">{{ t('recruitment.openings.new') }}</AppButton>

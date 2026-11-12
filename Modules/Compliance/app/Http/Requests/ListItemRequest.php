@@ -3,6 +3,7 @@
 namespace Modules\Compliance\Http\Requests;
 
 use App\Platform\Localization\LanguageRegistry;
+use App\Platform\Support\FreePhone;
 use App\Platform\Support\Http\StrictFormRequest;
 
 /**
@@ -30,7 +31,7 @@ class ListItemRequest extends StrictFormRequest
                 ...$common,
                 'name' => [$need, 'string', 'min:2', 'max:150'],
                 'email' => ['nullable', 'email', 'max:190'],
-                'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{5,30}$/'],
+                'phone' => FreePhone::rules(),
                 // The provider's business connection on the platform (CMP-2): renewal requests go over it.
                 'connection_id' => ['sometimes', 'nullable', 'string', 'size:26'],
             ];

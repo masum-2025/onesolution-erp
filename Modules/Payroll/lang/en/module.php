@@ -14,5 +14,5 @@ return [
     'menu_bonuses' => 'Festival bonuses',
     'menu_increments' => 'Increments',
     'menu_settlements' => 'Final settlements',
-    'menu_fund' => 'Provident fund',
+    'menu_fund' => 'Provident fund (PF)',
 ];

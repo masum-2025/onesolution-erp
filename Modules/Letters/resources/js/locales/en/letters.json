@@ -250,5 +250,54 @@
         "question_key": "Field name",
         "required": "Must be answered",
         "add_question": "Add a question"
+    },
+    "guide": {
+        "issued": {
+            "title": "How to give staff a letter",
+            "steps": {
+                "1": "Press \"Issue letters\".",
+                "2": "Choose a letter design, then one person or many.",
+                "3": "Fill in the date and other fields and issue; each letter gets a number.",
+                "4": "@core.guide_steps.search_open",
+                "5": "Open a wrong letter and revoke it."
+            },
+            "tips": {
+                "1": "An issued letter stays as issued, even if the design changes."
+            },
+            "mistakes": {
+                "1": "With no active design, make one active in \"Letter designs\" first."
+            },
+            "settings": "Letter numbering and showing salary are in Letters settings."
+        },
+        "templates": {
+            "title": "How to make letter designs",
+            "steps": {
+                "1": "Add one from \"Ready-made designs\", or press \"New design\".",
+                "2": "Give a name, the kind of letter and a code (2 to 10 capital letters or digits).",
+                "3": "Open the design, change the wording and make it active.",
+                "4": "Under \"Images\" add letterheads, signatures, stamps or logos."
+            },
+            "tips": {
+                "1": "A new design comes as a draft; letters cannot be issued until it is active."
+            },
+            "mistakes": {
+                "1": "Designs that show salary can be issued only by people allowed to."
+            },
+            "settings": "Letter numbering and showing salary are in Letters settings."
+        },
+        "mine": {
+            "title": "My letters",
+            "steps": {
+                "1": "Letters your employer gave you are here.",
+                "2": "Tap a letter to read it.",
+                "3": "From the open letter, print it or save it as PDF."
+            },
+            "tips": {
+                "1": "You are told when a new letter comes."
+            },
+            "mistakes": {
+                "1": "If a letter has a mistake, tell HR."
+            }
+        }
     }
 }

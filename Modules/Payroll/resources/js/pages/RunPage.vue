@@ -149,7 +149,7 @@ async function bankFile() {
 </script>
 
 <template>
-    <PageFrame :title="run ? monthName : ''" :description="run ? t('payroll.run.text', { from: formatDate(`${run.period_from}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }), to: formatDate(`${run.period_to}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }) }) : ''" :resource="record" :export="exported" :skeleton-rows="6" width="full">
+    <PageFrame guide="payroll.guide.run" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="run ? monthName : ''" :description="run ? t('payroll.run.text', { from: formatDate(`${run.period_from}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }), to: formatDate(`${run.period_to}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }) }) : ''" :resource="record" :export="exported" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'payroll' }" :icon="ArrowLeft" class="mb-3">{{ t('payroll.runs.title') }}</AppButton>
         </template>

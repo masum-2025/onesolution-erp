@@ -105,7 +105,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('payroll.loans.title')" :description="t('payroll.loans.text')" width="full" :export="exported">
+    <PageFrame guide="payroll.guide.loans" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="t('payroll.loans.title')" :description="t('payroll.loans.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('payroll.run')" variant="primary" :icon="Plus" @click="ask">{{ t('payroll.loans.ask') }}</AppButton>
         </template>

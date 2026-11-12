@@ -102,7 +102,7 @@ const views = computed(() => ['active', 'hired', 'rejected', 'withdrawn'].map((v
 </script>
 
 <template>
-    <PageFrame :title="job ? job.title : ''" :description="job ? `${job.unit_name} · ${t('recruitment.openings.places', { hired: formatNumber(job.hired_count), needed: formatNumber(job.vacancies) })}` : ''" :resource="opening" :export="exported" :skeleton-rows="3" width="full" class="space-y-5">
+    <PageFrame guide="recruitment.guide.pipeline" :guide-settings="{ name: 'module-settings', params: { module: 'recruitment' } }" :title="job ? job.title : ''" :description="job ? `${job.unit_name} · ${t('recruitment.openings.places', { hired: formatNumber(job.hired_count), needed: formatNumber(job.vacancies) })}` : ''" :resource="opening" :export="exported" :skeleton-rows="3" width="full" class="space-y-5">
         <template #actions>
             <AppBadge :tone="openingTone(job.status)">{{ t(`recruitment.opening_status.${job.status}`) }}</AppBadge>
             <AppButton v-if="canManage && !['filled'].includes(job.status)" variant="primary" :icon="UserPlus" @click="adding = true">{{ t('recruitment.pipeline.add') }}</AppButton>

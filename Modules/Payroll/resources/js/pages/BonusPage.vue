@@ -140,7 +140,7 @@ async function bankFile() {
 </script>
 
 <template>
-    <PageFrame :title="bonus ? bonus.title : ''" :description="bonus ? t('payroll.bonus.text', { date: day(bonus.bonus_on), percent: percentText(bonus.rate_bp) }) : ''" :resource="record" :export="exported" :skeleton-rows="6" width="full">
+    <PageFrame guide="payroll.guide.bonus" :guide-settings="{ name: 'module-settings', params: { module: 'payroll' } }" :title="bonus ? bonus.title : ''" :description="bonus ? t('payroll.bonus.text', { date: day(bonus.bonus_on), percent: percentText(bonus.rate_bp) }) : ''" :resource="record" :export="exported" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'payroll-bonuses' }" :icon="ArrowLeft" class="mb-3">{{ t('payroll.bonuses.title') }}</AppButton>
         </template>
