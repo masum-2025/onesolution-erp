@@ -115,7 +115,7 @@ onBeforeRouteLeave(async () => {
 </script>
 
 <template>
-    <PageFrame :title="t('website.title')" :description="t('website.settings.text')" :resource="resource" width="lg">
+    <PageFrame guide="website.guide.settings" :title="t('website.title')" :description="t('website.settings.text')" :resource="resource" width="lg">
         <template #actions>
             <AppButton v-if="site && can.settings" variant="primary" :loading="saving" :disabled="!dirty" @click="save">{{ t('core.actions.save') }}</AppButton>
         </template>

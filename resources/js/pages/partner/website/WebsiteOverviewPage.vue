@@ -96,7 +96,7 @@ const stopWatching = watch(showVersions, (exists) => {
 </script>
 
 <template>
-    <PageFrame :title="t('website.title')" :description="t('website.text')" :resource="resource" width="lg">
+    <PageFrame guide="website.guide.overview" :title="t('website.title')" :description="t('website.text')" :resource="resource" width="lg">
         <template #actions>
             <AppButton v-if="site" :icon="Eye" :loading="busy === 'preview'" @click="preview">{{ t('website.overview.preview') }}</AppButton>
             <AppButton v-if="site && can.publish" variant="primary" :icon="Send" :loading="busy === 'publish'" @click="publish">{{ t('website.overview.publish') }}</AppButton>

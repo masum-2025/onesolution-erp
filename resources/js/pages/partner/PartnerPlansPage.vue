@@ -54,7 +54,7 @@ const money = (amount, currency) => formatMoney({ amount, currency });
 </script>
 
 <template>
-    <PageFrame :title="t('billing.plans.title')" :description="t('billing.plans.text')" width="full">
+    <PageFrame guide="billing.guide.plans" :guide-settings="{ name: 'partner-rules', query: { module: 'billing' } }" :title="t('billing.plans.title')" :description="t('billing.plans.text')" width="full">
         <template #actions>
             <AppButton v-if="canEdit" variant="primary" :icon="Plus" @click="editing = null">{{ t('billing.plans.new') }}</AppButton>
         </template>

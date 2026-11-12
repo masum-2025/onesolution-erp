@@ -110,7 +110,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('website.title')" :description="t('website.leads.text')" :resource="resource" width="lg" :export="exported">
+    <PageFrame guide="website.guide.leads" :title="t('website.title')" :description="t('website.leads.text')" :resource="resource" width="lg" :export="exported">
         <WebsiteNav />
 
         <div class="mb-4 flex flex-wrap items-center gap-2">

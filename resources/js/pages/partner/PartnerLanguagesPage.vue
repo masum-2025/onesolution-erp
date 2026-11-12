@@ -91,7 +91,7 @@ const statusTone = { draft: 'warn', published: 'ok', disabled: 'outline' };
 </script>
 
 <template>
-    <PageFrame :title="t('languages.title')" :description="level === 'platform' ? t('languages.platform_description') : t('languages.partner_description')" width="full">
+    <PageFrame guide="languages.guide.partner" :title="t('languages.title')" :description="level === 'platform' ? t('languages.platform_description') : t('languages.partner_description')" width="full">
         <template v-if="data?.platform" #actions>
             <AppSegmented v-model="level" :options="levelOptions" :label="t('languages.level')" size="sm" />
         </template>

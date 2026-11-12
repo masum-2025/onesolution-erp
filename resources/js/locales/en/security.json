@@ -8,8 +8,6 @@
     "locked_by": "locked by {name}",
     "due": "Set it up by {date} to keep working here.",
     "copy": "Copy",
-    "copied": "Copied.",
-    "copy_failed": "Could not copy. Select the text and copy it yourself.",
     "levels": {
         "platform": "the service",
         "partner": "your provider",

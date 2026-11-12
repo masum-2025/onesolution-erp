@@ -18,6 +18,7 @@ import { confirmAction } from '@/lib/dialogs';
 import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * The client's side of its portal (Phase 5C-4): who waits for a decision,
@@ -150,14 +151,7 @@ function printCode() {
     window.print();
 }
 
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t('portal.admin.created.copied'));
-    } catch {
-        toast.error(t('core.errors.server'));
-    }
-}
+const copy = (text) => copyText(text);
 </script>
 
 <template>

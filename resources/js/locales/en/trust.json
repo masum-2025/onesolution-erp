@@ -211,6 +211,22 @@
             "mistakes": {
                 "1": "The file holds everyone's data; keep it safe and do not send it around."
             }
+        },
+        "partner_support": {
+            "title": "How to ask a client for support access",
+            "steps": {
+                "1": "Press \"Ask for access\" and pick the client, how urgent it is and how long you need.",
+                "2": "Under \"Why do you need access?\" write what you will look at (10 letters or more), then \"Send request\".",
+                "3": "Once the client agrees, an \"Enter client\" button shows in the list.",
+                "4": "When done, press \"Cancel\" to give the access back.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Access is for looking only, and ends by itself when the time is up."
+            },
+            "mistakes": {
+                "1": "The client can shorten the time; decide what to check before you enter."
+            }
         }
     }
 }

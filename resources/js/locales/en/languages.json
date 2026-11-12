@@ -96,6 +96,18 @@
             "mistakes": {
                 "1": "Do not delete text inside curly brackets; a name or number goes there."
             }
+        },
+        "partner": {
+            "title": "How to change languages and words",
+            "steps": {
+                "1": "Under \"Languages\" see how much of each language is translated.",
+                "2": "For a new language press \"Add language\" and give the code, name and writing direction.",
+                "3": "To change a word, find it and write your own; all your clients will see it.",
+                "4": "When a language is no longer needed, \"Switch off\"."
+            },
+            "tips": {
+                "1": "Text that is not translated shows in another language."
+            }
         }
     }
 }

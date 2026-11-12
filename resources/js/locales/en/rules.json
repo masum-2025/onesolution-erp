@@ -204,9 +204,9 @@
         "list": {
             "title": "How to find and change settings",
             "steps": {
-                "1": "Choose a module at the side, or type a setting's name in the search box.",
+                "1": "@core.guide_steps.rule_find",
                 "2": "Use \"Set here\" or \"Locked\" to make the list shorter.",
-                "3": "Click a setting; its value and history open at the side.",
+                "3": "@core.guide_steps.rule_open",
                 "4": "Give the new value, write a reason and save.",
                 "5": "@core.guide_steps.inherited"
             },

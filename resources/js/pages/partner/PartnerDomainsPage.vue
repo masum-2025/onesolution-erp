@@ -16,6 +16,7 @@ import { formatDateTime } from '@/lib/format';
 import { session } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * Partner console: custom domains. A domain is added as "waiting for DNS",
@@ -93,18 +94,11 @@ async function remove(domain) {
     }
 }
 
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t('partner.domains.copied'));
-    } catch {
-        // Clipboard can be blocked; the value stays selectable on screen.
-    }
-}
+const copy = (text) => copyText(text);
 </script>
 
 <template>
-    <PageFrame :title="t('partner.domains.title')" :description="t('partner.domains.text')" width="full">
+    <PageFrame guide="partner.guide.domains" :title="t('partner.domains.title')" :description="t('partner.domains.text')" width="full">
         <template #actions>
             <AppButton v-if="canEdit" variant="primary" :icon="Plus" @click="openAdd">{{ t('partner.domains.add') }}</AppButton>
         </template>
@@ -144,7 +138,7 @@ async function copy(text) {
                                 <dt class="text-muted">{{ t(`partner.domains.record_${field}`) }}</dt>
                                 <dd class="min-w-0 truncate font-mono text-fg select-all" dir="ltr">{{ domain.record[field] }}</dd>
                                 <button v-if="field !== 'type'" type="button" class="flex items-center gap-1 text-[12px] font-medium text-brand-text hover:underline" @click="copy(domain.record[field])">
-                                    <Copy class="size-3.5" aria-hidden="true" />{{ t('partner.domains.copy') }}
+                                    <Copy class="size-3.5" aria-hidden="true" />{{ t('core.words.copy') }}
                                 </button>
                                 <span v-else />
                             </template>

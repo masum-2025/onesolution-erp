@@ -3,8 +3,6 @@
     "text": "How messages reach your clients: from your own email domain and SMS sender ID, in your brand.",
     "edit_wording": "Edit message wording",
     "read_only": "Only the owner can change these settings.",
-    "copy": "Copy",
-    "copied": "Copied.",
     "channels": {
         "mail": "Email",
         "sms": "SMS"
@@ -94,11 +92,52 @@
         "reset": "Use the default",
         "reset_title": "Go back to the default wording?",
         "reset_text": "Your wording for this channel and language is removed.",
-        "preview": "Preview with example values",
+        "preview": "How it looks with sample values",
         "preview_empty": "Write a message to see it here.",
         "from": "From:",
         "sms_count_one": "{length} characters, {segments} message",
         "sms_count_other": "{length} characters, {segments} messages",
         "unicode": "Bangla or special characters: 70 per message"
+    },
+    "guide": {
+        "messaging": {
+            "title": "How to send email and SMS in your own name",
+            "steps": {
+                "1": "Under \"Email\" type \"Your sending domain\" and press \"Add domain\".",
+                "2": "\"Copy\" the records shown into your DNS, then \"Check records now\".",
+                "3": "Give the address, sender name and \"Replies go to\", then \"Save sender\".",
+                "4": "Press \"Send me a test email\" to check.",
+                "5": "Under \"SMS\" give a number and press \"Send test SMS\"."
+            },
+            "tips": {
+                "1": "To change a message's words, press \"Edit message wording\"."
+            },
+            "mistakes": {
+                "1": "Until it is verified, email goes from our address."
+            }
+        },
+        "templates": {
+            "title": "How to change message wording",
+            "steps": {
+                "1": "Open the message you want to change from the list.",
+                "2": "Pick the channel (email or SMS) and language, change the text and press \"Save wording\".",
+                "3": "Messages you do not change use our default wording."
+            }
+        },
+        "template": {
+            "title": "How to change one message's wording",
+            "steps": {
+                "1": "Pick the channel and language at the top.",
+                "2": "Write the \"Subject\" and \"Message\"; to insert a field such as a name, click it under \"Click to insert\".",
+                "3": "Check it under \"How it looks with sample values\".",
+                "4": "Press \"Save wording\"; \"All messages\" takes you back."
+            },
+            "tips": {
+                "1": "A Bangla SMS holds fewer letters per message, so it can cost more."
+            },
+            "mistakes": {
+                "1": "If it goes wrong, press \"Use the default\" to go back to the original wording."
+            }
+        }
     }
 }

@@ -137,7 +137,7 @@ async function clientAct(item, action) {
 </script>
 
 <template>
-    <PageFrame :title="canSetPlatform ? t('addons.partner.platform_title') : t('addons.partner.title')" :description="canSetPlatform ? t('addons.partner.platform_text') : t('addons.partner.text')"
+    <PageFrame guide="addons.guide.partner" :guide-settings="{ name: 'partner-rules', query: { module: 'billing' } }" :title="canSetPlatform ? t('addons.partner.platform_title') : t('addons.partner.title')" :description="canSetPlatform ? t('addons.partner.platform_text') : t('addons.partner.text')"
                width="xl" :resource="prices"
                :empty="{ when: !allRows.length, icon: PackagePlus, title: t('addons.partner.empty_title'), text: t('addons.partner.empty_text') }">
         <div class="space-y-6">

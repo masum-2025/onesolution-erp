@@ -104,7 +104,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('website.title')" :description="t('website.media.text')" :resource="resource" width="lg" :export="exported">
+    <PageFrame guide="website.guide.media" :title="t('website.title')" :description="t('website.media.text')" :resource="resource" width="lg" :export="exported">
         <template #actions>
             <template v-if="meta.can_write">
                 <input ref="input" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" multiple @change="upload" />

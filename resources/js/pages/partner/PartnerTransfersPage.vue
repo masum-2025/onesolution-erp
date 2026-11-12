@@ -16,6 +16,7 @@ import { confirmAction } from '@/lib/dialogs';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * Partner console: clients moving in (codes to hand out, requests to
@@ -57,14 +58,7 @@ function closeCode() {
     label.value = '';
 }
 
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t('provider.partner.copied'));
-    } catch {
-        // Clipboard can be blocked; the code stays selectable on screen.
-    }
-}
+const copy = (text) => copyText(text);
 
 async function revoke(code) {
     const answer = await confirmAction({ title: t('provider.partner.revoke_title', { hint: code.hint }), message: t('provider.partner.revoke_text'), danger: true, confirmLabel: t('provider.partner.revoke') });
@@ -112,7 +106,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('provider.partner.title')" :description="t('provider.partner.text')" width="full" :export="exported">
+    <PageFrame guide="provider.guide.transfers" :title="t('provider.partner.title')" :description="t('provider.partner.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="list.data.value?.can_create_codes" variant="primary" :icon="Plus" @click="creating = true">{{ t('provider.partner.new_code') }}</AppButton>
         </template>

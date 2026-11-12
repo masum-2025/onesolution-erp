@@ -84,7 +84,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('trust.partner.title')" :description="t('trust.partner.text')" width="full" :export="exported">
+    <PageFrame guide="trust.guide.partner_support" :title="t('trust.partner.title')" :description="t('trust.partner.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="canRequest" variant="primary" :icon="Plus" @click="asking = true">{{ t('trust.partner.request') }}</AppButton>
         </template>

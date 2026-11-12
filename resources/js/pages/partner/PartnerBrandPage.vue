@@ -153,7 +153,7 @@ async function togglePoweredBy(show) {
 </script>
 
 <template>
-    <PageFrame :title="t('partner.brand.title')" :description="t('partner.brand.text')" width="full">
+    <PageFrame guide="partner.guide.brand" :title="t('partner.brand.title')" :description="t('partner.brand.text')" width="full">
         <template #actions>
             <AppButton v-if="canEdit" variant="primary" :loading="saving" :disabled="!dirty || !!primaryProblem || !!secondaryProblem" @click="save">
                 {{ t('core.actions.save') }}

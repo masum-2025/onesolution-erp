@@ -56,6 +56,8 @@ commit and merge. Push only when the owner asks.
   and partners' own wording in the language editor point at them. New common words go in
   `core.words.*`. Shared guide steps go in `core.guide_steps.*`, and a page's step uses one by
   writing `@core.guide_steps.<name>` as its text (`lib/guide.js`).
+- Copy buttons use `copyText()` from `lib/clipboard.js` (EB-6b) with `core.words.copy`, `copied` and
+  `copy_failed`. Shared guide steps added in EB-6b: `save_live`, `rule_find`, `rule_open`.
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
@@ -87,7 +89,10 @@ barcode, scan). Everything else in Bangla.
 | invoice | বিল |
 | data | তথ্য |
 | provider (partner) | সেবাদাতা |
-| support access | সাপোর্টকে অনুমতি |
+| support access | সাপোর্টকে অনুমতি (client gives); সাপোর্টের অনুমতি (partner asks) |
+| partner rules | সব ক্লায়েন্টের সেটিং |
+| draft / preview | খসড়া / কেমন দেখাবে |
+| default | ডিফল্ট (kept: people know it) |
 
 ## Steps (Education first)
 
@@ -99,7 +104,7 @@ barcode, scan). Everything else in Bangla.
 | EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | |
 | EB-5 | EduWebsite | 7 | |
 | EB-6a | Core: workspace, admin, account and portal pages | 26 | done |
-| EB-6b | Core: partner console (25 pages, website pages included) | 25 | next |
+| EB-6b | Core: partner console (24 pages, website pages included) | 24 | done |
 | EB-7 | Accounting, Expenses | 27 | |
 | EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | |
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | |
@@ -117,6 +122,7 @@ barcode, scan). Everything else in Bangla.
 
 ## Pages left without a guide on purpose
 
+- EB-6b: the partner's invoice (a printed paper).
 - EB-6a: login, signup, forgot password, invitation, first password, welcome, choose a
   workspace, legal, portal join (before sign-in or public); invoice (a printed paper);
   404 and ModuleAppPage (no work of their own).

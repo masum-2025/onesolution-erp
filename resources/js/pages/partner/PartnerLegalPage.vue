@@ -93,7 +93,7 @@ async function publish() {
 </script>
 
 <template>
-    <PageFrame :title="t('provider.legal.title')" :description="t('provider.legal.text')" width="full">
+    <PageFrame guide="provider.guide.legal" :title="t('provider.legal.title')" :description="t('provider.legal.text')" width="full">
 
         <SkeletonRows v-if="docs.loading.value && !docs.data.value" :rows="3" />
         <ErrorState v-else-if="docs.error.value" :error="docs.error.value" @retry="docs.reload()" />

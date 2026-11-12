@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/format';
 import WebsiteNav from './WebsiteNav.vue';
 import { changedMeanwhile, useWebsite } from './useWebsite';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * "Customize": the whole site in a large live preview with a Customize
@@ -137,14 +138,7 @@ async function makeLook() {
         busy.value = null;
     }
 }
-async function copyLook() {
-    try {
-        await navigator.clipboard.writeText(lookUrl.value);
-        toast.success(t('website.customize.share_copied'));
-    } catch {
-        toast.error(lookUrl.value);
-    }
-}
+const copyLook = () => copyText(lookUrl.value, { done: t('website.customize.share_copied'), failed: lookUrl.value });
 async function endLook() {
     const ok = await confirmAction({ title: t('website.customize.share_end'), message: t('website.customize.share_end_confirm'), confirmLabel: t('website.customize.share_end'), danger: true });
     if (!ok) return;
@@ -171,7 +165,7 @@ const optionClass = (on) => [option, on ? 'border-brand bg-brand text-brand-fg' 
 </script>
 
 <template>
-    <PageFrame :title="t('website.title')" :description="t('website.customize.text')" :resource="resource" width="full">
+    <PageFrame guide="website.guide.customize" :title="t('website.title')" :description="t('website.customize.text')" :resource="resource" width="full">
         <WebsiteNav />
 
         <div v-if="site" class="card relative overflow-hidden">

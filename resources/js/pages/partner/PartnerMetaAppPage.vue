@@ -13,6 +13,7 @@ import { useResource } from '@/lib/useResource';
 import { formatDateTime } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { copyText } from '@/lib/clipboard';
 
 /**
  * The partner's own Meta app (SC-1): its clients' Facebook pages connect
@@ -49,18 +50,11 @@ const save = () => run(() => api('/api/partner/meta-app', {
 const approve = () => run(() => api('/api/partner/meta-app/approve', { method: 'POST', body: { password: approving.password, base_version: app.value.version } }), () => Object.assign(approving, { open: false, password: '' }));
 const reject = () => run(() => api('/api/partner/meta-app/reject', { method: 'POST', body: { base_version: app.value.version } }));
 
-async function copy(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        toast.success(t('partner.meta.copied'));
-    } catch {
-        toast.error(t('partner.meta.copy_failed'));
-    }
-}
+const copy = (text) => copyText(text);
 </script>
 
 <template>
-    <PageFrame :title="t('partner.meta.title')" :description="t('partner.meta.text')" width="md">
+    <PageFrame guide="partner.guide.meta" :title="t('partner.meta.title')" :description="t('partner.meta.text')" width="md">
         <template #actions>
             <AppButton v-if="app" variant="primary" :icon="Facebook" @click="Object.assign(editing, { open: true, app_id: app.pending?.app_id ?? app.app_id ?? '', app_secret: '', password: '' })">
                 {{ app.exists ? t('partner.meta.change') : t('partner.meta.add') }}
@@ -101,7 +95,7 @@ async function copy(text) {
                     <span class="text-[12.5px] font-medium">{{ t(`partner.meta.callbacks.${key}`) }}</span>
                     <span class="flex items-center gap-2">
                         <code dir="ltr" class="min-w-0 flex-1 truncate rounded-md bg-surface-2 px-2 py-1.5 text-[12.5px]">{{ url }}</code>
-                        <AppButton size="icon-sm" variant="ghost" :icon="Copy" :aria-label="t('partner.meta.copy')" @click="copy(url)" />
+                        <AppButton size="icon-sm" variant="ghost" :icon="Copy" :aria-label="t('core.words.copy')" @click="copy(url)" />
                     </span>
                 </div>
                 <p class="text-[12.5px] text-muted">{{ t('partner.meta.permissions') }}</p>

@@ -137,7 +137,7 @@ async function preview(page) {
 </script>
 
 <template>
-    <PageFrame :title="t('website.title')" :description="t('website.pages.text')" :resource="resource" width="lg">
+    <PageFrame guide="website.guide.pages" :title="t('website.title')" :description="t('website.pages.text')" :resource="resource" width="lg">
         <template #actions>
             <AppButton v-if="can.write" variant="primary" :icon="Plus" @click="open()">{{ t('website.pages.add') }}</AppButton>
         </template>

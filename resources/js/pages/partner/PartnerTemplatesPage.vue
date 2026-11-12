@@ -19,7 +19,7 @@ const rows = computed(() => list.data.value?.data ?? []);
 </script>
 
 <template>
-    <PageFrame :title="t('messaging.templates.title')" :description="t('messaging.templates.text')" width="full">
+    <PageFrame guide="messaging.guide.templates" :title="t('messaging.templates.title')" :description="t('messaging.templates.text')" width="full">
 
         <section class="card">
             <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="5" />
