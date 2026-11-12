@@ -4,18 +4,102 @@
             "title": "How to sell",
             "steps": {
                 "1": "Open the shift: count the cash in the drawer and enter it.",
-                "2": "Type the product's name or SKU, or scan its barcode.",
+                "2": "Scan the barcode, or type the item's name or SKU.",
                 "3": "Set the quantity; add a discount if needed.",
-                "4": "Tap Pay, take cash, card or mobile wallet, then print the receipt."
+                "4": "Type the customer's mobile number if they give one.",
+                "5": "Press \"Pay\", take cash, card or mobile wallet, then print the receipt."
             },
             "tips": {
-                "1": "A discount above the limit needs a supervisor.",
+                "1": "Press \"Hold\" to keep a bill aside and serve the next customer.",
                 "2": "No internet? Keep selling; sales are sent when you are back online."
             },
             "mistakes": {
-                "1": "Close the shift at day end, or the next day's cash will not match."
+                "1": "A discount above your limit needs a supervisor.",
+                "2": "Close the shift at day end, or the next day's cash will not match."
             },
-            "settings": "The discount limit, returns and receipt numbers are in this module's settings."
+            "settings": "Prices with VAT, the cashier's discount limit, the cash difference allowed, days for returns, selling offline and receipt numbers are in Point of sale settings."
+        },
+        "sales": {
+            "title": "How to find a sale and take goods back",
+            "steps": {
+                "1": "Type a receipt or mobile number at the top, or choose a day.",
+                "2": "Tick \"Only those to look at\" to see sales that need checking.",
+                "3": "Open a sale to see its receipt and print it again.",
+                "4": "To take goods back, open the sale, press \"Take goods back\", write how many and why, then pay back.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "The money for a return goes back in cash at the counter."
+            },
+            "mistakes": {
+                "1": "Goods can come back only within the days set for returns."
+            },
+            "settings": "Prices with VAT, the cashier's discount limit, the cash difference allowed, days for returns, selling offline and receipt numbers are in Point of sale settings."
+        },
+        "shifts": {
+            "title": "How to check the shifts",
+            "steps": {
+                "1": "Each row is one shift at a counter, with its takings and the cash short or over.",
+                "2": "Choose a status at the top to see open or closed shifts.",
+                "3": "Open a shift to see its sales, payments and cash drawer.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "A shift is opened from the till, before the first sale."
+            },
+            "mistakes": {
+                "1": "A shift left open mixes two days' cash; close it at day end."
+            },
+            "settings": "Prices with VAT, the cashier's discount limit, the cash difference allowed, days for returns, selling offline and receipt numbers are in Point of sale settings."
+        },
+        "shift": {
+            "title": "How to close a shift",
+            "steps": {
+                "1": "Check the sales, returns and takings by payment.",
+                "2": "Press \"Close the shift\".",
+                "3": "Count the cash in the drawer and write it; the difference shows as you type.",
+                "4": "Write a note if the cash is off, then close.",
+                "5": "If the difference is above the limit, a supervisor checks it and presses \"Accept the difference\"."
+            },
+            "tips": {
+                "1": "\"Should hold\" is the starting cash plus cash sales, minus cash paid back."
+            },
+            "mistakes": {
+                "1": "Count only the cash, not card or wallet payments."
+            },
+            "settings": "Prices with VAT, the cashier's discount limit, the cash difference allowed, days for returns, selling offline and receipt numbers are in Point of sale settings."
+        },
+        "reports": {
+            "title": "How to read the takings",
+            "steps": {
+                "1": "Choose the days and the counter at the top.",
+                "2": "The top shows the total takings, receipts, returns and margin.",
+                "3": "See it by day, by hour, by cashier, by payment and the best sellers.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "\"By hour of the day\" shows your busy hours, to plan staff."
+            },
+            "mistakes": {
+                "1": "Margin is before VAT and at cost; it is not profit after expenses."
+            },
+            "settings": "Prices with VAT, the cashier's discount limit, the cash difference allowed, days for returns, selling offline and receipt numbers are in Point of sale settings."
+        },
+        "registers": {
+            "title": "How to set up the counters",
+            "steps": {
+                "1": "Press \"New counter\".",
+                "2": "Give a code and a name, and choose its branch.",
+                "3": "Choose the warehouse it sells from; stock goes out of it.",
+                "4": "Tick the payments it takes (cash, card, mobile wallet), then save."
+            },
+            "tips": {
+                "1": "Make one counter for each till in your shops."
+            },
+            "mistakes": {
+                "1": "A switched-off counter cannot open a shift or sell."
+            },
+            "settings": "Prices with VAT, the cashier's discount limit, the cash difference allowed, days for returns, selling offline and receipt numbers are in Point of sale settings."
         }
     },
     "common": {
@@ -102,7 +186,7 @@
         "held_done": "Cart put on hold.",
         "held_full": "At most {count} carts on hold. Finish or throw one away first.",
         "held_dropped": "{count} items are no longer sold here and were left out.",
-        "phone": "Mobile number",
+        "phone": "Mobile number (01XXXXXXXXX)",
         "looking": "Looking up…",
         "returning": "{name} — {count} purchases before",
         "points": "{count} points",

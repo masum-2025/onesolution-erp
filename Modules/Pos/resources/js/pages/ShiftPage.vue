@@ -68,7 +68,7 @@ async function review() {
 </script>
 
 <template>
-    <PageFrame :title="shift ? registerName : ''" :description="shift ? t('pos.shift.text', { from: formatDateTime(shift.opened_at), to: shift.closed_at ? formatDateTime(shift.closed_at) : t('pos.shift.now') }) : ''" :resource="record" :skeleton-rows="6" width="md">
+    <PageFrame guide="pos.guide.shift" :guide-settings="{ name: 'module-settings', params: { module: 'pos' } }" :title="shift ? registerName : ''" :description="shift ? t('pos.shift.text', { from: formatDateTime(shift.opened_at), to: shift.closed_at ? formatDateTime(shift.closed_at) : t('pos.shift.now') }) : ''" :resource="record" :skeleton-rows="6" width="md">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'pos-shifts' }" :icon="ArrowLeft" class="mb-3">{{ t('pos.shifts.title') }}</AppButton>
         </template>

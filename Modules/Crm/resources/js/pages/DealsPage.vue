@@ -93,7 +93,7 @@ const exported = computed(() => (pipeline.value ? {
 </script>
 
 <template>
-    <PageFrame :title="t('crm.deals.title')" :description="t('crm.deals.text', { amount: money(openTotal) })" width="full" :export="exported">
+    <PageFrame guide="crm.guide.deals" :title="t('crm.deals.title')" :description="t('crm.deals.text', { amount: money(openTotal) })" width="full" :export="exported">
         <template #actions>
             <select v-if="pipelines.length > 1" v-model="pipelineId" class="field-input w-auto" :aria-label="t('crm.deals.pipeline')">
                 <option v-for="row in pipelines" :key="row.id" :value="row.id">{{ row.name }}</option>

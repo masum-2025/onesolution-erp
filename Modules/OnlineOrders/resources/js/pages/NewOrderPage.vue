@@ -93,7 +93,7 @@ const first = (key) => errors.value[key]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('online_orders.new.title')" :description="t('online_orders.new.text')" width="lg">
+    <PageFrame guide="online_orders.guide.new" :guide-settings="{ name: 'module-settings', params: { module: 'online_orders' } }" :title="t('online_orders.new.title')" :description="t('online_orders.new.text')" width="lg">
         <template #before><AppButton variant="ghost" size="sm" :icon="ArrowLeft" :to="{ name: 'online-orders' }">{{ t('online_orders.order.back') }}</AppButton></template>
         <SkeletonRows v-if="options.loading.value && !settings" :rows="6" />
         <ErrorState v-else-if="options.error.value" :error="options.error.value" @retry="options.reload()" />
@@ -104,7 +104,7 @@ const first = (key) => errors.value[key]?.[0] ?? null;
                     <AppField :label="t('online_orders.fields.customer')" :error="first('customer_name')" v-slot="{ id }">
                         <input :id="id" v-model="form.customer_name" class="field-input" autocomplete="name" required />
                     </AppField>
-                    <AppField :label="t('online_orders.fields.phone')" :error="first('customer_phone')" v-slot="{ id }">
+                    <AppField :label="t('online_orders.fields.phone')" :hint="t('core.words.phone_hint')" :error="first('customer_phone')" v-slot="{ id }">
                         <input :id="id" v-model="form.customer_phone" class="field-input" type="tel" dir="ltr" inputmode="tel" autocomplete="tel-national" required />
                     </AppField>
                     <AppField class="sm:col-span-2" :label="t('online_orders.fields.address')" :error="first('address')" v-slot="{ id }">

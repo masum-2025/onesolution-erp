@@ -42,12 +42,7 @@ export function statusTone(status) {
     return { active: 'ok', suspended: 'warn', left: 'neutral', graduated: 'brand' }[status] ?? 'neutral';
 }
 
-/** A phone kept as E.164 shown the local way for Bangladesh numbers (+8801711000000 -> 01711-000000). */
-export function phoneText(phone) {
-    if (!phone) return '';
-    const local = /^\+880(\d{4})(\d{6})$/.exec(phone);
-    return local ? `0${local[1]}-${local[2]}` : phone;
-}
+export { phoneText } from '@/lib/format';
 
 /**
  * Own field values from a form ({key: text|list}) to the API, yes/no as

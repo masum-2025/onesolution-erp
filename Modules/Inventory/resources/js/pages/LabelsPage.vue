@@ -65,7 +65,7 @@ const printPage = () => window.print();
 </script>
 
 <template>
-    <PageFrame :title="t('inventory.labels.title')" :description="t('inventory.labels.text')" width="full" own-paper>
+    <PageFrame guide="inventory.guide.labels" :title="t('inventory.labels.title')" :description="t('inventory.labels.text')" width="full" own-paper>
         <template #actions>
             <AppButton variant="primary" :icon="Printer" :disabled="!count" @click="printPage">{{ t('inventory.labels.print', { count: formatNumber(count) }) }}</AppButton>
         </template>

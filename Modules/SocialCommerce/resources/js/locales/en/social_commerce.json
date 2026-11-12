@@ -319,5 +319,122 @@
             "amount": "Amount",
             "delivered": "Delivered"
         }
+    },
+    "guide": {
+        "pages": {
+            "title": "How to connect your Facebook page",
+            "steps": {
+                "1": "Press \"Connect Facebook\" and sign in to Facebook.",
+                "2": "Tick the pages to connect and allow every permission asked for.",
+                "3": "For each page, choose whether automatic replies are on and whether the price shows in public.",
+                "4": "Choose the branch and warehouse that Messenger orders go to."
+            },
+            "tips": {
+                "1": "If a page shows \"Connect again\", Facebook stopped accepting the sign-in; press it once more."
+            },
+            "mistakes": {
+                "1": "You can post only on pages where you are allowed to create content.",
+                "2": "Disconnecting deletes nothing; posts waiting for the page go back to drafts."
+            },
+            "settings": "Post approval, photos, the price and stock in posts, automatic replies, AI, Messenger orders and how long chats are kept are in Facebook settings."
+        },
+        "connect": {
+            "title": "How to choose the pages",
+            "steps": {
+                "1": "Facebook shows the pages you manage.",
+                "2": "Tick the ones to connect.",
+                "3": "Press \"Connect\"; you go back to the pages list."
+            },
+            "tips": {
+                "1": "A page already connected here only gets its sign-in renewed."
+            },
+            "mistakes": {
+                "1": "A page connected to another account cannot be ticked."
+            }
+        },
+        "posts": {
+            "title": "How to post your products on Facebook",
+            "steps": {
+                "1": "Press \"New post\".",
+                "2": "Choose a status at the top to see drafts, posts waiting for approval, scheduled or published ones.",
+                "3": "Open a post to change it, approve it or see it on Facebook.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Connect a Facebook page first; posts go only to connected pages."
+            },
+            "mistakes": {
+                "1": "A post waiting for approval does not go out until someone approves it."
+            },
+            "settings": "Post approval, photos, the price and stock in posts, automatic replies, AI, Messenger orders and how long chats are kept are in Facebook settings."
+        },
+        "post": {
+            "title": "How to write a post",
+            "steps": {
+                "1": "Choose the Facebook page and the language of the post.",
+                "2": "Find products by name or code and add them; their line goes into the text.",
+                "3": "Change the text as you like and add photos.",
+                "4": "Leave \"When it goes out\" empty to post once approved, or choose a time.",
+                "5": "Press \"Save draft\", then \"Send for approval\" (or \"Publish now\" if you may)."
+            },
+            "tips": {
+                "1": "The right side shows how the post will look on Facebook."
+            },
+            "mistakes": {
+                "1": "Photos must be JPG, PNG or WebP and not too large.",
+                "2": "A chosen time must be a few minutes from now at least."
+            },
+            "settings": "Post approval, photos, the price and stock in posts, automatic replies, AI, Messenger orders and how long chats are kept are in Facebook settings."
+        },
+        "inbox": {
+            "title": "How to answer customers on Facebook",
+            "steps": {
+                "1": "Choose a conversation on the left.",
+                "2": "Press \"Take it\" so others know you are answering.",
+                "3": "Write your answer and press \"Send\", under the comment or in Messenger.",
+                "4": "Press \"Make an order\" when the customer wants to buy.",
+                "5": "Press \"Finish\" when it is done."
+            },
+            "tips": {
+                "1": "Automatic replies answer price, stock and delivery questions; the rest wait here."
+            },
+            "mistakes": {
+                "1": "If an answer shows \"Did not go out\", check the page in \"Facebook pages\" and connect it again."
+            },
+            "settings": "Post approval, photos, the price and stock in posts, automatic replies, AI, Messenger orders and how long chats are kept are in Facebook settings."
+        },
+        "replies": {
+            "title": "How to set the automatic replies",
+            "steps": {
+                "1": "Each card is one kind of question, such as price, stock or delivery.",
+                "2": "Write the words customers use, separated by commas, in each language.",
+                "3": "Write the answer; {product}, {price}, {stock}, {delivery} and {page} are filled in when it answers.",
+                "4": "Under \"Try it\", type what a customer might write and press \"Try\".",
+                "5": "Press \"Save\"."
+            },
+            "tips": {
+                "1": "Prices, stock and delivery charges are read at the moment it answers, so they are always current."
+            },
+            "mistakes": {
+                "1": "Banglish words (dam, koto, pp) go with Bangla, not English."
+            },
+            "settings": "Post approval, photos, the price and stock in posts, automatic replies, AI, Messenger orders and how long chats are kept are in Facebook settings."
+        },
+        "reports": {
+            "title": "How to read the Facebook sales report",
+            "steps": {
+                "1": "Choose the days and the page at the top.",
+                "2": "The top shows conversations, orders, delivered and cancelled orders, and paid online.",
+                "3": "See who answered, by day, by page and the best-selling products.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "\"% of conversations ordered\" shows how many chats became orders."
+            },
+            "mistakes": {
+                "1": "With Online orders off, only conversations are shown."
+            },
+            "settings": "Post approval, photos, the price and stock in posts, automatic replies, AI, Messenger orders and how long chats are kept are in Facebook settings."
+        }
     }
 }

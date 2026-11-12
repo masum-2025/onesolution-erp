@@ -80,7 +80,7 @@ async function anonymize() {
 
 <template>
     <!-- The contact's own card is the header (name, ways to reach them, actions): the frame gives the rest. -->
-    <PageFrame :resource="record" :skeleton-rows="8" width="full">
+    <PageFrame guide="crm.guide.contact" :guide-settings="{ name: 'module-settings', params: { module: 'crm' } }" :resource="record" :skeleton-rows="8" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'crm-contacts' }" :icon="ArrowLeft" class="mb-3">{{ t('crm.contacts.title') }}</AppButton>
         </template>

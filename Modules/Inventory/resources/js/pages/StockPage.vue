@@ -73,7 +73,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('inventory.stock.title')" :description="t('inventory.stock.text')" width="full" :export="exported">
+    <PageFrame guide="inventory.guide.stock" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="t('inventory.stock.title')" :description="t('inventory.stock.text')" width="full" :export="exported">
         <template #actions>
             <div class="flex flex-wrap gap-2">
                 <template v-if="can('inventory.manage')">

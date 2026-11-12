@@ -69,7 +69,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('crm.tasks.title')" :description="t('crm.tasks.text')" width="full" :export="exported">
+    <PageFrame guide="crm.guide.tasks" :guide-settings="{ name: 'module-settings', params: { module: 'crm' } }" :title="t('crm.tasks.title')" :description="t('crm.tasks.text')" width="full" :export="exported">
         <template #actions>
             <select v-if="can('crm.manage')" v-model="person" class="field-input w-auto" :aria-label="t('crm.tasks.person')">
                 <option value="">{{ t('crm.tasks.mine') }}</option>

@@ -30,7 +30,7 @@ const editing = ref(false);
 </script>
 
 <template>
-    <PageFrame :title="item ? item.name : ''" :description="item ? item.description ?? '' : ''" :resource="record" :skeleton-rows="6" width="full">
+    <PageFrame guide="inventory.guide.item" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="item ? item.name : ''" :description="item ? item.description ?? '' : ''" :resource="record" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'inventory-items' }" :icon="ArrowLeft" class="mb-3">{{ t('inventory.items.title') }}</AppButton>
         </template>

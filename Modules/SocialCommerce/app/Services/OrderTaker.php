@@ -7,6 +7,7 @@ use App\Platform\Identity\Support\PhoneNumber;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
+use App\Platform\Support\Digits;
 use App\Platform\Support\MoneyText;
 use App\Platform\Tenancy\Exceptions\TenancyException;
 use App\Platform\Tenancy\Models\Organization;
@@ -196,7 +197,7 @@ class OrderTaker
 
     private function phone(Organization $company, Thread $thread, array $draft, string $text): array
     {
-        $phone = PhoneNumber::normalize($this->latin(trim($text)), $this->country($company));
+        $phone = PhoneNumber::normalize(Digits::latin(trim($text)), $this->country($company));
         if ($phone === null) {
             return $this->say($company, 'bad_phone', $draft['locale'], [], $draft);
         }
@@ -407,12 +408,7 @@ class OrderTaker
     /** The first whole number in a text (Bangla digits too). */
     private function number(string $text): ?int
     {
-        return preg_match('/\d+/', $this->latin($text), $match) === 1 ? (int) $match[0] : null;
-    }
-
-    private function latin(string $text): string
-    {
-        return strtr($text, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        return preg_match('/\d+/', Digits::latin($text), $match) === 1 ? (int) $match[0] : null;
     }
 
     /** A whole number in the language's own digits (৫ in Bangla). */

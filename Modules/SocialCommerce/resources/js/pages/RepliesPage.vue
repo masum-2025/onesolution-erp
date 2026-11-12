@@ -65,7 +65,7 @@ async function tryIt() {
 </script>
 
 <template>
-    <PageFrame :title="t('social_commerce.replies.title')" :description="t('social_commerce.replies.text')" width="lg">
+    <PageFrame guide="social_commerce.guide.replies" :guide-settings="{ name: 'module-settings', params: { module: 'social_commerce' } }" :title="t('social_commerce.replies.title')" :description="t('social_commerce.replies.text')" width="lg">
         <SkeletonRows v-if="record.loading.value && !data" :rows="6" />
         <ErrorState v-else-if="record.error.value" :error="record.error.value" @retry="record.reload()" />
         <template v-else-if="data">

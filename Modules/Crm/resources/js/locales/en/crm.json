@@ -326,5 +326,136 @@
         "phone": "Phone",
         "when": "When",
         "note": "Note"
+    },
+    "guide": {
+        "contacts": {
+            "title": "How to keep your customer list",
+            "steps": {
+                "1": "Press \"New contact\"; give a name and a mobile number (01XXXXXXXXX).",
+                "2": "Choose where they came from and add tags, such as wholesale or VIP.",
+                "3": "To bring many at once, press \"Import CSV\", check the rows, then add them.",
+                "4": "@core.guide_steps.search_open",
+                "5": "Tick \"Only mine\" to see the customers you look after."
+            },
+            "tips": {
+                "1": "A number already in the list is not added twice; the existing customer opens instead."
+            },
+            "mistakes": {
+                "1": "Send offers only to customers who agreed; tick SMS or email offers when they do."
+            },
+            "settings": "When two contacts are the same, consent for offers, follow-up reminders, loyalty points, how long quotes are valid, VAT in quote prices and their numbers are in Customers settings."
+        },
+        "contact": {
+            "title": "One customer",
+            "steps": {
+                "1": "The top shows what they bought, spent, their points and what they owe.",
+                "2": "Press \"Log what happened\" after a call or visit, or \"Plan a follow-up\" for later.",
+                "3": "Add a deal, an estimate or a quotation for them from here.",
+                "4": "Press \"Make a customer in the books\" to send them bills from Accounting.",
+                "5": "Press \"Change\" to fix their details."
+            },
+            "tips": {
+                "1": "\"History and follow-ups\" keeps every call, visit and note in one place."
+            },
+            "mistakes": {
+                "1": "\"Remove their details\" clears the name, number and email for good; use it only when the person asks."
+            },
+            "settings": "When two contacts are the same, consent for offers, follow-up reminders, loyalty points, how long quotes are valid, VAT in quote prices and their numbers are in Customers settings."
+        },
+        "deals": {
+            "title": "How to follow your possible sales",
+            "steps": {
+                "1": "Press \"New deal\"; choose the customer, write what it is, its value and when you expect it.",
+                "2": "Each column is a stage; drag a deal to the next column as it progresses (on a phone, use \"Move to\").",
+                "3": "When it is won, move it to the won column; when lost, move it to the lost column and say why.",
+                "4": "Choose a pipeline at the top, or tick \"Only mine\"."
+            },
+            "tips": {
+                "1": "The total at the top is weighted by each stage's chance of winning."
+            },
+            "mistakes": {
+                "1": "The stages and their chances are set in \"Pipelines\"."
+            }
+        },
+        "tasks": {
+            "title": "How to keep up with follow-ups",
+            "steps": {
+                "1": "The list shows calls, visits and tasks given to you, by when they are due.",
+                "2": "Call or visit, then tick \"Done\".",
+                "3": "Choose \"Whose follow-ups\" to see a colleague's list.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "You are reminded a little before each follow-up."
+            },
+            "mistakes": {
+                "1": "Ticked by mistake? Press \"Not done yet\"."
+            },
+            "settings": "When two contacts are the same, consent for offers, follow-up reminders, loyalty points, how long quotes are valid, VAT in quote prices and their numbers are in Customers settings."
+        },
+        "quotes": {
+            "title": "How to give a customer a price",
+            "steps": {
+                "1": "Press \"New estimate\" to plan a price, or \"New quotation\" for the customer to accept.",
+                "2": "Open one to print it and mark it as sent.",
+                "3": "When the customer says yes, mark it accepted and make the sales invoice from it.",
+                "4": "@core.guide_steps.filter",
+                "5": "@core.guide_steps.search_open"
+            },
+            "tips": {
+                "1": "Turn an estimate into a quotation with \"Make a quotation\"."
+            },
+            "mistakes": {
+                "1": "A quotation past its date shows \"Past its date\"; make a new one or change the date."
+            },
+            "settings": "When two contacts are the same, consent for offers, follow-up reminders, loyalty points, how long quotes are valid, VAT in quote prices and their numbers are in Customers settings."
+        },
+        "quote_form": {
+            "title": "How to fill in an estimate or quotation",
+            "steps": {
+                "1": "Choose the customer, and the deal if it is for one.",
+                "2": "Write a subject; leave the date and \"Valid until\" empty for the usual.",
+                "3": "Add lines: choose an item, or a free line for a service or labour.",
+                "4": "Write the quantity, price, discount and VAT of each line.",
+                "5": "Add notes and terms, such as 50% advance, then save."
+            },
+            "tips": {
+                "1": "Choose whether prices include VAT or VAT is added on top."
+            },
+            "mistakes": {
+                "1": "A quantity must be above zero, like 2 or 2.5."
+            },
+            "settings": "When two contacts are the same, consent for offers, follow-up reminders, loyalty points, how long quotes are valid, VAT in quote prices and their numbers are in Customers settings."
+        },
+        "pipelines": {
+            "title": "How to set the stages of your sales",
+            "steps": {
+                "1": "Press \"New pipeline\" and give it a name.",
+                "2": "Press \"Add a stage\" for each step a deal goes through.",
+                "3": "Give each stage its chance of winning (%).",
+                "4": "Press \"Use for new deals\" on the pipeline new deals should start in."
+            },
+            "tips": {
+                "1": "Use the order number to put the stages in the right order."
+            },
+            "mistakes": {
+                "1": "Switching a stage off does not delete its deals."
+            }
+        },
+        "fields": {
+            "title": "How to add your own fields",
+            "steps": {
+                "1": "Choose what the field is for: quotes, quote lines, contacts or deals.",
+                "2": "Press \"New field\", give a label and the kind of value.",
+                "3": "For a list of choices, add each choice in English and in Bangla.",
+                "4": "Tick \"Needed\" if it must be filled, and \"Show on the printed quote\" to print it."
+            },
+            "tips": {
+                "1": "Such as date of birth, a child's class or a trade licence number."
+            },
+            "mistakes": {
+                "1": "The kind of value cannot be changed once made."
+            }
+        }
     }
 }

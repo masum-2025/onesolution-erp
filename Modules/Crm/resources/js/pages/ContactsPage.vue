@@ -92,7 +92,7 @@ const exportHref = computed(() => crm.exportUrl({ q: filters.value.q, tag: filte
 </script>
 
 <template>
-    <PageFrame :title="t('crm.contacts.title')" :description="t('crm.contacts.text')" width="full">
+    <PageFrame guide="crm.guide.contacts" :guide-settings="{ name: 'module-settings', params: { module: 'crm' } }" :title="t('crm.contacts.title')" :description="t('crm.contacts.text')" width="full">
         <template #actions>
             <a v-if="can('crm.export')" :href="exportHref" download class="inline-flex h-9 items-center gap-2 rounded-[9px] px-3.5 text-[13.5px] font-medium text-fg-2 hover:bg-subtle hover:text-fg">
                 <Download class="size-4" aria-hidden="true" />{{ t('crm.contacts.export') }}

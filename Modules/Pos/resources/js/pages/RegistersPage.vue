@@ -64,7 +64,7 @@ function toggleMethod(method) {
 </script>
 
 <template>
-    <PageFrame :title="t('pos.registers.title')" :description="t('pos.registers.text')" width="full">
+    <PageFrame guide="pos.guide.registers" :guide-settings="{ name: 'module-settings', params: { module: 'pos' } }" :title="t('pos.registers.title')" :description="t('pos.registers.text')" width="full">
         <template #actions>
             <AppButton v-if="can('pos.manage')" variant="primary" :icon="Plus" @click="edit()">{{ t('pos.registers.add') }}</AppButton>
         </template>

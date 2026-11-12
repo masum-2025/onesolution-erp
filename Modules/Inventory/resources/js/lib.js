@@ -1,4 +1,4 @@
-import { decimalStringToMinor, formatNumber, minorToDecimalString } from '@/lib/format';
+import { quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
@@ -11,26 +11,11 @@ export { amountToMinor, cleanNumber, minorToText };
  * works out every value; nothing here values stock.
  */
 
-/** Typed quantity -> thousandths; null when not a number or with more decimals than the unit allows. */
+export { formatQuantity, milliToText } from '@/lib/quantities';
+
+/** Typed quantity -> thousandths; null when not a number or with more decimals than the unit allows (zero allowed). */
 export function quantityToMilli(text, decimals = 3, { signed = false } = {}) {
-    const clean = cleanNumber(text);
-    if (clean === '' || (!signed && clean.startsWith('-'))) return null;
-    const match = clean.match(/^-?\d+(?:\.(\d+))?$/);
-    if (!match || (match[1] ?? '').length > decimals) return null;
-    return decimalStringToMinor(clean, 3);
-}
-
-/** Thousandths -> the unit's text ("12.5"), trailing zeros dropped. */
-export function milliToText(milli) {
-    if (milli === null || milli === undefined) return '';
-    const text = minorToDecimalString(milli, 3);
-    return text.replace(/\.?0+$/, '');
-}
-
-/** Thousandths in the reader's digits ("১২.৫"). */
-export function formatQuantity(milli) {
-    if (milli === null || milli === undefined) return '—';
-    return milliToText(milli).replace(/\d/g, (digit) => formatNumber(Number(digit)));
+    return sharedQuantityToMilli(text, { decimals, signed });
 }
 
 /** Tone of a document's or count's status badge. */

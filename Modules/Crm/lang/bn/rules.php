@@ -3,8 +3,9 @@
 // CRM rule labels.
 return [
     'duplicate_match' => [
-        'label' => 'একই যোগাযোগ ধরা হবে যখন',
-        'description' => 'phone: মোবাইল নম্বর মিলে; phone_email: নম্বর বা ইমেইল মিলে।',
+        'label' => 'দুজন গ্রাহককে একই ধরা হবে যখন',
+        'description' => 'এটা মিললে নতুন গ্রাহক যোগ না হয়ে আগের গ্রাহককেই দেখানো হবে।',
+        'options' => ['phone' => 'মোবাইল নম্বর মিললে', 'phone_email' => 'মোবাইল নম্বর বা ইমেইল মিললে'],
     ],
     'marketing_consent_required' => [
         'label' => 'মার্কেটিংয়ে সম্মতি লাগবে',

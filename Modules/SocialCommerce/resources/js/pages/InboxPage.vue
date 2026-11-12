@@ -60,7 +60,7 @@ const senderLabel = (message) => (message.sender === 'bot' ? t('social_commerce.
 </script>
 
 <template>
-    <PageFrame :title="t('social_commerce.inbox.title')" :description="t('social_commerce.inbox.text')" width="full">
+    <PageFrame guide="social_commerce.guide.inbox" :guide-settings="{ name: 'module-settings', params: { module: 'social_commerce' } }" :title="t('social_commerce.inbox.title')" :description="t('social_commerce.inbox.text')" width="full">
         <div class="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
             <section class="card min-w-0">
                 <div class="flex flex-wrap gap-1 border-b border-line p-2" role="tablist">

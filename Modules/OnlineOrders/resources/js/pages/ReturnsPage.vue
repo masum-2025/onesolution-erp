@@ -77,7 +77,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame
+    <PageFrame guide="online_orders.guide.returns" :guide-settings="{ name: 'module-settings', params: { module: 'online_orders' } }"
         :title="t('online_orders.returns.title')"
         :description="t('online_orders.returns.text')"
         :resource="list"

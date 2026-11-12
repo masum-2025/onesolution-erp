@@ -157,7 +157,7 @@ const title = computed(() => (isNew.value ? t('social_commerce.post.new_title') 
 </script>
 
 <template>
-    <PageFrame :title="title" :description="t('social_commerce.post.text')" width="full" :resource="isNew ? options : record" :not-found="{ icon: Megaphone, title: t('social_commerce.post.not_found') }">
+    <PageFrame guide="social_commerce.guide.post" :guide-settings="{ name: 'module-settings', params: { module: 'social_commerce' } }" :title="title" :description="t('social_commerce.post.text')" width="full" :resource="isNew ? options : record" :not-found="{ icon: Megaphone, title: t('social_commerce.post.not_found') }">
         <template #before><AppButton variant="ghost" size="sm" :icon="ArrowLeft" :to="{ name: 'social-posts' }">{{ t('social_commerce.post.back') }}</AppButton></template>
         <template #actions>
             <StatusBadge v-if="post" :status="post.status" :tones="POST_TONES">{{ t(`social_commerce.status.${post.status}`) }}</StatusBadge>

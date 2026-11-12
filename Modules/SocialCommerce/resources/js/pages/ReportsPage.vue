@@ -104,7 +104,7 @@ const exported = computed(() => {
 </script>
 
 <template>
-    <PageFrame
+    <PageFrame guide="social_commerce.guide.reports" :guide-settings="{ name: 'module-settings', params: { module: 'social_commerce' } }"
         :title="t('social_commerce.reports.title')"
         :description="t('social_commerce.reports.text')"
         width="full"

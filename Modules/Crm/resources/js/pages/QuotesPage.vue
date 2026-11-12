@@ -53,7 +53,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('crm.quotes.title')" :description="t('crm.quotes.text')" width="full" :export="exported">
+    <PageFrame guide="crm.guide.quotes" :guide-settings="{ name: 'module-settings', params: { module: 'crm' } }" :title="t('crm.quotes.title')" :description="t('crm.quotes.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('crm.edit')" variant="secondary" :icon="Plus" :to="{ name: 'crm-quote-new', params: { kind: 'estimate' } }">{{ t('crm.quotes.new_estimate') }}</AppButton>
             <AppButton v-if="can('crm.edit')" variant="primary" :icon="Plus" :to="{ name: 'crm-quote-new', params: { kind: 'quotation' } }">{{ t('crm.quotes.new_quotation') }}</AppButton>

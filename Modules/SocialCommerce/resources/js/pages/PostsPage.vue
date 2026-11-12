@@ -45,7 +45,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('social_commerce.list.title')" :description="t('social_commerce.list.text')" width="full" :export="exported">
+    <PageFrame guide="social_commerce.guide.posts" :guide-settings="{ name: 'module-settings', params: { module: 'social_commerce' } }" :title="t('social_commerce.list.title')" :description="t('social_commerce.list.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="canCompose && !noPages" variant="primary" :icon="Plus" :to="{ name: 'social-post-new' }">{{ t('social_commerce.list.new') }}</AppButton>
         </template>

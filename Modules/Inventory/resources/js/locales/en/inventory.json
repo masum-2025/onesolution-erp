@@ -375,5 +375,192 @@
         "variance": "Short or over",
         "batch": "Batch",
         "expires_on": "Expires on"
+    },
+    "guide": {
+        "stock": {
+            "title": "How to see what is in stock",
+            "steps": {
+                "1": "Each row is an item in a warehouse, with its quantity and its value at cost.",
+                "2": "Choose a warehouse at the top, or keep \"All warehouses\".",
+                "3": "Tick \"Only what needs reordering\" to see what is running low.",
+                "4": "@core.guide_steps.search_open",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Stock changes only through Receipts and issues, the till and online orders; it cannot be typed in here."
+            },
+            "mistakes": {
+                "1": "If an item is missing, it has not been received yet: receive it in \"Receipts and issues\"."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "items": {
+            "title": "How to add the goods you keep and sell",
+            "steps": {
+                "1": "Press \"New item\".",
+                "2": "Give a name and your own code (SKU); scan the barcode into its box if it has one.",
+                "3": "Choose the unit (pieces, kg) and the category.",
+                "4": "Write the sale price and the reorder level, then save.",
+                "5": "@core.guide_steps.search_open"
+            },
+            "tips": {
+                "1": "Tick \"Track batches and expiry dates\" for medicine, food and anything that expires.",
+                "2": "Choose \"Not kept in stock\" for a service, such as delivery or fitting."
+            },
+            "mistakes": {
+                "1": "Units and categories have their own pages (\"Units\", \"Categories\"); add them there first.",
+                "2": "Once an item has moved, its unit cannot be changed."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "item": {
+            "title": "One item",
+            "steps": {
+                "1": "The top shows how much is on hand and its value at cost.",
+                "2": "\"By warehouse\" shows where it is kept.",
+                "3": "\"Batches\" shows each batch with its expiry date.",
+                "4": "\"Last moves\" shows every receipt, issue and sale of it.",
+                "5": "Press \"Change\" to fix the name, price or reorder level."
+            },
+            "tips": {
+                "1": "Print its barcode labels from \"Barcode labels\"."
+            },
+            "mistakes": {
+                "1": "To change the quantity, make an adjustment in \"Receipts and issues\"; it cannot be changed here."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "documents": {
+            "title": "How to receive, issue and move goods",
+            "steps": {
+                "1": "Choose what happened: receive goods, issue goods, send them to another warehouse, or adjust stock.",
+                "2": "Fill in the warehouse, the date and the items, then save it as a draft.",
+                "3": "Check the draft and press \"Post\"; only then does stock change.",
+                "4": "@core.guide_steps.filter",
+                "5": "@core.guide_steps.search_open"
+            },
+            "tips": {
+                "1": "Write the supplier's invoice or challan number in \"Their reference\" to find it later."
+            },
+            "mistakes": {
+                "1": "A draft does not change stock. Open it and post it."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "document": {
+            "title": "How to fill and post a receipt or issue",
+            "steps": {
+                "1": "Scan a barcode or type a SKU and press Enter; the item is added.",
+                "2": "Write the quantity of each item; for a receipt also the cost of one.",
+                "3": "For items with batches, give the batch number and expiry date.",
+                "4": "Press \"Save as draft\", check it, then press \"Post\".",
+                "5": "For goods sent to another warehouse, the other warehouse presses \"Mark received\" when they arrive.",
+                "6": "After a receipt, press \"Make supplier bill\" to make a draft bill in Accounting."
+            },
+            "tips": {
+                "1": "A large adjustment waits for someone else to approve it; stock changes only after that."
+            },
+            "mistakes": {
+                "1": "The quantity can have only as many decimals as its unit allows (0 for pieces).",
+                "2": "A posted document cannot be deleted; make a new adjustment to correct it."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "counts": {
+            "title": "How to count the stock on the shelf",
+            "steps": {
+                "1": "Press \"Start a count\".",
+                "2": "Choose the warehouse and the count date; choose a category to count only part of it.",
+                "3": "Open the count and write what you find.",
+                "4": "Send it for approval; once approved, the differences are posted.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Count a warehouse now and then; the books then match the shelf."
+            },
+            "mistakes": {
+                "1": "Do not move goods in that warehouse while you count."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "count": {
+            "title": "How to fill in a count",
+            "steps": {
+                "1": "Each row shows what the books say; write what you counted.",
+                "2": "Scan a barcode or type a SKU to add an item that is not in the list.",
+                "3": "Press \"Save\" now and then; you can finish later.",
+                "4": "When all are counted, press \"Send for approval\".",
+                "5": "The approver checks the differences and presses \"Approve and post\"."
+            },
+            "tips": {
+                "1": "The bar at the top shows how many are counted."
+            },
+            "mistakes": {
+                "1": "Write 0 for an item that is not on the shelf; leaving it empty means not counted."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "expiring": {
+            "title": "How to find batches near expiry",
+            "steps": {
+                "1": "The list shows batches in stock that expire soon or already have.",
+                "2": "Sell the ones expiring soon first.",
+                "3": "Take expired ones off the shelf and issue them in \"Receipts and issues\".",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "How many days ahead it warns is set in Inventory settings."
+            },
+            "mistakes": {
+                "1": "Only items with \"Track batches and expiry dates\" show here."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "labels": {
+            "title": "How to print barcode labels",
+            "steps": {
+                "1": "Find items by name, SKU or barcode.",
+                "2": "Use the + and − buttons to choose how many labels of each.",
+                "3": "Choose the paper: an A4 sheet or a label printer.",
+                "4": "Check the preview and press \"Print\"."
+            },
+            "tips": {
+                "1": "Only items with a sale price can get labels."
+            },
+            "mistakes": {
+                "1": "In the print window, keep the scale at 100%, or the barcodes may not scan."
+            }
+        },
+        "reports": {
+            "title": "How to read the stock reports",
+            "steps": {
+                "1": "Choose a report at the top: value, to reorder, slow movers or an item's ledger.",
+                "2": "Choose the warehouse and the day; empty means today.",
+                "3": "For an item's ledger, choose the item and the dates.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "\"To reorder\" shows the estimated cost of buying everything that is running low."
+            },
+            "mistakes": {
+                "1": "Values are at cost, not at sale price."
+            },
+            "settings": "Valuation method, negative stock, the running-low warning, approval of adjustments, the expiry warning and document numbers are in Inventory settings."
+        },
+        "setup": {
+            "title": "How to set up warehouses, units and categories",
+            "steps": {
+                "1": "Under \"Warehouses\", add each place you keep goods and link it to its branch.",
+                "2": "Under \"Units\", add units such as pieces, kg or litres, with the decimals each allows.",
+                "3": "Under \"Categories\", group items; a category can sit inside another.",
+                "4": "Press \"Change\" to rename one, or switch it off when not used."
+            },
+            "tips": {
+                "1": "Give pieces 0 decimals and kg or litres 3."
+            },
+            "mistakes": {
+                "1": "Switching off does not delete; old records keep it."
+            }
+        }
     }
 }
