@@ -47,6 +47,10 @@ commit and merge. Push only when the owner asks.
   rebuilt per module.
 - Each step's plan lists what it will add to the shared layer and which existing
   shared pieces it reuses. A new shared piece gets a unit test (Vitest or Pest).
+- **Rearrange what exists**: when a step finds the same component, helper, text or
+  validation copied in its modules (or already elsewhere), it moves it into the shared
+  layer and points every copy at the shared one. Behaviour does not change, and the
+  modules' existing tests must stay green. The step's plan lists each such move before "go".
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
 
