@@ -92,7 +92,7 @@ async function register(body, confirmNew = false) {
 </script>
 
 <template>
-    <PageFrame :title="t('patients.find.title')" :description="t('patients.find.text')" width="lg" :export="exported" guide="patients.guide.find">
+    <PageFrame :title="t('patients.find.title')" :description="t('patients.find.text')" width="lg" :export="exported" guide="patients.guide.find" :guide-settings="{ name: 'module-settings', params: { module: 'patients' } }">
         <template v-if="can.register" #actions>
             <AppButton variant="primary" :icon="UserPlus" @click="startNew">{{ t('patients.find.new') }}</AppButton>
         </template>

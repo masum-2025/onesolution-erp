@@ -61,10 +61,10 @@ return [
             'section' => 'business',
             'children' => [
                 ['key' => 'bills', 'label' => 'patient_billing::module.menu_bills', 'route' => '/patient-billing/bills', 'permission' => 'patient_billing.view'],
-                ['key' => 'services', 'label' => 'patient_billing::module.menu_services', 'route' => '/patient-billing/services', 'permission' => 'patient_billing.view'],
                 ['key' => 'approvals', 'label' => 'patient_billing::module.menu_approvals', 'route' => '/patient-billing/approvals', 'permission' => 'patient_billing.approve'],
-                ['key' => 'panels', 'label' => 'patient_billing::module.menu_panels', 'route' => '/patient-billing/panels', 'permission' => 'patient_billing.view'],
                 ['key' => 'cash', 'label' => 'patient_billing::module.menu_cash', 'route' => '/patient-billing/cash', 'permission' => 'patient_billing.collect'],
+                ['key' => 'services', 'label' => 'patient_billing::module.menu_services', 'route' => '/patient-billing/services', 'permission' => 'patient_billing.view'],
+                ['key' => 'panels', 'label' => 'patient_billing::module.menu_panels', 'route' => '/patient-billing/panels', 'permission' => 'patient_billing.view'],
             ],
         ],
     ],

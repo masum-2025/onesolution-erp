@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { ChevronDown } from 'lucide-vue-next';
-import { AppField, AppSegmented, DateInput } from '@/ui';
+import { AppField, AppSegmented, CountInput, DateInput } from '@/ui';
 import { t } from '@/lib/i18n';
 
 /**
@@ -40,7 +40,7 @@ watch(() => props.patient, (patient) => {
 
 const sexes = computed(() => (props.options.sexes ?? ['male', 'female', 'other']).map((value) => ({ value, label: t(`patients.sex.${value}`) })));
 const ways = computed(() => [{ value: 'age', label: t('patients.form.by_age') }, { value: 'date', label: t('patients.form.by_date') }]);
-const ready = computed(() => form.name.trim().length >= 2 && form.sex && (form.by === 'age' ? form.age_years !== '' : form.date_of_birth));
+const ready = computed(() => form.name.trim().length >= 2 && form.sex && (form.by === 'age' ? (form.age_years !== '' && form.age_years !== null) : form.date_of_birth));
 
 function body() {
     const text = (value) => (String(value ?? '').trim() === '' ? null : String(value).trim());
@@ -75,7 +75,7 @@ defineExpose({ ready });
         <div class="grid gap-2">
             <AppSegmented v-model="form.by" :options="ways" :label="t('patients.form.age_or_date')" />
             <AppField v-if="form.by === 'age'" v-slot="{ id: field }" :label="t('patients.form.age')" :hint="t('patients.form.age_hint')" :error="errors.age_years?.[0]">
-                <input :id="field" v-model="form.age_years" type="number" inputmode="numeric" min="0" max="130" class="field-input tabular max-w-32" />
+                <CountInput :id="field" v-model="form.age_years" :max="130" class="max-w-32" />
             </AppField>
             <AppField v-else v-slot="{ id: field }" :label="t('patients.form.date_of_birth')" :error="errors.date_of_birth?.[0]">
                 <DateInput :id="field" v-model="form.date_of_birth" not-future />

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Plus, Save, SlidersHorizontal, Trash2 } from 'lucide-vue-next';
-import { AppButton, AppField, EmptyState, PageFrame } from '@/ui';
+import { AppButton, AppField, CountInput, EmptyState, PageFrame } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
@@ -118,7 +118,7 @@ const sexes = ['any', 'male', 'female'];
                     <AppField v-slot="{ id }" :label="t('diagnostics.parameters.type')">
                         <select :id="id" v-model="row.result_type" class="field-input"><option v-for="type in types" :key="type" :value="type">{{ t(`diagnostics.parameters.types.${type}`) }}</option></select>
                     </AppField>
-                    <AppField v-if="row.result_type === 'number'" v-slot="{ id }" :label="t('diagnostics.parameters.decimals')"><input :id="id" v-model.number="row.decimals" type="number" min="0" max="4" class="field-input tabular" /></AppField>
+                    <AppField v-if="row.result_type === 'number'" v-slot="{ id }" :label="t('diagnostics.parameters.decimals')"><CountInput :id="id" v-model="row.decimals" :max="4" /></AppField>
                     <span v-else />
                     <button type="button" class="mt-6 grid size-9 place-items-center rounded-lg text-muted hover:bg-subtle hover:text-bad" :aria-label="t('diagnostics.parameters.remove')" @click="rows.splice(index, 1)"><Trash2 class="size-4" aria-hidden="true" /></button>
                 </div>
@@ -127,8 +127,8 @@ const sexes = ['any', 'male', 'female'];
                 <p class="mt-4 text-[12.5px] font-semibold text-muted">{{ t('diagnostics.parameters.ranges') }}</p>
                 <div v-for="(range, at) in row.ranges" :key="at" class="mt-2 grid grid-cols-2 items-end gap-2 sm:grid-cols-[7rem_5rem_5rem_6rem_repeat(4,minmax(0,1fr))_auto]">
                     <AppField v-slot="{ id }" :label="t('diagnostics.parameters.sex')"><select :id="id" v-model="range.sex" class="field-input"><option v-for="sex in sexes" :key="sex" :value="sex">{{ t(`diagnostics.parameters.sexes.${sex}`) }}</option></select></AppField>
-                    <AppField v-slot="{ id }" :label="t('diagnostics.parameters.age_from')"><input :id="id" v-model="range.from" type="number" min="0" class="field-input tabular" /></AppField>
-                    <AppField v-slot="{ id }" :label="t('diagnostics.parameters.age_to')"><input :id="id" v-model="range.to" type="number" min="0" class="field-input tabular" :placeholder="t('diagnostics.parameters.any_age')" /></AppField>
+                    <AppField v-slot="{ id }" :label="t('diagnostics.parameters.age_from')"><CountInput :id="id" v-model="range.from" /></AppField>
+                    <AppField v-slot="{ id }" :label="t('diagnostics.parameters.age_to')"><CountInput :id="id" v-model="range.to" :placeholder="t('diagnostics.parameters.any_age')" /></AppField>
                     <AppField v-slot="{ id }" :label="t('diagnostics.parameters.age_unit')"><select :id="id" v-model="range.unit" class="field-input"><option value="years">{{ t('diagnostics.parameters.years') }}</option><option value="days">{{ t('diagnostics.parameters.days') }}</option></select></AppField>
                     <template v-if="row.result_type === 'number'">
                         <AppField v-slot="{ id }" :label="t('diagnostics.parameters.low')"><input :id="id" v-model="range.low" class="field-input tabular" dir="ltr" inputmode="decimal" /></AppField>

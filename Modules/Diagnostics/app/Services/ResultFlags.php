@@ -2,6 +2,8 @@
 
 namespace Modules\Diagnostics\Services;
 
+use App\Platform\Support\Digits;
+
 /**
  * Which normal range fits a patient (sex and age in days; a sex-specific
  * range before "any", the narrowest age band first) and how a value compares
@@ -59,7 +61,7 @@ final class ResultFlags
     /** A decimal text ("12.5", "-0.03", Bangla digits too) as ten-thousandths, or null when it is not a number. */
     public static function scaled(string $value): ?int
     {
-        $value = strtr(trim($value), ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        $value = Digits::latin(trim($value));
         if (! preg_match('/^(-?)(\d{1,10})(?:\.(\d{1,4}))?$/', $value, $match)) {
             return null;
         }

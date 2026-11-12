@@ -18,7 +18,7 @@ const m = (amount, currency) => formatMoney(money(amount, currency));
 </script>
 
 <template>
-    <PageFrame :title="t('patient_billing.portal.title')" :description="data ? t('patient_billing.portal.text', { org: data.organization }) : ''" :resource="view" width="md"
+    <PageFrame guide="patient_billing.guide.portal" :title="t('patient_billing.portal.title')" :description="data ? t('patient_billing.portal.text', { org: data.organization }) : ''" :resource="view" width="md"
                :empty="{ when: !!data && !bills.length, icon: ReceiptText, title: t('patient_billing.portal.empty'), text: t('patient_billing.portal.empty_text') }">
         <section v-for="bill in bills" :key="bill.id" class="card mb-4">
             <header class="flex justify-between gap-3 border-b border-line px-5 py-3">

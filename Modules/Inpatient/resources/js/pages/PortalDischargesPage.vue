@@ -18,7 +18,7 @@ const sections = ['diagnosis', 'treatment', 'advice'];
 </script>
 
 <template>
-    <PageFrame :title="t('inpatient.portal.title')" :description="view.data.value?.data?.organization ?? ''" width="md" :resource="view"
+    <PageFrame guide="inpatient.guide.portal" :title="t('inpatient.portal.title')" :description="view.data.value?.data?.organization ?? ''" width="md" :resource="view"
                :empty="{ when: !rows.length, icon: DoorOpen, title: t('inpatient.portal.empty'), text: t('inpatient.portal.empty_text') }">
         <ul class="grid gap-4">
             <li v-for="item in rows" :key="item.id" class="card p-4 text-[13.5px]">

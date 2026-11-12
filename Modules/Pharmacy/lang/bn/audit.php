@@ -2,9 +2,9 @@
 
 // Audit log labels (pharmacy.*).
 return [
-    'generic_created' => 'Generic তৈরি',
-    'generic_updated' => 'Generic বদল',
-    'generic_deleted' => 'Generic মোছা',
+    'generic_created' => 'জেনেরিক তৈরি',
+    'generic_updated' => 'জেনেরিক বদল',
+    'generic_deleted' => 'জেনেরিক মোছা',
     'manufacturer_created' => 'প্রস্তুতকারক তৈরি',
     'manufacturer_updated' => 'প্রস্তুতকারক বদল',
     'manufacturer_deleted' => 'প্রস্তুতকারক মোছা',

@@ -268,7 +268,8 @@
             "tips": {
                 "1": "You cannot approve your own request.",
                 "2": "Refunds are given from the bill by people allowed to approve."
-            }
+            },
+            "settings": "Above which percentage a discount needs approval is in the patient billing settings."
         },
         "cash": {
             "title": "How to close the cash",
@@ -281,6 +282,49 @@
                 "1": "Cash cannot be taken until your day is open."
             },
             "settings": "The allowed difference is in the Patient billing settings."
+        },
+        "service": {
+            "title": "How to keep service prices",
+            "steps": {
+                "1": "Press \"New service\".",
+                "2": "Give the code, service name and type (consultation, test, bed…).",
+                "3": "Write the price; pick a VAT if one applies.",
+                "4": "Save. The service can now be added to bills."
+            },
+            "tips": {
+                "1": "Doctor fees, tests and bed charges reach the bill through this code; change it there too if you change it here.",
+                "2": "Do not delete a service you no longer give; switch \"Active\" off."
+            },
+            "mistakes": {
+                "1": "A new price does not change earlier bills, only new ones."
+            },
+            "settings": "Whether prices include VAT is in the patient billing settings."
+        },
+        "panel": {
+            "title": "How to keep corporates and panels",
+            "steps": {
+                "1": "Press \"New corporate or panel\".",
+                "2": "Give the organization's name and type (corporate, insurance or panel).",
+                "3": "Write the agreed discount % and the credit limit; leave the limit empty for none.",
+                "4": "Save. The patient's organization can now be picked on a bill."
+            },
+            "tips": {
+                "1": "A panel's share is owed by the organization, not by the patient."
+            },
+            "mistakes": {
+                "1": "A wrong discount % goes on every new bill: copy it from the agreement."
+            }
+        },
+        "portal": {
+            "title": "How to see your bills",
+            "steps": {
+                "1": "Every finalized bill is here, by date.",
+                "2": "Each bill shows the total, what was paid and what is due.",
+                "3": "If something is due, pay at the counter with the bill number."
+            },
+            "tips": {
+                "1": "Numbers do not match? Ask at the counter with the bill number."
+            }
         }
     }
 }

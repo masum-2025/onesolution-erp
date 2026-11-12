@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { AlertTriangle, CloudOff, FileText, Minus, Pill, Plus, Printer, Repeat, ScanBarcode, Search, ShieldAlert, Store, Trash2, X } from 'lucide-vue-next';
-import { MoneyInput, PageFrame } from '@/ui';
+import { CountInput, MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
@@ -368,7 +368,7 @@ const failed = computed(() => registers.error.value ?? catalogue.error.value ?? 
                                 <option v-for="pack in packsOf(line.medicine, loose)" :key="pack" :value="pack">{{ t(`pharmacy.packs.${pack}`) }}</option>
                             </select>
                             <button type="button" class="grid size-8 place-items-center rounded-lg border border-line" :aria-label="t('pharmacy.sell.less')" :disabled="line.quantity <= 1" @click="line.quantity--"><Minus class="size-4" aria-hidden="true" /></button>
-                            <input v-model.number="line.quantity" type="number" min="1" class="field-input tabular h-8 w-16 text-center" :aria-label="t('pharmacy.sell.quantity')" />
+                            <CountInput v-model="line.quantity" :min="1" class="h-8 w-16 text-center" :aria-label="t('pharmacy.sell.quantity')" />
                             <button type="button" class="grid size-8 place-items-center rounded-lg border border-line" :aria-label="t('pharmacy.sell.more')" @click="line.quantity++"><Plus class="size-4" aria-hidden="true" /></button>
                             <span class="text-[12px] text-muted">= {{ t('pharmacy.sell.pieces', { count: formatNumber(linePieces(line)) }) }}</span>
                         </div>

@@ -10,6 +10,7 @@ import { formatDateTime, formatMoney } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { bpToPercent as pct } from '@/lib/percent';
 import { billingApi, money } from '../api';
 
 /**
@@ -25,7 +26,6 @@ const discounts = computed(() => list.data.value?.data?.discounts ?? []);
 const refunds = computed(() => list.data.value?.data?.refunds ?? []);
 const choices = computed(() => ['pending', 'approved', 'rejected'].map((value) => ({ value, label: t(`patient_billing.approvals.status.${value}`) })));
 const tones = { pending: 'warn', approved: 'ok', rejected: 'neutral' };
-const pct = (bp) => (bp / 100).toFixed(bp % 100 ? 2 : 0);
 
 const deciding = ref(null);
 const note = ref('');
@@ -43,7 +43,7 @@ async function decide(approve) {
 </script>
 
 <template>
-    <PageFrame :title="t('patient_billing.approvals.title')" :description="t('patient_billing.approvals.text')" width="lg" :resource="list" guide="patient_billing.guide.approvals">
+    <PageFrame :title="t('patient_billing.approvals.title')" :description="t('patient_billing.approvals.text')" width="lg" :resource="list" guide="patient_billing.guide.approvals" :guide-settings="{ name: 'module-settings', params: { module: 'patient_billing' } }">
         <template #top>
             <div class="mb-4 print:hidden"><AppSegmented v-model="status" :options="choices" :label="t('patient_billing.approvals.filter')" /></div>
         </template>

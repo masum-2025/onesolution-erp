@@ -13,7 +13,7 @@ return [
     'serial_moved' => 'সিরিয়ালের অবস্থা বদল',
     'consultation_finished' => 'রোগী দেখা শেষ',
     'consultation_amended' => 'প্রেসক্রিপশন সংশোধন',
-    'tests_sent' => 'পরামর্শ দেওয়া test ল্যাবে পাঠানো',
-    'template_saved' => 'প্রেসক্রিপশনের ছাঁচ রাখা',
-    'template_deleted' => 'প্রেসক্রিপশনের ছাঁচ মোছা',
+    'tests_sent' => 'পরামর্শ দেওয়া টেস্ট ল্যাবে পাঠানো',
+    'template_saved' => 'প্রেসক্রিপশনের টেমপ্লেট রাখা',
+    'template_deleted' => 'প্রেসক্রিপশনের টেমপ্লেট মোছা',
 ];

@@ -32,3 +32,11 @@ export function amountToMinor(text, currency) {
 export function minorToText(minor, currency) {
     return minor === null || minor === undefined ? '' : minorToDecimalString(minor, currencyDigits(currency));
 }
+
+/** A typed whole number (Bangla digits fine, "১,০০০" too) within min..max, or null: "১২" -> 12, "1.5" -> null. */
+export function wholeNumber(text, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
+    const clean = cleanNumber(text);
+    if (!/^\d{1,15}$/.test(clean)) return null;
+    const value = Number(clean);
+    return value >= min && value <= max ? value : null;
+}

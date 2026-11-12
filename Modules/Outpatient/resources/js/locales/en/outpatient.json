@@ -247,6 +247,45 @@
             "tips": {
                 "1": "Managers can make templates for every doctor."
             }
+        },
+        "doctor": {
+            "title": "How to keep doctors",
+            "steps": {
+                "1": "Press \"New doctor\".",
+                "2": "Give the doctor's name, BMDC number, degrees and specialty.",
+                "3": "In \"Fee: billing service code\" write the patient billing service code; give the follow-up fee code too if it differs.",
+                "4": "Save. Then set the days and chambers in \"Weekly schedule\"."
+            },
+            "tips": {
+                "1": "Write the mobile as 01XXXXXXXXX; Bangla digits work too.",
+                "2": "Do not delete a doctor who no longer sits; switch \"Active\" off."
+            },
+            "mistakes": {
+                "1": "A wrong fee code means no fee on the serial: check the code in patient billing's service prices."
+            },
+            "settings": "Free follow-up days and serials per session are in the outpatient settings."
+        },
+        "chamber": {
+            "title": "How to keep chambers",
+            "steps": {
+                "1": "Press \"New chamber\".",
+                "2": "Give the chamber's name and room number.",
+                "3": "Save. The chamber can now be picked in the weekly schedule."
+            },
+            "tips": {
+                "1": "The room shows on the serial slip and the waiting-room screen, so patients find it easily."
+            }
+        },
+        "portal": {
+            "title": "How to see your prescriptions",
+            "steps": {
+                "1": "A prescription appears here when the doctor finishes the visit.",
+                "2": "Each medicine shows when, how much and for how many days.",
+                "3": "Show this prescription at the pharmacy to buy the medicines."
+            },
+            "tips": {
+                "1": "Not sure about a medicine? Ask the doctor or the pharmacy; do not change it yourself."
+            }
         }
     },
     "sex": {

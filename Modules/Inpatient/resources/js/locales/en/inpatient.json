@@ -195,6 +195,29 @@
                 "2": "A mistake after signing: \"Amend\" with a reason; the first paper is kept."
             },
             "settings": "Whether dues block discharge and the paper's language are in the Inpatient settings."
+        },
+        "ward": {
+            "title": "How to keep wards and cabins",
+            "steps": {
+                "1": "Press \"New ward or cabin\".",
+                "2": "Give the name and type (general ward, cabin, ICU…).",
+                "3": "Save. Then add this ward's beds and daily charges on the \"Beds\" page."
+            },
+            "tips": {
+                "1": "Do not delete a closed ward; switch \"Active\" off. Earlier admissions stay correct."
+            },
+            "settings": "When a bed day starts is in the inpatient settings."
+        },
+        "portal": {
+            "title": "How to see your discharge papers",
+            "steps": {
+                "1": "Your discharge paper appears here when you leave the hospital.",
+                "2": "It shows the illness, the treatment, the medicines to take at home and when to come back.",
+                "3": "Bring it with you to your next doctor's visit."
+            },
+            "tips": {
+                "1": "Something unclear? Call the hospital and ask."
+            }
         }
     },
     "tabs": {

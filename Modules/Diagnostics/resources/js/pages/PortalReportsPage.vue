@@ -17,7 +17,7 @@ const reports = computed(() => data.value?.reports ?? []);
 </script>
 
 <template>
-    <PageFrame :title="t('diagnostics.portal.title')" :description="data ? t('diagnostics.portal.text', { org: data.organization }) : ''" :resource="view" width="md"
+    <PageFrame guide="diagnostics.guide.portal" :title="t('diagnostics.portal.title')" :description="data ? t('diagnostics.portal.text', { org: data.organization }) : ''" :resource="view" width="md"
                :empty="{ when: !!data && !reports.length, icon: FlaskConical, title: t('diagnostics.portal.empty'), text: t('diagnostics.portal.empty_text') }">
         <section v-for="report in reports" :key="report.id" class="card mb-4">
             <header class="border-b border-line px-5 py-3">

@@ -81,7 +81,7 @@ async function cancel() {
 </script>
 
 <template>
-    <PageFrame :title="stay ? `${stay.number} · ${stay.patient?.name ?? ''}` : ''" width="lg" :resource="view" :guide="shown === 'discharge' ? 'inpatient.guide.discharge' : 'inpatient.guide.admissions'" :not-found="{ icon: BedDouble, title: t('inpatient.admission.not_found') }">
+    <PageFrame :title="stay ? `${stay.number} · ${stay.patient?.name ?? ''}` : ''" width="lg" :resource="view" :guide="shown === 'discharge' ? 'inpatient.guide.discharge' : 'inpatient.guide.admissions'" :guide-settings="{ name: 'module-settings', params: { module: 'inpatient' } }" :not-found="{ icon: BedDouble, title: t('inpatient.admission.not_found') }">
         <template #before>
             <AppButton variant="ghost" size="sm" :icon="ArrowLeft" @click="router.push({ name: 'inpatient-admissions' })">{{ t('inpatient.admission.back') }}</AppButton>
         </template>

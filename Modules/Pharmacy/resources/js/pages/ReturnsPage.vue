@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Check, Plus, Trash2, Undo2, X } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { CountInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
@@ -139,7 +139,7 @@ async function decide(approve) {
                         </select>
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('pharmacy.stock.pieces')" :error="errors[`lines.${index}.quantity`]?.[0]">
-                        <input :id="id" v-model.number="line.quantity" type="number" min="1" class="field-input tabular" />
+                        <CountInput :id="id" v-model="line.quantity" :min="1" />
                     </AppField>
                     <button type="button" class="mb-0.5 grid size-9 place-items-center rounded-lg text-muted hover:bg-subtle hover:text-bad disabled:opacity-40" :disabled="form.lines.length === 1" :aria-label="t('pharmacy.sell.remove')" @click="form.lines.splice(index, 1)"><Trash2 class="size-4" aria-hidden="true" /></button>
                 </div>
