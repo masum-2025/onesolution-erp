@@ -43,7 +43,7 @@ async function retry() {
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.books.title')" :description="t('education_fees.books.text')" width="full">
+    <PageFrame guide="education_fees.guide.books" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.books.title')" :description="t('education_fees.books.text')" width="full">
         <template v-if="setup.can('configure') && counts.failed + counts.pending > 0" #actions>
             <AppButton variant="primary" :icon="RotateCw" :loading="retrying" @click="retry">{{ t('education_fees.books.retry') }}</AppButton>
         </template>

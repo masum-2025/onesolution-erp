@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { Archive, CircleCheck, Layers, Pencil, Plus } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
@@ -17,7 +17,6 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
-import { amountText, parseAmount } from '../lib';
 
 /**
  * Fee structures of a session: amounts per head, for everyone or narrowed
@@ -56,7 +55,8 @@ function open(row = null) {
     const lines = {};
     for (const head of heads.value) {
         const line = row?.lines?.find((item) => item.head_id === head.id);
-        lines[head.id] = { amount: line ? amountText(line.amount_minor, setup.currency.value) : '', months: line?.months ?? [] };
+        // Each amount is minor units (MoneyInput); amount_bad while what is typed is not an amount.
+        lines[head.id] = { amount_minor: line?.amount_minor ?? null, amount_bad: false, months: line?.months ?? [] };
     }
     Object.assign(form, { name: row?.name ?? '', unit_id: row?.unit_id ?? '', level_id: row?.level_id ?? '', lines });
     errors.value = {};
@@ -66,8 +66,8 @@ function toggleMonth(headId, month) {
     form.lines[headId].months = months.includes(month) ? months.filter((item) => item !== month) : [...months, month].sort((a, b) => a - b);
 }
 const linesPayload = computed(() => Object.entries(form.lines)
-    .filter(([, line]) => line.amount !== '')
-    .map(([headId, line]) => ({ head_id: headId, amount_minor: parseAmount(line.amount, setup.currency.value), months: line.months.length ? line.months : null })));
+    .filter(([, line]) => line.amount_minor !== null || line.amount_bad)
+    .map(([headId, line]) => ({ head_id: headId, amount_minor: line.amount_bad || !(line.amount_minor > 0) ? null : line.amount_minor, months: line.months.length ? line.months : null })));
 const invalid = computed(() => linesPayload.value.some((line) => !line.amount_minor));
 async function save() {
     saving.value = true;
@@ -102,7 +102,7 @@ async function setStatus(row, status) {
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.structures.title')" :description="t('education_fees.structures.text')" width="full">
+    <PageFrame guide="education_fees.guide.structures" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.structures.title')" :description="t('education_fees.structures.text')" width="full">
         <template v-if="setup.can('configure')" #actions>
             <AppButton variant="primary" :icon="Plus" :disabled="!sessionId || !heads.length" @click="open()">{{ t('education_fees.structures.add') }}</AppButton>
         </template>
@@ -167,10 +167,10 @@ async function setStatus(row, status) {
                         <li v-for="head in heads" :key="head.id" class="px-3 py-2.5">
                             <div class="flex flex-wrap items-center gap-3">
                                 <span class="min-w-0 flex-1 text-[13.5px]"><span class="font-mono text-muted" dir="ltr">{{ head.code }}</span> · {{ textIn(head.name) }} <span class="text-[12px] text-faint">({{ t(`education_fees.frequencies.${head.frequency}`) }})</span></span>
-                                <input v-model="form.lines[head.id].amount" inputmode="decimal" class="field-input tabular w-36" :aria-label="textIn(head.name)"
-                                    :class="form.lines[head.id].amount && !parseAmount(form.lines[head.id].amount, setup.currency.value) ? 'border-bad' : ''" />
+                                <MoneyInput v-model="form.lines[head.id].amount_minor" v-model:invalid="form.lines[head.id].amount_bad" :currency="setup.currency.value" class="w-36" :aria-label="textIn(head.name)"
+                                    :class="form.lines[head.id].amount_bad || form.lines[head.id].amount_minor === 0 ? 'border-bad' : ''" />
                             </div>
-                            <div v-if="head.frequency === 'monthly' && form.lines[head.id].amount" class="mt-2 flex flex-wrap items-center gap-1">
+                            <div v-if="head.frequency === 'monthly' && (form.lines[head.id].amount_minor !== null || form.lines[head.id].amount_bad)" class="mt-2 flex flex-wrap items-center gap-1">
                                 <span class="me-1 text-[12px] text-muted">{{ form.lines[head.id].months.length ? t('education_fees.structures.months') : t('education_fees.structures.every_month') }}:</span>
                                 <button v-for="month in MONTHS" :key="month" type="button" class="rounded-lg border px-2 py-0.5 text-[12px] transition"
                                     :class="form.lines[head.id].months.includes(month) ? 'border-brand bg-brand-soft text-brand-text' : 'border-line text-muted hover:bg-subtle'"
@@ -182,8 +182,8 @@ async function setStatus(row, status) {
                 </fieldset>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="editing = null">{{ t('education_fees.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="fee-structure" :loading="saving" :disabled="!form.name.trim() || !linesPayload.length || invalid">{{ t('education_fees.save') }}</AppButton>
+                <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" type="submit" form="fee-structure" :loading="saving" :disabled="!form.name.trim() || !linesPayload.length || invalid">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
     </PageFrame>

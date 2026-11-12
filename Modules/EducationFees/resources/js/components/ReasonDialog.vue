@@ -26,11 +26,11 @@ watch(() => props.open, (open) => {
 
 <template>
     <AppDialog :open="open" :title="title" :description="text" tone="warn" @close="emit('close')">
-        <AppField v-slot="{ id }" :label="label || t('education_fees.reason')">
+        <AppField v-slot="{ id }" :label="label || t('core.words.reason')">
             <textarea :id="id" v-model="reason" rows="3" class="field-input" maxlength="300" />
         </AppField>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education_fees.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="danger" :loading="busy" :disabled="reason.trim().length < 3" @click="emit('submit', reason.trim())">{{ confirmLabel }}</AppButton>
         </template>
     </AppDialog>

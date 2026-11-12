@@ -1,10 +1,5 @@
 {
-    "cancel": "Cancel",
-    "back": "Back",
-    "close": "Close",
     "print": "Print",
-    "reason": "Reason",
-    "note": "Note",
     "conflict": "Someone changed this a moment ago. It was reloaded; try again.",
     "no_currency": "Set the institution's country and currency in Settings before taking fees.",
     "methods": {
@@ -210,8 +205,6 @@
         "active": "Active",
         "archived": "Archived"
     },
-    "save": "Save",
-    "all": "All",
     "runs": {
         "title": "Billing",
         "text": "Bill a month, a session or other fees to every student, a class or a section. Check the draft, then make it final.",
@@ -432,5 +425,218 @@
         "method": "Paid by",
         "collector": "Taken by",
         "by_method": "By payment method"
+    },
+    "guide": {
+        "counter": {
+            "title": "How to take fees at the counter",
+            "steps": {
+                "1": "Type the student's name, ID or a guardian's phone in the search box, then pick the student.",
+                "2": "See the unpaid bills on the left; the \"Amount\" box already holds the total owed.",
+                "3": "Type what is being paid (1500 or ১৫০০ both work) and pick cash, bank or mobile banking under \"How\".",
+                "4": "For bank or mobile banking, type the transaction number in \"Reference\".",
+                "5": "Check \"Where it goes\": which bills are paid in full or in part, and any extra stays as advance.",
+                "6": "Press the \"Take …\" button, then \"Print receipt\" and hand the receipt to the guardian.",
+                "7": "Press \"Next student\" for the next one."
+            },
+            "tips": {
+                "1": "Money goes to the oldest bill first.",
+                "2": "Press \"All fees of this student\" for discounts, old receipts and advance refunds."
+            },
+            "mistakes": {
+                "1": "When part payments are off, a bill must be paid in full; type at least its whole balance.",
+                "2": "A wrong receipt cannot be deleted; open it and press \"Void receipt\"."
+            },
+            "settings": "Payment methods, part payments, receipt numbers and the payment SMS are in the fee settings."
+        },
+        "student": {
+            "title": "All fees of one student",
+            "steps": {
+                "1": "See owed, overdue and advance at the top.",
+                "2": "\"Take money\" opens this student at the counter.",
+                "3": "Press \"Give a discount\", choose the head, a percent or a fixed amount, and type the reason.",
+                "4": "The \"Bills\", \"Receipts\" and \"Discounts\" tabs show everything so far; open a receipt to print it again.",
+                "5": "With an advance, press \"Pay advance back\" to ask for a refund."
+            },
+            "tips": {
+                "1": "A discount works on new bills only; earlier bills do not change."
+            },
+            "mistakes": {
+                "1": "A discount above the limit and an advance refund start only after someone else approves them on the \"Approvals\" page."
+            },
+            "settings": "Sibling discount, the discount that needs approval and using the advance automatically are in the fee settings."
+        },
+        "runs": {
+            "title": "How to make a month's bills",
+            "steps": {
+                "1": "Press \"Bill students\".",
+                "2": "Choose what the bills are for: one month, session fees or other heads; for a month, pick the month.",
+                "3": "Pick a class if you want; leave it empty for every class.",
+                "4": "Set the bill date and the due date, then press \"Make draft\".",
+                "5": "Open the draft, check it, then press \"Make final\".",
+                "6": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Nobody is billed twice for the same month; anyone already billed is left out."
+            },
+            "mistakes": {
+                "1": "Without fee heads and an active structure nobody is billed; set \"Fee heads\" and \"Fee structures\" in the settings first."
+            },
+            "settings": "The due day, bill numbers and automatic monthly billing are in the fee settings."
+        },
+        "run": {
+            "title": "Check a draft and finalize it",
+            "steps": {
+                "1": "See each student's fee, discount and total in the list.",
+                "2": "The note at the top says who was left out and why (already billed, or no amount in a structure).",
+                "3": "After changing a structure or a discount, press \"Recalculate\".",
+                "4": "When all is right, press \"Make final\"; the bills get numbers and families see them in the portal.",
+                "5": "If it is wrong, press \"Drop draft\" before finalizing."
+            },
+            "tips": {
+                "1": "Nobody owes anything while it is a draft."
+            },
+            "mistakes": {
+                "1": "Final bills cannot be dropped together; open each bill and use \"Cancel bill\" with a reason."
+            },
+            "settings": "The bill number format and whether fees include tax are in the fee settings."
+        },
+        "bills": {
+            "title": "How to find a bill",
+            "steps": {
+                "1": "Choose a tab at the top: open, overdue, paid, cancelled or all.",
+                "2": "Click a bill to open it; it shows heads, discounts, fines and payments.",
+                "3": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Draft bills are not here; they stay on the \"Billing\" page."
+            },
+            "settings": "Late fines and the due day are in the fee settings."
+        },
+        "bill": {
+            "title": "One bill",
+            "steps": {
+                "1": "See heads, discounts, tax, fines and what was paid; the balance is at the bottom.",
+                "2": "Press \"Print\" to hand the bill on paper.",
+                "3": "To waive the fine press \"Waive late fine\"; no more fines are added to this bill.",
+                "4": "For a wrong bill press \"Cancel bill\" and type the reason."
+            },
+            "tips": {
+                "1": "Money paid on a cancelled bill stays as the student's advance."
+            },
+            "mistakes": {
+                "1": "Money for a bill is taken at the counter, not on this page."
+            },
+            "settings": "When late fines start, how much and up to what limit are in the fee settings."
+        },
+        "dues": {
+            "title": "How to see dues and remind families",
+            "steps": {
+                "1": "Pick the session at the top, and a class if you want.",
+                "2": "Turn on \"Overdue only\" to see only those past the due date.",
+                "3": "The longest late is at the top; click a name to open all their fees.",
+                "4": "Press \"Send reminder\" and each family in the list gets an SMS or email.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Families already reminded today are not sent another."
+            },
+            "mistakes": {
+                "1": "Without a guardian's phone or portal login no reminder goes out; add the guardian's phone in Education."
+            },
+            "settings": "When automatic reminders go out is in the fee settings."
+        },
+        "takings": {
+            "title": "How to balance the day's takings",
+            "steps": {
+                "1": "Set the \"From\" and \"To\" dates; for today, today in both.",
+                "2": "Use \"By how\" to match the cash drawer and the bank or mobile banking money.",
+                "3": "Use \"By whom\" to match what each person took.",
+                "4": "Open any receipt from the list below.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Voided receipts are not counted; they are shown apart."
+            },
+            "settings": "Payment methods and receipt numbers are in the fee settings."
+        },
+        "approvals": {
+            "title": "How to approve",
+            "steps": {
+                "1": "Choose a tab at the top: discounts, receipt voids or refunds.",
+                "2": "Read who asked and why on each request.",
+                "3": "If it is right, press \"Approve\".",
+                "4": "If not, press \"Refuse\" and type the reason; the person who asked sees it."
+            },
+            "tips": {
+                "1": "Whoever asked or took the money cannot decide on their own request."
+            },
+            "settings": "The discount that needs approval and whether a void needs a second person are in the fee settings."
+        },
+        "heads": {
+            "title": "How to add a fee head",
+            "steps": {
+                "1": "Press \"Add head\".",
+                "2": "Give a short code (for example TUI) and a name (for example Monthly tuition).",
+                "3": "Choose how often it is billed: monthly, once a session, on admission or as needed.",
+                "4": "Pick the income account under \"Income goes to\"; pick a tax code if there is tax.",
+                "5": "Choose whether sibling discount and late fine apply, then press \"Save\".",
+                "6": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Do not delete a head no longer used; set it \"Not in use\" so old bills stay right."
+            },
+            "mistakes": {
+                "1": "Amounts are not set here; they go on the \"Fee structures\" page."
+            },
+            "settings": "The sibling discount percent and the late fine are in the fee settings."
+        },
+        "structures": {
+            "title": "How to set a fee structure",
+            "steps": {
+                "1": "Pick the session at the top, then press \"Add structure\".",
+                "2": "Give it a name; pick a campus and a class if you want, or leave them empty for everyone.",
+                "3": "Type the amount next to each head; for monthly heads, pick the months billed if needed.",
+                "4": "Press \"Save\", then \"Make active\"; bills made after that use it.",
+                "5": "When an old structure is no longer needed, press \"Archive\"."
+            },
+            "tips": {
+                "1": "The most specific structure wins for a student: class and campus first, \"For everyone\" last."
+            },
+            "mistakes": {
+                "1": "A draft structure bills nobody; remember to press \"Make active\".",
+                "2": "Changing a structure does not change earlier bills."
+            },
+            "settings": "Whether fees include tax and billing on admission are in the fee settings."
+        },
+        "books": {
+            "title": "Have fees reached the books?",
+            "steps": {
+                "1": "Every bill, receipt and refund goes to the books by itself; only those not yet there are listed here.",
+                "2": "For \"Refused\", read the reason next to it (for example no account set).",
+                "3": "Fix the reason, then press \"Try again\"."
+            },
+            "tips": {
+                "1": "An empty list means everything has reached the books."
+            },
+            "mistakes": {
+                "1": "Without an income account a retry keeps failing; pick it under \"Fee heads\" first."
+            },
+            "settings": "Where fees post is set in Accounting and under \"Fee heads\"."
+        },
+        "portal": {
+            "title": "How to see and pay your child's fees",
+            "steps": {
+                "1": "See at the top how much is owed and how much is past its date.",
+                "2": "Under \"Bills\", press \"Details\" on a bill to see what it is for.",
+                "3": "Press \"Pay … online\" to pay.",
+                "4": "After paying, open the receipt under \"Receipts\" to print or save it."
+            },
+            "tips": {
+                "1": "After paying online, the receipt may take a moment to appear."
+            },
+            "mistakes": {
+                "1": "If there is no pay button, pay at the institution's counter."
+            }
+        }
     }
 }

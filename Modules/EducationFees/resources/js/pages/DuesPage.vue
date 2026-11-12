@@ -78,7 +78,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.dues.title')" :description="t('education_fees.dues.text')" width="full" :export="exported">
+    <PageFrame guide="education_fees.guide.dues" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.dues.title')" :description="t('education_fees.dues.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="setup.can('bill')" :icon="BellRing" :loading="reminding" :disabled="!rows.length" @click="remind">{{ t('education_fees.dues.remind') }}</AppButton>
         </template>

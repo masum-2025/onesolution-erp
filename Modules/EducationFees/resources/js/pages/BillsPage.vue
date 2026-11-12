@@ -45,7 +45,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.bills.title')" :description="t('education_fees.bills.text')" width="full" :export="exported">
+    <PageFrame guide="education_fees.guide.bills" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.bills.title')" :description="t('education_fees.bills.text')" width="full" :export="exported">
         <div class="mb-4 overflow-x-auto print:hidden"><AppTabs v-model="tab" :tabs="tabs" :label="t('education_fees.bills.title')" /></div>
         <section class="card">
             <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="6" />

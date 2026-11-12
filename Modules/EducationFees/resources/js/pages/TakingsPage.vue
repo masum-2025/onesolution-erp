@@ -74,7 +74,7 @@ const exported = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.takings.title')" :description="t('education_fees.takings.text')" width="full" :export="exported">
+    <PageFrame guide="education_fees.guide.takings" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.takings.title')" :description="t('education_fees.takings.text')" width="full" :export="exported">
 
         <div class="mb-5 flex flex-wrap items-end gap-3 print:hidden">
             <AppField v-slot="{ id }" :label="t('education_fees.takings.from')">

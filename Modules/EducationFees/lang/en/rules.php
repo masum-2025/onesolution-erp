@@ -8,7 +8,7 @@ return [
     ],
     'bill_number_format' => [
         'label' => 'Bill number format',
-        'description' => 'Placeholders: {YYYY} {YY} {SEQ:n}. Counted per year.',
+        'description' => 'For example FEE-{YYYY}-{SEQ:6} makes the first bill FEE-2026-000001. {YYYY} = year, {YY} = its last two digits, {SEQ:6} = a 6-digit running number; starts at 1 each year.',
     ],
     'auto_monthly_billing' => [
         'label' => 'Bill each month automatically',
@@ -24,7 +24,7 @@ return [
     ],
     'sibling_discount_percent' => [
         'label' => 'Sibling discount (%)',
-        'description' => 'Off heads that allow it, for the second and later brothers and sisters studying here. 0: none.',
+        'description' => 'On heads with "Sibling discount applies", the second and later brothers and sisters studying here get this percent off. 0: no discount.',
     ],
     'concession_approval_above_percent' => [
         'label' => 'Discounts needing approval above (%)',
@@ -32,7 +32,7 @@ return [
     ],
     'late_fine' => [
         'label' => 'Late fine',
-        'description' => 'Off by default. Once, per day or per month late after the grace days, up to the most (0: no most). Amounts in the smallest unit (paisa).',
+        'description' => 'Off by default. After the due date and the grace days, a fine is added: once, per day or per month, up to a limit (0 = no limit). Type amounts in paisa: 50 taka = 5000.',
     ],
     'categories' => [
         'billing' => 'Billing',
@@ -51,7 +51,7 @@ return [
     ],
     'receipt_number_format' => [
         'label' => 'Receipt number format',
-        'description' => 'Placeholders: {YYYY} {YY} {SEQ:n}. Counted per year.',
+        'description' => 'For example RCT-{YYYY}-{SEQ:6} makes the first receipt RCT-2026-000001. {YYYY} = year, {YY} = its last two digits, {SEQ:6} = a 6-digit running number; starts at 1 each year.',
     ],
     'void_needs_second_person' => [
         'label' => 'Voids and refunds need a second person',

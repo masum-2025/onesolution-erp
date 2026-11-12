@@ -1,6 +1,5 @@
-import { currencyDigits, decimalStringToMinor, minorToDecimalString } from '@/lib/format';
 import { newOpId } from '@/lib/billing';
-import { latinDigits } from '@/lib/numbers';
+import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
 export { newOpId };
@@ -11,25 +10,18 @@ export { newOpId };
  * (never floats). The server checks everything again.
  */
 
-/** "১,২৫০.৫০" or "৳ 1,250.50" -> "1250.50": Bangla digits to ASCII, separators, spaces and the sign removed. */
-export function normalizeAmountText(text) {
-    return latinDigits(text)
-        .replace(/[\s,_']/g, '')
-        .replace(/^\p{Sc}/u, '');
-}
+/** "১,২৫০.৫০" or "৳ 1,250.50" -> "1250.50": the shared reader of typed numbers. */
+export const normalizeAmountText = cleanNumber;
 
-/** A typed amount in minor units, or null when it is not a valid amount above zero. */
+/** A typed amount in minor units (the shared reader), or null when it is not an amount above zero. */
 export function parseAmount(text, currency) {
-    const clean = normalizeAmountText(text);
-    if (clean === '' || clean.startsWith('-')) return null;
-    const minor = decimalStringToMinor(clean, currencyDigits(currency));
+    const minor = amountToMinor(text, currency);
     return minor === null || minor <= 0 ? null : minor;
 }
 
 /** Minor units as the text an amount field shows ("1250.50"; empty for 0). */
 export function amountText(minor, currency) {
-    if (!minor) return '';
-    return minorToDecimalString(minor, currencyDigits(currency));
+    return minor ? minorToText(minor, currency) : '';
 }
 
 /**

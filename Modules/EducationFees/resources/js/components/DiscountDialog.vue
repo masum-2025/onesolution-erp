@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { BadgePercent } from 'lucide-vue-next';
-import { DateInput } from '@/ui';
+import { DateInput, MoneyInput } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
@@ -12,7 +12,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
-import { parseAmount, parsePercent } from '../lib';
+import { parsePercent } from '../lib';
 
 /**
  * Giving a student a discount or scholarship: a percent or a fixed amount,
@@ -24,17 +24,18 @@ const emit = defineEmits(['close', 'saved']);
 const api = feesApi(currentOrganization().id);
 const setup = useFeesSetup();
 
-const form = reactive({ head_id: '', mode: 'percent', percent: '', amount: '', reason: '', starts_on: '', ends_on: '' });
+// The fixed amount is minor units (MoneyInput); amount_bad while what is typed is not an amount.
+const form = reactive({ head_id: '', mode: 'percent', percent: '', amount_minor: null, amount_bad: false, reason: '', starts_on: '', ends_on: '' });
 const errors = ref({});
 const saving = ref(false);
 watch(() => props.open, (open) => {
     if (!open) return;
-    Object.assign(form, { head_id: '', mode: 'percent', percent: '', amount: '', reason: '', starts_on: setup.today.value, ends_on: '' });
+    Object.assign(form, { head_id: '', mode: 'percent', percent: '', amount_minor: null, amount_bad: false, reason: '', starts_on: setup.today.value, ends_on: '' });
     errors.value = {};
 });
 const heads = computed(() => (setup.data.value?.heads ?? []).filter((head) => head.is_active));
 const percentBp = computed(() => parsePercent(form.percent));
-const amountMinor = computed(() => parseAmount(form.amount, setup.currency.value));
+const amountMinor = computed(() => (!form.amount_bad && form.amount_minor > 0 ? form.amount_minor : null));
 const ready = computed(() => form.reason.trim().length >= 3 && form.starts_on && (form.mode === 'percent' ? percentBp.value : amountMinor.value));
 
 async function save() {
@@ -74,8 +75,8 @@ async function save() {
                 <input :id="id" v-model="form.percent" inputmode="decimal" class="field-input sm:w-40" placeholder="25" />
             </AppField>
             <AppField v-else v-slot="{ id }" :label="t('education_fees.discount.amount_label')" class="sm:col-span-2"
-                :error="(form.amount && !amountMinor ? t('education_fees.counter.amount_invalid') : null) ?? errors.amount_minor?.[0] ?? null">
-                <input :id="id" v-model="form.amount" inputmode="decimal" class="field-input tabular sm:w-48" />
+                :error="((form.amount_bad || form.amount_minor === 0) ? t('education_fees.counter.amount_invalid') : null) ?? errors.amount_minor?.[0] ?? null">
+                <MoneyInput :id="id" v-model="form.amount_minor" v-model:invalid="form.amount_bad" :currency="setup.currency.value" class="sm:w-48" />
             </AppField>
             <AppField v-slot="{ id }" :label="t('education_fees.discount.reason')" class="sm:col-span-2" :error="errors.reason?.[0] ?? null">
                 <input :id="id" v-model="form.reason" class="field-input" maxlength="300" />
@@ -88,7 +89,7 @@ async function save() {
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education_fees.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" type="submit" form="fee-discount" :loading="saving" :disabled="!ready">{{ t('education_fees.discount.give') }}</AppButton>
         </template>
     </AppDialog>

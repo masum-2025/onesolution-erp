@@ -60,7 +60,9 @@ commit and merge. Push only when the owner asks.
   `copy_failed`. Shared guide steps added in EB-6b: `save_live`, `rule_find`, `rule_open`.
 - Money fields are `MoneyInput` (EB-7 moved Accounting's amount fields to it): the form keeps minor units, and
   `<field>_bad` holds its `v-model:invalid`. Bank statement balances stay text, as they can be below zero.
-  Accounting's own amount reader now wraps `lib/numbers.js`; EducationFees still has a copy (EB-3).
+  Accounting's and EducationFees' amount readers now wrap `lib/numbers.js` (EB-3; the fee reader still gives null for 0).
+  EducationFees' money fields (counter, advance refund, fixed discount, structure lines) are `MoneyInput` (EB-3).
+- A page without PageFrame gets its guide from `GuideButton` with `:settings` (EB-3: the fee bill and a student's fees).
 - Bangla digits on the server: `App\Platform\Support\Digits::latin()` (EB-8; used by `PhoneNumber` and Hrm's
   requests). Copies still in SocialCommerce, Accounting's bank file, Diagnostics and EduWebsite move
   to it in their steps. A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
@@ -140,6 +142,12 @@ barcode, scan). Everything else in Bangla.
 | rank / merit position | মেধাক্রম |
 | mark correction | নম্বর সংশোধন |
 | paper (exam) | পেপার |
+| fee head / fee structure | ফির খাত / ফির কাঠামো |
+| takings | আদায় (menu: আদায়ের হিসাব) |
+| advance (fees) | অগ্রিম |
+| discount / late fine / waive | ছাড় / বিলম্ব জরিমানা / মাফ |
+| billing run | বিল তৈরি |
+| void (receipt) | রসিদ বাতিল |
 
 ## Steps (Education first)
 
@@ -147,7 +155,7 @@ barcode, scan). Everything else in Bangla.
 |---|---|---|---|
 | EB-1 | Education (students, classes, admission, guardians) | 17 | done |
 | EB-2 | EducationExams | 12 | done |
-| EB-3 | EducationFees | 15 | |
+| EB-3 | EducationFees | 15 | done |
 | EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | |
 | EB-5 | EduWebsite | 7 | |
 | EB-6a | Core: workspace, admin, account and portal pages | 26 | done |
@@ -171,6 +179,7 @@ barcode, scan). Everything else in Bangla.
 
 - EB-1: the print page of cards and certificates (a printed paper), the design editor (a full-screen tool) and the public QR check (before sign-in).
 - EB-2: the report cards print page and the portal's single report card (printed papers).
+- EB-3: the fee receipt and the portal's receipt (printed papers). The bill has a guide button at the owner's request.
 - EB-10: the POS receipt and the CRM quote (printed papers). The till keeps its own guide button (a full-screen tool).
 - EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
   papers), and the letter design editor (a full-screen tool without a frame).

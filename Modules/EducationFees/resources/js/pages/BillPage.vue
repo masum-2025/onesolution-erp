@@ -5,6 +5,7 @@ import { ArrowLeft, Ban, BadgeMinus, Printer, SearchX } from 'lucide-vue-next';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import GuideButton from '@/components/GuideButton.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import { brand } from '@/lib/brand';
@@ -67,6 +68,7 @@ async function submit(reason) {
             <div v-if="bill" class="flex flex-wrap gap-2">
                 <AppButton v-if="setup.can('approve') && bill.fine_minor > 0 && !bill.fines_stopped" size="sm" :icon="BadgeMinus" @click="acting = 'waive'">{{ t('education_fees.bill.waive') }}</AppButton>
                 <AppButton v-if="setup.can('bill') && bill.status !== 'cancelled'" size="sm" variant="danger-soft" :icon="Ban" @click="acting = 'cancel'">{{ t('education_fees.student.cancel_bill') }}</AppButton>
+                <GuideButton guide="education_fees.guide.bill" :settings="{ name: 'module-settings', params: { module: 'education_fees' } }" />
                 <AppButton size="sm" variant="primary" :icon="Printer" @click="printPage">{{ t('education_fees.print') }}</AppButton>
             </div>
         </div>

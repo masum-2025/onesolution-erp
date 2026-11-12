@@ -76,7 +76,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.heads.title')" :description="t('education_fees.heads.text')" width="full" :export="exported">
+    <PageFrame guide="education_fees.guide.heads" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.heads.title')" :description="t('education_fees.heads.text')" width="full" :export="exported">
         <template v-if="setup.can('configure')" #actions>
             <AppButton variant="primary" :icon="Plus" @click="open()">{{ t('education_fees.heads.add') }}</AppButton>
         </template>
@@ -128,8 +128,8 @@ const exported = computed(() => ({
                 </div>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="editing = null">{{ t('education_fees.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="fee-head" :loading="saving" :disabled="!form.code.trim() || !form.income_key">{{ t('education_fees.save') }}</AppButton>
+                <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" type="submit" form="fee-head" :loading="saving" :disabled="!form.code.trim() || !form.income_key">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
     </PageFrame>
