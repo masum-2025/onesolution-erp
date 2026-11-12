@@ -82,7 +82,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton :variant="form.status === 'left' ? 'danger' : 'primary'" type="submit" form="education-leave" :loading="saving" :disabled="form.reason.trim().length < 3">
                 {{ t('education.leave.confirm') }}
             </AppButton>

@@ -74,13 +74,13 @@ const listNames = computed(() => (section.value ? ['shift', 'medium', 'stream'].
 </script>
 
 <template>
-    <PageFrame :title="section ? `${setup.levelText(section.level_id)} · ${section.name}` : ''" :description="section ? setup.sessionText(section.session_id) : ''" width="full">
+    <PageFrame guide="education.guide.section" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="section ? `${setup.levelText(section.level_id)} · ${section.name}` : ''" :description="section ? setup.sessionText(section.session_id) : ''" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education-sections', query: section ? { session: section.session_id } : {} }" :icon="ArrowLeft" class="mb-3">{{ t('education.section.back') }}</AppButton>
         </template>
         <template #actions>
             <AppButton v-if="setup.can('issue_documents') && data.students.length" size="sm" :icon="IdCard" @click="issuing = true">{{ t('education.section_documents.issue') }}</AppButton>
-            <AppButton v-if="setup.can('manage')" size="sm" :icon="PenLine" @click="editing = true">{{ t('education.edit') }}</AppButton>
+            <AppButton v-if="setup.can('manage')" size="sm" :icon="PenLine" @click="editing = true">{{ t('core.actions.edit') }}</AppButton>
             <AppButton v-if="canEdit && data.students.length" size="sm" variant="primary" :icon="ListOrdered" :loading="numbering" @click="numberRolls">{{ t('education.section.number_rolls') }}</AppButton>
         </template>
         <SkeletonRows v-if="roster.loading.value && !data" :rows="8" avatar />

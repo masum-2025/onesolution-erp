@@ -4,6 +4,7 @@ namespace Modules\Education\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Platform\Audit\AuditLogger;
+use App\Platform\Support\Digits;
 use App\Platform\Support\Http\PerPage;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
@@ -66,7 +67,7 @@ class StudentController extends Controller
 
         if (($filters['q'] ?? '') !== '') {
             $term = $filters['q'];
-            $phone = preg_replace('/\D/', '', strtr($term, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']));
+            $phone = preg_replace('/\D/', '', Digits::latin($term));
             $query->where(fn ($inner) => $inner->where('name', 'like', "%{$term}%")->orWhere('name_local', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")
                 ->when(strlen((string) $phone) >= 5, fn ($or) => $or->orWhere('phone', 'like', "%{$phone}%")));
         }

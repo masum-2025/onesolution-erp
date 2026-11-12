@@ -46,7 +46,7 @@ it('names the education menu in each kind of institution\'s own words and leaves
     $sector(null);
     $this->w->g1->forceFill(['sector_key' => 'college'])->save();
     $bn = collect(collect(($this->as)()->withHeader('X-Locale', 'bn')->getJson('/api/menu')->json('data'))->firstWhere('module', 'education')['children'])->pluck('label', 'key');
-    expect($bn['sections'])->toBe('বর্ষ ও গ্রুপ')->and($bn['promotions'])->toBe('প্রমোশন');
+    expect($bn['sections'])->toBe('বর্ষ ও গ্রুপ')->and($bn['promotions'])->toBe('পরের শ্রেণিতে তোলা (প্রমোশন)');
 });
 
 it('puts the education family first, in one Education section, its home the only dashboard', function () {

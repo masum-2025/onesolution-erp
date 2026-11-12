@@ -62,7 +62,7 @@ return [
         'year_one_period' => 'A program taught by year has one session a year.',
         'capacity_below' => ':count students are in this section: the capacity cannot be lower.',
         'roll_twice' => 'Each roll number can be given once in a section.',
-        'phone' => 'Enter a mobile number, for example 01711-000000.',
+        'phone' => 'This mobile number is not right. Write it like 01XXXXXXXXX.',
         'guardian_name' => 'Give the guardian\'s name, or choose a guardian already here.',
         'guardian_phone_taken' => 'Another guardian here has this number. Link that guardian instead.',
         'applicant_name' => 'The applicant needs a name before being admitted.',

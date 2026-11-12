@@ -95,8 +95,8 @@ async function submit() {
             </label>
         </fieldset>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education.cancel') }}</AppButton>
-            <AppButton variant="primary" :loading="saving" :disabled="loading || chosen === (enrollment?.section_id ?? null)" @click="submit">{{ t('education.save') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
+            <AppButton variant="primary" :loading="saving" :disabled="loading || chosen === (enrollment?.section_id ?? null)" @click="submit">{{ t('core.actions.save') }}</AppButton>
         </template>
     </AppDialog>
 </template>
