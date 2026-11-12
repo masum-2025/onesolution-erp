@@ -272,7 +272,7 @@ const why = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="sheet ? title : ''" :description="sheet ? t('education_exams.entry.marks_of', { full: marksShown(sheet.paper?.full_marks_centi), pass: sheet.paper?.pass_marks_centi ? marksShown(sheet.paper.pass_marks_centi) : '—' }) : ''" width="full">
+    <PageFrame guide="education_exams.guide.sheet" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="sheet ? title : ''" :description="sheet ? t('education_exams.entry.marks_of', { full: marksShown(sheet.paper?.full_marks_centi), pass: sheet.paper?.pass_marks_centi ? marksShown(sheet.paper.pass_marks_centi) : '—' }) : ''" width="full">
         <template #before>
             <RouterLink :to="sheet ? { name: 'exams-exam', params: { id: sheet.exam_id }, query: { tab: 'sheets' } } : { name: 'exams-list' }" class="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg">
                 <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />{{ sheet ? textIn(sheet.exam?.name) : t('education_exams.list.title') }}

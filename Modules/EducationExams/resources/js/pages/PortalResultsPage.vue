@@ -27,7 +27,7 @@ const published = (iso) => (iso ? formatDate(iso, { dateStyle: 'medium' }) : '')
 </script>
 
 <template>
-    <PageFrame :title="data ? t('education_exams.portal.title_of', { name: data.student.name }) : ''" :description="data ? [data.student.code, data.institution].filter(Boolean).join(' · ') : ''" :resource="view" :not-found="{ icon: SearchX, title: t('education_exams.portal.not_found') }" :skeleton-rows="6" width="full">
+    <PageFrame guide="education_exams.guide.portal" :title="data ? t('education_exams.portal.title_of', { name: data.student.name }) : ''" :description="data ? [data.student.code, data.institution].filter(Boolean).join(' · ') : ''" :resource="view" :not-found="{ icon: SearchX, title: t('education_exams.portal.not_found') }" :skeleton-rows="6" width="full">
         <template v-if="data">
 
             <section v-if="data.held" class="card flex items-start gap-3 px-5 py-4">

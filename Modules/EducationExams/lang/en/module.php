@@ -11,5 +11,5 @@ return [
     'menu_combinations' => 'Final results',
     'menu_corrections' => 'Mark corrections',
     'menu_transcripts' => 'Student results',
-    'menu_grading' => 'Grading',
+    'menu_grading' => 'Grading schemes',
 ];

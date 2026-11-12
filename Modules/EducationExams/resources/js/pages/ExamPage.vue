@@ -290,7 +290,7 @@ async function assign() {
 </script>
 
 <template>
-    <PageFrame :title="exam ? textIn(exam.name) : ''" :description="exam ? [setup.sessionName(exam.session_id), t(`education_exams.kinds.${exam.kind}`), dateRange(exam.starts_on, exam.ends_on), setup.schemeName(exam.grading_scheme_id)].filter(Boolean).join(' · ') : ''" width="full">
+    <PageFrame guide="education_exams.guide.exam" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="exam ? textIn(exam.name) : ''" :description="exam ? [setup.sessionName(exam.session_id), t(`education_exams.kinds.${exam.kind}`), dateRange(exam.starts_on, exam.ends_on), setup.schemeName(exam.grading_scheme_id)].filter(Boolean).join(' · ') : ''" width="full">
         <template #before>
             <RouterLink :to="{ name: 'exams-list' }" class="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg">
                 <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />{{ t('education_exams.list.title') }}
@@ -433,7 +433,7 @@ async function assign() {
                     </AppField>
                 </form>
                 <template #footer>
-                    <AppButton variant="ghost" @click="curriculum.open = false">{{ t('education_exams.cancel') }}</AppButton>
+                    <AppButton variant="ghost" @click="curriculum.open = false">{{ t('core.actions.cancel') }}</AppButton>
                     <AppButton variant="primary" type="submit" form="from-curriculum" :loading="curriculum.saving" :disabled="!curriculumReady">{{ t('education_exams.paper.from_curriculum_make') }}</AppButton>
                 </template>
             </AppDialog>
@@ -446,8 +446,8 @@ async function assign() {
                     </select>
                 </AppField>
                 <template #footer>
-                    <AppButton variant="ghost" @click="assigning.sheet = null">{{ t('education_exams.cancel') }}</AppButton>
-                    <AppButton variant="primary" :loading="assigning.saving" @click="assign">{{ t('education_exams.save') }}</AppButton>
+                    <AppButton variant="ghost" @click="assigning.sheet = null">{{ t('core.actions.cancel') }}</AppButton>
+                    <AppButton variant="primary" :loading="assigning.saving" @click="assign">{{ t('core.actions.save') }}</AppButton>
                 </template>
             </AppDialog>
         </template>

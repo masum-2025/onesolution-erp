@@ -63,7 +63,7 @@ async function decide(row, approve) {
 </script>
 
 <template>
-    <PageFrame :title="t('education_exams.corrections.title')" :description="t('education_exams.corrections.text')" width="full">
+    <PageFrame guide="education_exams.guide.corrections" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="t('education_exams.corrections.title')" :description="t('education_exams.corrections.text')" width="full">
         <div class="mb-4 overflow-x-auto"><AppTabs v-model="tab" :tabs="tabs" :label="t('education_exams.corrections.title')" /></div>
         <p v-if="tab === 'pending' && !setup.can('publish')" class="mb-4 text-[12.5px] text-muted">{{ t('education_exams.corrections.cannot') }}</p>
 

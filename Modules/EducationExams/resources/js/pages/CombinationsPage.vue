@@ -83,7 +83,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('education_exams.combinations.title')" :description="t('education_exams.combinations.text')" width="full">
+    <PageFrame guide="education_exams.guide.combinations" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="t('education_exams.combinations.title')" :description="t('education_exams.combinations.text')" width="full">
         <template v-if="setup.can('manage')" #actions>
             <AppButton variant="primary" :icon="Plus" :disabled="!sessionId || !(exams.data.value?.data.length)" @click="open">{{ t('education_exams.combinations.new') }}</AppButton>
         </template>
@@ -147,7 +147,7 @@ async function save() {
                 </fieldset>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="making = false">{{ t('education_exams.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="making = false">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="primary" type="submit" form="combination-form" :loading="saving" :disabled="!ready">{{ t('education_exams.combinations.make') }}</AppButton>
             </template>
         </AppDialog>

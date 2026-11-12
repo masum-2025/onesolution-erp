@@ -83,7 +83,7 @@ async function publish() {
 </script>
 
 <template>
-    <PageFrame :title="combination ? textIn(combination.name) : ''" :description="combination ? `${setup.sessionName(combination.session_id)} · ${setup.levelName(combination.level_id)} · ${setup.schemeName(combination.grading_scheme_id)}` : ''" width="full">
+    <PageFrame guide="education_exams.guide.combination" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="combination ? textIn(combination.name) : ''" :description="combination ? `${setup.sessionName(combination.session_id)} · ${setup.levelName(combination.level_id)} · ${setup.schemeName(combination.grading_scheme_id)}` : ''" width="full">
         <template #before>
             <RouterLink :to="{ name: 'exams-combinations' }" class="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-fg">
                 <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />{{ t('education_exams.combinations.title') }}

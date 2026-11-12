@@ -195,12 +195,11 @@ return [
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [
-                ['key' => 'exams', 'label' => 'education_exams::module.menu_exams', 'route' => '/exams', 'permission' => 'education_exams.view'],
                 ['key' => 'my_sheets', 'label' => 'education_exams::module.menu_my_sheets', 'route' => '/exams/my-sheets', 'permission' => 'education_exams.enter_marks'],
+                ['key' => 'exams', 'label' => 'education_exams::module.menu_exams', 'route' => '/exams', 'permission' => 'education_exams.view'],
                 ['key' => 'combinations', 'label' => 'education_exams::module.menu_combinations', 'route' => '/exams/combinations', 'permission' => 'education_exams.view'],
-                ['key' => 'corrections', 'label' => 'education_exams::module.menu_corrections', 'route' => '/exams/corrections', 'permission' => 'education_exams.publish'],
                 ['key' => 'transcripts', 'label' => 'education_exams::module.menu_transcripts', 'route' => '/exams/students', 'permission' => 'education_exams.view'],
-                ['key' => 'grading', 'label' => 'education_exams::module.menu_grading', 'route' => '/exams/grading', 'permission' => 'education_exams.manage'],
+                ['key' => 'corrections', 'label' => 'education_exams::module.menu_corrections', 'route' => '/exams/corrections', 'permission' => 'education_exams.publish'],
             ],
         ],
     ],
@@ -222,5 +221,8 @@ return [
         ['key' => 'marks_due', 'label' => 'education_exams::dashboard.marks_due', 'type' => 'stat', 'provider' => ExamWidgets::class, 'permission' => 'education_exams.view'],
     ]],
     'attention' => [ExamWidgets::class],
-    'settings' => ['pages' => []],
+    // Grading schemes are set once, so they sit on the module settings page, not in the menu.
+    'settings' => ['pages' => [
+        ['key' => 'grading', 'label' => 'education_exams::module.menu_grading', 'route' => '/exams/grading', 'permission' => 'education_exams.manage'],
+    ]],
 ];

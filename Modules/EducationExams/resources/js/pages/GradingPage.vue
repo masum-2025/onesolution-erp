@@ -77,7 +77,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('education_exams.grading.title')" :description="t('education_exams.grading.text')" width="full">
+    <PageFrame guide="education_exams.guide.grading" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="t('education_exams.grading.title')" :description="t('education_exams.grading.text')" width="full">
         <template v-if="manage" #actions>
             <AppButton variant="primary" :icon="Plus" @click="open()">{{ t('education_exams.grading.new') }}</AppButton>
         </template>
@@ -151,8 +151,8 @@ async function save() {
                 <p v-if="editing?.id" class="rounded-lg bg-warn-soft px-4 py-3 text-[12.5px] text-fg sm:col-span-2">{{ t('education_exams.grading.change_note') }}</p>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="editing = null">{{ t('education_exams.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="scheme-form" :loading="saving" :disabled="!ready">{{ t('education_exams.save') }}</AppButton>
+                <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" type="submit" form="scheme-form" :loading="saving" :disabled="!ready">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
     </PageFrame>

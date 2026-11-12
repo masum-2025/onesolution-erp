@@ -131,13 +131,22 @@ barcode, scan). Everything else in Bangla.
 | custom field | বাড়তি তথ্যের ঘর |
 | ID card, certificate | আইডি কার্ড, সনদ |
 | admission application | ভর্তির আবেদন |
+| mark sheet | নম্বর তোলার পাতা |
+| moderation (marks) | অনুমোদন / ফেরত পাঠানো |
+| combination (final result) | চূড়ান্ত ফলাফল |
+| transcript | শিক্ষার্থীর ফলাফল |
+| report card | মার্কশিট |
+| grading scheme | গ্রেডিং পদ্ধতি |
+| rank / merit position | মেধাক্রম |
+| mark correction | নম্বর সংশোধন |
+| paper (exam) | পেপার |
 
 ## Steps (Education first)
 
 | Step | Modules | Pages | Status |
 |---|---|---|---|
 | EB-1 | Education (students, classes, admission, guardians) | 17 | done |
-| EB-2 | EducationExams | 12 | |
+| EB-2 | EducationExams | 12 | done |
 | EB-3 | EducationFees | 15 | |
 | EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | |
 | EB-5 | EduWebsite | 7 | |
@@ -161,6 +170,7 @@ barcode, scan). Everything else in Bangla.
 ## Pages left without a guide on purpose
 
 - EB-1: the print page of cards and certificates (a printed paper), the design editor (a full-screen tool) and the public QR check (before sign-in).
+- EB-2: the report cards print page and the portal's single report card (printed papers).
 - EB-10: the POS receipt and the CRM quote (printed papers). The till keeps its own guide button (a full-screen tool).
 - EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
   papers), and the letter design editor (a full-screen tool without a frame).

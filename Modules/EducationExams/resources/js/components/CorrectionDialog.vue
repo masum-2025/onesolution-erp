@@ -79,7 +79,7 @@ async function save() {
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education_exams.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" type="submit" form="correction-form" :loading="saving" :disabled="!ready">{{ t('education_exams.corrections.ask') }}</AppButton>
         </template>
     </AppDialog>

@@ -6,10 +6,10 @@ return [
     'description' => 'পরীক্ষা, পেপার ও রুটিন, শিক্ষকের দেওয়া ও অনুমোদিত নম্বর, গ্রেডিং ও ফলাফল।',
     'menu' => 'পরীক্ষা ও ফলাফল',
     'portal_page' => 'ফলাফল',
-    'menu_exams' => 'পরীক্ষাসমূহ',
+    'menu_exams' => 'পরীক্ষা',
     'menu_my_sheets' => 'আমার নম্বর তোলার পাতা',
     'menu_combinations' => 'চূড়ান্ত ফলাফল',
     'menu_corrections' => 'নম্বর সংশোধন',
     'menu_transcripts' => 'শিক্ষার্থীর ফলাফল',
-    'menu_grading' => 'গ্রেডিং',
+    'menu_grading' => 'গ্রেডিং পদ্ধতি',
 ];

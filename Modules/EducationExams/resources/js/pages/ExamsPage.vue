@@ -65,7 +65,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('education_exams.list.title')" :description="t('education_exams.list.text')" width="full" :export="exported">
+    <PageFrame guide="education_exams.guide.exams" :guide-settings="{ name: 'module-settings', params: { module: 'education_exams' } }" :title="t('education_exams.list.title')" :description="t('education_exams.list.text')" width="full" :export="exported">
         <template v-if="setup.can('manage')" #actions>
             <AppButton variant="primary" :icon="Plus" :disabled="!setup.data.value?.sessions.length" @click="making = true">{{ t('education_exams.exam.new') }}</AppButton>
         </template>
