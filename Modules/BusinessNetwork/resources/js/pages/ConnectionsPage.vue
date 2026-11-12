@@ -117,7 +117,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('business_network.title')" :description="t('business_network.text')" width="full" :export="exported">
+    <PageFrame guide="business_network.guide.connections" :guide-settings="{ name: 'module-settings', params: { module: 'business_network' } }" :title="t('business_network.title')" :description="t('business_network.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="meta.can_accept" :icon="KeyRound" @click="startAccept">{{ t('business_network.accept.button') }}</AppButton>
             <AppButton v-if="meta.can_invite" variant="primary" :icon="Plus" @click="startInvite">{{ t('business_network.invite.button') }}</AppButton>

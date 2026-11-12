@@ -104,7 +104,7 @@ const fields = computed(() => setup.fields('order').filter((field) => order.valu
 </script>
 
 <template>
-    <PageFrame :title="order ? order.number : ''" :description="order ? `${style?.code ?? ''} · ${style?.name ?? ''}` : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.orders.not_found') }" :skeleton-rows="8" width="full">
+    <PageFrame guide="factory_erp.guide.order" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="order ? order.number : ''" :description="order ? `${style?.code ?? ''} · ${style?.name ?? ''}` : ''" :resource="view" :not-found="{ icon: SearchX, title: t('factory_erp.orders.not_found') }" :skeleton-rows="8" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'fac-orders' }" :icon="ArrowLeft" class="mb-3">{{ t('factory_erp.orders.back') }}</AppButton>
         </template>

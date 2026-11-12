@@ -35,7 +35,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('ai_assistant.usage.title')" :description="t('ai_assistant.usage.text')" width="lg" :export="exported">
+    <PageFrame guide="ai_assistant.guide.usage" :guide-settings="{ name: 'module-settings', params: { module: 'ai_assistant' } }" :title="t('ai_assistant.usage.title')" :description="t('ai_assistant.usage.text')" width="lg" :export="exported">
         <SkeletonRows v-if="usage.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="usage.error.value" :error="usage.error.value" @retry="usage.reload()" />
         <template v-else-if="data">

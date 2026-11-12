@@ -7,7 +7,7 @@ return [
     'menu' => 'Factory',
     'menu_orders' => 'Orders',
     'menu_styles' => 'Styles and BOM',
-    'menu_fields' => 'Own fields',
+    'menu_fields' => 'Extra fields',
     'new_order' => 'New order',
     'menu_output' => 'Line output',
     'menu_lines' => 'Sewing lines',

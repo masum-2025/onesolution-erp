@@ -65,7 +65,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('factory_erp.lines.title')" :description="t('factory_erp.lines.text')" width="md">
+    <PageFrame guide="factory_erp.guide.lines" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="t('factory_erp.lines.title')" :description="t('factory_erp.lines.text')" width="md">
         <template v-if="canManage" #actions>
             <AppButton variant="primary" :icon="Plus" @click="open(null)">{{ t('factory_erp.lines.new') }}</AppButton>
         </template>

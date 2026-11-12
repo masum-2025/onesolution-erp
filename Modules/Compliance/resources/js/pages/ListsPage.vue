@@ -80,7 +80,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('compliance.lists.title')" :description="t('compliance.lists.text')" width="full">
+    <PageFrame guide="compliance.guide.lists" :guide-settings="{ name: 'module-settings', params: { module: 'compliance' } }" :title="t('compliance.lists.title')" :description="t('compliance.lists.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :icon="ArrowLeft" :to="{ name: 'compliance' }">{{ t('compliance.register.title') }}</AppButton>
             <AppButton v-if="keeps && kind !== 'providers'" :icon="ListPlus" @click="addDefaults">{{ t('compliance.lists.defaults') }}</AppButton>

@@ -37,7 +37,7 @@ const openTask = computed(() => tasks.value.find((task) => task.id === openId.va
 </script>
 
 <template>
-    <PageFrame :title="t('projects.mine.title')" :description="t('projects.mine.text')" width="full">
+    <PageFrame guide="projects.guide.mine" :guide-settings="{ name: 'module-settings', params: { module: 'projects' } }" :title="t('projects.mine.title')" :description="t('projects.mine.text')" width="full">
         <template #actions>
             <AppSwitch v-model="withDone" :label="t('projects.mine.with_done')" show-label />
         </template>

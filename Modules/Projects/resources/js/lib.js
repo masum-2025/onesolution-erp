@@ -1,4 +1,5 @@
-import { amountToMinor, cleanNumber } from '@/lib/numbers';
+import { amountToMinor } from '@/lib/numbers';
+import { quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
 export { amountToMinor };
@@ -61,11 +62,7 @@ export function initials(name) {
 
 /** Typed quantity -> thousandths ("1.5" -> 1500); null when not above zero or finer than 0.001. */
 export function quantityToMilli(text) {
-    const clean = cleanNumber(text);
-    const match = /^(\d{1,9})(?:\.(\d{1,3}))?$/.exec(clean);
-    if (!match) return null;
-    const milli = Number(match[1]) * 1000 + Number((match[2] ?? '').padEnd(3, '0'));
-    return milli > 0 ? milli : null;
+    return sharedQuantityToMilli(text, { aboveZero: true, wholeDigits: 9 });
 }
 
 /**

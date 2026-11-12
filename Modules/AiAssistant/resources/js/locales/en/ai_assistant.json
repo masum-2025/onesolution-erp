@@ -24,5 +24,23 @@
     "models": {
         "haiku": "Haiku (quick)",
         "sonnet": "Sonnet (careful)"
+    },
+    "guide": {
+        "usage": {
+            "title": "How to see AI use",
+            "steps": {
+                "1": "At the top see how many messages the AI read this month and how many are left.",
+                "2": "The table below shows readings per day and per module, and how many got no answer.",
+                "3": "When the limit is nearly used, raise the monthly limit in the settings, or wait for next month."
+            },
+            "tips": {
+                "1": "Only counts are kept here; customers' messages are never kept.",
+                "2": "Haiku is fast and cheaper; pick Sonnet when many hard messages come."
+            },
+            "mistakes": {
+                "1": "When the limit is used up the AI stops, but keyword replies go on: work does not stop."
+            },
+            "settings": "Which data the AI may use, how many readings a month and which model are in the AI assistant settings."
+        }
     }
 }

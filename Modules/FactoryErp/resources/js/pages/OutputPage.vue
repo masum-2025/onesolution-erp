@@ -216,7 +216,7 @@ const exported = computed(() => (day.entries.length ? {
 </script>
 
 <template>
-    <PageFrame :title="t('factory_erp.output.title')" :description="t('factory_erp.output.text')" width="md" :export="exported">
+    <PageFrame guide="factory_erp.guide.output" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="t('factory_erp.output.title')" :description="t('factory_erp.output.text')" width="md" :export="exported">
         <p v-if="day.offline" class="mb-4 flex items-center gap-2 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn"><CloudOff class="size-4 shrink-0" aria-hidden="true" />{{ t('factory_erp.output.offline_note') }}</p>
 
         <SkeletonRows v-if="day.loading && !day.lines.length" :rows="6" />

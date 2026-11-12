@@ -58,7 +58,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('compliance.renewals.title')" :description="t('compliance.renewals.text')" width="full" :export="exported">
+    <PageFrame guide="compliance.guide.renewals" :guide-settings="{ name: 'module-settings', params: { module: 'compliance' } }" :title="t('compliance.renewals.title')" :description="t('compliance.renewals.text')" width="full" :export="exported">
 
         <SkeletonRows v-if="data.loading.value && !data.data.value" :rows="5" />
         <ErrorState v-else-if="data.error.value" :error="data.error.value" @retry="data.reload()" />

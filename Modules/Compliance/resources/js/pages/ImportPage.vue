@@ -59,7 +59,7 @@ async function importNow(skipInvalid) {
 </script>
 
 <template>
-    <PageFrame :title="t('compliance.import.title')" :description="t('compliance.import.text')" width="full" class="mx-auto max-w-4xl">
+    <PageFrame guide="compliance.guide.import" :guide-settings="{ name: 'module-settings', params: { module: 'compliance' } }" :title="t('compliance.import.title')" :description="t('compliance.import.text')" width="full" class="mx-auto max-w-4xl">
         <template #actions>
             <AppButton variant="ghost" :icon="ArrowLeft" :to="{ name: 'compliance' }">{{ t('compliance.register.title') }}</AppButton>
         </template>

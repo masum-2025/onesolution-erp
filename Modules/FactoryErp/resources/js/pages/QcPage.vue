@@ -129,7 +129,7 @@ const exported = computed(() => (day.items.length ? {
 </script>
 
 <template>
-    <PageFrame :title="t('factory_erp.qc.title')" :description="t('factory_erp.qc.text')" width="md" :export="exported">
+    <PageFrame guide="factory_erp.guide.qc" :guide-settings="{ name: 'module-settings', params: { module: 'factory_erp' } }" :title="t('factory_erp.qc.title')" :description="t('factory_erp.qc.text')" width="md" :export="exported">
         <SkeletonRows v-if="day.loading && !day.types.length" :rows="6" />
         <ErrorState v-else-if="day.error" :error="day.error" @retry="load()" />
         <section v-else-if="!day.orders.length" class="card"><EmptyState :icon="ShieldCheck" :title="t('factory_erp.output.no_orders_title')" :text="t('factory_erp.output.no_orders_text')" /></section>

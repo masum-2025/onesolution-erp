@@ -112,7 +112,7 @@ function taskSaved(task) {
 </script>
 
 <template>
-    <PageFrame :title="project ? project.name : ''" :resource="data" :skeleton-rows="6" width="full">
+    <PageFrame guide="projects.guide.project" :guide-settings="{ name: 'module-settings', params: { module: 'projects' } }" :title="project ? project.name : ''" :resource="data" :skeleton-rows="6" width="full">
         <template #eyebrow>
             <p class="mb-1 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
                 <RouterLink :to="{ name: 'projects' }" class="inline-flex items-center gap-1 hover:text-fg"><ArrowLeft class="size-3.5 rtl:rotate-180" aria-hidden="true" />{{ t('projects.list.title') }}</RouterLink>

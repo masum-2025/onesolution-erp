@@ -72,9 +72,11 @@ commit and merge. Push only when the owner asks.
   Recruitment use it), and `FreePhone::read()` reads Bangla digits before the check. EduWebsite's contact phone uses it
   too (EB-5; its limit went from 40 to 30 characters), and its enquiry mobile reads digits with `Digits::latin()`.
 - Quantities (thousandths) are `lib/quantities.js` (EB-10): `quantityToMilli(text, { decimals, signed, aboveZero,
-  wholeDigits })`, `milliToText`, `formatQuantity(milli, empty)`. Inventory, Pos and Crm wrap it with their limits;
-  FactoryErp and Projects still have copies (EB-11). `percentToBp` copies (Accounting, Payroll, Pos, FactoryErp) differ
-  in behaviour (null or 0, upper limit) and stay until the owner agrees one behaviour (EB-11 asks).
+  wholeDigits })`, `milliToText`, `formatQuantity(milli, empty)`. Inventory, Pos, Crm, FactoryErp and Projects wrap it
+  with their limits (EB-11 moved the last two copies).
+- Percentages (basis points) are `lib/percent.js` (EB-11): `percentToBp(text, { wholeDigits, max, empty })` and
+  `bpToPercent(bp, empty)`. Accounting (empty = 0), Payroll (over 100% allowed), Pos (`?? 0`) and FactoryErp keep their
+  own behaviour through the options; no copy is left. Pos showing a mistake instead of 0 is a later change, if the owner wants it.
 - A phone kept as E.164 is shown with `phoneText()` from `lib/format.js` (EB-10; Crm and Education use it).
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
@@ -160,6 +162,13 @@ barcode, scan). Everything else in Bangla.
 | link (web) | লিংক |
 | template (website) | নকশা (template) |
 | enquiry (admission) | ভর্তির জিজ্ঞাসা |
+| buyer, style, size (garments) | বায়ার, স্টাইল, সাইজ (factory floor words, in Bangla letters) |
+| BOM | উপকরণ-তালিকা (BOM) |
+| commercial invoice (export paper) | কমার্শিয়াল ইনভয়েস (a sales or purchase invoice stays বিল) |
+| import (file) | আমদানি |
+| audit provider (Compliance) | অডিট প্রতিষ্ঠান |
+| service provider (BusinessNetwork) | সেবাদাতা |
+| task template | কাজের ধাপের টেমপ্লেট |
 
 ## Steps (Education first)
 
@@ -176,7 +185,7 @@ barcode, scan). Everything else in Bangla.
 | EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | done |
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | done |
 | EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | done |
-| EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | |
+| EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | done |
 | EB-12 | Health and pharmacy check (guides exist; menus, forms, the pages left) | ~45 | |
 | EB-13 | Test: every framed page has a guide unless listed | — | |
 
@@ -198,6 +207,7 @@ barcode, scan). Everything else in Bangla.
 - EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
   papers), and the letter design editor (a full-screen tool without a frame).
 - EB-6b: the partner's invoice (a printed paper).
+- EB-11: none. The portal pages of Projects and Compliance have guides in simpler words, without a settings link.
 - EB-7: the portal's single invoice (a printed paper without a frame).
 - EB-6a: login, signup, forgot password, invitation, first password, welcome, choose a
   workspace, legal, portal join (before sign-in or public); invoice (a printed paper);
