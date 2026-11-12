@@ -11,6 +11,7 @@ use App\Platform\Marketing\Models\Site;
 use App\Platform\Marketing\Models\Version;
 use App\Platform\Partners\Enums\DomainServes;
 use App\Platform\Partners\Enums\DomainStatus;
+use App\Platform\Partners\HostContext;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +56,34 @@ class Websites
             ->orderBy('created_at')->value('host');
 
         return $host === null ? null : self::origin($host);
+    }
+
+    /** Where the site is seen: its address, or for the platform's own site without one, the first marketing host. */
+    public function publicAddress(Site $site): ?string
+    {
+        $house = trim(explode(',', (string) config('marketing.hosts'))[0]);
+
+        return $this->address($site) ?? ($site->partner->is_house && $house !== '' ? self::origin($house) : null);
+    }
+
+    /**
+     * MKT-6: the website a guest sees first on an app address ("/" before signing in), or null for
+     * the app as before. The platform's address shows the house partner's site, a partner's own app
+     * address that partner's site; a client's own address always opens the app. Only a published
+     * site at a known address (config or a verified domain), never one taken from the request.
+     */
+    public function homeFor(HostContext $host): ?string
+    {
+        if (! config('marketing.home_redirect') || $host->clientRootId() !== null) {
+            return null;
+        }
+        $partner = $host->isPlatform() ? Partner::query()->where('is_house', true)->first() : $host->partner();
+        $site = $partner === null ? null : $this->of($partner);
+        if ($site === null || $site->status !== Site::PUBLISHED || $site->published === null) {
+            return null;
+        }
+
+        return $this->publicAddress($site);
     }
 
     /** "https://host" (local *.localhost hosts have no certificate). */
@@ -238,9 +267,7 @@ class Websites
      */
     public function makeLookLink(Site $site, User $actor): array
     {
-        // The platform's own site without a set address: the first host it is served on.
-        $house = trim(explode(',', (string) config('marketing.hosts'))[0]);
-        $address = $this->address($site) ?? ($site->partner->is_house && $house !== '' ? self::origin($house) : null);
+        $address = $this->publicAddress($site);
         if ($address === null || $site->status !== Site::PUBLISHED || $site->published === null) {
             throw MarketingException::lookNeedsLive();
         }

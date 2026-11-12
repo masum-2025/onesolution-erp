@@ -5719,6 +5719,12 @@ A partner's own marketing website, edited in the partner console; the house part
   `marketing.look_days` days, only its hash kept in `mkt_sites.look_key`). Whoever opens the public site
   with it sees the same panel there (a plain GET form, CSP-safe) and tries the looks; nothing is saved,
   the page is `no-store`, `noindex` and sends no referrer. Visitors without the link never see it.
+- **Website first (MKT-6)**: with `MARKETING_HOME_REDIRECT=true`, a guest opening `/` of an app address
+  is sent to the company website (its menu's "Sign in" goes back to `/login`). The platform's address
+  goes to the house site (`MARKETING_URL`, else the first `MARKETING_HOSTS`); a partner's own app domain
+  to that partner's verified website domain, if it has a published site; a client's own domain always
+  opens the app. Signed-in people and every other path (`/login`, `/signup`, …) open the app as before.
+  Locally the website host needs an Apache `ServerAlias onesolutions.localhost`.
 - A new sector, country or partner needs no code: content, languages, colours and plans are data.
 
 ## Pharmacy (module `pharmacy`, PH-1)
