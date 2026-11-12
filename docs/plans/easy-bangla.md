@@ -88,7 +88,9 @@ commit and merge. Push only when the owner asks.
 
 Pages without a guide (printed papers, labels, slips, waiting-room screens,
 login and public pages, 404) are listed in the step's plan with the reason.
-The last step adds a test that every other framed page has a guide.
+EB-13 added the tests (`FrontendSourceTest`): every framed page passes `guide=` unless it is in
+`PAGES_WITHOUT_GUIDE` (printed papers, with the reason), and every generated list has a bn + en guide.
+A new page without a guide fails the tests.
 
 ## Words
 
@@ -199,7 +201,7 @@ barcode, scan). Everything else in Bangla.
 | EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | done |
 | EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | done |
 | EB-12 | Pharmacy, Patients, PatientBilling, Diagnostics, Outpatient, Inpatient | 53 | done |
-| EB-13 | Test: every framed page has a guide unless listed | — | |
+| EB-13 | Test: every framed page has a guide unless listed | — | done |
 
 ## Each step's checks
 
@@ -220,6 +222,7 @@ barcode, scan). Everything else in Bangla.
   papers), and the letter design editor (a full-screen tool without a frame).
 - EB-6b: the partner's invoice (a printed paper).
 - EB-11: none. The portal pages of Projects and Compliance have guides in simpler words, without a settings link.
+- EB-13: none. Fleet's two generated lists (vehicles, trips) got their guides.
 - EB-12: the patient card, the bill receipt, sample labels, the lab report, the prescription, the serial slip and the
   discharge paper (printed papers), the waiting-room screen (a full-screen tool without a frame) and the public report
   link (before sign-in). The five portal pages have guides in simpler words, without a settings link.
