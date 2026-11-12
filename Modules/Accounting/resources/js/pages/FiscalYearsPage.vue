@@ -133,7 +133,7 @@ async function decide(year, name) {
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.fiscal.title')" :description="t('accounting.fiscal.text')" width="full">
+    <PageFrame guide="accounting.guide.fiscal_years" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.fiscal.title')" :description="t('accounting.fiscal.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
             <AppButton v-if="can('accounting.manage')" variant="primary" :icon="CalendarPlus" :loading="busy === 'year'" @click="addYear">{{ t('accounting.fiscal.add') }}</AppButton>

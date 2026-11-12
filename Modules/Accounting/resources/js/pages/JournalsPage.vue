@@ -104,7 +104,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="approvals ? t('accounting.approvals.title') : t('accounting.title')" :description="approvals ? t('accounting.approvals.text') : t('accounting.text')" width="full" :export="exported">
+    <PageFrame guide="accounting.guide.journals" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="approvals ? t('accounting.approvals.title') : t('accounting.title')" :description="approvals ? t('accounting.approvals.text') : t('accounting.text')" width="full" :export="exported">
         <template #actions>
             <AppMenu :items="more" :label="t('accounting.more')" class="print:hidden">
                 <template #trigger="{ toggle, attrs }">

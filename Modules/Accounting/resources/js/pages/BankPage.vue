@@ -196,7 +196,7 @@ const tone = (status) => ({ matched: 'ok', reconciled: 'neutral', unmatched: 'wa
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.bank.title')" :description="t('accounting.bank.text')" width="full">
+    <PageFrame guide="accounting.guide.bank" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.bank.title')" :description="t('accounting.bank.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
             <AppButton v-if="desk && meta.can_reconcile" variant="secondary" :icon="FileUp" @click="showImport = true">{{ t('accounting.bank.import') }}</AppButton>

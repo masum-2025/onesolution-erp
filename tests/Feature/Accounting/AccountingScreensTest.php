@@ -126,6 +126,10 @@ it('rings the bell for documents and money waiting for approval, never for the a
 it('adds Sales and Purchases to the Finance menu', function () {
     $menu = collect($this->asToken($this->w->viewerToken)->getJson('/api/menu')->assertOk()->json('data'))->keyBy('key');
     expect($menu['sales']['section'])->toBe('finance')
-        ->and(collect($menu['sales']['children'])->pluck('route')->all())->toBe(['/accounting/customers', '/accounting/sales', '/accounting/receipts'])
-        ->and(collect($menu['purchases']['children'])->pluck('route')->all())->toBe(['/accounting/vendors', '/accounting/purchases', '/accounting/payments']);
+        // Daily work first (EB-7): bills, then money, then the people.
+        ->and(collect($menu['sales']['children'])->pluck('route')->all())->toBe(['/accounting/sales', '/accounting/receipts', '/accounting/customers'])
+        ->and(collect($menu['purchases']['children'])->pluck('route')->all())->toBe(['/accounting/purchases', '/accounting/payments', '/accounting/vendors'])
+        // Selling and buying come before the books.
+        ->and($menu->keys()->search('sales'))->toBeLessThan($menu->keys()->search('accounting'))
+        ->and($menu->keys()->search('purchases'))->toBeLessThan($menu->keys()->search('accounting'));
 });

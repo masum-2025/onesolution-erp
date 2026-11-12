@@ -713,5 +713,293 @@
         "rate": "Rate (%)",
         "applies_to": "Applies to",
         "part": "Section"
+    },
+    "guide": {
+        "journals": {
+            "title": "How to see and write journal entries",
+            "steps": {
+                "1": "Press \"New journal entry\" to write one.",
+                "2": "Search by number or description; narrow the list by status and dates.",
+                "3": "Open an entry to see it in full, print it or change it.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Entries from sales, payroll or other modules say where they came from; they are not changed here."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "journal_form": {
+            "title": "How to write a journal entry",
+            "steps": {
+                "1": "Give the date and write what happened under \"Description\".",
+                "2": "On each line pick an account and give an amount as debit or credit (not both).",
+                "3": "\"Add a line\" puts the amount still needed to balance on the new line.",
+                "4": "When it says \"Balanced\" at the bottom, press \"Save and send\"; to finish later, \"Save draft\"."
+            },
+            "tips": {
+                "1": "Bangla or English digits work, commas too."
+            },
+            "mistakes": {
+                "1": "An entry whose debits and credits differ cannot be sent."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "journal": {
+            "title": "What to do with a journal entry",
+            "steps": {
+                "1": "See the status, date and total at the top, and each line below.",
+                "2": "A draft can be changed or sent (\"Send\"); an approver can \"Approve\" or \"Reject\".",
+                "3": "If a posted entry is wrong, press \"Reverse\" and give a date and reason.",
+                "4": "\"Print\" gives it on paper."
+            },
+            "tips": {
+                "1": "Reversing keeps the original and makes a new opposite entry."
+            },
+            "mistakes": {
+                "1": "When rejecting, write clearly what needs fixing."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "approvals": {
+            "title": "How to look at entries waiting for approval",
+            "steps": {
+                "1": "Entries above the approval limit come here.",
+                "2": "Open an entry and check its lines.",
+                "3": "If it is right press \"Approve\", otherwise \"Reject\" and write why."
+            },
+            "tips": {
+                "1": "Nobody approves their own entry."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "accounts": {
+            "title": "How to arrange the chart of accounts",
+            "steps": {
+                "1": "@core.guide_steps.search_open",
+                "2": "Press \"Add account\" and give the code, group and the name in Bangla and English.",
+                "3": "For cash, bank or a mobile wallet choose \"Holds money\"; for a bank give the overdraft limit.",
+                "4": "When no longer needed, \"Archive\" it; old entries and reports keep it."
+            },
+            "tips": {
+                "1": "Group headings take no entries; the accounts under them do."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "bank": {
+            "title": "How to reconcile the bank",
+            "steps": {
+                "1": "Pick the bank, wallet or cash account at the top.",
+                "2": "Press \"Bring in a statement\", give the bank's CSV file and match the columns.",
+                "3": "On a proposed match press \"Yes, match\", or pick book lines yourself and \"Match\".",
+                "4": "For a line not in the books (such as a bank charge) press \"Write the entry\".",
+                "5": "Press \"Reconcile\", give the statement date and balance, \"Check\" and \"Finish reconciliation\"."
+            },
+            "tips": {
+                "1": "After finishing, lines up to that day stay matched; \"Reopen\" if needed."
+            },
+            "mistakes": {
+                "1": "If you matched the wrong line, press \"Undo match\"."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "reports": {
+            "title": "How to see the reports",
+            "steps": {
+                "1": "Pick trial balance, profit and loss, balance sheet, account ledger, aging or VAT from the tabs.",
+                "2": "Give the dates; pick a branch or department if you like.",
+                "3": "Press \"Show\", then \"Print\" or export."
+            },
+            "tips": {
+                "1": "Only posted entries are in reports; drafts and entries waiting for approval are not."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "setup": {
+            "title": "How to set up the books",
+            "steps": {
+                "1": "Under \"Starting list of accounts\" pick the one suggested for your sector.",
+                "2": "Check the first day of the first fiscal year.",
+                "3": "Press \"Set up the books\".",
+                "4": "Then put old balances in through \"Opening balances\"."
+            },
+            "tips": {
+                "1": "The chart can be changed later under \"Chart of accounts\"."
+            },
+            "mistakes": {
+                "1": "The books' currency cannot change after setup; check it first."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "fiscal_years": {
+            "title": "How to open and close fiscal years",
+            "steps": {
+                "1": "See whether each fiscal year and its months are open or closed.",
+                "2": "Before a new year starts, \"Add the next fiscal year\".",
+                "3": "When the year's work is done, \"Close the year\"; profit or loss goes into a closing entry.",
+                "4": "To reopen a closed year, \"Ask to reopen\"; another person approves."
+            },
+            "tips": {
+                "1": "A closed month or year takes no new entries."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "opening": {
+            "title": "How to enter opening balances",
+            "steps": {
+                "1": "Give the \"Opening date\", the day these books start.",
+                "2": "Give each account's old balance as debit or credit.",
+                "3": "Give each unpaid customer invoice and each unpaid supplier bill on its own line.",
+                "4": "Check the difference at the bottom and \"Save and post\"; to finish later, \"Save draft\"."
+            },
+            "tips": {
+                "1": "The difference of debits and credits goes to the opening balance account by itself."
+            },
+            "mistakes": {
+                "1": "After posting it no longer changes; fix mistakes with a journal entry."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "tax_codes": {
+            "title": "How to set tax codes (VAT)",
+            "steps": {
+                "1": "The country's rates are already there; check them once.",
+                "2": "Press \"Add tax code\" and give the code, name, rate and where it applies.",
+                "3": "When no longer needed, switch the code off; old bills keep it."
+            },
+            "tips": {
+                "1": "Whether prices include VAT is in the accounting settings."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "posting_accounts": {
+            "title": "How to choose posting accounts",
+            "steps": {
+                "1": "Here you set which account each kind of work of payroll, sales or expenses goes to.",
+                "2": "Pick an account on each row.",
+                "3": "While a row has no account, that module's entries do not reach the books."
+            },
+            "tips": {
+                "1": "A switched-off module shows \"Module off\"; its choice is kept."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "parties": {
+            "title": "How to keep customers and suppliers",
+            "steps": {
+                "1": "@core.guide_steps.search_open",
+                "2": "Add someone new with name, phone and address.",
+                "3": "Open one to see what they owe or are owed, and their statement.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "People you no longer trade with stay inactive; nothing is deleted."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "party": {
+            "title": "How to see one customer's or supplier's account",
+            "steps": {
+                "1": "The top shows what they owe you or you owe them.",
+                "2": "Write a bill with \"New invoice\" or \"New bill\".",
+                "3": "When money comes in, \"Record money received\"; when you pay, \"Record money paid\".",
+                "4": "Under \"Statement\" give the dates and \"Show\", then \"Print statement\"."
+            },
+            "tips": {
+                "1": "Fix the phone or address with \"Change details\"."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "documents": {
+            "title": "How to see invoices and bills",
+            "steps": {
+                "1": "Write a new invoice, bill or credit note with the buttons at the top.",
+                "2": "Search by number, reference or name; \"Overdue only\" shows what is late.",
+                "3": "Open one to see what is left, print it or record money.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "A posted document does not change; void it or give a credit note if wrong."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "document_form": {
+            "title": "How to write an invoice or bill",
+            "steps": {
+                "1": "Give the customer or supplier, the date and the due date.",
+                "2": "On each line give the description, quantity, unit price and account; pick VAT if needed.",
+                "3": "\"Add a line\" adds more items; the total shows at the bottom.",
+                "4": "Press \"Save and post\"; to finish later, \"Save draft\"."
+            },
+            "tips": {
+                "1": "Prices can be typed in Bangla or English digits."
+            },
+            "mistakes": {
+                "1": "A quantity takes at most three decimals."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "document": {
+            "title": "What to do with an invoice or bill",
+            "steps": {
+                "1": "The top shows the total, what is paid and what is left.",
+                "2": "When money comes in, \"Record money received\"; when you pay, \"Record money paid\".",
+                "3": "For a credit note, \"Apply to invoices\" chooses which one it reduces.",
+                "4": "\"Print\" gives paper or a PDF."
+            },
+            "tips": {
+                "1": "\"Open its journal entry\" shows the entry in the books."
+            },
+            "mistakes": {
+                "1": "Do not delete a wrong document; press \"Void\", the history stays."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "settlements": {
+            "title": "How to see money received and paid",
+            "steps": {
+                "1": "Record new money received or paid with the button at the top.",
+                "2": "Search by name or number.",
+                "3": "Open one to see which bills it paid; anything left shows as \"Left as advance\".",
+                "4": "@core.guide_steps.export"
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "settlement_form": {
+            "title": "How to record money received or paid",
+            "steps": {
+                "1": "Give the customer or supplier, the date and the amount.",
+                "2": "Under \"Into or out of\" pick cash, bank or wallet.",
+                "3": "Give a cheque or transaction number under reference.",
+                "4": "Give how much goes to each open bill, or press \"Fill oldest first\"; then send."
+            },
+            "tips": {
+                "1": "Money above the bills stays as an advance, to set against bills later."
+            },
+            "mistakes": {
+                "1": "The wrong account makes the books' balance wrong; check cash or bank."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "settlement": {
+            "title": "What to do with money received or paid",
+            "steps": {
+                "1": "The top shows the date, amount and status.",
+                "2": "Below see which bills it paid.",
+                "3": "With an advance left, \"Set against documents\" puts it on a bill.",
+                "4": "If it is wrong, \"Void\"."
+            },
+            "settings": "Approval limits, how far back or ahead dates may go and number formats are in the accounting settings."
+        },
+        "portal_invoices": {
+            "title": "How to see your bills",
+            "steps": {
+                "1": "All your bills are here.",
+                "2": "Each shows what is still due and by when.",
+                "3": "Open a bill to see it in full or print it."
+            },
+            "tips": {
+                "1": "If something looks wrong, contact the organization's office."
+            }
+        }
     }
 }

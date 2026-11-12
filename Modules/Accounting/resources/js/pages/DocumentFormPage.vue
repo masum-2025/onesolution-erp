@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, Plus, Send, Trash2 } from 'lucide-vue-next';
-import { DateInput, PageFrame } from '@/ui';
+import { DateInput, MoneyInput, PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
 import ErrorState from '@/components/ErrorState.vue';
@@ -41,7 +41,7 @@ const parties = ref([]);
 const accounts = ref([]);
 const units = ref([]);
 
-const blankLine = () => ({ description: '', quantity: '1', price: '', account_id: '', cost_centre_id: '', tax_code_id: '' });
+const blankLine = () => ({ description: '', quantity: '1', price: null, price_bad: false, account_id: '', cost_centre_id: '', tax_code_id: '' });
 const taxCodes = ref([]);
 const inclusive = ref(false);
 const form = reactive({
@@ -62,7 +62,7 @@ const lineAccounts = computed(() => {
 // Tax codes of this side; VAT on top of prices or inside them (the company rule, or the saved document's).
 const lineTaxCodes = computed(() => taxCodes.value.filter((code) => code.is_active && [side.value, 'both'].includes(code.applies_to)));
 const totals = computed(() => {
-    const result = documentTaxTotals(form.lines, currency.value, taxCodes.value, inclusive.value);
+    const result = documentTaxTotals(form.lines, taxCodes.value, inclusive.value);
     // A line shows quantity x price as typed: net, or with tax when prices include it.
     return { ...result, amounts: result.rows.map((row) => (row.net === null ? null : row.net + (inclusive.value ? row.tax : 0))) };
 });
@@ -103,7 +103,7 @@ async function load() {
                 due_date: existing.due_date,
                 reference: existing.reference ?? '',
                 notes: existing.notes ?? '',
-                lines: documentFormLines(existing, currency.value, org.id),
+                lines: documentFormLines(existing, org.id),
             });
             version.value = existing.version;
         }
@@ -122,7 +122,7 @@ function removeLine(index) {
 async function save(send) {
     saving.value = send ? 'send' : 'draft';
     errors.value = {};
-    const body = documentPayload(form, currency.value);
+    const body = documentPayload(form);
     try {
         let document;
         if (editingId.value) {
@@ -153,7 +153,7 @@ const ready = computed(() => form.party_id && !totals.value.invalid && totals.va
 </script>
 
 <template>
-    <PageFrame :title="t(editingId ? 'accounting.documents.title_edit' : 'accounting.documents.title_new', { kind })" :description="t('accounting.documents.form_text')" width="full">
+    <PageFrame guide="accounting.guide.document_form" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t(editingId ? 'accounting.documents.title_edit' : 'accounting.documents.title_new', { kind })" :description="t('accounting.documents.form_text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="editingId ? { name: 'accounting-document', params: { id: editingId } } : { name: side === 'sales' ? 'accounting-sales' : 'accounting-purchases' }" :icon="ArrowLeft">
                 {{ t('accounting.common.back') }}
@@ -204,7 +204,7 @@ const ready = computed(() => form.party_id && !totals.value.invalid && totals.va
                             <input :id="id" v-model="line.quantity" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" />
                         </AppField>
                         <AppField v-slot="{ id }" :label="t('accounting.documents.price')" :error="fieldError(`lines.${index}.unit_price_minor`)" class="lg:[&_label]:sr-only">
-                            <input :id="id" v-model="line.price" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" />
+                            <MoneyInput :id="id" v-model="line.price" v-model:invalid="line.price_bad" :currency="currency" class="text-end" />
                         </AppField>
                         <div class="tabular col-span-2 flex items-center justify-between text-[13.5px] font-medium lg:col-span-1 lg:justify-end lg:pt-2.5">
                             <span class="text-muted lg:hidden">{{ t('accounting.documents.amount') }}</span>
@@ -229,7 +229,7 @@ const ready = computed(() => form.party_id && !totals.value.invalid && totals.va
                             </select>
                             <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('accounting.documents.remove_line', { number: formatNumber(index + 1) })" @click="removeLine(index)" />
                         </div>
-                        <p v-if="totals.amounts[index] === null && (line.price || line.quantity !== '1')" class="col-span-2 text-[12.5px] text-bad lg:col-span-6">{{ t('accounting.documents.invalid_line') }}</p>
+                        <p v-if="totals.amounts[index] === null && (line.price_bad || line.price || line.quantity !== '1')" class="col-span-2 text-[12.5px] text-bad lg:col-span-6">{{ t('accounting.documents.invalid_line') }}</p>
                     </li>
                 </ol>
                 <div class="flex items-center justify-between border-t border-line px-4 py-3 sm:px-5">

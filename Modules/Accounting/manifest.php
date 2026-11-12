@@ -307,14 +307,15 @@ return [
             'label' => 'accounting::module.menu',
             'route' => '/accounting',
             'icon' => 'book',
-            'order' => 40,
+            // EB-7: daily work first (selling, buying), the books after; the chart of accounts last.
+            'order' => 42,
             'section' => 'finance',
             'children' => [
                 ['key' => 'journals', 'label' => 'accounting::module.menu_journals', 'route' => '/accounting', 'permission' => 'accounting.view'],
                 ['key' => 'approvals', 'label' => 'accounting::module.menu_approvals', 'route' => '/accounting/approvals', 'permission' => 'accounting.approve'],
-                ['key' => 'accounts', 'label' => 'accounting::module.menu_accounts', 'route' => '/accounting/accounts', 'permission' => 'accounting.view'],
                 ['key' => 'bank', 'label' => 'accounting::module.menu_bank', 'route' => '/accounting/bank', 'permission' => 'accounting.view'],
                 ['key' => 'reports', 'label' => 'accounting::module.menu_reports', 'route' => '/accounting/reports', 'permission' => 'accounting.view'],
+                ['key' => 'accounts', 'label' => 'accounting::module.menu_accounts', 'route' => '/accounting/accounts', 'permission' => 'accounting.view'],
             ],
         ],
         [
@@ -322,12 +323,12 @@ return [
             'label' => 'accounting::module.menu_sales',
             'route' => '/accounting/sales',
             'icon' => 'receipt',
-            'order' => 41,
+            'order' => 40,
             'section' => 'finance',
             'children' => [
-                ['key' => 'customers', 'label' => 'accounting::module.menu_customers', 'route' => '/accounting/customers', 'permission' => 'accounting.view'],
                 ['key' => 'invoices', 'label' => 'accounting::module.menu_invoices', 'route' => '/accounting/sales', 'permission' => 'accounting.view'],
                 ['key' => 'receipts', 'label' => 'accounting::module.menu_receipts', 'route' => '/accounting/receipts', 'permission' => 'accounting.view'],
+                ['key' => 'customers', 'label' => 'accounting::module.menu_customers', 'route' => '/accounting/customers', 'permission' => 'accounting.view'],
             ],
         ],
         [
@@ -335,12 +336,12 @@ return [
             'label' => 'accounting::module.menu_purchases',
             'route' => '/accounting/purchases',
             'icon' => 'cart',
-            'order' => 42,
+            'order' => 41,
             'section' => 'finance',
             'children' => [
-                ['key' => 'vendors', 'label' => 'accounting::module.menu_vendors', 'route' => '/accounting/vendors', 'permission' => 'accounting.view'],
                 ['key' => 'bills', 'label' => 'accounting::module.menu_bills', 'route' => '/accounting/purchases', 'permission' => 'accounting.view'],
                 ['key' => 'payments', 'label' => 'accounting::module.menu_payments', 'route' => '/accounting/payments', 'permission' => 'accounting.view'],
+                ['key' => 'vendors', 'label' => 'accounting::module.menu_vendors', 'route' => '/accounting/vendors', 'permission' => 'accounting.view'],
             ],
         ],
     ],

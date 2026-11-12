@@ -124,7 +124,7 @@ async function remove() {
 </script>
 
 <template>
-    <PageFrame :title="journal?.narration ?? t('accounting.journal.entry')" :description="journal ? (journal.number ?? t('accounting.list.no_number')) : ''" width="full">
+    <PageFrame guide="accounting.guide.journal" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="journal?.narration ?? t('accounting.journal.entry')" :description="journal ? (journal.number ?? t('accounting.list.no_number')) : ''" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
             <AppButton v-if="journal?.status === 'posted'" variant="ghost" :icon="Printer" class="print:hidden" @click="printPage">{{ t('accounting.reports.print') }}</AppButton>

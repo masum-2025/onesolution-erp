@@ -88,7 +88,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t(`accounting.documents.${side}`)" :description="t(`accounting.documents.${side}_text`)" width="full" :export="exported">
+    <PageFrame guide="accounting.guide.documents" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t(`accounting.documents.${side}`)" :description="t(`accounting.documents.${side}_text`)" width="full" :export="exported">
         <template #actions>
             <template v-if="writer">
                 <AppButton :to="{ name: 'accounting-document-new', query: { type: kinds[1] } }">{{ t(`accounting.documents.new_${kinds[1]}`) }}</AppButton>

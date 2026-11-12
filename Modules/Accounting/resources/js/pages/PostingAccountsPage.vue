@@ -47,7 +47,7 @@ async function choose(item, accountId) {
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.posting.title')" :description="t('accounting.posting.text')" width="full">
+    <PageFrame guide="accounting.guide.posting_accounts" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.posting.title')" :description="t('accounting.posting.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
         </template>

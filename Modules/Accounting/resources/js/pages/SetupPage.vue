@@ -54,7 +54,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.setup.title')" :description="t('accounting.setup.text')" width="full">
+    <PageFrame guide="accounting.guide.setup" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.setup.title')" :description="t('accounting.setup.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
         </template>

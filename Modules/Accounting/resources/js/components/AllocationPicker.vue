@@ -2,14 +2,15 @@
 import { computed, watch } from 'vue';
 import { Wand2 } from 'lucide-vue-next';
 import AppButton from '@/components/AppButton.vue';
+import { MoneyInput } from '@/ui';
 import { formatDate, formatMoney } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { amountText, autoAllocate, parseAmount } from '../lib';
+import { autoAllocate } from '../lib';
 
 /**
  * Open invoices (or bills) of one party with an amount field each: how much
  * of the money (or credit) pays which. "Fill oldest first" spreads the
- * available amount by due date. v-model: { [document id]: typed text }.
+ * available amount by due date. v-model: { [document id]: minor units } (the shared MoneyInput).
  */
 const props = defineProps({
     documents: { type: Array, required: true },
@@ -21,16 +22,16 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const money = (amount) => formatMoney({ amount, currency: props.currency });
-const allocated = computed(() => Object.values(props.modelValue).reduce((sum, text) => sum + (parseAmount(text, props.currency) ?? 0), 0));
+const allocated = computed(() => Object.values(props.modelValue).reduce((sum, minor) => sum + (minor ?? 0), 0));
 const left = computed(() => props.available - allocated.value);
 
-function set(id, text) {
-    emit('update:modelValue', { ...props.modelValue, [id]: text });
+function set(id, minor) {
+    emit('update:modelValue', { ...props.modelValue, [id]: minor });
 }
 
 function fillOldest() {
     const shares = autoAllocate(props.documents, props.available);
-    emit('update:modelValue', Object.fromEntries(props.documents.map((document) => [document.id, amountText(shares[document.id] ?? 0, props.currency)])));
+    emit('update:modelValue', Object.fromEntries(props.documents.map((document) => [document.id, shares[document.id] ?? null])));
 }
 
 // New documents (another party) start empty.
@@ -43,7 +44,7 @@ watch(
 defineExpose({
     payload: () =>
         Object.entries(props.modelValue)
-            .map(([document_id, text]) => ({ document_id, amount_minor: parseAmount(text, props.currency) }))
+            .map(([document_id, minor]) => ({ document_id, amount_minor: minor }))
             .filter((item) => item.amount_minor),
 });
 </script>
@@ -59,14 +60,12 @@ defineExpose({
                         {{ (errors[`allocations.${index}.amount_minor`] ?? errors[`allocations.${index}.document_id`])[0] }}
                     </span>
                 </span>
-                <input
-                    :value="modelValue[document.id] ?? ''"
-                    inputmode="decimal"
-                    class="field-input tabular text-end"
-                    dir="ltr"
-                    autocomplete="off"
+                <MoneyInput
+                    :model-value="modelValue[document.id] ?? null"
+                    :currency="currency"
+                    class="text-end"
                     :aria-label="`${document.number}: ${t('accounting.reports.amount')}`"
-                    @input="set(document.id, $event.target.value)"
+                    @update:model-value="set(document.id, $event)"
                 />
             </li>
         </ul>

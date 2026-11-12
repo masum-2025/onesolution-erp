@@ -164,7 +164,7 @@ const exported = computed(() => (report.value ? { module: 'accounting', page: `a
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.reports.title')" :description="t('accounting.reports.text')" width="full" :export="exported">
+    <PageFrame guide="accounting.guide.reports" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.reports.title')" :description="t('accounting.reports.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft" class="print:hidden">{{ t('accounting.journal.back') }}</AppButton>
         </template>

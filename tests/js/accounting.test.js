@@ -66,19 +66,21 @@ describe('Accounting screens', () => {
     });
 
     it('adds up the lines and says when the entry can be sent', () => {
+        // Money fields (MoneyInput): minor units, null when empty, <field>_bad while what is typed is not an amount.
         const lines = [
-            { account_id: 'a', debit: '1000', credit: '' },
-            { account_id: 'b', debit: '', credit: '600' },
+            { account_id: 'a', debit: 100000, credit: null },
+            { account_id: 'b', debit: null, credit: 60000 },
         ];
-        expect(lineTotals(lines, 'BDT')).toMatchObject({ debit: 100000, credit: 60000, difference: 40000, balanced: false });
+        expect(lineTotals(lines)).toMatchObject({ debit: 100000, credit: 60000, difference: 40000, balanced: false });
 
-        lines.push({ account_id: 'c', debit: '', credit: '৪০০' });
-        expect(lineTotals(lines, 'BDT')).toMatchObject({ difference: 0, balanced: true, invalid: false });
+        lines.push({ account_id: 'c', debit: null, credit: 40000 });
+        expect(lineTotals(lines)).toMatchObject({ difference: 0, balanced: true, invalid: false });
 
         // Both sides on one line, or an unreadable amount, never balances.
-        expect(lineTotals([...lines, { account_id: 'd', debit: '5', credit: '5' }], 'BDT').balanced).toBe(false);
-        expect(lineTotals([{ account_id: 'a', debit: '1', credit: '' }, { account_id: '', debit: '', credit: '1' }], 'BDT').balanced).toBe(false);
-        expect(lineTotals([{ account_id: 'a', debit: '0', credit: '' }, { account_id: 'b', debit: '', credit: '0' }], 'BDT').balanced).toBe(false);
+        expect(lineTotals([...lines, { account_id: 'd', debit: 500, credit: 500 }]).balanced).toBe(false);
+        expect(lineTotals([...lines, { account_id: 'd', debit: null, debit_bad: true, credit: null }])).toMatchObject({ balanced: false, invalid: true });
+        expect(lineTotals([{ account_id: 'a', debit: 100, credit: null }, { account_id: '', debit: null, credit: 100 }]).balanced).toBe(false);
+        expect(lineTotals([{ account_id: 'a', debit: 0, credit: null }, { account_id: 'b', debit: null, credit: 0 }]).balanced).toBe(false);
     });
 
     it('sends only filled lines, amounts in minor units, empty optional parts left out', () => {
@@ -87,12 +89,11 @@ describe('Accounting screens', () => {
                 entry_date: '2026-10-15',
                 narration: '  Rent  ',
                 lines: [
-                    { account_id: 'rent', debit: '20,000', credit: '', cost_centre_id: 'branch', memo: ' October ' },
-                    { account_id: 'cash', debit: '', credit: '20000', cost_centre_id: '', memo: '' },
-                    { account_id: '', debit: '', credit: '', cost_centre_id: '', memo: '' },
+                    { account_id: 'rent', debit: 2000000, credit: null, cost_centre_id: 'branch', memo: ' October ' },
+                    { account_id: 'cash', debit: null, credit: 2000000, cost_centre_id: '', memo: '' },
+                    { account_id: '', debit: null, credit: null, cost_centre_id: '', memo: '' },
                 ],
             },
-            'BDT',
         );
         expect(body).toEqual({
             entry_date: '2026-10-15',
@@ -107,12 +108,11 @@ describe('Accounting screens', () => {
     it('turns a saved journal back into form lines, the company itself as no cost centre', () => {
         const lines = formLines(
             { lines: [{ account_id: 'a', debit_minor: 150, credit_minor: 0, cost_centre_id: 'company', memo: null }, { account_id: 'b', debit_minor: 0, credit_minor: 150, cost_centre_id: 'branch', memo: 'x' }] },
-            'BDT',
             'company',
         );
         expect(lines).toEqual([
-            { account_id: 'a', debit: '1.50', credit: '', cost_centre_id: '', memo: '' },
-            { account_id: 'b', debit: '', credit: '1.50', cost_centre_id: 'branch', memo: 'x' },
+            { account_id: 'a', debit: 150, credit: null, cost_centre_id: '', memo: '' },
+            { account_id: 'b', debit: null, credit: 150, cost_centre_id: 'branch', memo: 'x' },
         ]);
     });
 
@@ -170,8 +170,9 @@ describe('Accounting receivables and payables screens', () => {
         expect(lineAmount(333, 150)).toBe(50);
         expect(lineAmount(null, 100)).toBeNull();
 
-        const totals = documentTotals([{ quantity: '1.5', price: '1000' }, { quantity: '3', price: '333.33' }, { quantity: 'x', price: '1' }], 'BDT');
+        const totals = documentTotals([{ quantity: '1.5', price: 100000 }, { quantity: '3', price: 33333 }, { quantity: 'x', price: 100 }]);
         expect(totals).toEqual({ amounts: [150000, 99999, null], total: 249999, invalid: true });
+        expect(documentTotals([{ quantity: '1', price: null }, { quantity: '1', price: null, price_bad: true }])).toEqual({ amounts: [0, null], total: 0, invalid: true });
     });
 
     it('sends a document with filled lines only, prices in minor units', () => {
@@ -179,11 +180,10 @@ describe('Accounting receivables and payables screens', () => {
             {
                 party_id: 'p', issue_date: '2026-10-15', due_date: '', reference: ' PO-7 ', notes: '',
                 lines: [
-                    { description: ' Desk ', quantity: '২', price: '৳1,500', account_id: 'sales', cost_centre_id: 'branch' },
-                    { description: '', quantity: '1', price: '', account_id: '', cost_centre_id: '' },
+                    { description: ' Desk ', quantity: '২', price: 150000, account_id: 'sales', cost_centre_id: 'branch' },
+                    { description: '', quantity: '1', price: null, account_id: '', cost_centre_id: '' },
                 ],
             },
-            'BDT',
         );
         expect(body).toEqual({
             party_id: 'p', issue_date: '2026-10-15', reference: 'PO-7', notes: null,
@@ -228,12 +228,12 @@ describe('Accounting tax', () => {
     it('adds up net, VAT and total of the lines being written', () => {
         const codes = [{ id: 'vat15', rate_bp: 1500 }, { id: 'vat75', rate_bp: 750 }];
         const lines = [
-            { quantity: '1', price: '1000', tax_code_id: 'vat15' },
-            { quantity: '1', price: '333.33', tax_code_id: 'vat75' },
-            { quantity: '1', price: '50', tax_code_id: '' },
+            { quantity: '1', price: 100000, tax_code_id: 'vat15' },
+            { quantity: '1', price: 33333, tax_code_id: 'vat75' },
+            { quantity: '1', price: 5000, tax_code_id: '' },
         ];
-        expect(documentTaxTotals(lines, 'BDT', codes, false)).toMatchObject({ net: 138333, tax: 17500, total: 155833, invalid: false });
-        expect(documentTaxTotals([{ quantity: '1', price: '10', tax_code_id: 'vat15' }], 'BDT', codes, true)).toMatchObject({ net: 870, tax: 130, total: 1000 });
+        expect(documentTaxTotals(lines, codes, false)).toMatchObject({ net: 138333, tax: 17500, total: 155833, invalid: false });
+        expect(documentTaxTotals([{ quantity: '1', price: 1000, tax_code_id: 'vat15' }], codes, true)).toMatchObject({ net: 870, tax: 130, total: 1000 });
     });
 
     it('reads rates as percentages and shows basis points back', () => {
@@ -252,21 +252,21 @@ describe('Accounting opening balances and year end', () => {
     const form = {
         opening_date: '2026-07-01',
         accounts: [
-            { account_id: 'cash', debit: '৫,০০০', credit: '' },
-            { account_id: 'capital', debit: '', credit: '4000' },
-            { account_id: '', debit: '', credit: '' },
+            { account_id: 'cash', debit: 500000, credit: null },
+            { account_id: 'capital', debit: null, credit: 400000 },
+            { account_id: '', debit: null, credit: null },
         ],
-        customers: [{ party_id: 'karim', reference: ' OLD-17 ', issue_date: '2026-05-10', due_date: '', amount: '1500' }],
-        vendors: [{ party_id: 'paper', reference: '', issue_date: '2026-06-20', due_date: '2026-07-20', amount: '800.50' }],
+        customers: [{ party_id: 'karim', reference: ' OLD-17 ', issue_date: '2026-05-10', due_date: '', amount: 150000 }],
+        vendors: [{ party_id: 'paper', reference: '', issue_date: '2026-06-20', due_date: '2026-07-20', amount: 80050 }],
     };
 
     it('adds debits and credits, customers on the debit side and vendors on the credit side', () => {
-        expect(openingTotals(form, 'BDT')).toEqual({ debit: 650000, credit: 480050, difference: 169950, invalid: false });
-        expect(openingTotals({ ...form, vendors: [{ ...form.vendors[0], amount: '-5' }] }, 'BDT').invalid).toBe(true);
+        expect(openingTotals(form)).toEqual({ debit: 650000, credit: 480050, difference: 169950, invalid: false });
+        expect(openingTotals({ ...form, vendors: [{ ...form.vendors[0], amount: null, amount_bad: true }] }).invalid).toBe(true);
     });
 
     it('sends filled lines only, accounts first, in minor units', () => {
-        const body = openingPayload(form, 'BDT');
+        const body = openingPayload(form);
         expect(body.opening_date).toBe('2026-07-01');
         expect(body.lines).toEqual([
             { kind: 'account', account_id: 'cash', debit_minor: 500000 },
@@ -283,10 +283,10 @@ describe('Accounting opening balances and year end', () => {
                 { kind: 'account', account_id: 'cash', debit_minor: 500000, credit_minor: 0 },
                 { kind: 'vendor', party_id: 'paper', amount_minor: 80050, reference: null, issue_date: '2026-06-20', due_date: '2026-07-20' },
             ],
-        }, 'BDT');
-        expect(rows.accounts).toEqual([{ account_id: 'cash', debit: '5000.00', credit: '' }]);
+        });
+        expect(rows.accounts).toEqual([{ account_id: 'cash', debit: 500000, credit: null }]);
         expect(rows.customers).toEqual([]);
-        expect(rows.vendors[0]).toEqual({ party_id: 'paper', amount: '800.50', reference: '', issue_date: '2026-06-20', due_date: '2026-07-20' });
+        expect(rows.vendors[0]).toEqual({ party_id: 'paper', amount: 80050, reference: '', issue_date: '2026-06-20', due_date: '2026-07-20' });
     });
 
     it('registers the opening balances screen', () => {

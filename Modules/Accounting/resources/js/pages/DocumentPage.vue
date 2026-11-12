@@ -123,7 +123,7 @@ function printPage() {
 </script>
 
 <template>
-    <PageFrame :title="document ? `${kind} ${document.number ?? ''}` : ''" :description="document?.party_name ?? ''" class="print:hidden" width="full">
+    <PageFrame guide="accounting.guide.document" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="document ? `${kind} ${document.number ?? ''}` : ''" :description="document?.party_name ?? ''" class="print:hidden" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: document && sideOf(document.type) === 'purchases' ? 'accounting-purchases' : 'accounting-sales' }" :icon="ArrowLeft">{{ t('accounting.common.back') }}</AppButton>
             <AppButton v-if="document?.number" :icon="Printer" @click="printPage">{{ t('accounting.documents.print') }}</AppButton>

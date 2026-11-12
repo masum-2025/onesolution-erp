@@ -30,7 +30,7 @@ const viewing = ref(null);
 </script>
 
 <template>
-    <PageFrame :title="t('expenses.approvals.title')" :description="t('expenses.approvals.text')" width="full" :export="exported">
+    <PageFrame guide="expenses.guide.approvals" :guide-settings="{ name: 'module-settings', params: { module: 'expenses' } }" :title="t('expenses.approvals.title')" :description="t('expenses.approvals.text')" width="full" :export="exported">
 
         <section class="card">
             <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="4" />

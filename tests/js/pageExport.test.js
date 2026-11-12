@@ -8,6 +8,8 @@ describe('shared number readers', () => {
     it('read Bangla or Latin digits, commas and spaces, the same everywhere', () => {
         expect(latinDigits('১২৫০ টাকা')).toBe('1250 টাকা');
         expect(cleanNumber(' ১,২৫০.৫০ ')).toBe('1250.50');
+        expect(cleanNumber("৳1_500'00")).toBe('150000');
+        expect(amountToMinor('৳৫০০', 'BDT')).toBe(50000);
         expect(amountToMinor('১,২৫০.৫০', 'BDT')).toBe(125050);
         expect(amountToMinor('0', 'BDT')).toBe(0);
         expect(amountToMinor('-5', 'BDT')).toBeNull();
