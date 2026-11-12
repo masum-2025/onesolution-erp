@@ -61,6 +61,9 @@ commit and merge. Push only when the owner asks.
 - Money fields are `MoneyInput` (EB-7 moved Accounting's amount fields to it): the form keeps minor units, and
   `<field>_bad` holds its `v-model:invalid`. Bank statement balances stay text, as they can be below zero.
   Accounting's own amount reader now wraps `lib/numbers.js`; EducationFees still has a copy (EB-3).
+- Bangla digits on the server: `App\Platform\Support\Digits::latin()` (EB-8; used by `PhoneNumber` and Hrm's
+  requests). Copies still in Education, SocialCommerce, Accounting's bank file, Diagnostics and EduWebsite move
+  to it in their steps. A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
@@ -100,6 +103,11 @@ barcode, scan). Everything else in Bangla.
 | credit note / vendor credit | ফেরতের নোট / সরবরাহকারীর ফেরত |
 | receipt / payment (money) | পাওয়া টাকা / দেওয়া টাকা (menu: টাকা পাওয়া / টাকা দেওয়া) |
 | journal, opening balance | জাবেদা, প্রারম্ভিক জের (kept: accountants know them) |
+| position (job) / role (app) | পদবি / পদ |
+| org chart | কে কার অধীনে |
+| import (CSV) | আমদানি |
+| document (paper) | কাগজ |
+| attendance machine | হাজিরা মেশিন (its people: ব্যবহারকারী) |
 
 ## Steps (Education first)
 
@@ -113,7 +121,7 @@ barcode, scan). Everything else in Bangla.
 | EB-6a | Core: workspace, admin, account and portal pages | 26 | done |
 | EB-6b | Core: partner console (24 pages, website pages included) | 24 | done |
 | EB-7 | Accounting, Expenses | 27 | done |
-| EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | |
+| EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | done |
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | |
 | EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | |
 | EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | |

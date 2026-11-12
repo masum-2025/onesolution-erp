@@ -115,8 +115,8 @@ function customText(field) {
             <AppField v-slot="{ id }" :label="t('hrm.fields.full_name_local')" :error="fieldError('full_name_local')" optional class="sm:col-span-2">
                 <input :id="id" v-model="form.full_name_local" class="field-input" lang="bn" maxlength="150" />
             </AppField>
-            <AppField v-slot="{ id }" :label="t('hrm.fields.phone')" :error="fieldError('phone')">
-                <input :id="id" v-model="form.phone" type="tel" class="field-input" dir="ltr" maxlength="30" />
+            <AppField v-slot="{ id }" :label="t('hrm.fields.phone')" :hint="t('core.words.phone_hint')" :error="fieldError('phone')">
+                <input :id="id" v-model="form.phone" type="tel" class="field-input" dir="ltr" maxlength="30" placeholder="01XXXXXXXXX" />
             </AppField>
             <AppField v-slot="{ id }" :label="t('hrm.fields.email')" :error="fieldError('email')" optional>
                 <input :id="id" v-model="form.email" type="email" class="field-input" dir="ltr" maxlength="190" />

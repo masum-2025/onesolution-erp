@@ -121,5 +121,36 @@
         "state": "State",
         "last_read": "Last read",
         "from": "Punches from"
+    },
+    "guide": {
+        "devices": {
+            "title": "How to connect attendance machines",
+            "steps": {
+                "1": "Press \"Add device\" and give a name, the machine's IP on the office network and the Comm Key.",
+                "2": "Press \"Try\" to see whether the machine answers.",
+                "3": "When the app runs online, set up a \"New bridge\" on an office computer.",
+                "4": "Press \"Match people\" to match each machine user with an employee.",
+                "5": "To bring new punches in now, \"Read now\"."
+            },
+            "tips": {
+                "1": "Machines are read by themselves every few minutes."
+            },
+            "mistakes": {
+                "1": "A wrong Comm Key is refused; give what the machine's menu shows."
+            },
+            "settings": "How often machines are read is in the attendance machine settings."
+        },
+        "device": {
+            "title": "How to match machine users with employees",
+            "steps": {
+                "1": "Everyone with a fingerprint or card on the machine is listed here.",
+                "2": "Search by number or name.",
+                "3": "Pick the right employee next to each user."
+            },
+            "tips": {
+                "1": "Punches of an unmatched user reach nobody's attendance."
+            },
+            "settings": "How often machines are read is in the attendance machine settings."
+        }
     }
 }

@@ -78,7 +78,7 @@ function openDay(person, date) {
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.month.title')" :description="t('attendance.month.text', { unit: org.name })" width="full" :export="exported">
+    <PageFrame guide="attendance.guide.month" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.month.title')" :description="t('attendance.month.text', { unit: org.name })" width="full" :export="exported">
         <template #actions>
             <div class="flex items-center gap-1">
                 <AppButton size="icon-sm" variant="ghost" :icon="ChevronLeft" :aria-label="t('attendance.common.previous_month')" @click="month = shiftMonth(month, -1); page = 1" />

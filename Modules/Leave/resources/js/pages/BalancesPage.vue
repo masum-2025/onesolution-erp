@@ -135,7 +135,7 @@ async function sendPayOut() {
 </script>
 
 <template>
-    <PageFrame :title="t('leave.balances.title')" :description="t('leave.balances.text')" width="full" class="space-y-6" :export="exported">
+    <PageFrame guide="leave.guide.balances" :guide-settings="{ name: 'module-settings', params: { module: 'leave' } }" :title="t('leave.balances.title')" :description="t('leave.balances.text')" width="full" class="space-y-6" :export="exported">
         <section class="card p-5 sm:p-6 print:hidden">
             <EmployeePicker v-model="person" :search="leave.people" :label="t('leave.balances.person')" />
         </section>

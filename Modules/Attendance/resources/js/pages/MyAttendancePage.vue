@@ -110,7 +110,7 @@ function sent() {
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.me.title')" :description="t('attendance.me.text')" width="full">
+    <PageFrame guide="attendance.guide.me" :title="t('attendance.me.title')" :description="t('attendance.me.text')" width="full">
         <template v-if="data" #actions>
             <AppButton variant="secondary" :icon="PenLine" @click="asking = new Date().toISOString().slice(0, 10)">{{ t('attendance.me.ask') }}</AppButton>
         </template>

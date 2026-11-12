@@ -85,7 +85,7 @@ async function acceptAll() {
 </script>
 
 <template>
-    <PageFrame :title="device?.name ?? t('zkteco.match.title')" :description="t('zkteco.match.text')" width="full">
+    <PageFrame guide="zkteco.guide.device" :guide-settings="{ name: 'module-settings', params: { module: 'zkteco' } }" :title="device?.name ?? t('zkteco.match.title')" :description="t('zkteco.match.text')" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'zkteco-devices' }" :icon="ArrowLeft" class="mb-3">{{ t('zkteco.match.back') }}</AppButton>
         </template>

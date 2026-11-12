@@ -112,7 +112,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('leave.types.title')" :description="t('leave.types.text')" width="full">
+    <PageFrame guide="leave.guide.types" :guide-settings="{ name: 'module-settings', params: { module: 'leave' } }" :title="t('leave.types.title')" :description="t('leave.types.text')" width="full">
         <template v-if="canManage" #actions>
             <AppButton :icon="ListPlus" :loading="adding" @click="addDefaults">{{ t('leave.types.add_defaults') }}</AppButton>
             <AppButton variant="primary" :icon="Plus" @click="edit()">{{ t('leave.types.add') }}</AppButton>

@@ -63,7 +63,7 @@ async function withdraw(item) {
 </script>
 
 <template>
-    <PageFrame :title="t('leave.me.title')" :description="data ? t('leave.me.year', { year: formatNumber(data.year, { useGrouping: false }) }) : t('leave.me.text')" width="full" class="space-y-6">
+    <PageFrame guide="leave.guide.me" :title="t('leave.me.title')" :description="data ? t('leave.me.year', { year: formatNumber(data.year, { useGrouping: false }) }) : t('leave.me.text')" width="full" class="space-y-6">
         <template v-if="data?.can_request && types.length" #actions>
             <AppButton variant="primary" :icon="CalendarPlus" @click="asking = true">{{ t('leave.me.ask') }}</AppButton>
         </template>

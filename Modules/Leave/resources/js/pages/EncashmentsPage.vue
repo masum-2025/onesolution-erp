@@ -72,7 +72,7 @@ async function decide(item, step) {
 </script>
 
 <template>
-    <PageFrame :title="t('leave.encash.title')" :description="t('leave.encash.text')" width="full" :export="exported">
+    <PageFrame guide="leave.guide.encashments" :guide-settings="{ name: 'module-settings', params: { module: 'leave' } }" :title="t('leave.encash.title')" :description="t('leave.encash.text')" width="full" :export="exported">
         <template #actions>
             <AppSegmented
                 v-model="status"

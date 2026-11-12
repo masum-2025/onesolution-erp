@@ -5,7 +5,7 @@ return [
     'description' => 'Kinds of leave, balances, requests and approvals for employees.',
     'menu' => 'Leave',
     'menu_me' => 'My leave',
-    'menu_requests' => 'Requests',
+    'menu_requests' => 'Leave requests',
     'menu_calendar' => 'Calendar',
     'menu_balances' => 'Balances',
     'menu_encashments' => 'Paid out',

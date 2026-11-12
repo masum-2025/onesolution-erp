@@ -21,7 +21,7 @@ const range = (item) => (item.from_date === item.to_date ? date(item.from_date) 
 </script>
 
 <template>
-    <PageFrame :title="t('leave.portal.title')" :description="t('leave.portal.text')" width="full" class="space-y-6">
+    <PageFrame guide="leave.guide.portal" :title="t('leave.portal.title')" :description="t('leave.portal.text')" width="full" class="space-y-6">
 
         <SkeletonRows v-if="view.loading.value && !view.data.value" :rows="4" />
         <ErrorState v-else-if="view.error.value" :error="view.error.value" @retry="view.reload()" />

@@ -187,5 +187,86 @@
         "note": "Decision note",
         "year": "Leave year",
         "pay_on": "Paid with the salary of"
+    },
+    "guide": {
+        "me": {
+            "title": "How to ask for leave",
+            "steps": {
+                "1": "The top shows how many days of each kind you have left.",
+                "2": "Press \"Ask for leave\" and give the kind, first and last day and a reason.",
+                "3": "Press \"Send request\"; you are told once it is approved.",
+                "4": "If you change your mind, \"Withdraw\" before it is approved."
+            },
+            "tips": {
+                "1": "Weekly days off and public holidays are not counted as leave days."
+            },
+            "mistakes": {
+                "1": "Asking for more than you have left may make the rest unpaid; check first."
+            }
+        },
+        "requests": {
+            "title": "How to approve leave requests",
+            "steps": {
+                "1": "Requests waiting for your decision come here.",
+                "2": "See who, which kind, how many days and why.",
+                "3": "If it is right, \"Approve\"; otherwise \"Reject\" and write why.",
+                "4": "To cancel approved leave, \"Cancel leave\"."
+            },
+            "tips": {
+                "1": "See in \"Leave calendar\" whether many are away at once."
+            },
+            "settings": "The leave year, approval steps and leave beyond the balance are in the leave settings."
+        },
+        "calendar": {
+            "title": "How to see the leave calendar",
+            "steps": {
+                "1": "Pick a month; you see who is away when.",
+                "2": "Narrow it by branch or department.",
+                "3": "Press a leave to open its details."
+            },
+            "settings": "The leave year, approval steps and leave beyond the balance are in the leave settings."
+        },
+        "balances": {
+            "title": "How to see and adjust leave balances",
+            "steps": {
+                "1": "See each person's days given, taken and left for each kind.",
+                "2": "To add or take away days by hand, press \"Add days\" and give the number and a reason.",
+                "3": "Press \"Save\".",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "New leave arrives by itself at the start of the year."
+            },
+            "settings": "The leave year, approval steps and leave beyond the balance are in the leave settings."
+        },
+        "encashments": {
+            "title": "How to look at requests to take leave as money",
+            "steps": {
+                "1": "When people want unused leave as money, it comes here.",
+                "2": "See how many days and how much money.",
+                "3": "If it is right, \"Approve\"; otherwise \"Reject\". Approved money goes with salary."
+            },
+            "settings": "The leave year, approval steps and leave beyond the balance are in the leave settings."
+        },
+        "types": {
+            "title": "How to set kinds of leave",
+            "steps": {
+                "1": "The first time, add the usual kinds of leave (for your country).",
+                "2": "Press \"Add a kind of leave\" and give the name, days a year and whether it is paid.",
+                "3": "Press \"Save\"."
+            },
+            "mistakes": {
+                "1": "Do not delete a kind no longer used; switch it off, old leave stays."
+            },
+            "settings": "The leave year, approval steps and leave beyond the balance are in the leave settings."
+        },
+        "portal": {
+            "title": "How to see your leave",
+            "steps": {
+                "1": "The top shows how many days of each kind you have left.",
+                "2": "Below see your requests and which were approved.",
+                "3": "Ask for new leave from \"My leave\" in the office app."
+            }
+        }
     }
 }

@@ -97,7 +97,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.locations.title')" :description="t('attendance.locations.text')" width="full">
+    <PageFrame guide="attendance.guide.locations" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.locations.title')" :description="t('attendance.locations.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'attendance' }" :icon="ArrowLeft">{{ t('attendance.common.back') }}</AppButton>
             <AppButton v-if="can('attendance.manage')" variant="primary" :icon="Plus" @click="edit()">{{ t('attendance.locations.add') }}</AppButton>

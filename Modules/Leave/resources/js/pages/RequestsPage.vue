@@ -81,7 +81,7 @@ async function step(item, name) {
 </script>
 
 <template>
-    <PageFrame :title="t('leave.requests.title')" :description="t('leave.requests.text')" width="full" :export="exported">
+    <PageFrame guide="leave.guide.requests" :guide-settings="{ name: 'module-settings', params: { module: 'leave' } }" :title="t('leave.requests.title')" :description="t('leave.requests.text')" width="full" :export="exported">
         <template #actions>
             <AppSegmented
                 v-model="status"

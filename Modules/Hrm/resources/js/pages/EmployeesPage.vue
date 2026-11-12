@@ -144,7 +144,7 @@ function clear() {
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.title')" :description="t('hrm.text')" width="full" :export="exported">
+    <PageFrame guide="hrm.guide.employees" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.title')" :description="t('hrm.text')" width="full" :export="exported">
         <template #actions>
             <AppMenu :items="more" :label="t('hrm.more')">
                 <template #trigger="{ toggle, attrs }">

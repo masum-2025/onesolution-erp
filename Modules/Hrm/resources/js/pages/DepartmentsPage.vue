@@ -114,7 +114,7 @@ const missingCount = computed(() => managed.value.filter((place) => !place.depar
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.departments.title')" :description="t('hrm.departments.text')" width="full" :export="exported">
+    <PageFrame guide="hrm.guide.departments" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.departments.title')" :description="t('hrm.departments.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'hrm' }" :icon="ArrowLeft">{{ t('hrm.profile.back') }}</AppButton>
             <AppButton v-if="managed.length > 1" :icon="Layers" @click="open('all')">{{ t('hrm.departments.add_all') }}</AppButton>

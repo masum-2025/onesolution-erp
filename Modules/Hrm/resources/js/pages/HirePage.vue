@@ -143,7 +143,7 @@ function fieldError(name) {
 </script>
 
 <template>
-    <PageFrame :title="t('hrm.hire_page.title')" :description="t('hrm.hire_page.text')" width="md">
+    <PageFrame guide="hrm.guide.hire" :guide-settings="{ name: 'module-settings', params: { module: 'hrm' } }" :title="t('hrm.hire_page.title')" :description="t('hrm.hire_page.text')" width="md">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'hrm' }" :icon="ArrowLeft">{{ t('hrm.profile.back') }}</AppButton>
         </template>
@@ -171,8 +171,8 @@ function fieldError(name) {
                     <AppField v-slot="{ id }" :label="t('hrm.fields.full_name_local')" :error="fieldError('full_name_local')" optional class="sm:col-span-2">
                         <input :id="id" v-model="form.full_name_local" class="field-input" lang="bn" maxlength="150" />
                     </AppField>
-                    <AppField v-slot="{ id }" :label="t('hrm.fields.phone')" :error="fieldError('phone')" :optional="!required.has('phone')">
-                        <input :id="id" v-model="form.phone" type="tel" class="field-input" dir="ltr" autocomplete="tel" maxlength="30" />
+                    <AppField v-slot="{ id }" :label="t('hrm.fields.phone')" :hint="t('core.words.phone_hint')" :error="fieldError('phone')" :optional="!required.has('phone')">
+                        <input :id="id" v-model="form.phone" type="tel" class="field-input" dir="ltr" autocomplete="tel" maxlength="30" placeholder="01XXXXXXXXX" />
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('hrm.fields.email')" :error="fieldError('email')" :optional="!required.has('email')">
                         <input :id="id" v-model="form.email" type="email" class="field-input" dir="ltr" autocomplete="email" maxlength="190" />
@@ -222,8 +222,8 @@ function fieldError(name) {
                         <AppField v-slot="{ id }" :label="t('hrm.fields.emergency_relation')">
                             <input :id="id" v-model="form.emergency_contact.relation" class="field-input" maxlength="100" />
                         </AppField>
-                        <AppField v-slot="{ id }" :label="t('hrm.fields.emergency_phone')">
-                            <input :id="id" v-model="form.emergency_contact.phone" type="tel" class="field-input" dir="ltr" maxlength="100" />
+                        <AppField v-slot="{ id }" :label="t('hrm.fields.emergency_phone')" :hint="t('core.words.phone_hint')">
+                            <input :id="id" v-model="form.emergency_contact.phone" type="tel" class="field-input" dir="ltr" maxlength="100" placeholder="01XXXXXXXXX" />
                         </AppField>
                     </fieldset>
                 </div>

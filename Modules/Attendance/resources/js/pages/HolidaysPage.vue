@@ -88,7 +88,7 @@ async function remove(holiday) {
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.holidays.title')" :description="t('attendance.holidays.text')" width="full" :export="exported">
+    <PageFrame guide="attendance.guide.holidays" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.holidays.title')" :description="t('attendance.holidays.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'attendance' }" :icon="ArrowLeft">{{ t('attendance.common.back') }}</AppButton>
             <div class="flex items-center gap-1">

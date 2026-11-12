@@ -118,13 +118,13 @@
         "empty_text": "Employees hired in HRM at this unit appear here."
     },
     "month": {
-        "title": "Month",
+        "title": "Monthly attendance",
         "text": "Each person's days at {unit}. Open a day to see its punches.",
         "employee": "Employee",
         "attended": "Days at work"
     },
     "corrections": {
-        "title": "Corrections",
+        "title": "Attendance fixes",
         "text": "Forgotten or wrong punches. Approving turns the times into punches.",
         "approve": "Approve",
         "reject": "Reject",
@@ -246,5 +246,109 @@
         "reason": "Reason",
         "note": "Decision note",
         "only_at": "Only at"
+    },
+    "guide": {
+        "today": {
+            "title": "How to see today's attendance",
+            "steps": {
+                "1": "See who came, who was late and who did not come.",
+                "2": "Open someone's row to see their in and out times.",
+                "3": "If you have a file from an attendance machine, bring it in with \"Machine file\".",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Requests to fix attendance come to \"Attendance fixes\"."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "me": {
+            "title": "How to mark your own attendance",
+            "steps": {
+                "1": "Press \"In\" when you arrive and \"Out\" when you leave.",
+                "2": "Below see each day of this month.",
+                "3": "If a day is wrong, press \"Fix a day\" and give the right time and a reason."
+            },
+            "tips": {
+                "1": "Keep location on; the company may allow attendance only from the office area."
+            },
+            "mistakes": {
+                "1": "Without internet you can still mark it; it reaches the office later by itself."
+            }
+        },
+        "month": {
+            "title": "How to see the month's attendance",
+            "steps": {
+                "1": "Pick the month and branch or department at the top.",
+                "2": "See each employee's present, late, absent and leave days.",
+                "3": "Press a box to open that day's details.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Payroll takes this month's attendance."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "corrections": {
+            "title": "How to look at requests to fix attendance",
+            "steps": {
+                "1": "Requests employees send come here.",
+                "2": "Read the in and out times asked for and the reason.",
+                "3": "If it is right, \"Approve\"; otherwise \"Reject\"."
+            },
+            "tips": {
+                "1": "Approving changes that day's attendance by itself."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "shifts": {
+            "title": "How to set shifts",
+            "steps": {
+                "1": "Press \"Add a shift\" and give the name, start and end time.",
+                "2": "For a night shift, give an end before the start; it counts into the next day.",
+                "3": "Press \"Save\", then give people their shifts in \"Rosters\"."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "holidays": {
+            "title": "How to keep holidays",
+            "steps": {
+                "1": "Press \"Add a holiday\" and give the date and name, such as \"Victory Day\".",
+                "2": "Press \"Save\".",
+                "3": "Nobody is absent on a holiday."
+            },
+            "tips": {
+                "1": "Weekly days off are set separately in the attendance settings."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "rosters": {
+            "title": "How to make a roster",
+            "steps": {
+                "1": "Pick the week or month at the top.",
+                "2": "Pick a shift in each person's box for each day.",
+                "3": "Keep the changes; people see their shifts on their own page."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "locations": {
+            "title": "How to add a workplace",
+            "steps": {
+                "1": "Press \"Add a workplace\" and give a name.",
+                "2": "Standing in the office, press \"Use where this device is now\", or type latitude and longitude.",
+                "3": "Give within how many metres attendance counts, then \"Save\"."
+            },
+            "mistakes": {
+                "1": "A very small radius may refuse attendance even inside the office."
+            },
+            "settings": "Late grace, half day, weekly days off and overtime are in the attendance settings."
+        },
+        "portal": {
+            "title": "How to see your attendance",
+            "steps": {
+                "1": "Each day of your attendance is here.",
+                "2": "Days late or absent are marked.",
+                "3": "If something is wrong, ask to fix it from \"My attendance\" in the office app."
+            }
+        }
     }
 }

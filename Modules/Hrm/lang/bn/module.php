@@ -7,9 +7,9 @@ return [
     'menu_employees' => 'কর্মী',
     'menu_positions' => 'পদবি',
     'menu_fields' => 'অতিরিক্ত তথ্য',
-    'menu_import' => 'ইমপোর্ট',
+    'menu_import' => 'কর্মী আমদানি (CSV)',
     'menu_logins' => 'কর্মীদের লগইন',
-    'menu_org_chart' => 'অর্গ চার্ট',
+    'menu_org_chart' => 'কে কার অধীনে',
     'menu_departments' => 'বিভাগ',
     'new_employee' => 'নতুন কর্মী',
 ];

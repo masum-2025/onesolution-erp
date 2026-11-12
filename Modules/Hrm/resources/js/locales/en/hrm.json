@@ -418,5 +418,126 @@
         "status": "Status",
         "people": "People",
         "open": "Open"
+    },
+    "guide": {
+        "employees": {
+            "title": "How to see the employee list",
+            "steps": {
+                "1": "Search by name or code, then open one.",
+                "2": "To take someone on, press \"Hire someone\".",
+                "3": "Use the \"Login\" filter to see who has no login.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "To add many at once, use \"Import employees (CSV)\" in the menu."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "employee": {
+            "title": "How to see and change an employee's details",
+            "steps": {
+                "1": "The top shows the code, designation, department and employment status.",
+                "2": "Press \"Edit details\" to change phone, address or ID papers, then \"Save changes\".",
+                "3": "Transfer, promotion, notice or ending employment use the buttons at the top; each stays in the history.",
+                "4": "\"Add a document\" uploads an appointment letter or certificate.",
+                "5": "Without a login, connect one; if they forgot, start again with \"Give first password again\"."
+            },
+            "tips": {
+                "1": "National ID numbers stay hidden except the last four digits."
+            },
+            "mistakes": {
+                "1": "To move someone to another branch, do not edit details; use \"Transfer\"."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "hire": {
+            "title": "How to hire a new employee",
+            "steps": {
+                "1": "Give the full name, kind of employment and joining date (always needed).",
+                "2": "Pick the designation and manager; without one, \"Add a designation\".",
+                "3": "Give phone, address and emergency contact; Bangla digits work in phone numbers.",
+                "4": "Press \"Hire\"; the employee code is made by itself."
+            },
+            "tips": {
+                "1": "Fields marked red are required by the company settings."
+            },
+            "mistakes": {
+                "1": "A date of birth cannot be after today."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "departments": {
+            "title": "How to arrange departments",
+            "steps": {
+                "1": "Press \"Add a department\", give a name and choose the branch it is under.",
+                "2": "Press \"Save\".",
+                "3": "These departments can be chosen when hiring or transferring."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "positions": {
+            "title": "How to keep designations",
+            "steps": {
+                "1": "Press \"Add a designation\" and give a name, such as \"Accountant\".",
+                "2": "Press \"Save\".",
+                "3": "To rename, use \"Edit designation\" next to it."
+            },
+            "tips": {
+                "1": "A designation is the job's name; what someone can do in the app is set in \"Roles & permissions\"."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "org_chart": {
+            "title": "How to see who reports to whom",
+            "steps": {
+                "1": "At the top is whoever has no manager; below are the people under them.",
+                "2": "Pressing a name opens their page.",
+                "3": "To change someone's manager, edit their details on their page."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "fields": {
+            "title": "How to add extra employee fields",
+            "steps": {
+                "1": "Press \"Add a field\" and give a name and type (text, number, date, list).",
+                "2": "Choose whether it is required.",
+                "3": "Press \"Save\"; it shows when hiring and on employee pages."
+            },
+            "mistakes": {
+                "1": "A field's key cannot change later, as import files use it."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "import": {
+            "title": "How to bring in many employees at once",
+            "steps": {
+                "1": "Press \"Download template\" and open it in Excel or Google Sheets.",
+                "2": "Write one person per row; what goes in each column is shown below.",
+                "3": "Save as \"CSV UTF-8\" and choose the file.",
+                "4": "Fix the rows with mistakes, then start the import."
+            },
+            "tips": {
+                "1": "Nothing is saved until you start; you may leave the page while it runs."
+            },
+            "mistakes": {
+                "1": "Save the file as \"CSV UTF-8\", or Bangla names will not show right."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        },
+        "logins": {
+            "title": "How to set up employee logins",
+            "steps": {
+                "1": "Give a first password; employees use it the first time they sign in.",
+                "2": "Choose the role new logins get.",
+                "3": "Press \"Save\"."
+            },
+            "tips": {
+                "1": "At first sign-in, the employee sets their own password."
+            },
+            "mistakes": {
+                "1": "Do not show the first password around; tell each person on their own."
+            },
+            "settings": "Probation, notice period, the employee code format and required details are in the HR settings."
+        }
     }
 }

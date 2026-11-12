@@ -75,7 +75,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('attendance.rosters.title')" :description="t('attendance.rosters.text', { unit: org.name })" width="full" :export="exported">
+    <PageFrame guide="attendance.guide.rosters" :guide-settings="{ name: 'module-settings', params: { module: 'attendance' } }" :title="t('attendance.rosters.title')" :description="t('attendance.rosters.text', { unit: org.name })" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'attendance' }" :icon="ArrowLeft">{{ t('attendance.common.back') }}</AppButton>
         </template>

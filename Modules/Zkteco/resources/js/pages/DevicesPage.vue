@@ -107,7 +107,7 @@ function saved() {
 </script>
 
 <template>
-    <PageFrame :title="t('zkteco.devices.title')" :description="t('zkteco.devices.text')" width="full" :export="exported">
+    <PageFrame guide="zkteco.guide.devices" :guide-settings="{ name: 'module-settings', params: { module: 'zkteco' } }" :title="t('zkteco.devices.title')" :description="t('zkteco.devices.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('manage')" variant="primary" :icon="Plus" @click="dialog = { open: true, device: null }">{{ t('zkteco.device.add') }}</AppButton>
         </template>
