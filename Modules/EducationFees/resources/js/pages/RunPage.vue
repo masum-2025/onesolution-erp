@@ -61,7 +61,7 @@ async function act(name) {
 </script>
 
 <template>
-    <PageFrame :title="run ? runTitle(run) : ''" :description="run ? `${setup.sessionName(run.session_id)} · ${day(run.issue_date)} · ${t('education_fees.counter.due', { date: day(run.due_date) })}` : ''" :resource="record" :not-found="{ icon: SearchX, title: t('education_fees.run.not_found') }" :skeleton-rows="8" width="full">
+    <PageFrame guide="education_fees.guide.run" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="run ? runTitle(run) : ''" :description="run ? `${setup.sessionName(run.session_id)} · ${day(run.issue_date)} · ${t('education_fees.counter.due', { date: day(run.due_date) })}` : ''" :resource="record" :not-found="{ icon: SearchX, title: t('education_fees.run.not_found') }" :skeleton-rows="8" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'fees-runs' }" :icon="ArrowLeft" class="mb-3">{{ t('education_fees.run.back') }}</AppButton>
         </template>

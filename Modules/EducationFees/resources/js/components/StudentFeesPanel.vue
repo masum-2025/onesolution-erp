@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { BadgePercent, FileText, HandCoins, ReceiptText, SearchX, Undo2, CircleX } from 'lucide-vue-next';
-import { DateInput } from '@/ui';
+import { DateInput, MoneyInput } from '@/ui';
 import PageHeader from '@/components/PageHeader.vue';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -18,7 +18,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
-import { amountText, billState, parseAmount, percentText, requestTone } from '../lib';
+import { billState, percentText, requestTone } from '../lib';
 import { billTitle, day } from '../labels';
 import DiscountDialog from './DiscountDialog.vue';
 import ReasonDialog from './ReasonDialog.vue';
@@ -111,11 +111,12 @@ function describe(concession) {
 
 // Paying the advance back.
 const refunding = ref(false);
-const refund = reactive({ amount: '', method: 'cash', reference: '', reason: '' });
+// The amount is minor units (MoneyInput); amount_bad while what is typed is not an amount.
+const refund = reactive({ amount_minor: null, amount_bad: false, method: 'cash', reference: '', reason: '' });
 const refundErrors = ref({});
-const refundAmount = computed(() => parseAmount(refund.amount, setup.currency.value));
+const refundAmount = computed(() => (!refund.amount_bad && refund.amount_minor > 0 ? refund.amount_minor : null));
 function openRefund() {
-    Object.assign(refund, { amount: amountText(data.value?.advance_minor ?? 0, setup.currency.value), method: 'cash', reference: '', reason: '' });
+    Object.assign(refund, { amount_minor: data.value?.advance_minor || null, amount_bad: false, method: 'cash', reference: '', reason: '' });
     refundErrors.value = {};
     refunding.value = true;
 }
@@ -241,15 +242,15 @@ async function askRefund() {
                 <DateInput :id="id" v-model="endOn" class="sm:w-56" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="ending = null">{{ t('education_fees.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="ending = null">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="primary" :loading="busy" :disabled="!endOn" @click="endConcession">{{ t('education_fees.student.end_discount') }}</AppButton>
             </template>
         </AppDialog>
 
         <AppDialog :open="refunding" :title="t('education_fees.refund.title')" :description="t('education_fees.refund.text', { amount: setup.money(data?.advance_minor) })" :icon="Undo2" @close="refunding = false">
             <div class="grid gap-4">
-                <AppField v-slot="{ id }" :label="t('education_fees.refund.amount')" :error="(refund.amount && !refundAmount ? t('education_fees.counter.amount_invalid') : null) ?? refundErrors.amount_minor?.[0] ?? null">
-                    <input :id="id" v-model="refund.amount" inputmode="decimal" class="field-input tabular sm:w-48" />
+                <AppField v-slot="{ id }" :label="t('education_fees.refund.amount')" :error="((refund.amount_bad || refund.amount_minor === 0) ? t('education_fees.counter.amount_invalid') : null) ?? refundErrors.amount_minor?.[0] ?? null">
+                    <MoneyInput :id="id" v-model="refund.amount_minor" v-model:invalid="refund.amount_bad" :currency="setup.currency.value" class="sm:w-48" />
                 </AppField>
                 <AppField :label="t('education_fees.counter.method')">
                     <AppSegmented v-model="refund.method" :options="['cash', 'bank', 'mobile'].map((value) => ({ value, label: t(`education_fees.methods.${value}`) }))" />
@@ -262,7 +263,7 @@ async function askRefund() {
                 </AppField>
             </div>
             <template #footer>
-                <AppButton variant="ghost" @click="refunding = false">{{ t('education_fees.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="refunding = false">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="primary" :loading="busy" :disabled="!refundAmount || refund.reason.trim().length < 3" @click="askRefund">{{ t('education_fees.refund.ask') }}</AppButton>
             </template>
         </AppDialog>

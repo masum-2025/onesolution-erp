@@ -71,7 +71,7 @@ async function decide(key, row, approve, note = null) {
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.approvals.title')" :description="t('education_fees.approvals.text')" width="full">
+    <PageFrame guide="education_fees.guide.approvals" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.approvals.title')" :description="t('education_fees.approvals.text')" width="full">
 
         <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <section v-for="group in groups" :key="group.key" class="card h-fit min-w-0">

@@ -57,7 +57,7 @@ async function pay(bill) {
 </script>
 
 <template>
-    <PageFrame :title="data ? t('education_fees.portal.title_of', { name: data.student.name }) : ''" :description="data ? [data.student.code, data.institution].filter(Boolean).join(' · ') : ''" :resource="view" :not-found="{ icon: SearchX, title: t('education_fees.portal.not_found') }" :skeleton-rows="8" width="md">
+    <PageFrame guide="education_fees.guide.portal" :title="data ? t('education_fees.portal.title_of', { name: data.student.name }) : ''" :description="data ? [data.student.code, data.institution].filter(Boolean).join(' · ') : ''" :resource="view" :not-found="{ icon: SearchX, title: t('education_fees.portal.not_found') }" :skeleton-rows="8" width="md">
         <template v-if="data">
 
             <p v-if="backFromPayment" class="mb-4 flex items-start gap-2 rounded-xl bg-ok-soft px-4 py-3 text-[13px] text-fg">
@@ -150,7 +150,7 @@ async function pay(bill) {
                 </dl>
             </div>
             <template #footer>
-                <AppButton variant="ghost" @click="opened = null">{{ t('education_fees.close') }}</AppButton>
+                <AppButton variant="ghost" @click="opened = null">{{ t('core.actions.close') }}</AppButton>
                 <AppButton v-if="detail?.can_pay" variant="primary" :icon="CreditCard" :loading="paying === detail.id" @click="pay(detail)">{{ t('education_fees.portal.pay', { amount: money(detail.balance_minor) }) }}</AppButton>
             </template>
         </AppDialog>

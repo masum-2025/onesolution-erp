@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowRight, Banknote, CircleCheck, HandCoins, Landmark, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-vue-next';
-import { DateInput, PageFrame } from '@/ui';
+import { DateInput, MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
@@ -14,7 +14,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
-import { amountText, billState, newOpId, parseAmount, plan } from '../lib';
+import { billState, newOpId, plan } from '../lib';
 import { billTitle, day } from '../labels';
 import StudentFinder from '../components/StudentFinder.vue';
 
@@ -42,7 +42,7 @@ async function load() {
     loadError.value = null;
     try {
         statement.value = (await api.student(studentId.value)).data;
-        form.amount = amountText(statement.value.owed_minor, setup.currency.value);
+        form.amount_minor = statement.value.owed_minor || null;
     } catch (error) {
         loadError.value = error;
     } finally {
@@ -58,13 +58,14 @@ watch(studentId, (id) => {
 const bills = computed(() => (statement.value?.bills ?? []).filter((bill) => bill.status === 'open'));
 const methods = computed(() => (setup.rules.value.payment_methods ?? ['cash']).map((value) => ({ value, label: t(`education_fees.methods.${value}`), icon: { cash: Banknote, bank: Landmark, mobile: Smartphone }[value] })));
 
-const form = reactive({ amount: '', method: 'cash', reference: '', received_on: '', note: '' });
+// The amount is minor units (MoneyInput); amount_bad while what is typed is not an amount.
+const form = reactive({ amount_minor: null, amount_bad: false, method: 'cash', reference: '', received_on: '', note: '' });
 watch(() => setup.data.value, (data) => {
     if (!data) return;
     form.received_on ||= data.today;
     if (!data.rules.payment_methods?.includes(form.method)) form.method = data.rules.payment_methods?.[0] ?? 'cash';
 }, { immediate: true });
-const amount = computed(() => parseAmount(form.amount, setup.currency.value));
+const amount = computed(() => (!form.amount_bad && form.amount_minor > 0 ? form.amount_minor : null));
 const preview = computed(() => (amount.value ? plan(bills.value, amount.value, setup.rules.value.allow_partial_payment !== false) : null));
 const needsReference = computed(() => form.method !== 'cash');
 const ready = computed(() => amount.value && !preview.value?.blocked && (!needsReference.value || form.reference.trim()) && form.received_on && setup.currency.value);
@@ -100,7 +101,7 @@ function next() {
 </script>
 
 <template>
-    <PageFrame :title="t('education_fees.counter.title')" :description="t('education_fees.counter.text')" width="full">
+    <PageFrame guide="education_fees.guide.counter" :guide-settings="{ name: 'module-settings', params: { module: 'education_fees' } }" :title="t('education_fees.counter.title')" :description="t('education_fees.counter.text')" width="full">
 
         <SkeletonRows v-if="setup.loading.value && !setup.data.value" :rows="5" />
         <ErrorState v-else-if="setup.error.value" :error="setup.error.value" @retry="setup.reload()" />
@@ -174,8 +175,8 @@ function next() {
                         </div>
                         <form v-else-if="setup.can('collect')" class="space-y-4" novalidate @submit.prevent="ready && take()">
                             <h2 class="flex items-center gap-2 text-[14px] font-semibold text-fg"><HandCoins class="size-4 text-brand-text" aria-hidden="true" />{{ t('education_fees.counter.take_title') }}</h2>
-                            <AppField v-slot="{ id }" :label="t('education_fees.counter.amount')" :error="(form.amount && !amount ? t('education_fees.counter.amount_invalid') : null) ?? errors.amount_minor?.[0] ?? null">
-                                <input :id="id" v-model="form.amount" inputmode="decimal" class="field-input tabular h-12 text-[20px] font-semibold" autocomplete="off" />
+                            <AppField v-slot="{ id }" :label="t('education_fees.counter.amount')" :error="((form.amount_bad || form.amount_minor === 0) ? t('education_fees.counter.amount_invalid') : null) ?? errors.amount_minor?.[0] ?? null">
+                                <MoneyInput :id="id" v-model="form.amount_minor" v-model:invalid="form.amount_bad" :currency="setup.currency.value" class="h-12 text-[20px] font-semibold" />
                             </AppField>
                             <AppField :label="t('education_fees.counter.method')" :error="errors.method?.[0] ?? null">
                                 <AppSegmented v-model="form.method" :options="methods" />

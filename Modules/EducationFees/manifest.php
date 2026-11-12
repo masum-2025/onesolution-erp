@@ -238,11 +238,12 @@ return [
             'dashboard' => false,
             'children' => [
                 ['key' => 'counter', 'label' => 'education_fees::module.menu_counter', 'route' => '/fees', 'permission' => 'education_fees.view'],
-                ['key' => 'runs', 'label' => 'education_fees::module.menu_runs', 'route' => '/fees/runs', 'permission' => 'education_fees.view'],
-                ['key' => 'bills', 'label' => 'education_fees::module.menu_bills', 'route' => '/fees/bills', 'permission' => 'education_fees.view'],
+                // Daily work first; billing runs once a month; heads, structures and books are on the settings page.
                 ['key' => 'dues', 'label' => 'education_fees::module.menu_dues', 'route' => '/fees/dues', 'permission' => 'education_fees.view'],
+                ['key' => 'bills', 'label' => 'education_fees::module.menu_bills', 'route' => '/fees/bills', 'permission' => 'education_fees.view'],
                 ['key' => 'takings', 'label' => 'education_fees::module.menu_takings', 'route' => '/fees/takings', 'permission' => 'education_fees.view'],
                 ['key' => 'approvals', 'label' => 'education_fees::module.menu_approvals', 'route' => '/fees/approvals', 'permission' => 'education_fees.view'],
+                ['key' => 'runs', 'label' => 'education_fees::module.menu_runs', 'route' => '/fees/runs', 'permission' => 'education_fees.view'],
             ],
         ],
     ],
