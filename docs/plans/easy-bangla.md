@@ -51,6 +51,12 @@ commit and merge. Push only when the owner asks.
   validation copied in its modules (or already elsewhere), it moves it into the shared
   layer and points every copy at the shared one. Behaviour does not change, and the
   modules' existing tests must stay green. The step's plan lists each such move before "go".
+- **Where the shared layer lives (EB-6a):** the `core` namespace, always loaded, is the shared
+  namespace. Its keys stay (`core.actions.*`, `core.states.*`, `core.optional`), because 133 uses
+  and partners' own wording in the language editor point at them. New common words go in
+  `core.words.*`. Shared guide steps go in `core.guide_steps.*`, and a page's step uses one by
+  writing `@core.guide_steps.<name>` as its text (`lib/guide.js`).
+- A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
 
@@ -73,7 +79,15 @@ barcode, scan). Everything else in Bangla.
 | due | বকেয়া |
 | receipt | রসিদ |
 | branch (organization) | শাখা অফিস |
-| settings / rules | সেটিং |
+| settings / rules | সেটিং (all of them: সব সেটিং) |
+| role | পদ (menu: পদ ও অনুমতি) |
+| workspace | কাজের জায়গা |
+| audit log | পরিবর্তনের খাতা (menu and title: কে কী বদলেছে) |
+| administration | অ্যাডমিন |
+| invoice | বিল |
+| data | তথ্য |
+| provider (partner) | সেবাদাতা |
+| support access | সাপোর্টকে অনুমতি |
 
 ## Steps (Education first)
 
@@ -84,7 +98,8 @@ barcode, scan). Everything else in Bangla.
 | EB-3 | EducationFees | 15 | |
 | EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | |
 | EB-5 | EduWebsite | 7 | |
-| EB-6 | Core: organizations, users, roles, modules, rules, brand, billing, account | ~50 | |
+| EB-6a | Core: workspace, admin, account and portal pages | 26 | done |
+| EB-6b | Core: partner console (25 pages, website pages included) | 25 | next |
 | EB-7 | Accounting, Expenses | 27 | |
 | EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | |
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | |
@@ -99,3 +114,9 @@ barcode, scan). Everything else in Bangla.
 - the module's own test folder, `tests/Feature/Modules/RegistryTest.php` when a manifest changes
 - `npx vite build` and `npx vitest run`
 - one screenshot of the main page in Bangla, only if the owner asks
+
+## Pages left without a guide on purpose
+
+- EB-6a: login, signup, forgot password, invitation, first password, welcome, choose a
+  workspace, legal, portal join (before sign-in or public); invoice (a printed paper);
+  404 and ModuleAppPage (no work of their own).

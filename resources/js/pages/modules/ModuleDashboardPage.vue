@@ -35,7 +35,7 @@ const SPAN = { 1: '', 2: 'md:col-span-2', 3: 'md:col-span-2 xl:col-span-3' };
 </script>
 
 <template>
-    <PageFrame :title="module?.name ?? t('dashboard.title')" :description="module?.description ?? ''" width="full">
+    <PageFrame guide="dashboard.guide.module" :guide-settings="{ name: 'module-settings', params: { module: route.params.module } }" :title="module?.name ?? t('dashboard.title')" :description="module?.description ?? ''" width="full">
         <template #eyebrow>
             <p class="mb-1 text-[12px] font-semibold tracking-[0.08em] text-brand-text uppercase">{{ t('dashboard.title') }}</p>
         </template>

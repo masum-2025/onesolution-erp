@@ -57,5 +57,19 @@
             "update": "Edit",
             "delete": "Delete"
         }
+    },
+    "guide": {
+        "devices": {
+            "title": "How to look after offline work",
+            "steps": {
+                "1": "\"Devices\" shows which devices work without internet and when each last synced.",
+                "2": "Press \"Remove\" to stop a lost or old device.",
+                "3": "\"Held changes\" shows offline work that did not fit.",
+                "4": "Press \"Apply\" if it is right, otherwise \"Discard\"."
+            },
+            "mistakes": {
+                "1": "Money changes stay held until you decide by the date shown."
+            }
+        }
     }
 }

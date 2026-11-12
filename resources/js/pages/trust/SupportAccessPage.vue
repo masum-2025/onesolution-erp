@@ -79,7 +79,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('trust.support.title')" :description="t('trust.support.text', { minutes: formatNumber(grants.data.value?.max_minutes ?? 120) })" width="full" :export="exported">
+    <PageFrame guide="trust.guide.support" :title="t('trust.support.title')" :description="t('trust.support.text', { minutes: formatNumber(grants.data.value?.max_minutes ?? 120) })" width="full" :export="exported">
         <template #actions>
             <AppButton to="/audit-log">{{ t('trust.support.see_log') }}</AppButton>
         </template>

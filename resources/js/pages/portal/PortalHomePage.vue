@@ -19,7 +19,7 @@ const data = computed(() => portal.data.value);
 </script>
 
 <template>
-    <PageFrame :title="t('portal.home.title')" :description="data ? t('portal.home.text', { org: data.organization }) : ''" width="full" class="mx-auto max-w-2xl">
+    <PageFrame guide="portal.guide.home" :title="t('portal.home.title')" :description="data ? t('portal.home.text', { org: data.organization }) : ''" width="full" class="mx-auto max-w-2xl">
 
         <SkeletonRows v-if="portal.loading.value && !data" :rows="3" avatar />
         <ErrorState v-else-if="portal.error.value" :error="portal.error.value" @retry="portal.reload()" />

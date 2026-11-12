@@ -19,5 +19,31 @@
     "needs_action": "Needs your action",
     "needs_action_text": "Work waiting for you here.",
     "all_clear": "All caught up. Nothing is waiting for you.",
-    "workspace": "Your workspace"
+    "workspace": "Your workspace",
+    "guide": {
+        "module": {
+            "title": "The module's dashboard",
+            "steps": {
+                "1": "Here you see the module's main numbers and today's work.",
+                "2": "Open any page of this module from the menu.",
+                "3": "Press \"Settings\" at the top to change the module's values."
+            },
+            "settings": "All of this module's settings are on its own settings page."
+        },
+        "settings": {
+            "title": "How to change a module's settings",
+            "steps": {
+                "1": "Open the module's lists and pages under \"Setup\".",
+                "2": "Click a setting in the list below; its explanation opens at the side.",
+                "3": "Give the new value, write a reason and save.",
+                "4": "@core.guide_steps.inherited"
+            },
+            "tips": {
+                "1": "Some sensitive settings start only after someone else approves them."
+            },
+            "mistakes": {
+                "1": "A locked setting cannot be changed here; ask whoever locked it."
+            }
+        }
+    }
 }

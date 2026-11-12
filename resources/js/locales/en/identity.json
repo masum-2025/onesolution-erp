@@ -136,5 +136,25 @@
         "same": "Choose a password of your own, not the one you were given.",
         "submit": "Save my password and start",
         "sign_out": "Sign out"
+    },
+    "guide": {
+        "account": {
+            "title": "How to keep your account in order",
+            "steps": {
+                "1": "Set your name, language and timezone under \"Profile\".",
+                "2": "To change email or mobile, type the new one and confirm with the code.",
+                "3": "To change your password, give the current one and the new one.",
+                "4": "Sign out devices you do not know under \"Signed-in devices\".",
+                "5": "Download everything about you under \"Your data\"."
+            },
+            "tips": {
+                "1": "With two-step sign-in on, your account stays safe even if your password is stolen."
+            },
+            "mistakes": {
+                "1": "Do not use a password you use anywhere else.",
+                "2": "A deleted account cannot come back after the waiting period."
+            },
+            "settings": "Whether two-step sign-in is required is in the organization's sign-in settings."
+        }
     }
 }

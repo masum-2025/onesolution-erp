@@ -71,7 +71,7 @@ async function discard(held) {
 </script>
 
 <template>
-    <PageFrame :title="t('offline.admin.title')" :description="t('offline.admin.text')" width="full">
+    <PageFrame guide="offline.guide.devices" :title="t('offline.admin.title')" :description="t('offline.admin.text')" width="full">
 
         <SkeletonRows v-if="state.loading.value && !data" :rows="5" />
         <ErrorState v-else-if="state.error.value" :error="state.error.value" @retry="state.reload()" />

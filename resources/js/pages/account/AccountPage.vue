@@ -145,7 +145,7 @@ function deviceName(item) {
 </script>
 
 <template>
-    <PageFrame :title="t('identity.account.title')" :description="t('identity.account.text')" width="md">
+    <PageFrame guide="identity.guide.account" :guide-settings="{ name: 'rules', query: { module: 'identity' } }" :title="t('identity.account.title')" :description="t('identity.account.text')" width="md">
 
         <SkeletonRows v-if="account.loading.value && !me" :rows="6" />
         <ErrorState v-else-if="account.error.value" :error="account.error.value" @retry="account.reload()" />

@@ -134,5 +134,22 @@
         "scope_partner_hint": "Applies to One Solutions’ own clients.",
         "scope_platform_hint": "The default for every partner that has not published its own. Their clients are asked to accept it.",
         "publish_text_platform": "It becomes the default for every partner without its own version, from now on, and cannot be changed afterwards. Their clients’ owners are asked to accept it."
+    },
+    "guide": {
+        "provider": {
+            "title": "Provider and terms",
+            "steps": {
+                "1": "The top shows your provider, who bills and supports you.",
+                "2": "If a legal document says \"To accept\", press \"Read and accept\".",
+                "3": "To move to another provider, ask them for a transfer code.",
+                "4": "Press \"Move to another provider\", enter the code, read what changes and confirm."
+            },
+            "tips": {
+                "1": "A move takes all data, members, roles and settings with it."
+            },
+            "mistakes": {
+                "1": "Your old web address stops working after the move; tell everyone the new one."
+            }
+        }
     }
 }

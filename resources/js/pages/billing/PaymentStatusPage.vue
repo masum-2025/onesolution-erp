@@ -68,7 +68,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-    <PageFrame :title="t('billing.payment.title')" width="full" class="mx-auto max-w-lg">
+    <PageFrame guide="billing.guide.payment" :title="t('billing.payment.title')" width="full" class="mx-auto max-w-lg">
 
         <SkeletonRows v-if="!payment && !error" :rows="2" />
         <ErrorState v-else-if="error && !payment" :error="error" @retry="load" />

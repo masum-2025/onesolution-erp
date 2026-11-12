@@ -252,5 +252,47 @@
         "card_title": "Growing? Work as a team",
         "card_text": "Turn this workspace into a company: invite people, keep all your data.",
         "card_action": "Upgrade to a company"
+    },
+    "guide": {
+        "billing": {
+            "title": "How to see and pay your bills",
+            "steps": {
+                "1": "\"Your plan\" shows your plan and who bills you.",
+                "2": "The \"Invoices\" list shows each bill's due date and whether it is paid.",
+                "3": "If something is due, press \"Pay\" to pay online.",
+                "4": "Open a bill to print it or save it as PDF.",
+                "5": "Choose another plan under \"Plans\" to change your plan."
+            },
+            "tips": {
+                "1": "If a payment you started is still open, press \"See its status\" instead of paying again."
+            },
+            "mistakes": {
+                "1": "Some days after the due date the workspace becomes read-only."
+            },
+            "settings": "Payment terms and reminder days are in the billing settings."
+        },
+        "upgrade": {
+            "title": "How to upgrade to a company",
+            "steps": {
+                "1": "Read \"What changes\".",
+                "2": "Type the company name and the kind of work.",
+                "3": "Choose a plan and a monthly or yearly period.",
+                "4": "Press \"Upgrade to a company\". All your data stays."
+            },
+            "mistakes": {
+                "1": "A company cannot go back to a personal workspace."
+            }
+        },
+        "payment": {
+            "title": "Payment status",
+            "steps": {
+                "1": "This page shows whether your online payment went through.",
+                "2": "If it did, press \"View receipt\".",
+                "3": "If not, press \"Try again\" or go back to billing."
+            },
+            "mistakes": {
+                "1": "While it is still pending, do not pay again; look again in a few minutes."
+            }
+        }
     }
 }

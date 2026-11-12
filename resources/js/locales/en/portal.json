@@ -93,5 +93,36 @@
             "print": "Print",
             "done": "Done"
         }
+    },
+    "guide": {
+        "admin": {
+            "title": "How to invite someone to the portal",
+            "steps": {
+                "1": "Through the portal, parents, patients or employees see only their own records.",
+                "2": "Press \"Invite someone\" and choose the kind of record and the record.",
+                "3": "Type how they are related and their name, then send it by email or mobile.",
+                "4": "Or copy or print the code or link and hand it over.",
+                "5": "When someone asks to join, approve them under \"Waiting for your decision\"."
+            },
+            "mistakes": {
+                "1": "An invitation to the wrong record shows them someone else's data; check the name before sending."
+            }
+        },
+        "home": {
+            "title": "How to see your records",
+            "steps": {
+                "1": "Your records are here.",
+                "2": "Tap the one you want to see.",
+                "3": "Something waiting appears here once the organization confirms it."
+            }
+        },
+        "record": {
+            "title": "See this record",
+            "steps": {
+                "1": "This record's details are here.",
+                "2": "Press \"Open\" to open a part.",
+                "3": "Press \"Back to my records\" to go back."
+            }
+        }
     }
 }

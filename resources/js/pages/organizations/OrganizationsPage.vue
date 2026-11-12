@@ -82,7 +82,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('orgs.index.title')" :description="t('orgs.index.text')" width="full" :export="exported">
+    <PageFrame guide="orgs.guide.list" :title="t('orgs.index.title')" :description="t('orgs.index.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('organizations.manage')" variant="primary" :icon="Plus" @click="creating = true">{{ t('orgs.index.add') }}</AppButton>
         </template>

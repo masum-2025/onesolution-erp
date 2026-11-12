@@ -82,5 +82,23 @@
         "title": "Screens for this module are on the way",
         "text": "The {module} module is on for your organization. Its pages arrive in its own release.",
         "back": "Back to modules"
+    },
+    "guide": {
+        "list": {
+            "title": "How to turn modules on or off",
+            "steps": {
+                "1": "Each module is one part of the work, such as accounts, payroll or stock.",
+                "2": "Press \"Turn on\" on the module you need. Modules it needs are turned on with it.",
+                "3": "Press \"Turn off\" when you do not need it. Turning off never deletes data.",
+                "4": "Use \"Lock for units below\" so branches cannot change it themselves.",
+                "5": "@core.guide_steps.filter"
+            },
+            "tips": {
+                "1": "Changed by mistake? Press \"Undo\" in the message that appears."
+            },
+            "mistakes": {
+                "1": "Turning off a module others need turns those off too. Read the message."
+            }
+        }
     }
 }

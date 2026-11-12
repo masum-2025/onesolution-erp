@@ -30,7 +30,7 @@ const refresh = () => loadMe();
 </script>
 
 <template>
-    <PageFrame :title="t('languages.title')" :description="t('languages.description')" width="full">
+    <PageFrame guide="languages.guide.wording" :title="t('languages.title')" :description="t('languages.description')" width="full">
         <template v-if="data" #eyebrow>
             <p class="mb-1 text-[12.5px] font-medium text-muted">{{ data.organization.name }}</p>
         </template>

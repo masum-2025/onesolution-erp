@@ -179,7 +179,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('access.title')" :description="t('access.text')" width="full" :export="exported">
+    <PageFrame guide="access.guide.roles" :title="t('access.title')" :description="t('access.text')" width="full" :export="exported">
         <template #actions>
             <OrgPicker v-model="orgId" compact :label="t('core.org_picker.scope')" />
             <AppButton v-if="manageable && !noAccess" variant="primary" :icon="Plus" @click="startCreate">{{ t('access.new') }}</AppButton>

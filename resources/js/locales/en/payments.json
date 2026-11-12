@@ -65,5 +65,20 @@
         "enable_title": "Turn this account on again?",
         "enable_text": "Customers' online payments go to store {hint} again.",
         "confirm": "Confirm"
+    },
+    "guide": {
+        "accounts": {
+            "title": "How to connect online payments",
+            "steps": {
+                "1": "Press connect next to the gateway you want (such as bKash or SSLCommerz).",
+                "2": "Enter the store details from the gateway and confirm with your password.",
+                "3": "Test with \"Sandbox\" first, then switch to \"Live\".",
+                "4": "Press \"Check with gateway\" to see that the connection works.",
+                "5": "A change starts only after someone else approves it."
+            },
+            "mistakes": {
+                "1": "Sandbox takes test money only; turn on Live to take real money."
+            }
+        }
     }
 }
