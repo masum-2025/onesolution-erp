@@ -112,7 +112,7 @@ async function step(name) {
 </script>
 
 <template>
-    <PageFrame :title="count ? `${warehouseName} · ${count.number}` : ''" :description="count ? t('inventory.counts.page_text', { date: formatDate(`${count.counted_on}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }) }) : ''" :resource="record" :skeleton-rows="6" width="full">
+    <PageFrame guide="inventory.guide.count" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="count ? `${warehouseName} · ${count.number}` : ''" :description="count ? t('inventory.counts.page_text', { date: formatDate(`${count.counted_on}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' }) }) : ''" :resource="record" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'inventory-counts' }" :icon="ArrowLeft" class="mb-3">{{ t('inventory.counts.title') }}</AppButton>
         </template>

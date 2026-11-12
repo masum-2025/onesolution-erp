@@ -156,7 +156,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="formShown ? existing ? t('crm.quotes.edit', { number: existing.number }) : t(`crm.quotes.new_${kind}`) : ''" :description="t(`crm.quotes.help_${kind}`)" width="full">
+    <PageFrame guide="crm.guide.quote_form" :guide-settings="{ name: 'module-settings', params: { module: 'crm' } }" :title="formShown ? existing ? t('crm.quotes.edit', { number: existing.number }) : t(`crm.quotes.new_${kind}`) : ''" :description="t(`crm.quotes.help_${kind}`)" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="existing ? { name: 'crm-quote', params: { id: existing.id } } : { name: 'crm-quotes' }" :icon="ArrowLeft" class="mb-3">{{ t('crm.quotes.title') }}</AppButton>
         </template>

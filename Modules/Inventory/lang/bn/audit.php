@@ -4,8 +4,8 @@
 return [
     'unit_created' => 'একক যোগ',
     'unit_updated' => 'একক বদল',
-    'category_created' => 'শ্রেণি যোগ',
-    'category_updated' => 'শ্রেণি বদল',
+    'category_created' => 'পণ্যের ধরন যোগ',
+    'category_updated' => 'পণ্যের ধরন বদল',
     'warehouse_created' => 'গুদাম যোগ',
     'warehouse_updated' => 'গুদাম বদল',
     'item_created' => 'পণ্য যোগ',

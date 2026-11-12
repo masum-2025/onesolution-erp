@@ -228,7 +228,7 @@ const showCost = computed(() => ['receipt', 'adjustment'].includes(type.value));
 </script>
 
 <template>
-    <PageFrame :title="isNew || document ? isNew ? t(`inventory.document.new.${type}`) : `${t(`inventory.types.${type}`)} ${document?.number ?? ''}` : ''" :description="t(`inventory.document.help.${type}`)" :resource="record" :skeleton-rows="6" width="full">
+    <PageFrame guide="inventory.guide.document" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="isNew || document ? isNew ? t(`inventory.document.new.${type}`) : `${t(`inventory.types.${type}`)} ${document?.number ?? ''}` : ''" :description="t(`inventory.document.help.${type}`)" :resource="record" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'inventory-documents' }" :icon="ArrowLeft" class="mb-3">{{ t('inventory.documents.title') }}</AppButton>
         </template>

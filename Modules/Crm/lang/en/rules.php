@@ -4,7 +4,8 @@
 return [
     'duplicate_match' => [
         'label' => 'A contact is the same when',
-        'description' => 'phone: the mobile number matches; phone_email: the number or the email matches.',
+        'description' => 'When it matches, the existing contact is shown instead of adding a new one.',
+        'options' => ['phone' => 'The mobile number matches', 'phone_email' => 'The mobile number or the email matches'],
     ],
     'marketing_consent_required' => [
         'label' => 'Marketing needs consent',

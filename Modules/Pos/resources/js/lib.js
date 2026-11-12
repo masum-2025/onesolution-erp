@@ -1,4 +1,5 @@
-import { currencyDigits, decimalStringToMinor, formatNumber, minorToDecimalString } from '@/lib/format';
+import { currencyDigits } from '@/lib/format';
+import { formatQuantity as sharedFormatQuantity, quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
@@ -16,17 +17,12 @@ const half = (value, by) => Math.floor((value + Math.floor(by / 2)) / by);
 
 /** Typed quantity -> thousandths, no more decimals than the unit allows; null otherwise. */
 export function quantityToMilli(text, decimals = 0) {
-    const clean = cleanNumber(text);
-    const match = clean.match(/^\d+(?:\.(\d+))?$/);
-    if (!match || (match[1] ?? '').length > decimals) return null;
-    const value = decimalStringToMinor(clean, 3);
-    return value > 0 ? value : null;
+    return sharedQuantityToMilli(text, { decimals, aboveZero: true });
 }
 
-/** Thousandths in the reader's digits ("১২.৫"). */
+/** Thousandths in the reader's digits ("১২.৫"); none reads as 0. */
 export function formatQuantity(milli) {
-    const text = minorToDecimalString(milli ?? 0, 3).replace(/\.?0+$/, '');
-    return (text === '' ? '0' : text).replace(/\d/g, (digit) => formatNumber(Number(digit)));
+    return sharedFormatQuantity(milli ?? 0);
 }
 
 /** VAT inside a price or on top of it (Accounting's split). */

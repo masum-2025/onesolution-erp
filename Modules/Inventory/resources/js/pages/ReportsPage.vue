@@ -103,7 +103,7 @@ const exported = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="t('inventory.reports.title')" :description="t(`inventory.reports.help.${report}`)" width="full" :export="exported">
+    <PageFrame guide="inventory.guide.reports" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="t('inventory.reports.title')" :description="t(`inventory.reports.help.${report}`)" width="full" :export="exported">
 
         <section class="card mb-5 grid gap-4 p-5 print:hidden">
             <AppSegmented v-model="report" size="sm" :label="t('inventory.reports.title')" :options="REPORTS.map((value) => ({ value, label: t(`inventory.reports.names.${value}`) }))" />

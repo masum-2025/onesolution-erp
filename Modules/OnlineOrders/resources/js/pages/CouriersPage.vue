@@ -83,7 +83,7 @@ async function copy(text) {
 </script>
 
 <template>
-    <PageFrame :title="t('online_orders.couriers.title')" :description="t('online_orders.couriers.description')" width="lg" :resource="list"
+    <PageFrame guide="online_orders.guide.couriers" :guide-settings="{ name: 'module-settings', params: { module: 'online_orders' } }" :title="t('online_orders.couriers.title')" :description="t('online_orders.couriers.description')" width="lg" :resource="list"
         :empty="{ when: !rows.length, icon: Truck, title: t('online_orders.couriers.empty'), text: drivers.length ? t('online_orders.couriers.empty_text') : t('online_orders.couriers.none_allowed') }">
         <template #actions>
             <AppButton v-if="drivers.length" variant="primary" :icon="Plus" @click="openAdd">{{ t('online_orders.couriers.add') }}</AppButton>

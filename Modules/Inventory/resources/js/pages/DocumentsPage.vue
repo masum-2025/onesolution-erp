@@ -52,7 +52,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('inventory.documents.title')" :description="t('inventory.documents.text')" width="full" :export="exported">
+    <PageFrame guide="inventory.guide.documents" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="t('inventory.documents.title')" :description="t('inventory.documents.text')" width="full" :export="exported">
         <template #actions>
             <div v-if="can('inventory.manage')" class="flex flex-wrap gap-2">
                 <AppButton v-for="value in DOCUMENT_TYPES" :key="value" :variant="value === 'receipt' ? 'primary' : 'secondary'" :icon="icons[value]" :to="{ name: 'inventory-document-new', params: { type: value } }">

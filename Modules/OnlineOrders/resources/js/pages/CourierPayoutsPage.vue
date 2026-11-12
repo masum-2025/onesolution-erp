@@ -95,7 +95,7 @@ const exported = computed(() => (account.value ? {
 </script>
 
 <template>
-    <PageFrame
+    <PageFrame guide="online_orders.guide.payouts" :guide-settings="{ name: 'module-settings', params: { module: 'online_orders' } }"
         :title="t('online_orders.payouts.title')"
         :description="t('online_orders.payouts.text')"
         width="full"

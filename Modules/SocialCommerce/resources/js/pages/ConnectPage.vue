@@ -42,7 +42,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('social_commerce.connect.title')" :description="t('social_commerce.connect.text')" width="md">
+    <PageFrame guide="social_commerce.guide.connect" :title="t('social_commerce.connect.title')" :description="t('social_commerce.connect.text')" width="md">
         <template #before><AppButton variant="ghost" size="sm" :icon="ArrowLeft" :to="{ name: 'social-pages' }">{{ t('social_commerce.connect.back') }}</AppButton></template>
 
         <ol class="mb-4 flex flex-wrap gap-2 text-[12.5px]" :aria-label="t('social_commerce.connect.steps')">

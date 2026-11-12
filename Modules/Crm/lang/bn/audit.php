@@ -2,11 +2,11 @@
 
 // Audit log labels of CRM actions (crm.*).
 return [
-    'contact_created' => 'যোগাযোগ যোগ',
-    'contact_updated' => 'যোগাযোগ বদল',
+    'contact_created' => 'গ্রাহক যোগ',
+    'contact_updated' => 'গ্রাহক বদল',
     'contact_anonymized' => 'অনুরোধে ব্যক্তির তথ্য মুছে ফেলা',
-    'contacts_imported' => 'যোগাযোগ ইমপোর্ট',
-    'contacts_exported' => 'যোগাযোগ এক্সপোর্ট',
+    'contacts_imported' => 'গ্রাহক তালিকা আমদানি',
+    'contacts_exported' => 'গ্রাহক তালিকা এক্সপোর্ট',
     'deal_created' => 'ডিল যোগ',
     'deal_updated' => 'ডিল বদল',
     'deal_moved' => 'ডিল অন্য ধাপে',

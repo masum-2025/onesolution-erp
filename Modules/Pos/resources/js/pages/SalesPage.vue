@@ -55,7 +55,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('pos.sales.title')" :description="t('pos.sales.text')" width="full" :export="exported">
+    <PageFrame guide="pos.guide.sales" :guide-settings="{ name: 'module-settings', params: { module: 'pos' } }" :title="t('pos.sales.title')" :description="t('pos.sales.text')" width="full" :export="exported">
         <section class="card mb-4 flex flex-wrap items-end gap-4 p-4 print:hidden">
             <label class="grid gap-1 text-[12.5px] text-muted">{{ t('pos.sales.day') }}<DateInput v-model="day" /></label>
             <div class="relative min-w-0 max-w-xs flex-1">

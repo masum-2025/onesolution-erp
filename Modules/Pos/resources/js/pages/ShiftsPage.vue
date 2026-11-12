@@ -45,7 +45,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('pos.shifts.title')" :description="t('pos.shifts.text')" width="full" :export="exported">
+    <PageFrame guide="pos.guide.shifts" :guide-settings="{ name: 'module-settings', params: { module: 'pos' } }" :title="t('pos.shifts.title')" :description="t('pos.shifts.text')" width="full" :export="exported">
         <select v-model="status" class="field-input mb-4 w-auto" :aria-label="t('pos.shifts.status')">
             <option value="">{{ t('pos.shifts.all') }}</option>
             <option v-for="value in ['open', 'pending_review', 'closed']" :key="value" :value="value">{{ t(`pos.shift_status.${value}`) }}</option>

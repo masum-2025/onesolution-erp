@@ -51,7 +51,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('inventory.items.title')" :description="t('inventory.items.text')" width="full" :export="exported">
+    <PageFrame guide="inventory.guide.items" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="t('inventory.items.title')" :description="t('inventory.items.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="can('inventory.manage')" variant="primary" :icon="Plus" @click="adding.open = true">{{ t('inventory.items.add') }}</AppButton>
         </template>

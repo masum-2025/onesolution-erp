@@ -87,7 +87,7 @@ const detail = (row) => {
 </script>
 
 <template>
-    <PageFrame :title="t(`inventory.setup.${kind}.title`)" :description="t(`inventory.setup.${kind}.text`)" width="full">
+    <PageFrame guide="inventory.guide.setup" :title="t(`inventory.setup.${kind}.title`)" :description="t(`inventory.setup.${kind}.text`)" width="full">
         <template #actions>
             <AppButton v-if="can('inventory.manage')" variant="primary" :icon="Plus" @click="edit()">{{ t(`inventory.setup.${kind}.add`) }}</AppButton>
         </template>

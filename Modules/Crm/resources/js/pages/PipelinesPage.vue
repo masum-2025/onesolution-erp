@@ -66,7 +66,7 @@ async function save() {
 </script>
 
 <template>
-    <PageFrame :title="t('crm.pipelines.title')" :description="t('crm.pipelines.text')" width="full">
+    <PageFrame guide="crm.guide.pipelines" :title="t('crm.pipelines.title')" :description="t('crm.pipelines.text')" width="full">
         <template #actions>
             <AppButton v-if="can('crm.manage')" variant="primary" :icon="Plus" @click="open('pipeline', null)">{{ t('crm.pipelines.add') }}</AppButton>
         </template>

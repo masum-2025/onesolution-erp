@@ -37,7 +37,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('inventory.expiring.title')" :description="t('inventory.expiring.text', { days: formatNumber(list.data.value?.meta?.days ?? 0) })" width="full" :export="exported">
+    <PageFrame guide="inventory.guide.expiring" :guide-settings="{ name: 'module-settings', params: { module: 'inventory' } }" :title="t('inventory.expiring.title')" :description="t('inventory.expiring.text', { days: formatNumber(list.data.value?.meta?.days ?? 0) })" width="full" :export="exported">
         <section class="card">
             <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="4" />
             <ErrorState v-else-if="list.error.value" compact :error="list.error.value" @retry="list.reload()" />

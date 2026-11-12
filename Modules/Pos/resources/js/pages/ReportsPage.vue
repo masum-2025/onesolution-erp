@@ -87,7 +87,7 @@ const exported = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="t('pos.reports.title')" :description="t('pos.reports.text')" width="full" :export="exported">
+    <PageFrame guide="pos.guide.reports" :guide-settings="{ name: 'module-settings', params: { module: 'pos' } }" :title="t('pos.reports.title')" :description="t('pos.reports.text')" width="full" :export="exported">
         <section class="card mb-5 grid gap-4 p-5 print:hidden">
             <AppSegmented v-model="preset" size="sm" :label="t('pos.reports.period')" :options="['today', 'week', 'month30', 'this_month', 'custom'].map((value) => ({ value, label: t(`pos.reports.presets.${value}`) }))" />
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

@@ -74,7 +74,7 @@ async function disconnect(page) {
 </script>
 
 <template>
-    <PageFrame :title="t('social_commerce.pages.title')" :description="t('social_commerce.pages.text')" width="lg">
+    <PageFrame guide="social_commerce.guide.pages" :guide-settings="{ name: 'module-settings', params: { module: 'social_commerce' } }" :title="t('social_commerce.pages.title')" :description="t('social_commerce.pages.text')" width="lg">
         <template #actions>
             <AppButton v-if="data?.can_connect && data?.app" variant="primary" :icon="Facebook" :loading="busy" @click="connect">{{ t('social_commerce.pages.connect') }}</AppButton>
         </template>

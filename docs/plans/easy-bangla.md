@@ -66,6 +66,11 @@ commit and merge. Push only when the owner asks.
   to it in their steps. A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
 - A free phone field's server check is `App\Platform\Support\FreePhone::rules()` (EB-9; Hrm, Accounting, Compliance and
   Recruitment use it), and `FreePhone::read()` reads Bangla digits before the check.
+- Quantities (thousandths) are `lib/quantities.js` (EB-10): `quantityToMilli(text, { decimals, signed, aboveZero,
+  wholeDigits })`, `milliToText`, `formatQuantity(milli, empty)`. Inventory, Pos and Crm wrap it with their limits;
+  FactoryErp and Projects still have copies (EB-11). `percentToBp` copies (Accounting, Payroll, Pos, FactoryErp) differ
+  in behaviour (null or 0, upper limit) and stay until the owner agrees one behaviour (EB-11 asks).
+- A phone kept as E.164 is shown with `phoneText()` from `lib/format.js` (EB-10; Crm and Education use it).
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
@@ -114,6 +119,13 @@ barcode, scan). Everything else in Bangla.
 | final settlement | চাকরি ছাড়ার হিসাব |
 | appraisal cycle | মূল্যায়নের পর্ব |
 | increment round / band | বেতন বৃদ্ধির রাউন্ড / মূল্যায়নের ফল |
+| item category | পণ্যের ধরন (শ্রেণি is a school class) |
+| stock / receipts and issues | মজুদ (menu: কোন মাল কত আছে) / মাল আসা-যাওয়া |
+| point of sale | দোকানের বিক্রি (POS) |
+| contact (CRM) / deal | গ্রাহক (list: গ্রাহক তালিকা) / সম্ভাব্য বিক্রি (ডিল) |
+| courier, parcel, payout | কুরিয়ার, পার্সেল, কুরিয়ারের পাঠানো টাকা |
+| connect (Facebook) / comment / bot | যুক্ত করা / কমেন্ট / স্বয়ংক্রিয় উত্তর |
+| conversation | কথোপকথন |
 
 ## Steps (Education first)
 
@@ -129,7 +141,7 @@ barcode, scan). Everything else in Bangla.
 | EB-7 | Accounting, Expenses | 27 | done |
 | EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | done |
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | done |
-| EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | |
+| EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | done |
 | EB-11 | FactoryErp, Projects, Compliance, AiAssistant, BusinessNetwork | 25 | |
 | EB-12 | Health and pharmacy check (guides exist; menus, forms, the pages left) | ~45 | |
 | EB-13 | Test: every framed page has a guide unless listed | — | |
@@ -143,6 +155,7 @@ barcode, scan). Everything else in Bangla.
 
 ## Pages left without a guide on purpose
 
+- EB-10: the POS receipt and the CRM quote (printed papers). The till keeps its own guide button (a full-screen tool).
 - EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
   papers), and the letter design editor (a full-screen tool without a frame).
 - EB-6b: the partner's invoice (a printed paper).

@@ -117,7 +117,7 @@ const printPage = () => window.print();
 </script>
 
 <template>
-    <PageFrame :title="order ? order.number : ''" :description="order ? t(`online_orders.channel.${order.channel}`) : ''" width="lg" :resource="record" :not-found="{ icon: PackageX, title: t('online_orders.order.not_found') }">
+    <PageFrame guide="online_orders.guide.order" :guide-settings="{ name: 'module-settings', params: { module: 'online_orders' } }" :title="order ? order.number : ''" :description="order ? t(`online_orders.channel.${order.channel}`) : ''" width="lg" :resource="record" :not-found="{ icon: PackageX, title: t('online_orders.order.not_found') }">
         <template #before><AppButton variant="ghost" size="sm" :icon="ArrowLeft" :to="{ name: 'online-orders' }">{{ t('online_orders.order.back') }}</AppButton></template>
         <template #actions>
             <template v-if="order">

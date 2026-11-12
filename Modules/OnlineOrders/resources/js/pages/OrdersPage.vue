@@ -43,7 +43,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('online_orders.list.title')" :description="t('online_orders.list.text')" width="full" :export="exported">
+    <PageFrame guide="online_orders.guide.orders" :guide-settings="{ name: 'module-settings', params: { module: 'online_orders' } }" :title="t('online_orders.list.title')" :description="t('online_orders.list.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="canOrder" variant="primary" :icon="Plus" :to="{ name: 'online-order-new' }">{{ t('online_orders.list.new') }}</AppButton>
         </template>

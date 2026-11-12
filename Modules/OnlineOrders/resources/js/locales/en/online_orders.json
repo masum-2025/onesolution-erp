@@ -222,5 +222,110 @@
         "confirm_title": "Take {number} back into the warehouse?",
         "confirm_text": "Check that every item below is in the parcel. Its goods go back into stock and the order is cancelled. This cannot be undone. You may write a note (for example a damaged item).",
         "received": "{number} taken back. Goods are in stock again."
+    },
+    "guide": {
+        "orders": {
+            "title": "How to work through online orders",
+            "steps": {
+                "1": "Press \"New order\" for an order taken by phone; Facebook and website orders come in by themselves.",
+                "2": "Choose where it stands at the top to see only those orders.",
+                "3": "Type an order number or a mobile number to find one.",
+                "4": "Open an order to confirm it, pack it, send it out and take payment.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "\"Still owed\" shows what the customer has not paid yet."
+            },
+            "mistakes": {
+                "1": "A draft does not hold stock; confirm it so the goods are kept for this customer."
+            },
+            "settings": "Order numbers, VAT, cash on delivery, delivery areas and charges, discounts, paying online, couriers and what happens when a parcel comes back are in Online orders settings."
+        },
+        "new": {
+            "title": "How to take an order by phone",
+            "steps": {
+                "1": "Write the customer's name, mobile number (01XXXXXXXXX) and delivery address.",
+                "2": "Find each item by name or SKU, press Enter, then set the quantity.",
+                "3": "Choose the warehouse it ships from and the delivery area; the delivery charge fills in.",
+                "4": "Choose the payment: cash on delivery or paid before sending.",
+                "5": "Press \"Save as draft\", then open the order and confirm it."
+            },
+            "tips": {
+                "1": "Each item shows how many can go out now."
+            },
+            "mistakes": {
+                "1": "The total here is a guide; VAT and the final total are worked out when saved.",
+                "2": "With no delivery areas in the settings, type the delivery charge yourself."
+            },
+            "settings": "Order numbers, VAT, cash on delivery, delivery areas and charges, discounts, paying online, couriers and what happens when a parcel comes back are in Online orders settings."
+        },
+        "order": {
+            "title": "How to take an order from draft to delivered",
+            "steps": {
+                "1": "Press \"Confirm and hold stock\"; the goods are kept for this order.",
+                "2": "When it is packed, press \"Mark packed\".",
+                "3": "Press \"Send out\": book it with a courier, or hand it over and type the courier and tracking number.",
+                "4": "Press \"Ask the courier\" to see where the parcel is.",
+                "5": "Press \"Take payment\" when money comes, or \"Payment link\" to send the customer a link to pay.",
+                "6": "When it arrives, press \"Mark delivered\"."
+            },
+            "tips": {
+                "1": "\"History\" shows who did what, and when."
+            },
+            "mistakes": {
+                "1": "Cancelling lets the held stock go; money paid is given back.",
+                "2": "Only a supervisor can cancel an order already sent out or take a delivered one back."
+            },
+            "settings": "Order numbers, VAT, cash on delivery, delivery areas and charges, discounts, paying online, couriers and what happens when a parcel comes back are in Online orders settings."
+        },
+        "couriers": {
+            "title": "How to add your courier account",
+            "steps": {
+                "1": "Press \"Add courier\" and choose the courier.",
+                "2": "Paste the API key and secret key from the courier's panel, then save.",
+                "3": "Copy the webhook address and the token, and paste them into the courier's panel.",
+                "4": "After that, book parcels from an order; the courier tells us where each one is."
+            },
+            "tips": {
+                "1": "The token is shown only once; copy it straight away."
+            },
+            "mistakes": {
+                "1": "A new token stops the old one at once; update it in the courier's panel too.",
+                "2": "Keys are never shown again; to change them, type them all again."
+            },
+            "settings": "Order numbers, VAT, cash on delivery, delivery areas and charges, discounts, paying online, couriers and what happens when a parcel comes back are in Online orders settings."
+        },
+        "payouts": {
+            "title": "How to record money the courier sends you",
+            "steps": {
+                "1": "Choose a courier; the orders whose cash it collected are listed.",
+                "2": "Tick the orders this payout covers.",
+                "3": "Press \"Record a payout\", write what arrived, the courier charge and where it arrived.",
+                "4": "If it is less or more than collected, write why, then save."
+            },
+            "tips": {
+                "1": "The return rate shows how many parcels of this courier came back lately."
+            },
+            "mistakes": {
+                "1": "A saved payout cannot be changed; it goes into the books at once."
+            },
+            "settings": "Order numbers, VAT, cash on delivery, delivery areas and charges, discounts, paying online, couriers and what happens when a parcel comes back are in Online orders settings."
+        },
+        "returns": {
+            "title": "How to take back a returning parcel",
+            "steps": {
+                "1": "The list shows parcels the courier could not deliver and is bringing back.",
+                "2": "Use \"Late\" to see the ones taking too long, and ask the courier about them.",
+                "3": "When a parcel arrives, check every item in it.",
+                "4": "Press \"Parcel received back\"; the goods go back into stock and the order is cancelled."
+            },
+            "tips": {
+                "1": "If the customer paid ahead, give the money back as shown."
+            },
+            "mistakes": {
+                "1": "Taking a parcel back cannot be undone; check the goods first."
+            },
+            "settings": "Order numbers, VAT, cash on delivery, delivery areas and charges, discounts, paying online, couriers and what happens when a parcel comes back are in Online orders settings."
+        }
     }
 }

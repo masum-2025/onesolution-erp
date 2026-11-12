@@ -2,9 +2,9 @@
 
 // The POS module's name and menu.
 return [
-    'name' => 'পয়েন্ট অব সেল',
+    'name' => 'দোকানের বিক্রি (POS)',
     'description' => 'কাউন্টার, শিফট, ক্যাশে বিক্রি, পেমেন্ট ও ফেরত।',
-    'menu' => 'পয়েন্ট অব সেল',
+    'menu' => 'দোকানের বিক্রি (POS)',
     'menu_till' => 'বিক্রি',
     'menu_sales' => 'বিক্রি ও ফেরত',
     'menu_reports' => 'আদায়ের রিপোর্ট',

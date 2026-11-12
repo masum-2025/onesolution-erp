@@ -1,4 +1,4 @@
-import { formatNumber } from '@/lib/format';
+import { formatQuantity as sharedFormatQuantity, milliToText, quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
 import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
@@ -14,23 +14,14 @@ export { amountToMinor, cleanNumber, minorToText };
 
 /** "2.5" -> 2500 thousandths; null when not a quantity above zero with at most 3 decimals. */
 export function quantityToMilli(text) {
-    const clean = cleanNumber(text);
-    const match = /^(\d{1,9})(?:\.(\d{1,3}))?$/.exec(clean);
-    if (!match) return null;
-    const milli = Number(match[1]) * 1000 + Number((match[2] ?? '').padEnd(3, '0'));
-    return milli > 0 ? milli : null;
+    return sharedQuantityToMilli(text, { decimals: 3, aboveZero: true, wholeDigits: 9 });
 }
 
-/** 2500 -> "2.5" */
-export function milliToText(milli) {
-    if (milli === null || milli === undefined) return '';
-    const whole = Math.trunc(milli / 1000);
-    const rest = String(Math.abs(milli) % 1000).padStart(3, '0').replace(/0+$/, '');
-    return rest ? `${whole}.${rest}` : String(whole);
-}
+export { milliToText };
 
+/** Thousandths in the reader's digits; "" for none. */
 export function formatQuantity(milli) {
-    return milliToText(milli).replace(/\d/g, (digit) => formatNumber(Number(digit)));
+    return sharedFormatQuantity(milli, '');
 }
 
 /** quantity × price, rounded half up, as the server does. */
@@ -119,9 +110,4 @@ export function quoteTone(quote) {
     return { draft: 'neutral', sent: 'brand', accepted: 'ok', declined: 'bad', converted: 'neutral' }[quote.status] ?? 'neutral';
 }
 
-/** A phone kept as +8801711000000, shown as 01711-000000 at home and as is elsewhere. */
-export function phoneText(phone) {
-    if (!phone) return '';
-    const bd = /^\+880(\d{4})(\d{6})$/.exec(phone);
-    return bd ? `0${bd[1]}-${bd[2]}` : phone;
-}
+export { phoneText } from '@/lib/format';
