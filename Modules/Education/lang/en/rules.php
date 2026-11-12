@@ -4,51 +4,60 @@
 return [
     'student_code_format' => [
         'label' => 'Student ID format',
-        'description' => '{YYYY} or {YY}: year admitted; {PROGRAM}: program code; {SEQ:4}: a number of 4 digits, counted per year (needed). Example: {PROGRAM}-{YY}-{SEQ:3} gives SEC-26-001.',
+        'description' => 'New students get an ID in this form. {YYYY} or {YY}: year admitted; {PROGRAM}: program code; {SEQ:4}: a number of 4 digits, counted per year (needed). Example: {PROGRAM}-{YY}-{SEQ:3} gives SEC-26-001.',
     ],
     'number_prefixes' => [
         'label' => 'Application and promotion number prefixes',
-        'description' => 'Before the year and number, e.g. ADM-2026-0007.',
+        'description' => 'Application and promotion numbers start with these letters, then the year and number, e.g. ADM-2026-0007.',
     ],
     'section_capacity_default' => [
         'label' => 'Students per section (unless set)',
-        'description' => 'A new section takes this many students unless it is given its own capacity.',
+        'description' => 'A new section takes this many students unless it has its own number. When it is full, no one else can be placed.',
     ],
     'roll_number_mode' => [
-        'label' => 'Roll numbers',
-        'description' => 'manual: given by hand; name: in order of name; admission_order: in order of admission (new students get the next roll).',
+        'label' => 'How roll numbers are given',
+        'description' => 'How a student gets a roll number when placed in a section.',
+        'options' => [
+            'manual' => 'Typed by hand',
+            'name' => 'In order of name',
+            'admission_order' => 'In order of admission (a new student gets the next roll)',
+        ],
     ],
     'promotion_approval' => [
         'label' => 'Promotions need a second person',
-        'description' => 'A promotion list is applied only after someone else approves it.',
+        'description' => 'When on, a promotion list is applied only after someone else approves it.',
     ],
     'promotion_undo_days' => [
         'label' => 'Days a promotion can be undone',
-        'description' => 'A whole promotion can be undone within these days, before the next session starts.',
+        'description' => 'A whole promotion can be undone within these days after it is applied, before the next session starts.',
     ],
     'max_repeats' => [
-        'label' => 'Times a student may repeat a level',
-        'description' => 'Repeating more often than this needs a confirmation with a reason.',
+        'label' => 'Times a student may repeat a class',
+        'description' => 'Keeping a student in the same class more often than this needs a confirmation with a reason.',
     ],
     'teacher_scope' => [
-        'label' => 'Teachers see',
-        'description' => 'own_sections: only the students of the sections they are class teacher of; all: every student of the campus.',
+        'label' => 'Which students teachers see',
+        'description' => 'Which students a person in the teacher role sees in the student list.',
+        'options' => [
+            'own_sections' => 'Only their own sections (where they are class teacher)',
+            'all' => 'Every student of the campus',
+        ],
     ],
     'crm_admission_pipelines' => [
-        'label' => 'Customer pipelines that are admissions',
-        'description' => 'Deals won in these pipelines (by key) become applications here, for example ["admissions"].',
+        'label' => 'Customer pipelines that bring applications',
+        'description' => 'A deal won in one of these Crm pipelines arrives here as an admission application. Type the pipeline keys, for example admissions.',
     ],
     'id_card_valid_months' => [
         'label' => 'ID cards are valid for (months)',
-        'description' => '0: until the end of the session the student is in. Otherwise this many months from the day it is issued.',
+        'description' => '0: until the end of the session the student is in now. Any other number: this many months from the day the card is issued.',
     ],
     'verify_shows' => [
-        'label' => 'What the QR check shows',
-        'description' => 'Besides the institution, the document and whether it is valid: any of student_name, level, issued_on, valid_until. Private details are never shown.',
+        'label' => 'What scanning the QR shows',
+        'description' => 'The institution, the document and whether it is genuine always show. You can also show: student_name, level, issued_on, valid_until. Private details such as mobile or address never show.',
     ],
     'categories' => [
         'admissions' => 'Admissions',
-        'numbering' => 'Numbers',
+        'numbering' => 'IDs and numbers',
         'sections' => 'Sections and rolls',
         'promotion' => 'Promotion',
         'access' => 'Who sees what',

@@ -62,7 +62,7 @@ commit and merge. Push only when the owner asks.
   `<field>_bad` holds its `v-model:invalid`. Bank statement balances stay text, as they can be below zero.
   Accounting's own amount reader now wraps `lib/numbers.js`; EducationFees still has a copy (EB-3).
 - Bangla digits on the server: `App\Platform\Support\Digits::latin()` (EB-8; used by `PhoneNumber` and Hrm's
-  requests). Copies still in Education, SocialCommerce, Accounting's bank file, Diagnostics and EduWebsite move
+  requests). Copies still in SocialCommerce, Accounting's bank file, Diagnostics and EduWebsite move
   to it in their steps. A free phone field (landlines too) shows `core.words.phone_hint` and 01XXXXXXXXX.
 - A free phone field's server check is `App\Platform\Support\FreePhone::rules()` (EB-9; Hrm, Accounting, Compliance and
   Recruitment use it), and `FreePhone::read()` reads Bangla digits before the check.
@@ -126,12 +126,17 @@ barcode, scan). Everything else in Bangla.
 | courier, parcel, payout | কুরিয়ার, পার্সেল, কুরিয়ারের পাঠানো টাকা |
 | connect (Facebook) / comment / bot | যুক্ত করা / কমেন্ট / স্বয়ংক্রিয় উত্তর |
 | conversation | কথোপকথন |
+| promotion (school) | পরের শ্রেণিতে তোলা (প্রমোশন); a list: প্রমোশন তালিকা |
+| session, roll | সেশন, রোল (kept: schools say them) |
+| custom field | বাড়তি তথ্যের ঘর |
+| ID card, certificate | আইডি কার্ড, সনদ |
+| admission application | ভর্তির আবেদন |
 
 ## Steps (Education first)
 
 | Step | Modules | Pages | Status |
 |---|---|---|---|
-| EB-1 | Education (students, classes, admission, guardians) | 17 | next |
+| EB-1 | Education (students, classes, admission, guardians) | 17 | done |
 | EB-2 | EducationExams | 12 | |
 | EB-3 | EducationFees | 15 | |
 | EB-4 | StudentAttendance, EducationLectures, CourseRegistration, TeacherFeedback | 17 | |
@@ -155,6 +160,7 @@ barcode, scan). Everything else in Bangla.
 
 ## Pages left without a guide on purpose
 
+- EB-1: the print page of cards and certificates (a printed paper), the design editor (a full-screen tool) and the public QR check (before sign-in).
 - EB-10: the POS receipt and the CRM quote (printed papers). The till keeps its own guide button (a full-screen tool).
 - EB-9: the payslip, bonus slip and final settlement slip, the offer letter and an issued letter (printed
   papers), and the letter design editor (a full-screen tool without a frame).

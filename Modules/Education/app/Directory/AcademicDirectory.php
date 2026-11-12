@@ -3,6 +3,7 @@
 namespace Modules\Education\Directory;
 
 use App\Models\User;
+use App\Platform\Support\Digits;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Support\Collection;
 use Modules\Education\Models\Batch;
@@ -205,7 +206,7 @@ class AcademicDirectory
         if (mb_strlen($term) < 2) {
             return [];
         }
-        $digits = (string) preg_replace('/\D/', '', strtr($term, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']));
+        $digits = (string) preg_replace('/\D/', '', Digits::latin($term));
 
         return $this->education->query(Student::class, $company)->whereIn('unit_id', $unitIds)->whereIn('status', ['active', 'suspended'])
             ->where(fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('name_local', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")

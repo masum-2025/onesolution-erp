@@ -142,7 +142,7 @@ const levelName = computed(() => setup.levelText(props.admission.level_id));
             <OwnFields v-model="extra" :fields="fields" :errors="errors" prefix="extra" />
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" type="submit" form="education-admit" :loading="saving">{{ t('education.admit_dialog.confirm') }}</AppButton>
         </template>
     </AppDialog>

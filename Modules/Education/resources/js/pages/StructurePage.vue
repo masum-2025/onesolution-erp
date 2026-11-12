@@ -78,7 +78,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
 </script>
 
 <template>
-    <PageFrame :title="t('education.structure.title')" :description="t('education.structure.text')" width="full">
+    <PageFrame guide="education.guide.structure" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.structure.title')" :description="t('education.structure.text')" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education' }" :icon="ArrowLeft" class="mb-3">{{ t('education.back') }}</AppButton>
         </template>
@@ -110,7 +110,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
                             </p>
                         </div>
                         <AppBadge v-if="!program.is_active" tone="outline">{{ t('education.structure.inactive') }}</AppBadge>
-                        <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('education.edit')} ${textIn(program.name)}`" @click="open('programs', program)" />
+                        <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('core.actions.edit')} ${textIn(program.name)}`" @click="open('programs', program)" />
                     </header>
                     <ol class="flex flex-wrap gap-2 px-5 py-3.5">
                         <li v-for="level in allLevelsOf(program.id)" :key="level.id">
@@ -147,7 +147,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
                             <p class="text-[12.5px] text-muted">{{ formatDate(year.starts_on) }} – {{ formatDate(year.ends_on) }}</p>
                         </div>
                         <AppBadge :tone="statusTone(year.status)" dot>{{ t(`education.session_statuses.${year.status}`) }}</AppBadge>
-                        <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('education.edit')} ${year.name}`" @click="open('years', year)" />
+                        <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('core.actions.edit')} ${year.name}`" @click="open('years', year)" />
                     </header>
                     <ul class="divide-y divide-line">
                         <li v-for="session in sessionsOf(year.id)" :key="session.id" class="flex flex-wrap items-center gap-3 px-5 py-2.5">
@@ -156,7 +156,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
                                 <span class="block text-[12px] text-muted">{{ t(`education.progressions.${session.kind}`) }} · {{ formatDate(session.starts_on) }} – {{ formatDate(session.ends_on) }}</span>
                             </span>
                             <AppBadge :tone="statusTone(session.status)">{{ t(`education.session_statuses.${session.status}`) }}</AppBadge>
-                            <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('education.edit')} ${textIn(session.name)}`" @click="open('sessions', session)" />
+                            <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('core.actions.edit')} ${textIn(session.name)}`" @click="open('sessions', session)" />
                         </li>
                         <li v-if="manage" class="px-5 py-2.5">
                             <AppButton size="sm" variant="ghost" :icon="Plus" @click="open('sessions', null, { academic_year_id: year.id, starts_on: year.starts_on, ends_on: year.ends_on, sequence: sessionsOf(year.id).length + 1 })">
@@ -178,7 +178,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
                         <li v-for="item in listsOf(kind)" :key="item.id" class="flex items-center gap-2 px-4 py-2">
                             <span class="min-w-0 flex-1 truncate text-[13.5px]" :class="item.is_active ? 'text-fg' : 'text-faint line-through'">{{ textIn(item.name) }}</span>
                             <span class="font-mono text-[11.5px] text-faint" dir="ltr">{{ item.key }}</span>
-                            <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('education.edit')} ${textIn(item.name)}`" @click="open('lists', item)" />
+                            <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('core.actions.edit')} ${textIn(item.name)}`" @click="open('lists', item)" />
                         </li>
                         <li v-if="!listsOf(kind).length" class="px-4 py-3 text-[12.5px] text-muted">{{ t('education.structure.lists_empty') }}</li>
                     </ul>
@@ -196,7 +196,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
                                 <span class="block text-[13.5px] font-medium" :class="batch.is_active ? 'text-fg' : 'text-faint line-through'">{{ batch.name }}</span>
                                 <span class="block text-[12px] text-muted">{{ textIn(setup.program(batch.program_id)?.name) }}<template v-if="batch.intake_session_id"> · {{ setup.sessionText(batch.intake_session_id) }}</template></span>
                             </span>
-                            <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('education.edit')} ${batch.name}`" @click="open('batches', batch)" />
+                            <AppButton v-if="manage" size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="`${t('core.actions.edit')} ${batch.name}`" @click="open('batches', batch)" />
                         </li>
                     </ul>
                 </div>
@@ -214,7 +214,7 @@ const statusTone = (status) => ({ open: 'ok', planned: 'brand', closed: 'neutral
                 </li>
             </ul>
             <template #footer>
-                <AppButton variant="ghost" @click="presetsOpen = false">{{ t('education.close') }}</AppButton>
+                <AppButton variant="ghost" @click="presetsOpen = false">{{ t('core.actions.close') }}</AppButton>
             </template>
         </AppDialog>
     </PageFrame>

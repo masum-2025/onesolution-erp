@@ -363,8 +363,8 @@ const title = computed(() => (props.kind ? t(`education.structure.${editing.valu
             <AppSwitch v-if="editing && SWITCHABLE.includes(kind)" v-model="form.is_active" :label="t('education.structure.form.active')" show-label />
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education.cancel') }}</AppButton>
-            <AppButton variant="primary" type="submit" form="education-structure" :loading="saving">{{ t('education.save') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
+            <AppButton variant="primary" type="submit" form="education-structure" :loading="saving">{{ t('core.actions.save') }}</AppButton>
         </template>
     </AppDialog>
 </template>

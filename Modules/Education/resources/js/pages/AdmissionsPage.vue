@@ -103,7 +103,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('education.admissions.title')" :description="t('education.admissions.text')" width="full" :export="exported">
+    <PageFrame guide="education.guide.admissions" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.admissions.title')" :description="t('education.admissions.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="primary" :icon="FilePlus" :disabled="!setup.ready.value" @click="adding = true">{{ t('education.admissions.new') }}</AppButton>
         </template>

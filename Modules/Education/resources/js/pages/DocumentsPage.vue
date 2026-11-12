@@ -107,7 +107,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('education.documents.title')" :description="t('education.documents.text')" width="full" :export="exported">
+    <PageFrame guide="education.guide.documents" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.documents.title')" :description="t('education.documents.text')" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="chosen.size" :icon="Printer" @click="print([...chosen])">{{ t('education.documents.print_selected', { count: chosen.size }) }}</AppButton>
             <AppButton :icon="Palette" :to="{ name: 'education-designs' }">{{ t('education.documents.designs') }}</AppButton>
@@ -178,7 +178,7 @@ const exported = computed(() => ({
                 <textarea :id="id" v-model="reason" rows="3" class="field-input" maxlength="300" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="revoking = null">{{ t('education.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="revoking = null">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="danger" :loading="saving" :disabled="reason.trim().length < 3" @click="revoke">{{ t('education.documents.revoke') }}</AppButton>
             </template>
         </AppDialog>

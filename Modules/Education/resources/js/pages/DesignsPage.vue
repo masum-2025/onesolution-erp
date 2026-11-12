@@ -125,7 +125,7 @@ const statusTone = { draft: 'neutral', active: 'ok', retired: 'outline' };
 </script>
 
 <template>
-    <PageFrame :title="t('education.designs.title')" :description="t('education.designs.text')" width="full">
+    <PageFrame guide="education.guide.designs" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.designs.title')" :description="t('education.designs.text')" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education-documents' }" :icon="ArrowLeft" class="mb-3">{{ t('education.designs.back') }}</AppButton>
         </template>
@@ -228,7 +228,7 @@ const statusTone = { draft: 'neutral', active: 'ok', retired: 'outline' };
                 </div>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="creating = false">{{ t('education.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="creating = false">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="primary" type="submit" form="education-new-design" :loading="saving" :disabled="!(form.name.en ?? '').trim()">{{ t('education.designs.new') }}</AppButton>
             </template>
         </AppDialog>
@@ -250,8 +250,8 @@ const statusTone = { draft: 'neutral', active: 'ok', retired: 'outline' };
                 </div>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="adding = false">{{ t('education.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="education-asset" :loading="saving" :disabled="!asset.file || !asset.name.trim()">{{ t('education.save') }}</AppButton>
+                <AppButton variant="ghost" @click="adding = false">{{ t('core.actions.cancel') }}</AppButton>
+                <AppButton variant="primary" type="submit" form="education-asset" :loading="saving" :disabled="!asset.file || !asset.name.trim()">{{ t('core.actions.save') }}</AppButton>
             </template>
         </AppDialog>
     </PageFrame>

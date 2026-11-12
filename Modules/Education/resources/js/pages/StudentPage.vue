@@ -169,7 +169,7 @@ async function uploadPhoto(event) {
 </script>
 
 <template>
-    <PageFrame :title="student ? student.name : ''" :description="student ? student.name_local ?? '' : ''" :resource="record" :not-found="{ icon: UserX, title: t('education.student.not_found') }" :skeleton-rows="6" width="full">
+    <PageFrame guide="education.guide.student" :title="student ? student.name : ''" :description="student ? student.name_local ?? '' : ''" :resource="record" :not-found="{ icon: UserX, title: t('education.student.not_found') }" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education-students' }" :icon="ArrowLeft" class="mb-3">{{ t('education.student.back') }}</AppButton>
         </template>
@@ -196,7 +196,7 @@ async function uploadPhoto(event) {
             </span>
         </template>
         <template v-if="canEdit" #actions>
-            <AppButton size="sm" :icon="PenLine" @click="editing = true">{{ t('education.edit') }}</AppButton>
+            <AppButton size="sm" :icon="PenLine" @click="editing = true">{{ t('core.actions.edit') }}</AppButton>
             <AppButton v-if="student.status === 'active'" size="sm" variant="danger-soft" :icon="DoorOpen" @click="leaving = true">{{ t('education.student.leave') }}</AppButton>
         </template>
         <template v-if="student">
@@ -284,7 +284,7 @@ async function uploadPhoto(event) {
                             <AppBadge v-if="item.has_portal" tone="ok">{{ t('education.guardian.portal') }}</AppBadge>
                         </div>
                         <div v-if="canEdit" class="flex gap-2 border-t border-line pt-3">
-                            <AppButton size="sm" variant="ghost" :icon="PenLine" @click="openGuardian(item)">{{ t('education.edit') }}</AppButton>
+                            <AppButton size="sm" variant="ghost" :icon="PenLine" @click="openGuardian(item)">{{ t('core.actions.edit') }}</AppButton>
                             <AppButton size="sm" variant="danger-soft" :icon="Trash2" :aria-label="t('education.guardian.remove_named', { name: item.name })" @click="removeGuardian(item)">{{ t('education.guardian.remove') }}</AppButton>
                         </div>
                     </li>

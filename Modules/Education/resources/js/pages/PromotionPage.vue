@@ -175,7 +175,7 @@ const toneOf = { promote: 'ok', graduate: 'brand', repeat: 'warn', leave: 'bad' 
 </script>
 
 <template>
-    <PageFrame :title="batch ? setup.levelText(batch.level_id) : ''" :description="batch ? t('education.promotions.from_to', { from: setup.sessionText(batch.from_session_id), to: setup.sessionText(batch.to_session_id) }) : ''" :resource="record" :not-found="{ icon: SearchX, title: t('education.promotion.not_found') }" :skeleton-rows="8" width="full">
+    <PageFrame guide="education.guide.promotion" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="batch ? setup.levelText(batch.level_id) : ''" :description="batch ? t('education.promotions.from_to', { from: setup.sessionText(batch.from_session_id), to: setup.sessionText(batch.to_session_id) }) : ''" :resource="record" :not-found="{ icon: SearchX, title: t('education.promotion.not_found') }" :skeleton-rows="8" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education-promotions' }" :icon="ArrowLeft" class="mb-3">{{ t('education.promotion.back') }}</AppButton>
         </template>
@@ -282,7 +282,7 @@ const toneOf = { promote: 'ok', graduate: 'brand', repeat: 'warn', leave: 'bad' 
                     <textarea :id="id" v-model="rejectNote" rows="3" class="field-input" maxlength="500" />
                 </AppField>
                 <template #footer>
-                    <AppButton variant="ghost" @click="rejecting = false">{{ t('education.cancel') }}</AppButton>
+                    <AppButton variant="ghost" @click="rejecting = false">{{ t('core.actions.cancel') }}</AppButton>
                     <AppButton variant="primary" :loading="stepping === 'reject'" :disabled="rejectNote.trim().length < 3" @click="step('reject', { note: rejectNote.trim() })">{{ t('education.promotion.reject') }}</AppButton>
                 </template>
             </AppDialog>

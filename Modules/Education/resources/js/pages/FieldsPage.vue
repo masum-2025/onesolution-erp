@@ -128,7 +128,7 @@ const otherLocales = computed(() => textLocales().slice(1));
 </script>
 
 <template>
-    <PageFrame :title="t('education.fields_page.title')" :description="t('education.fields_page.text')" width="full">
+    <PageFrame guide="education.guide.fields" :title="t('education.fields_page.title')" :description="t('education.fields_page.text')" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education' }" :icon="ArrowLeft" class="mb-3">{{ t('education.back') }}</AppButton>
         </template>
@@ -206,7 +206,7 @@ const otherLocales = computed(() => textLocales().slice(1));
                 </AppField>
             </form>
             <template #footer>
-                <AppButton variant="ghost" @click="editing = null">{{ t('education.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="editing = null">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="primary" type="submit" form="education-field" :loading="saving" :disabled="!(form.label.en ?? '').trim() || (editing === 'new' && !form.key)">
                     {{ t('education.fields_page.save') }}
                 </AppButton>

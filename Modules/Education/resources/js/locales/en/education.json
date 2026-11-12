@@ -1,12 +1,8 @@
 {
     "title": "Education",
     "back": "Back",
-    "cancel": "Cancel",
-    "save": "Save",
-    "close": "Close",
     "next": "Next",
     "previous": "Back",
-    "edit": "Edit",
     "conflict": "Someone else changed this a moment ago. The latest version is shown; make your change again.",
     "no_manage": "Only people who manage education here can change this.",
     "not_placed": "Not placed yet",
@@ -81,7 +77,7 @@
             "students": "Students",
             "sections": "Sections",
             "structure": "Programs and sessions",
-            "fields": "Own fields"
+            "fields": "Extra fields"
         }
     },
     "wizard": {
@@ -206,7 +202,7 @@
         "relation": "Relation",
         "name": "Name",
         "phone": "Mobile",
-        "phone_hint": "If this number is already here, that guardian is linked.",
+        "phone_hint": "For example 01XXXXXXXXX. If this number is already here, that guardian is linked.",
         "email": "Email",
         "occupation": "Occupation",
         "national_id": "National ID no.",
@@ -368,7 +364,7 @@
         }
     },
     "fields_page": {
-        "title": "Own fields",
+        "title": "Extra fields",
         "text": "Extra details this institution asks for: on students, guardians and applications. Fields are switched off, never removed.",
         "add": "Add a field",
         "edit": "Edit field",
@@ -378,7 +374,7 @@
             "guardian": "Guardians",
             "admission": "Applications"
         },
-        "empty_title": "No own fields here yet",
+        "empty_title": "No extra fields here yet",
         "empty_text": "Add what your forms ask for that is not built in (blood group, previous school…).",
         "label": "Label",
         "key": "Key",
@@ -569,7 +565,7 @@
         "sent_back_note": "Sent back: {note}"
     },
     "import": {
-        "title": "Import students",
+        "title": "Import students (CSV)",
         "text": "Bring many students from a spreadsheet at once. The file is read here, in your browser; it is never stored.",
         "back": "Students",
         "step_place": "Where they study",
@@ -787,7 +783,7 @@
             "guardian": "Guardians",
             "class": "Class",
             "document": "Document",
-            "fields": "Own fields",
+            "fields": "Extra fields",
             "inputs": "Questions"
         },
         "private_value": "private",
@@ -904,5 +900,242 @@
         "issued_on": "Issued on",
         "valid_until": "Valid until",
         "revoke_reason": "Why revoked"
+    },
+    "guide": {
+        "overview": {
+            "title": "How to read the Education home page",
+            "steps": {
+                "1": "Choose the session at the top; the numbers and classes show that session.",
+                "2": "In \"Set up your institution\", press \"Do it\" on each step still to do.",
+                "3": "The cards show how many study, how many have no section and how many applications wait.",
+                "4": "If someone has no section, press \"Show them\" and place each one in a section.",
+                "5": "The classes below show which class is nearly full."
+            },
+            "tips": {
+                "1": "A new institution first sets up \"Programs, classes and sessions\"; a ready-made structure saves work."
+            },
+            "mistakes": {
+                "1": "A student without a section does not appear in their teacher's list."
+            },
+            "settings": "The ID format, students per section, roll numbers, promotion and ID card validity are all in the Education settings."
+        },
+        "students": {
+            "title": "How to add and find students",
+            "steps": {
+                "1": "Press \"New student\"; give the name, the program and a guardian's mobile (01XXXXXXXXX).",
+                "2": "To bring many at once, open \"Import students (CSV)\" in the menu.",
+                "3": "@core.guide_steps.search_open",
+                "4": "Use the filters for status, program or class; tick \"Not in a section\" to see those without one.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Search by name, ID or mobile number; Bangla digits work too."
+            },
+            "mistakes": {
+                "1": "Do not add the same student twice; search first."
+            },
+            "settings": "The student ID format and which students teachers see are in the Education settings."
+        },
+        "student": {
+            "title": "What to do on a student's page",
+            "steps": {
+                "1": "Press \"Edit\" to change the name, mobile or other details; \"Change photo\" adds a photo.",
+                "2": "On the \"Guardians\" tab, add the parents or whoever is called; make one the \"Main contact\".",
+                "3": "Press \"Move to another section\" to change the section.",
+                "4": "The \"Classes over time\" tab shows the classes and sections before.",
+                "5": "When the student leaves or finishes, press \"Mark as left\" and give the reason."
+            },
+            "tips": {
+                "1": "When fees, results or other modules are on, their tabs appear here too."
+            },
+            "mistakes": {
+                "1": "Do not delete a student who left; marking them keeps the record."
+            }
+        },
+        "import": {
+            "title": "How to import students from a CSV file",
+            "steps": {
+                "1": "Choose the program, session, class and, if needed, the section.",
+                "2": "Press \"Download a sample file\"; write one student per row in a spreadsheet.",
+                "3": "Save it as CSV and press \"Choose a CSV file\".",
+                "4": "Press \"Check the rows\"; fix the rows marked \"Problem\".",
+                "5": "When all is right, admit them, then press \"Open the students\"."
+            },
+            "tips": {
+                "1": "Students already here are not added again; they show as \"Already here\"."
+            },
+            "mistakes": {
+                "1": "Keep the column names; a file without the \"name\" column is not taken."
+            },
+            "settings": "The ID format of new students and how roll numbers are given are in the Education settings."
+        },
+        "sections": {
+            "title": "How to make and see sections",
+            "steps": {
+                "1": "Choose the session at the top.",
+                "2": "Press \"New section\"; give the class, a name (A, B…), the seats and the class teacher.",
+                "3": "Each section shows how full it is and who teaches it.",
+                "4": "Press \"Open roster\" to see its students and rolls.",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Seats left empty use the institution's number."
+            },
+            "mistakes": {
+                "1": "A full section takes no one else; add seats or open a new section."
+            },
+            "settings": "Students per section and how roll numbers are given are in the Education settings."
+        },
+        "section": {
+            "title": "What to do on a section's list",
+            "steps": {
+                "1": "See the section's students with their rolls.",
+                "2": "To give everyone new rolls, press \"Number rolls\" and confirm.",
+                "3": "Press \"Move\" next to a student to put them in another section.",
+                "4": "In \"Subjects and teachers\", choose a teacher for each subject.",
+                "5": "Press \"Issue ID cards\" to print cards for the whole section."
+            },
+            "tips": {
+                "1": "Choosing teachers needs the HR module on."
+            },
+            "mistakes": {
+                "1": "\"Number rolls\" changes the earlier rolls; think first if lists are already printed."
+            },
+            "settings": "The order of roll numbers and the ID card validity are in the Education settings."
+        },
+        "admissions": {
+            "title": "How to keep admission applications",
+            "steps": {
+                "1": "When someone asks for a seat, press \"New application\"; give the name, a guardian's mobile and the class.",
+                "2": "Choose a status at the top: new, test, offered…",
+                "3": "Search by number, name or mobile, then open the application.",
+                "4": "On the application, decide, then press \"Admit\".",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Applications from the website or the customer list show here too."
+            },
+            "mistakes": {
+                "1": "Do not delete an application that was not admitted; \"Do not admit\" keeps it in the list."
+            },
+            "settings": "Application numbers and applications from the customer list are in the Education settings."
+        },
+        "admission": {
+            "title": "How to admit from an application",
+            "steps": {
+                "1": "Check the applicant, the guardians and the previous institution.",
+                "2": "If something is wrong, press \"Change application\"; choose the class and session there if missing.",
+                "3": "If needed, \"Call for the test\", then press \"Offer a seat\"; write the date or reason in the note.",
+                "4": "Press \"Admit\"; the student gets an ID and a section.",
+                "5": "After admitting, press \"Open the student\" to see the profile."
+            },
+            "tips": {
+                "1": "Every decision stays below under \"Decisions\" with its date."
+            },
+            "mistakes": {
+                "1": "If the family no longer wants the seat, choose \"Withdrawn by the family\", not \"Do not admit\"."
+            },
+            "settings": "The student ID format and application numbers are in the Education settings."
+        },
+        "promotions": {
+            "title": "How to move a class up",
+            "steps": {
+                "1": "At the end of the session press \"New promotion list\"; choose the class, this session and the next.",
+                "2": "Open the list and decide for each student: goes up, repeats or leaves.",
+                "3": "Each list shows how many go up, repeat and leave.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Make one list per class."
+            },
+            "mistakes": {
+                "1": "A list needs the next session made first; add it in \"Programs, classes and sessions\"."
+            },
+            "settings": "A second person's approval, the days to undo and repeats in one class are in the Education settings."
+        },
+        "promotion": {
+            "title": "How to finish a promotion list",
+            "steps": {
+                "1": "Choose each student's \"Decision\"; write a reason when they repeat or leave.",
+                "2": "Use \"Put everyone in one section\", or choose each one's \"Next section\".",
+                "3": "Press \"Save changes\".",
+                "4": "Press \"Hand in\"; when approval is needed, someone else presses \"Approve and apply\".",
+                "5": "If it was wrong, press \"Undo\" within the allowed days."
+            },
+            "tips": {
+                "1": "You cannot approve a list you made yourself."
+            },
+            "mistakes": {
+                "1": "Do not forget \"Save changes\" before applying."
+            },
+            "settings": "Whether approval is needed, the days to undo and repeats in one class are in the Education settings."
+        },
+        "documents": {
+            "title": "How to issue ID cards and certificates",
+            "steps": {
+                "1": "The first time, press \"Designs\", add a ready-made design and switch it on.",
+                "2": "Press \"Issue\"; choose the design, the students and the date, then \"Issue and print\".",
+                "3": "Search by number; narrow the list by kind or status.",
+                "4": "Press \"Print\" to print again.",
+                "5": "If a card is lost or wrong, press \"Revoke\" with a reason, then issue a new one."
+            },
+            "tips": {
+                "1": "To issue ID cards for a whole section, press \"Issue ID cards\" on the section's page.",
+                "2": "Anyone can scan the QR on the paper to see whether it is genuine."
+            },
+            "mistakes": {
+                "1": "In the print window choose \"Actual size\" (100 %), or the cards print too small."
+            },
+            "settings": "ID card validity and what scanning the QR shows are in the Education settings."
+        },
+        "designs": {
+            "title": "How to make card and certificate designs",
+            "steps": {
+                "1": "Pick one in \"Ready-made designs\" and press \"Add\"; it comes as a draft.",
+                "2": "In \"Images\", add the logo and the head teacher's signature.",
+                "3": "Press \"Open designer\"; move the name, photo or text where you want them.",
+                "4": "Switch the design on; only designs that are on can be issued."
+            },
+            "tips": {
+                "1": "To start from a blank page, press \"New design\" and choose the language and orientation."
+            },
+            "mistakes": {
+                "1": "Changing a design does not change papers issued before; they keep the design of their day."
+            },
+            "settings": "ID card validity and what scanning the QR shows are in the Education settings."
+        },
+        "structure": {
+            "title": "How to set up the institution",
+            "steps": {
+                "1": "The first time, press \"Use a ready preset\": school, madrasa, college, university or coaching.",
+                "2": "On \"Programs\", add programs and their classes; give each class its \"Next class (for promotion)\".",
+                "3": "On \"Years and sessions\", add the academic year and its sessions.",
+                "4": "On \"Lists\", set choices such as relation, shift and version.",
+                "5": "For a university or coaching centre, add batches on \"Batches\"."
+            },
+            "tips": {
+                "1": "Anything used cannot be deleted; switch it off when not needed."
+            },
+            "mistakes": {
+                "1": "How students move on (yearly, by semester) cannot change later; choose it well when making the program."
+            },
+            "settings": "Students per section, the ID format and promotion rules are in the Education settings."
+        },
+        "fields": {
+            "title": "How to add extra fields",
+            "steps": {
+                "1": "Choose who the field is for: student, guardian or application.",
+                "2": "Press \"Add a field\"; give a label and the kind of answer.",
+                "3": "For a choice field, add each choice.",
+                "4": "Tick what fits: must be filled, shown in the portal, printed on cards and certificates, private.",
+                "5": "Press \"Save field\"; it appears on the form."
+            },
+            "tips": {
+                "1": "Such as blood group, previous school or the kind of birth registration."
+            },
+            "mistakes": {
+                "1": "The kind of answer and the key cannot change later; a field is switched off, never deleted."
+            }
+        }
     }
 }

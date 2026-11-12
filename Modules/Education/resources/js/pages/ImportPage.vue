@@ -127,7 +127,7 @@ const columnLabel = (key) => setup.fields('student').find((field) => field.key =
 </script>
 
 <template>
-    <PageFrame :title="t('education.import.title')" :description="t('education.import.text')" width="full">
+    <PageFrame guide="education.guide.import" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.import.title')" :description="t('education.import.text')" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education-students' }" :icon="ArrowLeft" class="mb-3">{{ t('education.import.back') }}</AppButton>
         </template>

@@ -2,6 +2,7 @@
 
 namespace Modules\Education\Models;
 
+use App\Platform\Support\Digits;
 use App\Platform\Tenancy\Concerns\BelongsToOrganization;
 use App\Platform\Tenancy\Databases\UsesTenantDatabase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -42,7 +43,7 @@ class Admission extends Model
     /** Digits of a phone or a search (Bangla digits as ASCII). */
     public static function digits(string $text): string
     {
-        return (string) preg_replace('/\D/', '', strtr($text, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']));
+        return (string) preg_replace('/\D/', '', Digits::latin($text));
     }
 
     protected function casts(): array

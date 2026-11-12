@@ -215,7 +215,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
                 <AppField v-slot="{ id }" :label="t('education.application_form.previous_school')" :error="fieldError('applicant.previous_school')" optional>
                     <input :id="id" v-model="form.previous_school" class="field-input" maxlength="150" autocomplete="off" />
                 </AppField>
-                <AppField v-slot="{ id }" :label="t('education.fields.phone')" :error="fieldError('applicant.phone')" optional>
+                <AppField v-slot="{ id }" :label="t('education.fields.phone')" :hint="t('core.words.phone_hint')" :error="fieldError('applicant.phone')" optional>
                     <input :id="id" v-model="form.phone" type="tel" inputmode="tel" dir="ltr" class="field-input" maxlength="30" autocomplete="off" />
                 </AppField>
                 <AppField v-slot="{ id }" :label="t('education.fields.email')" :error="fieldError('applicant.email')" optional>
@@ -235,8 +235,8 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education.cancel') }}</AppButton>
-            <AppButton variant="primary" type="submit" form="education-application" :loading="saving">{{ t('education.save') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
+            <AppButton variant="primary" type="submit" form="education-application" :loading="saving">{{ t('core.actions.save') }}</AppButton>
         </template>
     </AppDialog>
 </template>

@@ -90,7 +90,7 @@ const labelOf = (label) => (typeof label === 'string' ? t(`core.${label}`) : tex
 </script>
 
 <template>
-    <PageFrame :title="admission ? applicant.name || '—' : ''" :description="admission ? applicant.name_local ?? '' : ''" :resource="record" :not-found="{ icon: FileX, title: t('education.admission.not_found') }" :skeleton-rows="6" width="full">
+    <PageFrame guide="education.guide.admission" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="admission ? applicant.name || '—' : ''" :description="admission ? applicant.name_local ?? '' : ''" :resource="record" :not-found="{ icon: FileX, title: t('education.admission.not_found') }" :skeleton-rows="6" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'education-admissions' }" :icon="ArrowLeft" class="mb-3">{{ t('education.admission.back') }}</AppButton>
         </template>
@@ -173,7 +173,7 @@ const labelOf = (label) => (typeof label === 'string' ? t(`core.${label}`) : tex
                     <textarea :id="id" v-model="note" rows="3" class="field-input" maxlength="500" />
                 </AppField>
                 <template #footer>
-                    <AppButton variant="ghost" @click="stepping = null">{{ t('education.cancel') }}</AppButton>
+                    <AppButton variant="ghost" @click="stepping = null">{{ t('core.actions.cancel') }}</AppButton>
                     <AppButton :variant="closing ? 'danger' : 'primary'" :loading="saving" @click="sendStep">{{ stepping ? t(`education.admission.steps.${stepping}`) : '' }}</AppButton>
                 </template>
             </AppDialog>

@@ -66,7 +66,7 @@ const exported = computed(() => (data.value ? {
 </script>
 
 <template>
-    <PageFrame :title="t('education.sections.title')" :description="t('education.sections.text')" width="full" :export="exported">
+    <PageFrame guide="education.guide.sections" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.sections.title')" :description="t('education.sections.text')" width="full" :export="exported">
         <template #actions>
             <label class="flex items-center gap-2">
                 <span class="sr-only">{{ t('education.overview.session') }}</span>
@@ -113,7 +113,7 @@ const exported = computed(() => (data.value ? {
                                 variant="ghost"
                                 class="relative z-10"
                                 :icon="PenLine"
-                                :aria-label="`${t('education.edit')} ${section.name}`"
+                                :aria-label="`${t('core.actions.edit')} ${section.name}`"
                                 @click="editing = { record: section, start: {} }"
                             />
                         </div>

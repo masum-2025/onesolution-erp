@@ -100,7 +100,7 @@ function saved(student) {
 </script>
 
 <template>
-    <PageFrame :title="t('education.overview.title')" :description="setup.data.value?.institution?.name ?? t('education.overview.text')" width="full">
+    <PageFrame guide="education.guide.overview" :guide-settings="{ name: 'module-settings', params: { module: 'education' } }" :title="t('education.overview.title')" :description="setup.data.value?.institution?.name ?? t('education.overview.text')" width="full">
         <template v-if="!needsSetup" #actions>
             <label class="flex items-center gap-2">
                 <span class="sr-only">{{ t('education.overview.session') }}</span>

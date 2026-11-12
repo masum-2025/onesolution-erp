@@ -279,7 +279,7 @@ const sectionText = (section) => {
                             <option v-for="item in setup.list('category')" :key="item.id" :value="item.id">{{ textIn(item.name) }}</option>
                         </select>
                     </AppField>
-                    <AppField v-slot="{ id }" :label="t('education.fields.phone')" :error="fieldError('phone')" optional>
+                    <AppField v-slot="{ id }" :label="t('education.fields.phone')" :hint="t('core.words.phone_hint')" :error="fieldError('phone')" optional>
                         <input :id="id" v-model="form.phone" type="tel" inputmode="tel" dir="ltr" class="field-input" maxlength="30" autocomplete="off" />
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('education.fields.email')" :error="fieldError('email')" optional>
@@ -356,9 +356,9 @@ const sectionText = (section) => {
 
         <template #footer>
             <AppButton v-if="stepIndex > 0" variant="ghost" class="me-auto" @click="back">{{ t('education.previous') }}</AppButton>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('education.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" type="submit" form="education-student" :loading="saving">
-                {{ !last ? t('education.next') : editing ? t('education.save') : t('education.new_student.save') }}
+                {{ !last ? t('education.next') : editing ? t('core.actions.save') : t('education.new_student.save') }}
             </AppButton>
         </template>
     </AppDialog>
