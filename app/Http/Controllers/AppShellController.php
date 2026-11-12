@@ -5,9 +5,13 @@ namespace App\Http\Controllers;
 use App\Platform\Branding\BrandResolver;
 use App\Platform\Identity\Services\SignupGate;
 use App\Platform\Localization\LocalizationState;
+use App\Platform\Marketing\Services\Websites;
 use App\Platform\Partners\HostContext;
 use App\Platform\Support\LocaleResolver;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * The single page that boots the browser app. It holds no user data: the
@@ -16,8 +20,12 @@ use Illuminate\Contracts\View\View;
  */
 class AppShellController extends Controller
 {
-    public function __invoke(BrandResolver $brands, HostContext $host, SignupGate $signup, LocaleResolver $locales, LocalizationState $localization): View
+    public function __invoke(BrandResolver $brands, HostContext $host, SignupGate $signup, LocaleResolver $locales, LocalizationState $localization, Request $request, Websites $websites): View|RedirectResponse
     {
+        // MKT-6: a guest opening the address itself sees the company website first (it links to sign-in).
+        if ($request->path() === '/' && ! Auth::guard('web')->check() && ($home = $websites->homeFor($host)) !== null) {
+            return redirect()->away($home);
+        }
         $brand = $brands->for($host->partner(), $host->client());
         // A client's own address speaks its language (or its country's) until the person picks one.
         $locale = $locales->resolve(organization: $host->client());

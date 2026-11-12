@@ -18,6 +18,10 @@ return [
     // The address search engines get (canonical links, sitemap). Empty: the address asked.
     'url' => env('MARKETING_URL', ''),
 
+    // MKT-6: a guest opening "/" of the app's address goes to the company website first
+    // (it has the sign-in link); signed-in people and every other path open the app.
+    'home_redirect' => (bool) env('MARKETING_HOME_REDIRECT', false),
+
     // Rendered pages are kept this long (each publish starts afresh).
     'cache_seconds' => (int) env('MARKETING_CACHE_SECONDS', 300),
 
