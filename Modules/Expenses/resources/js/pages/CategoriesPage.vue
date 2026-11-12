@@ -90,7 +90,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t('expenses.categories.title')" :description="t('expenses.categories.text')" width="full">
+    <PageFrame guide="expenses.guide.categories" :guide-settings="{ name: 'module-settings', params: { module: 'expenses' } }" :title="t('expenses.categories.title')" :description="t('expenses.categories.text')" width="full">
         <template v-if="canManage" #actions>
             <AppButton :icon="ListPlus" :loading="adding" @click="addDefaults">{{ t('expenses.categories.add_defaults') }}</AppButton>
             <AppButton variant="primary" :icon="Plus" @click="edit()">{{ t('expenses.categories.add') }}</AppButton>

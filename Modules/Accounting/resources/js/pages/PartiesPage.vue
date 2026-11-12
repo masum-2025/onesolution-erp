@@ -72,7 +72,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t(`accounting.parties.${role}`)" :description="t(`accounting.parties.${role}_text`)" width="full" :export="exported">
+    <PageFrame guide="accounting.guide.parties" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t(`accounting.parties.${role}`)" :description="t(`accounting.parties.${role}_text`)" width="full" :export="exported">
         <template #actions>
             <AppButton v-if="writer" variant="primary" :icon="UserPlus" @click="Object.assign(dialog, { open: true, party: null })">
                 {{ t(role === 'customers' ? 'accounting.parties.add_customer' : 'accounting.parties.add_vendor') }}

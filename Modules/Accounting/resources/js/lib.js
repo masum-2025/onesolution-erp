@@ -1,49 +1,47 @@
-import { currencyDigits, decimalStringToMinor, minorToDecimalString } from '@/lib/format';
-import { latinDigits } from '@/lib/numbers';
+import { amountToMinor, cleanNumber, minorToText } from '@/lib/numbers';
 
 /**
  * Small Accounting helpers for the screens (tested in tests/js/accounting.test.js).
- * Amounts are integer minor units; typed amounts are read as text (never
- * floats). The server checks everything again.
+ * Amounts are integer minor units. Money fields are the shared MoneyInput
+ * (its model is minor units, null when empty; `<field>_bad` is its
+ * v-model:invalid, true while what is typed is not an amount). The server
+ * checks everything again.
  */
 
-/** "১,২৫০.৫০" or "1,250.50" -> "1250.50": Bangla digits to ASCII, group separators and spaces removed. */
-export function normalizeAmountText(text) {
-    return latinDigits(text)
-        .replace(/[\s,_']/g, '')
-        .replace(/^৳|^\p{Sc}/u, '');
-}
+/** Typed text read by the shared reader ("১,২৫০.৫০" -> "1250.50"); kept for the quantity and bank fields. */
+export const normalizeAmountText = cleanNumber;
 
-/**
- * A typed amount in minor units of the currency, or null when it is not a
- * valid positive amount (letters, too many decimals, negative). Empty = 0.
- */
+/** A typed amount in minor units (the shared reader), empty = 0; null when not an amount at or above zero. */
 export function parseAmount(text, currency) {
-    const clean = normalizeAmountText(text);
-    if (clean === '') return 0;
-    if (clean.startsWith('-')) return null;
-    return decimalStringToMinor(clean, currencyDigits(currency));
+    return cleanNumber(text) === '' ? 0 : amountToMinor(text, currency);
 }
 
 /** Minor units back to the text shown in an amount field ("1250.50"; empty for 0). */
 export function amountText(minor, currency) {
-    if (!minor) return '';
-    return minorToDecimalString(minor, currencyDigits(currency));
+    return minor ? minorToText(minor, currency) : '';
 }
+
+/** A money field of a form row: its minor units (0 when empty), or null while what is typed is not an amount. */
+export function fieldMinor(row, field) {
+    return row?.[`${field}_bad`] ? null : (row?.[field] ?? 0);
+}
+
+/** A saved amount as a money field's model: null for none, so the field shows empty. */
+const asField = (minor) => (minor ? minor : null);
 
 /**
  * Totals of the lines being written: debit, credit, the difference, and
  * whether the entry can be sent (balanced, above zero, at least two lines,
  * every line complete and on one side only).
  */
-export function lineTotals(lines, currency) {
+export function lineTotals(lines) {
     let debit = 0;
     let credit = 0;
     let complete = 0;
     let invalid = false;
     for (const line of lines ?? []) {
-        const d = parseAmount(line.debit, currency);
-        const c = parseAmount(line.credit, currency);
+        const d = fieldMinor(line, 'debit');
+        const c = fieldMinor(line, 'credit');
         if (d === null || c === null || (d > 0 && c > 0)) {
             invalid = true;
             continue;
@@ -56,7 +54,7 @@ export function lineTotals(lines, currency) {
 }
 
 /** The request body of a journal: lines with an account and an amount, amounts in minor units. */
-export function journalPayload(form, currency) {
+export function journalPayload(form) {
     return {
         entry_date: form.entry_date,
         narration: (form.narration ?? '').trim(),
@@ -64,10 +62,8 @@ export function journalPayload(form, currency) {
             .filter((line) => line.account_id || line.debit || line.credit)
             .map((line) => {
                 const body = { account_id: line.account_id };
-                const debit = parseAmount(line.debit, currency);
-                const credit = parseAmount(line.credit, currency);
-                if (debit) body.debit_minor = debit;
-                if (credit) body.credit_minor = credit;
+                if (line.debit) body.debit_minor = line.debit;
+                if (line.credit) body.credit_minor = line.credit;
                 if (line.cost_centre_id) body.cost_centre_id = line.cost_centre_id;
                 if (line.memo?.trim()) body.memo = line.memo.trim();
                 return body;
@@ -76,11 +72,11 @@ export function journalPayload(form, currency) {
 }
 
 /** Form lines from a saved journal (for editing a draft or a rejected entry); the company itself is "no cost centre". */
-export function formLines(journal, currency, companyId) {
+export function formLines(journal, companyId) {
     return (journal?.lines ?? []).map((line) => ({
         account_id: line.account_id,
-        debit: amountText(line.debit_minor, currency),
-        credit: amountText(line.credit_minor, currency),
+        debit: asField(line.debit_minor),
+        credit: asField(line.credit_minor),
         cost_centre_id: line.cost_centre_id === companyId ? '' : line.cost_centre_id,
         memo: line.memo ?? '',
     }));
@@ -170,11 +166,11 @@ export function lineAmount(quantity, unitPriceMinor) {
 }
 
 /** Each line's amount and the document total while people type; null amounts mark lines to fix. */
-export function documentTotals(lines, currency) {
+export function documentTotals(lines) {
     let total = 0;
     let invalid = false;
     const amounts = (lines ?? []).map((line) => {
-        const amount = lineAmount(quantityMilli(line.quantity), parseAmount(line.price, currency));
+        const amount = lineAmount(quantityMilli(line.quantity), fieldMinor(line, 'price'));
         if (amount === null) invalid = true;
         else total += amount;
         return amount;
@@ -183,7 +179,7 @@ export function documentTotals(lines, currency) {
 }
 
 /** The request body of a document: lines with a description, amounts in minor units. */
-export function documentPayload(form, currency) {
+export function documentPayload(form) {
     return {
         party_id: form.party_id,
         issue_date: form.issue_date,
@@ -195,7 +191,7 @@ export function documentPayload(form, currency) {
             .map((line) => ({
                 description: line.description.trim(),
                 quantity: normalizeAmountText(line.quantity),
-                unit_price_minor: parseAmount(line.price, currency),
+                unit_price_minor: line.price ?? 0,
                 account_id: line.account_id,
                 ...(line.cost_centre_id ? { cost_centre_id: line.cost_centre_id } : {}),
                 ...(line.tax_code_id ? { tax_code_id: line.tax_code_id } : {}),
@@ -204,11 +200,11 @@ export function documentPayload(form, currency) {
 }
 
 /** Form lines from a saved document (editing a draft or a rejected one). */
-export function documentFormLines(document, currency, companyId) {
+export function documentFormLines(document, companyId) {
     return (document?.lines ?? []).map((line) => ({
         description: line.description,
         quantity: line.quantity,
-        price: amountText(line.unit_price_minor, currency) || '0',
+        price: line.unit_price_minor ?? 0,
         account_id: line.account_id,
         cost_centre_id: line.cost_centre_id === companyId ? '' : line.cost_centre_id,
         tax_code_id: line.tax_code_id ?? '',
@@ -266,13 +262,13 @@ export function taxSplit(amount, rateBp, inclusive) {
 }
 
 /** Net, tax and total of the lines being written, with each line's net amount and tax. */
-export function documentTaxTotals(lines, currency, taxCodes, inclusive) {
+export function documentTaxTotals(lines, taxCodes, inclusive) {
     const rates = Object.fromEntries((taxCodes ?? []).map((code) => [code.id, code.rate_bp]));
     let net = 0;
     let tax = 0;
     let invalid = false;
     const rows = (lines ?? []).map((line) => {
-        const typed = lineAmount(quantityMilli(line.quantity), parseAmount(line.price, currency));
+        const typed = lineAmount(quantityMilli(line.quantity), fieldMinor(line, 'price'));
         if (typed === null) {
             invalid = true;
             return { net: null, tax: null };
@@ -305,48 +301,48 @@ export function bpToPercent(bp) {
  * vendors. The difference goes to the opening balance account (the other
  * way round); invalid is true while an amount cannot be read.
  */
-export function openingTotals(form, currency) {
+export function openingTotals(form) {
     let debit = 0;
     let credit = 0;
     let invalid = false;
-    const add = (text, side) => {
-        const minor = parseAmount(text, currency);
+    const add = (row, field, side) => {
+        const minor = fieldMinor(row, field);
         if (minor === null) invalid = true;
         else if (side === 'debit') debit += minor;
         else credit += minor;
     };
     for (const row of form.accounts ?? []) {
-        add(row.debit, 'debit');
-        add(row.credit, 'credit');
+        add(row, 'debit', 'debit');
+        add(row, 'credit', 'credit');
     }
-    for (const row of form.customers ?? []) add(row.amount, 'debit');
-    for (const row of form.vendors ?? []) add(row.amount, 'credit');
+    for (const row of form.customers ?? []) add(row, 'amount', 'debit');
+    for (const row of form.vendors ?? []) add(row, 'amount', 'credit');
 
     return { debit, credit, difference: debit - credit, invalid };
 }
 
 /** The opening balances for the API: empty rows left out, amounts in minor units. */
-export function openingPayload(form, currency) {
+export function openingPayload(form) {
     const party = (kind) => (row) => ({
         kind,
         party_id: row.party_id,
-        amount_minor: parseAmount(row.amount, currency),
+        amount_minor: row.amount ?? 0,
         issue_date: row.issue_date,
         ...(row.due_date ? { due_date: row.due_date } : {}),
         reference: row.reference?.trim() || null,
     });
-    const filled = (row) => row.party_id || row.amount?.trim();
+    const filled = (row) => row.party_id || row.amount != null;
 
     return {
         opening_date: form.opening_date,
         lines: [
             ...(form.accounts ?? [])
-                .filter((row) => row.account_id || row.debit?.trim() || row.credit?.trim())
+                .filter((row) => row.account_id || row.debit != null || row.credit != null)
                 .map((row) => ({
                     kind: 'account',
                     account_id: row.account_id,
-                    ...(row.debit?.trim() ? { debit_minor: parseAmount(row.debit, currency) } : {}),
-                    ...(row.credit?.trim() ? { credit_minor: parseAmount(row.credit, currency) } : {}),
+                    ...(row.debit != null ? { debit_minor: row.debit } : {}),
+                    ...(row.credit != null ? { credit_minor: row.credit } : {}),
                 })),
             ...(form.customers ?? []).filter(filled).map(party('customer')),
             ...(form.vendors ?? []).filter(filled).map(party('vendor')),
@@ -355,11 +351,11 @@ export function openingPayload(form, currency) {
 }
 
 /** Form rows from saved opening balances (editing a draft or a rejected one). */
-export function openingForm(opening, currency) {
+export function openingForm(opening) {
     const lines = opening?.lines ?? [];
     const partyRow = (line) => ({
         party_id: line.party_id,
-        amount: amountText(line.amount_minor, currency),
+        amount: line.amount_minor ?? null,
         reference: line.reference ?? '',
         issue_date: line.issue_date ?? '',
         due_date: line.due_date ?? '',
@@ -369,8 +365,8 @@ export function openingForm(opening, currency) {
         opening_date: opening?.opening_date ?? '',
         accounts: lines.filter((line) => line.kind === 'account').map((line) => ({
             account_id: line.account_id,
-            debit: amountText(line.debit_minor, currency),
-            credit: amountText(line.credit_minor, currency),
+            debit: asField(line.debit_minor),
+            credit: asField(line.credit_minor),
         })),
         customers: lines.filter((line) => line.kind === 'customer').map(partyRow),
         vendors: lines.filter((line) => line.kind === 'vendor').map(partyRow),

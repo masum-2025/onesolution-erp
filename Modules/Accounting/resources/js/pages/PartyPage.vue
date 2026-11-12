@@ -60,7 +60,7 @@ const kinds = computed(() => (side.value === 'sales' ? ['invoice', 'credit_note'
 </script>
 
 <template>
-    <PageFrame :title="party?.name ?? ''" :description="party ? [party.code, party.phone, party.email].filter(Boolean).join(' · ') : ''" width="full">
+    <PageFrame guide="accounting.guide.party" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="party?.name ?? ''" :description="party ? [party.code, party.phone, party.email].filter(Boolean).join(' · ') : ''" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: party?.is_customer ? 'accounting-customers' : 'accounting-vendors' }" :icon="ArrowLeft" class="print:hidden">{{ t('accounting.common.back') }}</AppButton>
             <AppButton v-if="party && (can('accounting.sell') || can('accounting.buy'))" :icon="PenLine" class="print:hidden" @click="editing = true">{{ t('accounting.parties.edit') }}</AppButton>

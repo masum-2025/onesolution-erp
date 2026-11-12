@@ -69,7 +69,7 @@ const when = (item) => formatDate(item.submitted_at ?? item.created_at, { dateSt
 </script>
 
 <template>
-    <PageFrame :title="t('expenses.me.title')" :description="t('expenses.me.text')" width="full" class="space-y-6">
+    <PageFrame guide="expenses.guide.me" :guide-settings="{ name: 'module-settings', params: { module: 'expenses' } }" :title="t('expenses.me.title')" :description="t('expenses.me.text')" width="full" class="space-y-6">
         <template v-if="data && kinds.length" #actions>
             <AppButton variant="primary" :icon="Plus" @click="startNew">{{ t('expenses.me.new') }}</AppButton>
         </template>

@@ -86,7 +86,7 @@ async function allocate() {
 </script>
 
 <template>
-    <PageFrame :title="record ? `${t(`accounting.kinds.${record.type}`)} ${record.number ?? ''}` : ''" :description="record?.party_name ?? ''" width="full">
+    <PageFrame guide="accounting.guide.settlement" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="record ? `${t(`accounting.kinds.${record.type}`)} ${record.number ?? ''}` : ''" :description="record?.party_name ?? ''" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: record?.type === 'payment' ? 'accounting-payments' : 'accounting-receipts' }" :icon="ArrowLeft">{{ t('accounting.common.back') }}</AppButton>
         </template>

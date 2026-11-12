@@ -13,10 +13,11 @@ export function latinDigits(text) {
     return String(text ?? '').replace(/[০-৯]/g, (digit) => BANGLA[digit]);
 }
 
-/** Typed digits as plain Latin text: "১,২৫০.৫০" -> "1250.50". */
+/** Typed digits as plain Latin text: "১,২৫০.৫০" -> "1250.50", "৳1_500" -> "1500" (a leading currency sign and digit separators go). */
 export function cleanNumber(text) {
     return latinDigits(text)
-        .replace(/[,\s ]/g, '')
+        .replace(/[,\s _']/g, '')
+        .replace(/^\p{Sc}/u, '')
         .trim();
 }
 

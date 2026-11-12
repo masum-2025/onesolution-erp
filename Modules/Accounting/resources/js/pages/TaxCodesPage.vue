@@ -103,7 +103,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.tax.title')" :description="t('accounting.tax.text')" width="full" :export="exported">
+    <PageFrame guide="accounting.guide.tax_codes" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.tax.title')" :description="t('accounting.tax.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
             <AppButton v-if="can('accounting.tax')" variant="primary" :icon="Plus" @click="edit()">{{ t('accounting.tax.add') }}</AppButton>

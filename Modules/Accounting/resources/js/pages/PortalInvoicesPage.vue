@@ -24,7 +24,7 @@ const money = (amount) => formatMoney({ amount, currency: data.value?.currency }
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.portal_page.title')" :description="data ? t('accounting.portal_page.text', { org: data.organization }) : ''" width="full" class="mx-auto max-w-2xl">
+    <PageFrame guide="accounting.guide.portal_invoices" :title="t('accounting.portal_page.title')" :description="data ? t('accounting.portal_page.text', { org: data.organization }) : ''" width="full" class="mx-auto max-w-2xl">
         <SkeletonRows v-if="resource.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="resource.error.value" :error="resource.error.value" @retry="resource.reload()" />
         <template v-else-if="data">

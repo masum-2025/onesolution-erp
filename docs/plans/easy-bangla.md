@@ -58,6 +58,9 @@ commit and merge. Push only when the owner asks.
   writing `@core.guide_steps.<name>` as its text (`lib/guide.js`).
 - Copy buttons use `copyText()` from `lib/clipboard.js` (EB-6b) with `core.words.copy`, `copied` and
   `copy_failed`. Shared guide steps added in EB-6b: `save_live`, `rule_find`, `rule_open`.
+- Money fields are `MoneyInput` (EB-7 moved Accounting's amount fields to it): the form keeps minor units, and
+  `<field>_bad` holds its `v-model:invalid`. Bank statement balances stay text, as they can be below zero.
+  Accounting's own amount reader now wraps `lib/numbers.js`; EducationFees still has a copy (EB-3).
 - A guide's settings link to the core rules uses `/rules?module=<key>` (for example `billing`, `identity`).
 - Before writing anything new, search for an existing helper. Section 8 of CLAUDE.md
   (reuse existing services) applies.
@@ -93,6 +96,10 @@ barcode, scan). Everything else in Bangla.
 | partner rules | সব ক্লায়েন্টের সেটিং |
 | draft / preview | খসড়া / কেমন দেখাবে |
 | default | ডিফল্ট (kept: people know it) |
+| sales invoice / purchase bill | বিক্রির বিল / কেনার বিল (portal: বিল) |
+| credit note / vendor credit | ফেরতের নোট / সরবরাহকারীর ফেরত |
+| receipt / payment (money) | পাওয়া টাকা / দেওয়া টাকা (menu: টাকা পাওয়া / টাকা দেওয়া) |
+| journal, opening balance | জাবেদা, প্রারম্ভিক জের (kept: accountants know them) |
 
 ## Steps (Education first)
 
@@ -105,7 +112,7 @@ barcode, scan). Everything else in Bangla.
 | EB-5 | EduWebsite | 7 | |
 | EB-6a | Core: workspace, admin, account and portal pages | 26 | done |
 | EB-6b | Core: partner console (24 pages, website pages included) | 24 | done |
-| EB-7 | Accounting, Expenses | 27 | |
+| EB-7 | Accounting, Expenses | 27 | done |
 | EB-8 | Hrm, Attendance, Leave, Zkteco | 27 | |
 | EB-9 | Payroll, Appraisals, Recruitment, Letters | 36 | |
 | EB-10 | Inventory, Pos, OnlineOrders, SocialCommerce, Crm | 39 | |
@@ -123,6 +130,7 @@ barcode, scan). Everything else in Bangla.
 ## Pages left without a guide on purpose
 
 - EB-6b: the partner's invoice (a printed paper).
+- EB-7: the portal's single invoice (a printed paper without a frame).
 - EB-6a: login, signup, forgot password, invitation, first password, welcome, choose a
   workspace, legal, portal join (before sign-in or public); invoice (a printed paper);
   404 and ModuleAppPage (no work of their own).

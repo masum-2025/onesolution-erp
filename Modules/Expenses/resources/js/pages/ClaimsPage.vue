@@ -66,7 +66,7 @@ const exported = computed(() => (part.value === 'claims'
 </script>
 
 <template>
-    <PageFrame :title="t('expenses.claims.title')" :description="t('expenses.claims.text')" width="full" :export="exported">
+    <PageFrame guide="expenses.guide.claims" :guide-settings="{ name: 'module-settings', params: { module: 'expenses' } }" :title="t('expenses.claims.title')" :description="t('expenses.claims.text')" width="full" :export="exported">
         <template #actions>
             <AppSegmented v-model="part" size="sm" :label="t('expenses.claims.title')" :options="parts" />
         </template>

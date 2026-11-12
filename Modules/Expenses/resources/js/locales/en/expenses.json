@@ -259,5 +259,70 @@
         "total": "Amount",
         "left": "Left to settle",
         "status": "Status"
+    },
+    "guide": {
+        "me": {
+            "title": "How to claim back work expenses",
+            "steps": {
+                "1": "Press \"New claim\" and write under \"What was it for\", such as \"Chattogram trip\".",
+                "2": "For each expense give the kind, day spent, what for and the amount.",
+                "3": "When a receipt is needed, press \"Add receipt\" and give a photo or PDF.",
+                "4": "Add the rest with \"Add an expense\", then \"Send for approval\".",
+                "5": "If you need money before a trip, \"Ask for an advance\"."
+            },
+            "tips": {
+                "1": "To finish later, press \"Save draft\"."
+            },
+            "mistakes": {
+                "1": "Above a set amount a claim cannot be sent without a receipt."
+            },
+            "settings": "When a receipt is needed, second approval and the rate per kilometre are in the expenses settings."
+        },
+        "approvals": {
+            "title": "How to approve expense claims",
+            "steps": {
+                "1": "Claims waiting for your decision come here.",
+                "2": "Open a claim and look at each expense and receipt.",
+                "3": "If it is right press \"Approve\", otherwise \"Reject\" and write why."
+            },
+            "tips": {
+                "1": "Large claims also need the finance office's approval."
+            },
+            "settings": "When a receipt is needed, second approval and the rate per kilometre are in the expenses settings."
+        },
+        "claims": {
+            "title": "How to see all claims and advances",
+            "steps": {
+                "1": "Search by name, code or claim number.",
+                "2": "Open an approved claim, press \"Pay back\" and choose how (cash, bank or with salary).",
+                "3": "Under \"Advances\" see who still owes an advance and by when.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "With salary, choose the month's salary it goes with."
+            },
+            "settings": "When a receipt is needed, second approval and the rate per kilometre are in the expenses settings."
+        },
+        "categories": {
+            "title": "How to set the kinds of expense",
+            "steps": {
+                "1": "The first time, press \"Add the usual ones\".",
+                "2": "Press \"Add a kind\" and give the code, name and the account under \"In the books as\".",
+                "3": "For travel choose \"Claimed by kilometre\", for allowances \"Daily allowance (by day)\".",
+                "4": "When no longer needed, switch the kind off; old claims keep it."
+            },
+            "settings": "When a receipt is needed, second approval and the rate per kilometre are in the expenses settings."
+        },
+        "portal": {
+            "title": "Where your expense claims are",
+            "steps": {
+                "1": "All the claims you sent are here.",
+                "2": "Each says which step it is at now.",
+                "3": "When paid with salary, it says which month's salary."
+            },
+            "tips": {
+                "1": "Send new claims from \"My expenses\" in the office app."
+            }
+        }
     }
 }

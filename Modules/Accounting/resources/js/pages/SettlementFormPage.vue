@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, Send } from 'lucide-vue-next';
-import { DateInput, PageFrame } from '@/ui';
+import { DateInput, MoneyInput, PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
 import ErrorState from '@/components/ErrorState.vue';
@@ -12,7 +12,7 @@ import { newOpId } from '@/lib/billing';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { accountingApi } from '../api';
-import { accountTree, amountText, parseAmount, postableAccounts, todayIn } from '../lib';
+import { accountTree, fieldMinor, postableAccounts, todayIn } from '../lib';
 import AllocationPicker from '../components/AllocationPicker.vue';
 
 /**
@@ -38,8 +38,8 @@ const openDocuments = ref([]);
 const shares = ref({});
 const picker = ref(null);
 
-const form = reactive({ party_id: route.query.party_id ?? '', settled_on: todayIn(session.me?.context?.settings?.timezone), account_id: '', amount: '', reference: '', memo: '' });
-const amount = computed(() => parseAmount(form.amount, currency.value));
+const form = reactive({ party_id: route.query.party_id ?? '', settled_on: todayIn(session.me?.context?.settings?.timezone), account_id: '', amount: null, amount_bad: false, reference: '', memo: '' });
+const amount = computed(() => fieldMinor(form, 'amount'));
 const partyName = computed(() => parties.value.find((party) => party.id === form.party_id)?.name ?? '');
 // Money goes into or out of an asset account: cash, bank, wallet.
 const moneyAccounts = computed(() => {
@@ -57,7 +57,7 @@ onMounted(async () => {
         // From an invoice: its balance, set against it.
         const from = openDocuments.value.find((document) => document.id === route.query.document_id);
         if (from) {
-            form.amount = amountText(from.balance_minor, currency.value);
+            form.amount = from.balance_minor;
             shares.value = { [from.id]: form.amount };
         }
     } catch (error) {
@@ -104,7 +104,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
 </script>
 
 <template>
-    <PageFrame :title="t(`accounting.settlements.new_${type}`)" :description="t(`accounting.settlements.${type === 'receipt' ? 'receipts' : 'payments'}_text`)" width="full">
+    <PageFrame guide="accounting.guide.settlement_form" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t(`accounting.settlements.new_${type}`)" :description="t(`accounting.settlements.${type === 'receipt' ? 'receipts' : 'payments'}_text`)" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: type === 'receipt' ? 'accounting-receipts' : 'accounting-payments' }" :icon="ArrowLeft">{{ t('accounting.common.back') }}</AppButton>
         </template>
@@ -123,8 +123,8 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
                 <AppField v-slot="{ id }" :label="t('accounting.settlements.date')" :error="fieldError('settled_on')">
                     <DateInput :id="id" v-model="form.settled_on" />
                 </AppField>
-                <AppField v-slot="{ id }" :label="t('accounting.settlements.amount')" :error="fieldError('amount_minor') ?? (form.amount && amount === null ? t('accounting.form.invalid_amount') : null)">
-                    <input :id="id" v-model="form.amount" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" />
+                <AppField v-slot="{ id }" :label="t('accounting.settlements.amount')" :error="fieldError('amount_minor') ?? (form.amount_bad ? t('accounting.form.invalid_amount') : null)">
+                    <MoneyInput :id="id" v-model="form.amount" v-model:invalid="form.amount_bad" :currency="currency" class="text-end" />
                 </AppField>
                 <AppField v-slot="{ id }" :label="t('accounting.settlements.account')" :error="fieldError('account_id')">
                     <select :id="id" v-model="form.account_id" class="field-input">

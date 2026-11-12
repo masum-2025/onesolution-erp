@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { Archive, ArchiveRestore, ArrowLeft, FolderTree, PenLine, Plus, Search } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
@@ -16,7 +16,7 @@ import { can, currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { accountingApi } from '../api';
-import { accountTree, amountText, parseAmount } from '../lib';
+import { accountTree, fieldMinor } from '../lib';
 import BooksGate from '../components/BooksGate.vue';
 
 /**
@@ -42,7 +42,7 @@ const groups = computed(() => accountTree(all.value).flat.filter((account) => ac
 const editing = ref(null); // null | 'new' | account
 const saving = ref(false);
 const errors = ref({});
-const form = reactive({ code: '', name_en: '', name_bn: '', parent_id: '', type: '', is_group: false, money_kind: '', overdraft: '' });
+const form = reactive({ code: '', name_en: '', name_bn: '', parent_id: '', type: '', is_group: false, money_kind: '', overdraft: null, overdraft_bad: false });
 const currency = org.settings?.currency_code ?? null;
 // Where money is kept (cash, bank, wallet): only for an asset account that takes entries.
 const moneyKinds = ['cash', 'bank', 'wallet'];
@@ -58,7 +58,8 @@ function edit(account = null) {
         type: account?.parent_id ? '' : (account?.type ?? ''),
         is_group: account?.is_group ?? false,
         money_kind: account?.money_kind ?? '',
-        overdraft: amountText(account?.overdraft_limit_minor ?? 0, currency),
+        overdraft: account?.overdraft_limit_minor || null,
+        overdraft_bad: false,
     });
     errors.value = {};
     editing.value = account ?? 'new';
@@ -72,7 +73,7 @@ async function save() {
         is_group: form.is_group,
         ...(form.parent_id ? {} : { type: form.type || null }),
         money_kind: holdsMoney.value ? (form.money_kind || null) : null,
-        overdraft_limit_minor: holdsMoney.value && form.money_kind === 'bank' ? parseAmount(form.overdraft, currency) : 0,
+        overdraft_limit_minor: holdsMoney.value && form.money_kind === 'bank' ? fieldMinor(form, 'overdraft') : 0,
     };
     if (body.overdraft_limit_minor === null) {
         errors.value = { overdraft_limit_minor: [t('accounting.accounts.overdraft_invalid')] };
@@ -156,7 +157,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.accounts.title')" :description="t('accounting.accounts.text')" width="full" :export="exported">
+    <PageFrame guide="accounting.guide.accounts" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.accounts.title')" :description="t('accounting.accounts.text')" width="full" :export="exported">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.journal.back') }}</AppButton>
             <AppButton v-if="can('accounting.manage')" variant="primary" :icon="Plus" @click="edit()">{{ t('accounting.accounts.add') }}</AppButton>
@@ -238,7 +239,7 @@ const exported = computed(() => ({
                         </select>
                     </AppField>
                     <AppField v-if="form.money_kind === 'bank'" v-slot="{ id }" :label="t('accounting.accounts.overdraft', { currency: currency ?? '' })" :hint="t('accounting.accounts.overdraft_hint')" :error="fieldError('overdraft_limit_minor')" optional>
-                        <input :id="id" v-model="form.overdraft" inputmode="decimal" autocomplete="off" class="field-input tabular" dir="ltr" />
+                        <MoneyInput :id="id" v-model="form.overdraft" v-model:invalid="form.overdraft_bad" :currency="currency" />
                     </AppField>
                 </template>
             </form>

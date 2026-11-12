@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ArrowLeft, Check, FileText, Plus, Save, Send, Trash2, Undo2, X } from 'lucide-vue-next';
-import { DateInput, PageFrame } from '@/ui';
+import { DateInput, MoneyInput, PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
@@ -37,14 +37,14 @@ const customers = ref([]);
 const vendors = ref([]);
 const worked = ref(new Set());
 
-const blankAccount = () => ({ account_id: '', debit: '', credit: '' });
-const blankParty = () => ({ party_id: '', reference: '', issue_date: '', due_date: '', amount: '' });
+const blankAccount = () => ({ account_id: '', debit: null, credit: null, debit_bad: false, credit_bad: false });
+const blankParty = () => ({ party_id: '', reference: '', issue_date: '', due_date: '', amount: null, amount_bad: false });
 const form = reactive({ opening_date: '', accounts: [blankAccount()], customers: [], vendors: [] });
 
 const currency = computed(() => meta.value.currency ?? '');
 const money = (amount) => formatMoney({ amount, currency: currency.value });
 const writable = computed(() => meta.value.can_write && (opening.value === null || opening.value.can.edit));
-const totals = computed(() => (writable.value ? openingTotals(form, currency.value) : {
+const totals = computed(() => (writable.value ? openingTotals(form) : {
     debit: opening.value?.debit_minor ?? 0, credit: opening.value?.credit_minor ?? 0, difference: opening.value?.difference_minor ?? 0, invalid: false,
 }));
 // Receivable, payable and opening balance accounts are worked out from the other lines.
@@ -52,7 +52,7 @@ const accountChoices = computed(() => {
     const usable = new Set(postableAccounts(accounts.value).filter((account) => !worked.value.has(account.id)).map((account) => account.id));
     return accountTree(accounts.value).flat.filter((account) => usable.has(account.id));
 });
-const hasLines = computed(() => openingPayload(form, currency.value).lines.length > 0);
+const hasLines = computed(() => openingPayload(form).lines.length > 0);
 
 onMounted(load);
 
@@ -77,7 +77,7 @@ async function load() {
             .map((posting) => posting.account_id)
             .filter(Boolean));
 
-        const rows = current.data ? openingForm(current.data, current.meta.currency) : null;
+        const rows = current.data ? openingForm(current.data) : null;
         Object.assign(form, {
             opening_date: rows?.opening_date || current.meta.suggested_date || '',
             accounts: rows?.accounts.length ? rows.accounts : [blankAccount()],
@@ -98,9 +98,9 @@ function removeRow(list, index, blank) {
 
 // Empty rows go before saving, so the server's line numbers match the rows on screen.
 function compact() {
-    form.accounts = form.accounts.filter((row) => row.account_id || row.debit.trim() || row.credit.trim());
-    form.customers = form.customers.filter((row) => row.party_id || row.amount.trim());
-    form.vendors = form.vendors.filter((row) => row.party_id || row.amount.trim());
+    form.accounts = form.accounts.filter((row) => row.account_id || row.debit != null || row.credit != null || row.debit_bad || row.credit_bad);
+    form.customers = form.customers.filter((row) => row.party_id || row.amount != null || row.amount_bad);
+    form.vendors = form.vendors.filter((row) => row.party_id || row.amount != null || row.amount_bad);
 }
 
 async function save(send) {
@@ -108,7 +108,7 @@ async function save(send) {
     busy.value = send ? 'send' : 'draft';
     errors.value = {};
     try {
-        let saved = (await books.saveOpening({ ...openingPayload(form, currency.value), ...(opening.value ? { base_version: opening.value.version } : {}) })).data;
+        let saved = (await books.saveOpening({ ...openingPayload(form), ...(opening.value ? { base_version: opening.value.version } : {}) })).data;
         if (send) saved = (await books.openingStep('submit', { base_version: saved.version })).data;
         opening.value = saved;
         toast.success(t(saved.status === 'posted' ? 'accounting.opening.posted_done' : (saved.status === 'pending_approval' ? 'accounting.opening.pending_done' : 'accounting.opening.saved')));
@@ -178,7 +178,7 @@ const kindLines = (kind) => (opening.value?.lines ?? []).filter((line) => line.k
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.opening.title')" :description="t('accounting.opening.text')" width="full">
+    <PageFrame guide="accounting.guide.opening" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.opening.title')" :description="t('accounting.opening.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: 'accounting-fiscal-years' }" :icon="ArrowLeft">{{ t('accounting.common.back') }}</AppButton>
             <AppButton v-if="opening?.journal_id" variant="secondary" :icon="FileText" :to="{ name: 'accounting-journal', params: { id: opening.journal_id } }">{{ t('accounting.opening.open_journal') }}</AppButton>
@@ -232,10 +232,10 @@ const kindLines = (kind) => (opening.value?.lines ?? []).filter((line) => line.k
                                     </select>
                                 </AppField>
                                 <AppField v-slot="{ id }" :label="t('accounting.form.debit')" class="sm:[&_label]:sr-only">
-                                    <input :id="id" v-model="row.debit" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" />
+                                    <MoneyInput :id="id" v-model="row.debit" v-model:invalid="row.debit_bad" :currency="currency" class="text-end" />
                                 </AppField>
                                 <AppField v-slot="{ id }" :label="t('accounting.form.credit')" class="sm:[&_label]:sr-only">
-                                    <input :id="id" v-model="row.credit" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" />
+                                    <MoneyInput :id="id" v-model="row.credit" v-model:invalid="row.credit_bad" :currency="currency" class="text-end" />
                                 </AppField>
                                 <div class="col-span-2 flex justify-end sm:col-span-1 sm:pt-1">
                                     <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('accounting.opening.remove_line', { number: formatNumber(index + 1) })" @click="removeRow(form.accounts, index, blankAccount)" />
@@ -273,7 +273,7 @@ const kindLines = (kind) => (opening.value?.lines ?? []).filter((line) => line.k
                                     <DateInput :id="id" v-model="row.due_date" :min="row.issue_date || undefined" />
                                 </AppField>
                                 <AppField v-slot="{ id }" :label="t('accounting.opening.amount')">
-                                    <input :id="id" v-model="row.amount" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" />
+                                    <MoneyInput :id="id" v-model="row.amount" v-model:invalid="row.amount_bad" :currency="currency" class="text-end" />
                                 </AppField>
                                 <div class="flex items-end justify-end pb-1">
                                     <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('accounting.opening.remove_line', { number: formatNumber(index + 1) })" @click="removeRow(form[section], index)" />

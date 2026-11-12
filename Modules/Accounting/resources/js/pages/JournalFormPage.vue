@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, CircleCheck, CircleAlert, Plus, Send, Trash2 } from 'lucide-vue-next';
-import { DateInput, PageFrame } from '@/ui';
+import { DateInput, MoneyInput, PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppField from '@/components/AppField.vue';
 import ErrorState from '@/components/ErrorState.vue';
@@ -13,7 +13,7 @@ import { subtreeIds, visibleOrganizations } from '@/lib/organizations';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { accountingApi } from '../api';
-import { accountTree, amountText, formLines, journalPayload, lineTotals, parseAmount, postableAccounts, todayIn } from '../lib';
+import { accountTree, fieldMinor, formLines, journalPayload, lineTotals, postableAccounts, todayIn } from '../lib';
 
 /**
  * Write a journal entry or change a draft / rejected one. Totals update as
@@ -35,7 +35,7 @@ const version = ref(null);
 const accounts = ref([]);
 const units = ref([]);
 
-const blankLine = () => ({ account_id: '', debit: '', credit: '', cost_centre_id: '', memo: '' });
+const blankLine = () => ({ account_id: '', debit: null, credit: null, debit_bad: false, credit_bad: false, cost_centre_id: '', memo: '' });
 const form = reactive({
     entry_date: todayIn(session.me?.context?.settings?.timezone),
     narration: '',
@@ -46,7 +46,7 @@ const postable = computed(() => {
     const allowed = new Set(postableAccounts(accounts.value).map((account) => account.id));
     return accountTree(accounts.value).flat.filter((account) => allowed.has(account.id));
 });
-const totals = computed(() => lineTotals(form.lines, currency.value));
+const totals = computed(() => lineTotals(form.lines));
 const money = (amount) => formatMoney({ amount, currency: currency.value });
 
 onMounted(load);
@@ -68,7 +68,7 @@ async function load() {
                 router.replace({ name: 'accounting-journal', params: { id: data.id } });
                 return;
             }
-            Object.assign(form, { entry_date: data.entry_date, narration: data.narration, lines: formLines(data, currency.value, org.id) });
+            Object.assign(form, { entry_date: data.entry_date, narration: data.narration, lines: formLines(data, org.id) });
             if (form.lines.length < 2) form.lines.push(blankLine());
             version.value = data.version;
         }
@@ -83,8 +83,8 @@ function addLine() {
     // A new line offers the amount that would balance the entry.
     const line = blankLine();
     const difference = totals.value.difference;
-    if (difference > 0) line.credit = amountText(difference, currency.value);
-    if (difference < 0) line.debit = amountText(-difference, currency.value);
+    if (difference > 0) line.credit = difference;
+    if (difference < 0) line.debit = -difference;
     form.lines.push(line);
 }
 
@@ -94,15 +94,15 @@ function removeLine(index) {
 }
 
 function lineInvalid(line) {
-    const debit = parseAmount(line.debit, currency.value);
-    const credit = parseAmount(line.credit, currency.value);
+    const debit = fieldMinor(line, 'debit');
+    const credit = fieldMinor(line, 'credit');
     return debit === null || credit === null || (debit > 0 && credit > 0);
 }
 
 async function save(send) {
     saving.value = send ? 'send' : 'draft';
     errors.value = {};
-    const body = journalPayload(form, currency.value);
+    const body = journalPayload(form);
     try {
         let journal;
         if (editingId.value) {
@@ -133,7 +133,7 @@ const lineError = (index, field) => fieldError(`lines.${index}.${field}`) ?? (fi
 </script>
 
 <template>
-    <PageFrame :title="editingId ? t('accounting.form.title_edit') : t('accounting.form.title_new')" :description="t('accounting.form.text')" width="full">
+    <PageFrame guide="accounting.guide.journal_form" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="editingId ? t('accounting.form.title_edit') : t('accounting.form.title_new')" :description="t('accounting.form.text')" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="editingId ? { name: 'accounting-journal', params: { id: editingId } } : { name: 'accounting' }" :icon="ArrowLeft">{{ t('accounting.common.back') }}</AppButton>
         </template>
@@ -172,10 +172,10 @@ const lineError = (index, field) => fieldError(`lines.${index}.${field}`) ?? (fi
                             </select>
                         </AppField>
                         <AppField v-slot="{ id }" :label="t('accounting.form.debit')" :error="lineError(index, 'debit_minor')" class="lg:[&_label]:sr-only">
-                            <input :id="id" v-model="line.debit" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" :aria-invalid="lineInvalid(line)" />
+                            <MoneyInput :id="id" v-model="line.debit" v-model:invalid="line.debit_bad" :currency="currency" class="text-end" :aria-invalid="lineInvalid(line)" />
                         </AppField>
                         <AppField v-slot="{ id }" :label="t('accounting.form.credit')" :error="lineError(index, 'credit_minor')" class="lg:[&_label]:sr-only">
-                            <input :id="id" v-model="line.credit" inputmode="decimal" class="field-input tabular text-end" dir="ltr" autocomplete="off" :aria-invalid="lineInvalid(line)" />
+                            <MoneyInput :id="id" v-model="line.credit" v-model:invalid="line.credit_bad" :currency="currency" class="text-end" :aria-invalid="lineInvalid(line)" />
                         </AppField>
                         <AppField v-slot="{ id }" :label="t('accounting.form.cost_centre')" :error="lineError(index, 'cost_centre_id')" class="col-span-2 lg:col-span-1 lg:[&_label]:sr-only">
                             <select :id="id" v-model="line.cost_centre_id" class="field-input">

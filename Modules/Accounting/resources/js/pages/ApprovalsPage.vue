@@ -46,7 +46,7 @@ const row = (item) =>
 </script>
 
 <template>
-    <PageFrame :title="t('accounting.approvals.title')" :description="t('accounting.approvals.text')" width="full">
+    <PageFrame guide="accounting.guide.approvals" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="t('accounting.approvals.title')" :description="t('accounting.approvals.text')" width="full">
         <BooksGate>
             <AppTabs v-model="tab" :tabs="tabs" :label="t('accounting.approvals.title')" class="mb-4" />
             <section class="card">
