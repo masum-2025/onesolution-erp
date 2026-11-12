@@ -140,8 +140,9 @@ return [
             'children' => [
                 ['key' => 'today', 'label' => 'student_attendance::module.menu_today', 'route' => '/student-attendance', 'permission' => 'student_attendance.view'],
                 ['key' => 'register', 'label' => 'student_attendance::module.menu_register', 'route' => '/student-attendance/register', 'permission' => 'student_attendance.view'],
-                ['key' => 'periods', 'label' => 'student_attendance::module.menu_periods', 'route' => '/student-attendance/periods', 'permission' => 'student_attendance.manage'],
+                // Daily work first; periods are set up once.
                 ['key' => 'holidays', 'label' => 'student_attendance::module.menu_holidays', 'route' => '/student-attendance/holidays', 'permission' => 'student_attendance.view'],
+                ['key' => 'periods', 'label' => 'student_attendance::module.menu_periods', 'route' => '/student-attendance/periods', 'permission' => 'student_attendance.manage'],
             ],
         ],
     ],

@@ -103,7 +103,6 @@
     },
     "stars_one": "{count} star",
     "stars_other": "{count} stars",
-    "cancel": "Cancel",
     "conflict": "Someone changed this round a moment ago. It is fresh now; try again.",
     "export": {
         "name": "Round",
@@ -113,5 +112,63 @@
         "questions": "Questions",
         "responses": "Answers",
         "status": "Status"
+    },
+    "guide": {
+        "rounds": {
+            "title": "How to run a feedback round",
+            "steps": {
+                "1": "Press \"New round\": give the name, session, first and last day.",
+                "2": "Write the questions (1 to 5 stars each) in Bangla and English, then \"Save\".",
+                "3": "When ready, press \"Open round\"; families rate in the portal from the first day.",
+                "4": "Press \"See results\" at any time; when it is over, \"Close round\".",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Who gave a rating is never shown, not even to you."
+            },
+            "mistakes": {
+                "1": "Questions and the name cannot change once the round is open; check them first."
+            },
+            "settings": "Who rates, how many ratings before results show and whether comments are taken — in the feedback settings."
+        },
+        "round": {
+            "title": "How to read a round's results",
+            "steps": {
+                "1": "See each teacher's average stars for each question.",
+                "2": "Results stay hidden until enough people have rated; the count is shown.",
+                "3": "Read the comments and press \"Approve\", or \"Hide\" an unfit one."
+            },
+            "tips": {
+                "1": "Teachers see only approved comments."
+            },
+            "settings": "How many ratings before results show — in the feedback settings."
+        },
+        "mine": {
+            "title": "How to see your feedback",
+            "steps": {
+                "1": "See each of your subjects' average stars, by round.",
+                "2": "Read the comments the office approved below."
+            },
+            "tips": {
+                "1": "Who rated you is never shown."
+            },
+            "mistakes": {
+                "1": "If nothing shows, your login is not linked to a teacher; tell the office."
+            }
+        },
+        "portal": {
+            "title": "How to rate teachers",
+            "steps": {
+                "1": "Press \"Rate\" next to a teacher.",
+                "2": "Give 1 to 5 stars for each question (5 = best).",
+                "3": "Write a comment if you like, then press \"Send rating\"."
+            },
+            "tips": {
+                "1": "Your name is never shown to the teacher."
+            },
+            "mistakes": {
+                "1": "Do not write your name or phone number in the comment."
+            }
+        }
     }
 }

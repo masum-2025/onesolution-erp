@@ -154,7 +154,7 @@ const sourceText = (item) => t(`course_registration.registration.source.${item.s
 </script>
 
 <template>
-    <PageFrame :title="registration ? registration.student?.name ?? '—' : ''" :description="registration ? `${registration.student?.code ?? ''} · ${setup.sessionName(registration.session_id)}` : ''" :resource="record" :not-found="{ icon: SearchX, title: t('course_registration.registration.not_found') }" :skeleton-rows="8" width="full">
+    <PageFrame guide="course_registration.guide.registration" :guide-settings="{ name: 'module-settings', params: { module: 'course_registration' } }" :title="registration ? registration.student?.name ?? '—' : ''" :description="registration ? `${registration.student?.code ?? ''} · ${setup.sessionName(registration.session_id)}` : ''" :resource="record" :not-found="{ icon: SearchX, title: t('course_registration.registration.not_found') }" :skeleton-rows="8" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'crs-registrations' }" :icon="ArrowLeft" class="mb-3">{{ t('course_registration.registration.back') }}</AppButton>
         </template>
@@ -251,17 +251,17 @@ const sourceText = (item) => t(`course_registration.registration.source.${item.s
                 </li>
             </ul>
             <template #footer>
-                <AppButton variant="ghost" @click="adding = false">{{ t('course_registration.back') }}</AppButton>
+                <AppButton variant="ghost" @click="adding = false">{{ t('core.actions.close') }}</AppButton>
             </template>
         </AppDialog>
 
         <!-- Withdrawing with a reason. -->
         <AppDialog :open="dropping !== null" :title="dropping ? t('course_registration.registration.withdraw_title', { subject: dropping.subject?.code }) : ''" :description="t('course_registration.registration.withdraw_text')" tone="warn" @close="dropping = null">
-            <AppField v-slot="{ id }" :label="t('course_registration.registration.reason')">
+            <AppField v-slot="{ id }" :label="t('core.words.reason')" optional>
                 <textarea :id="id" v-model="reason" rows="3" class="field-input" maxlength="300" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="dropping = null">{{ t('course_registration.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="dropping = null">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="danger" :loading="busy === dropping?.id" :disabled="reason.trim().length < 3" @click="send(dropping, reason.trim())">{{ t('course_registration.registration.withdraw') }}</AppButton>
             </template>
         </AppDialog>
@@ -272,7 +272,7 @@ const sourceText = (item) => t(`course_registration.registration.source.${item.s
                 <textarea :id="id" v-model="note" rows="3" class="field-input" maxlength="500" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="returning = false">{{ t('course_registration.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="returning = false">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="primary" :loading="stepping === 'send_back'" :disabled="note.trim().length < 3" @click="sendBack">{{ t('course_registration.registration.send_back') }}</AppButton>
             </template>
         </AppDialog>

@@ -113,8 +113,9 @@ return [
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [
-                ['key' => 'offerings', 'label' => 'course_registration::module.menu_offerings', 'route' => '/course-registration', 'permission' => 'course_registration.view'],
+                // Daily work first; a session's subjects are set up once per session.
                 ['key' => 'registrations', 'label' => 'course_registration::module.menu_registrations', 'route' => '/course-registration/registrations', 'permission' => 'course_registration.view'],
+                ['key' => 'offerings', 'label' => 'course_registration::module.menu_offerings', 'route' => '/course-registration', 'permission' => 'course_registration.view'],
             ],
         ],
     ],

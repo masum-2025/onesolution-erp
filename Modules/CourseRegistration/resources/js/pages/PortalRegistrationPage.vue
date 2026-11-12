@@ -128,7 +128,7 @@ const seatText = { ok: 'text-ok', warn: 'text-warn', bad: 'text-bad' };
 </script>
 
 <template>
-    <PageFrame :title="data ? data.own ? t('course_registration.portal.title') : t('course_registration.portal.title_of', { name: data.student.name }) : ''" :description="data ? [data.student.code, textIn(data.session?.name)].filter(Boolean).join(' · ') : ''" width="md">
+    <PageFrame guide="course_registration.guide.portal" :title="data ? data.own ? t('course_registration.portal.title') : t('course_registration.portal.title_of', { name: data.student.name }) : ''" :description="data ? [data.student.code, textIn(data.session?.name)].filter(Boolean).join(' · ') : ''" width="md">
         <template v-if="registration" #eyebrow>
             <span class="mb-2 flex flex-wrap items-center gap-2">
                 <AppBadge :tone="registrationTone(registration.status)" dot>{{ t(`course_registration.statuses.${registration.status}`) }}</AppBadge>
@@ -242,11 +242,11 @@ const seatText = { ok: 'text-ok', warn: 'text-warn', bad: 'text-bad' };
 
         <!-- Withdrawing with a reason. -->
         <AppDialog :open="dropping !== null" :title="dropping ? t('course_registration.registration.withdraw_title', { subject: dropping.subject?.code }) : ''" :description="t('course_registration.registration.withdraw_text')" tone="warn" @close="dropping = null">
-            <AppField v-slot="{ id }" :label="t('course_registration.registration.reason')">
+            <AppField v-slot="{ id }" :label="t('core.words.reason')" optional>
                 <textarea :id="id" v-model="reason" rows="3" class="field-input" maxlength="300" />
             </AppField>
             <template #footer>
-                <AppButton variant="ghost" @click="dropping = null">{{ t('course_registration.cancel') }}</AppButton>
+                <AppButton variant="ghost" @click="dropping = null">{{ t('core.actions.cancel') }}</AppButton>
                 <AppButton variant="danger" :loading="busy === dropping?.id" :disabled="reason.trim().length < 3" @click="send(dropping, reason.trim())">{{ t('course_registration.registration.withdraw') }}</AppButton>
             </template>
         </AppDialog>

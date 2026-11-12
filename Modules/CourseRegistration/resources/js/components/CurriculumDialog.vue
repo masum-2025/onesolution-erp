@@ -71,7 +71,7 @@ async function offer() {
             </AppField>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('course_registration.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" type="submit" form="crs-curriculum" :loading="saving" :disabled="!form.level_id || !form.group_name.trim()">{{ t('course_registration.curriculum.offer') }}</AppButton>
         </template>
     </AppDialog>

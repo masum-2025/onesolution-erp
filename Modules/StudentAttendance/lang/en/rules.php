@@ -8,7 +8,7 @@ return [
     ],
     'period_present_share_bp' => [
         'label' => 'Periods needed for a present day',
-        'description' => 'With attendance in each period: a student counts as present for the day when present in at least this share of the periods taken (5000 = half).',
+        'description' => 'With attendance in each period: a student counts as present for the day when present in at least this share of the periods taken. Write it out of 10000: 10000 = every period, 5000 = half, 7500 = three quarters.',
     ],
     'late_counts_present' => [
         'label' => 'Late counts as present',
@@ -32,7 +32,7 @@ return [
     ],
     'low_warn_bp' => [
         'label' => 'Low attendance below',
-        'description' => 'Students present on fewer than this share of their school days in the last 30 days show on the home and in the bell (7500 = 75%).',
+        'description' => 'Students present on fewer than this share of their school days in the last 30 days show on the home and in the bell. Write it out of 10000: 7500 = 75%, 8000 = 80%.',
     ],
     'categories' => [
         'taking' => 'Taking attendance',

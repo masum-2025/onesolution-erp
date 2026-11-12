@@ -109,7 +109,7 @@ async function save() {
             </fieldset>
         </form>
         <template #footer>
-            <AppButton variant="ghost" @click="emit('close')">{{ t('teacher_feedback.cancel') }}</AppButton>
+            <AppButton variant="ghost" @click="emit('close')">{{ t('core.actions.cancel') }}</AppButton>
             <AppButton variant="primary" :loading="busy" :disabled="!ready" @click="save">{{ t('teacher_feedback.dialog.save') }}</AppButton>
         </template>
     </AppDialog>

@@ -91,7 +91,7 @@ async function remove(period) {
 </script>
 
 <template>
-    <PageFrame :title="t('student_attendance.periods.title')" :description="t('student_attendance.periods.text')" width="full">
+    <PageFrame guide="student_attendance.guide.periods" :guide-settings="{ name: 'module-settings', params: { module: 'student_attendance' } }" :title="t('student_attendance.periods.title')" :description="t('student_attendance.periods.text')" width="full">
         <template #actions>
             <AppButton v-if="setup.can('manage')" variant="primary" :icon="Plus" :disabled="!campusId" @click="start()">{{ t('student_attendance.periods.add') }}</AppButton>
         </template>

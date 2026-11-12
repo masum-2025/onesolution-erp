@@ -106,7 +106,7 @@
         "text": "A campus's periods of the day, used when attendance is taken in each period.",
         "add": "Add period",
         "edit": "Change {name}",
-        "rule_off": "Attendance is taken once a day here. Periods are used when the rule \"Attendance in each period\" is on.",
+        "rule_off": "Attendance is taken once a day here. Periods are used when the \"Attendance by period\" setting is on.",
         "campus": "Campus",
         "empty_title": "No periods yet",
         "empty_text": "Add the periods of the day (1st, 2nd…) with their times.",
@@ -168,5 +168,102 @@
         "no": "Not yet",
         "periods": "Periods taken",
         "absent": "Absent"
+    },
+    "guide": {
+        "today": {
+            "title": "How to take today's attendance",
+            "steps": {
+                "1": "Check the day at the top; press \"Day before\" or \"Day after\" for another day.",
+                "2": "Press \"Take attendance\" on a section marked \"Not taken\".",
+                "3": "On the sheet everyone starts as present; tap only those who did not come.",
+                "4": "Press \"Save\". The section then shows \"Taken\".",
+                "5": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Take attendance even without internet; it is kept on the phone and saved when the internet is back."
+            },
+            "mistakes": {
+                "1": "If a section is missing, you are not set as its teacher; ask the head teacher."
+            },
+            "settings": "Once a day or by period, and how many days back teachers can change — in the attendance settings."
+        },
+        "sheet": {
+            "title": "How to take a section's attendance",
+            "steps": {
+                "1": "If attendance is by period, choose your subject at the top.",
+                "2": "Everyone starts as present. Tap a student to change: present → absent → late → leave.",
+                "3": "Tap the note icon to write something for a student (for example: sick).",
+                "4": "Press \"Save\" at the bottom."
+            },
+            "tips": {
+                "1": "Without internet the sheet is kept on the phone and saved when the internet is back.",
+                "2": "You can still fix a mistake after saving; change it and save again."
+            },
+            "mistakes": {
+                "1": "Leaving the page without saving loses your changes.",
+                "2": "If the sheet is view-only, the day is too old or the section is not yours; ask the office to change it."
+            },
+            "settings": "How many days back teachers can change, and when families get a message — in the attendance settings."
+        },
+        "register": {
+            "title": "How to read the monthly register",
+            "steps": {
+                "1": "Choose a section at the top.",
+                "2": "Use \"Month before\" or \"Month after\" to change the month.",
+                "3": "Each cell shows the day's mark (P, A, L, LV), and the right side shows each student's totals.",
+                "4": "Press \"Print\" for paper or \"Download CSV\" for Excel."
+            },
+            "tips": {
+                "1": "Only days when attendance was taken count as school days."
+            },
+            "mistakes": {
+                "1": "A dot means attendance was not taken that day; take it from that day's sheet."
+            },
+            "settings": "Whether late counts as present — in the attendance settings."
+        },
+        "periods": {
+            "title": "How to set up periods",
+            "steps": {
+                "1": "If you have more than one campus, choose the campus at the top.",
+                "2": "Press \"Add period\".",
+                "3": "Give its order (1 for the first period) and a name; times are optional.",
+                "4": "Save. Change it or turn it off later if needed."
+            },
+            "tips": {
+                "1": "Periods are not needed when attendance is taken once a day."
+            },
+            "mistakes": {
+                "1": "A period with attendance taken cannot be removed; turn it off instead."
+            },
+            "settings": "Turn on attendance by period in the attendance settings."
+        },
+        "holidays": {
+            "title": "How to add holidays",
+            "steps": {
+                "1": "Check the year at the top; press \"Year before\" or \"Year after\" if needed.",
+                "2": "Press \"Add holiday\".",
+                "3": "Give the start date and a name; for more than one day, give the end date too.",
+                "4": "If only some classes are off, choose \"Some classes only\" and pick them.",
+                "5": "Press \"Add holiday\" to save."
+            },
+            "tips": {
+                "1": "Weekly days off (like Friday) are not added here; set them once in the settings."
+            },
+            "mistakes": {
+                "1": "Attendance can still be taken on a holiday (extra class), so remove a wrong day and add it again."
+            },
+            "settings": "The weekly days off are in the attendance settings."
+        },
+        "portal": {
+            "title": "How to see attendance",
+            "steps": {
+                "1": "See your child's attendance for each day of the month.",
+                "2": "Each day shows: P present, A absent, L late, LV leave.",
+                "3": "Go to the previous or next month to see another month."
+            },
+            "mistakes": {
+                "1": "If a day looks wrong, tell the school office."
+            }
+        }
     }
 }

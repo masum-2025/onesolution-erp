@@ -62,7 +62,7 @@ async function send(round, row) {
 </script>
 
 <template>
-    <PageFrame :title="t('teacher_feedback.portal.title')" :description="data ? t('teacher_feedback.portal.text', { name: data.student.name }) : ''" width="full">
+    <PageFrame guide="teacher_feedback.guide.portal" :title="t('teacher_feedback.portal.title')" :description="data ? t('teacher_feedback.portal.text', { name: data.student.name }) : ''" width="full">
         <p class="mb-4 flex items-start gap-2 rounded-xl bg-brand-soft px-4 py-3 text-[13px] text-brand-text">
             <Lock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ t('teacher_feedback.portal.anonymous') }}
         </p>
@@ -93,7 +93,7 @@ async function send(round, row) {
                                 <textarea :id="id" v-model="comment" class="field-input min-h-20" maxlength="1000" :aria-describedby="describedby" />
                             </AppField>
                             <div class="flex flex-wrap justify-end gap-2">
-                                <AppButton variant="ghost" @click="openKey = null">{{ t('teacher_feedback.cancel') }}</AppButton>
+                                <AppButton variant="ghost" @click="openKey = null">{{ t('core.actions.cancel') }}</AppButton>
                                 <AppButton type="submit" variant="primary" :loading="sending" :disabled="!allAnswered(round.questions, answers)">{{ t('teacher_feedback.portal.send') }}</AppButton>
                             </div>
                         </form>

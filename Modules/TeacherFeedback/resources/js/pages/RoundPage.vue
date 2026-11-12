@@ -36,7 +36,7 @@ async function decide(comment, decision) {
 </script>
 
 <template>
-    <PageFrame :title="data ? data.name : ''" :description="data ? t('teacher_feedback.rounds.dates', { from: day(data.opens_on), to: day(data.closes_on) }) : ''" :resource="view" :not-found="{ icon: SearchX, title: t('teacher_feedback.results.not_found') }" :skeleton-rows="5" width="full">
+    <PageFrame guide="teacher_feedback.guide.round" :guide-settings="{ name: 'module-settings', params: { module: 'teacher_feedback' } }" :title="data ? data.name : ''" :description="data ? t('teacher_feedback.rounds.dates', { from: day(data.opens_on), to: day(data.closes_on) }) : ''" :resource="view" :not-found="{ icon: SearchX, title: t('teacher_feedback.results.not_found') }" :skeleton-rows="5" width="full">
         <template #before>
             <AppButton variant="ghost" size="sm" :to="{ name: 'tfb-rounds' }" :icon="ArrowLeft" class="mb-3">{{ t('teacher_feedback.rounds.back') }}</AppButton>
         </template>
