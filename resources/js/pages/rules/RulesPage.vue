@@ -32,7 +32,7 @@ watch(
 </script>
 
 <template>
-    <PageFrame :title="t('rules.title')" :description="t('rules.text')" width="full">
+    <PageFrame guide="rules.guide.list" :title="t('rules.title')" :description="t('rules.text')" width="full">
         <template #actions>
             <OrgPicker v-model="orgId" compact :label="t('core.org_picker.scope')" />
             <AppButton v-if="can('rules.approve')" to="/approvals" :icon="ShieldCheck">{{ t('core.nav.approvals') }}</AppButton>

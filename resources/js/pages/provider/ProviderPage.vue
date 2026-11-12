@@ -93,7 +93,7 @@ const STATUS_TONES = { awaiting_partner: 'warn', completed: 'ok', rejected: 'bad
 </script>
 
 <template>
-    <PageFrame :title="t('provider.title')" :description="t('provider.text')" width="full">
+    <PageFrame guide="provider.guide.provider" :title="t('provider.title')" :description="t('provider.text')" width="full">
 
         <SkeletonRows v-if="provider.loading.value && !data" :rows="5" />
         <ErrorState v-else-if="provider.error.value" :error="provider.error.value" @retry="provider.reload()" />

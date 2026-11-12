@@ -115,12 +115,13 @@ const platformSections = computed(() => {
             key: 'workspace',
             label: t('core.nav.workspace'),
             items: [
+                // Daily work first (what waits for a decision), setup after it.
                 { to: '/', label: t('core.nav.overview'), icon: Home, exact: true },
+                ...(can('rules.approve') ? [{ to: '/approvals', label: t('core.nav.approvals'), icon: ShieldCheck, count: props.pendingApprovals }] : []),
                 { to: '/organizations', label: t('core.nav.organizations'), icon: Network },
                 ...(can('roles.manage') || can('members.manage') ? [{ to: '/roles', label: t('core.nav.roles'), icon: KeyRound }] : []),
                 { to: '/modules', label: t('core.nav.modules'), icon: Blocks },
                 { to: '/rules', label: t('core.nav.rules'), icon: SlidersHorizontal },
-                ...(can('rules.approve') ? [{ to: '/approvals', label: t('core.nav.approvals'), icon: ShieldCheck, count: props.pendingApprovals }] : []),
             ],
         },
         {

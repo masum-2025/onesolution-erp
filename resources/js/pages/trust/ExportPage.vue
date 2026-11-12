@@ -62,7 +62,7 @@ const rows = (item) => Object.values(item.datasets ?? {}).reduce((sum, count) =>
 </script>
 
 <template>
-    <PageFrame :title="t('trust.export.title')" :description="t('trust.export.text')" width="full">
+    <PageFrame guide="trust.guide.export" :title="t('trust.export.title')" :description="t('trust.export.text')" width="full">
         <template #actions>
             <AppButton v-if="can('data.export')" variant="primary" :icon="FileArchive" :disabled="working" @click="request">{{ t('trust.export.request') }}</AppButton>
         </template>

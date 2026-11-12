@@ -102,7 +102,7 @@ const resume = (item) => act(item, 'resume', {
 </script>
 
 <template>
-    <PageFrame :title="t('addons.title')" :description="t('addons.text')" width="xl" :resource="store">
+    <PageFrame guide="addons.guide.store" :guide-settings="{ name: 'rules', query: { module: 'billing' } }" :title="t('addons.title')" :description="t('addons.text')" width="xl" :resource="store">
         <div v-if="data" class="space-y-4">
             <p v-if="!data.open" class="rounded-xl border border-line bg-surface-2 p-4 text-[14px]">{{ t('addons.closed') }}</p>
             <p v-else-if="!data.self_purchase" class="rounded-xl border border-line bg-surface-2 p-4 text-[14px]">

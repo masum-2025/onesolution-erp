@@ -90,7 +90,7 @@ const exported = computed(() => ({
 </script>
 
 <template>
-    <PageFrame :title="t('rules.approvals.title')" :description="t('rules.approvals.text')" width="full" :export="exported">
+    <PageFrame guide="rules.guide.approvals" :guide-settings="{ name: 'rules' }" :title="t('rules.approvals.title')" :description="t('rules.approvals.text')" width="full" :export="exported">
         <template #actions>
             <OrgPicker v-model="orgId" compact :label="t('core.org_picker.scope')" @update:model-value="reload" />
         </template>

@@ -24,8 +24,8 @@ describe('translations', () => {
     it('writes in another language than the screen\'s for a printed paper', async () => {
         await setLocale('bn', { remember: false });
         await loadNamespaces([], 'en');
-        expect(tIn('en', 'core.nav.rules')).toBe('Rules');
-        expect(t('core.nav.rules')).toBe('নিয়ম');
+        expect(tIn('en', 'core.nav.rules')).toBe('All settings');
+        expect(t('core.nav.rules')).toBe('সব সেটিং');
         expect(tIn('en', 'rules.preview.changes', { count: 3 })).toBe('3 units would change');
         await setLocale('en', { remember: false });
     });
@@ -38,7 +38,7 @@ describe('translations', () => {
     it('switches the page language', async () => {
         await setLocale('bn', { remember: false });
         expect(document.documentElement.lang).toBe('bn');
-        expect(t('core.nav.rules')).toBe('নিয়ম');
+        expect(t('core.nav.rules')).toBe('সব সেটিং');
         await setLocale('en', { remember: false });
         expect(i18n.locale).toBe('en');
     });

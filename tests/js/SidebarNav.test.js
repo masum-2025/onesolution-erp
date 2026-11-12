@@ -74,7 +74,7 @@ describe('SidebarNav', () => {
         const wrapper = await mountNav('/');
         const sections = wrapper.findAll('section').map((section) => section.attributes('aria-label'));
 
-        expect(sections).toEqual(['Workspace', 'Administration', 'People', 'Business']);
+        expect(sections).toEqual(['Workspace', 'Admin', 'People', 'Business']);
         wrapper.unmount();
     });
 

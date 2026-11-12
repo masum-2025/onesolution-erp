@@ -12,13 +12,25 @@ import { readPref, writePref } from '@/lib/storage';
  *   <module>.guide.<page>.settings       (optional: where this page's settings live)
  *
  * A page without a title and a first step has no guide (no button, never raw keys).
+ *
+ * A step shared by many pages is written once in core.guide_steps.<name> and used by
+ * reference: a step whose text is "@core.guide_steps.<name>" shows that shared text.
+ * Only that namespace can be referenced; an unknown reference is shown as written.
  */
 
 export const MAX_ITEMS = 9;
 
+const SHARED_STEP = /^@(core\.guide_steps\.[a-z_]+)$/;
+
+export function guideText(key) {
+    const text = t(key);
+    const shared = typeof text === 'string' ? text.trim().match(SHARED_STEP) : null;
+    return shared && has(shared[1]) ? t(shared[1]) : text;
+}
+
 function list(key) {
     const items = [];
-    for (let i = 1; i <= MAX_ITEMS && has(`${key}.${i}`); i++) items.push(t(`${key}.${i}`));
+    for (let i = 1; i <= MAX_ITEMS && has(`${key}.${i}`); i++) items.push(guideText(`${key}.${i}`));
     return items;
 }
 

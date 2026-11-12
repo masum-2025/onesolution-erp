@@ -209,7 +209,7 @@ async function purge(module) {
 </script>
 
 <template>
-    <PageFrame :title="t('modules.title')" :description="t('modules.text')" width="full">
+    <PageFrame guide="modules.guide.list" :title="t('modules.title')" :description="t('modules.text')" width="full">
         <template #actions>
             <OrgPicker v-model="orgId" compact :label="t('core.org_picker.scope')" />
         </template>

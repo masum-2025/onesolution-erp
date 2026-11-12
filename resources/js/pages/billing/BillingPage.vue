@@ -34,7 +34,7 @@ const nextInvoice = computed(() => {
 </script>
 
 <template>
-    <PageFrame :title="t('billing.client.title')" :description="selfServe ? t('billing.self.text') : t('billing.client.text')" width="full">
+    <PageFrame guide="billing.guide.billing" :guide-settings="{ name: 'rules', query: { module: 'billing' } }" :title="t('billing.client.title')" :description="selfServe ? t('billing.self.text') : t('billing.client.text')" width="full">
 
         <SelfServePanel v-if="selfServe" @changed="billing.reload()" />
 

@@ -101,5 +101,22 @@
         "plain_text": "One colour throughout, no card.",
         "off": "Turned off by your organization.",
         "note": "Your organization decides which templates are on (Rules → Appearance)."
+    },
+    "guide": {
+        "look": {
+            "title": "How to change your look",
+            "steps": {
+                "1": "Choose the menu style under \"Sidebar and header\".",
+                "2": "Choose \"Page colours\" and \"Window style\".",
+                "3": "Press \"Try it\" to see a sample window.",
+                "4": "Press \"Use my organization's look\" to go back."
+            },
+            "tips": {
+                "1": "If colours are hard to tell apart, choose \"Blue and orange\" and high contrast."
+            },
+            "mistakes": {
+                "1": "What your organization fixed cannot be changed here."
+            }
+        }
     }
 }

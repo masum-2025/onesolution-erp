@@ -84,5 +84,18 @@
     "remove_title": "Remove {name}?",
     "remove_text": "The draft and all of its texts are removed. This cannot be undone.",
     "disable_title": "Switch off {name}?",
-    "disable_text": "People using it see the default language instead. Its texts are kept and it can be offered again."
+    "disable_text": "People using it see the default language instead. Its texts are kept and it can be offered again.",
+    "guide": {
+        "wording": {
+            "title": "How to change the app's words",
+            "steps": {
+                "1": "Type the word you want to change in the search box.",
+                "2": "Write your organization's word in the box next to it.",
+                "3": "Save; everyone sees the new word."
+            },
+            "mistakes": {
+                "1": "Do not delete text inside curly brackets; a name or number goes there."
+            }
+        }
+    }
 }

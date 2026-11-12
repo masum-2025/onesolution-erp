@@ -161,7 +161,7 @@ async function copy(text) {
 </script>
 
 <template>
-    <PageFrame :title="t('portal.admin.title')" :description="t('portal.admin.text')" width="full">
+    <PageFrame guide="portal.guide.admin" :title="t('portal.admin.title')" :description="t('portal.admin.text')" width="full">
         <template v-if="data?.can_manage && data.kinds.length" #actions>
             <AppButton variant="primary" :icon="UserPlus" @click="openInvite">{{ t('portal.admin.invite') }}</AppButton>
         </template>

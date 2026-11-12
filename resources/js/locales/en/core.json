@@ -80,9 +80,9 @@
         "overview": "Overview",
         "organizations": "Organizations",
         "modules": "Modules",
-        "rules": "Rules",
+        "rules": "All settings",
         "approvals": "Approvals",
-        "roles": "Roles",
+        "roles": "Roles & permissions",
         "clients": "Clients",
         "partner_rules": "Partner rules",
         "partner_brand": "Brand",
@@ -90,8 +90,8 @@
         "partner_website": "Website",
         "partner_modules": "Modules",
         "partner_support": "Support access",
-        "support_access": "Support access",
-        "audit_log": "Audit log",
+        "support_access": "Allow support",
+        "audit_log": "Who changed what",
         "export": "Export data",
         "partner_plans": "Plans",
         "partner_billing": "Billing",
@@ -109,7 +109,7 @@
         "brand": "Our brand",
         "account": "My account",
         "portal_home": "My records",
-        "administration": "Administration",
+        "administration": "Admin",
         "partner_console": "Partner console",
         "partner_settings": "Settings",
         "expand": "Expand the menu",
@@ -289,5 +289,24 @@
     "footer": {
         "terms": "Terms",
         "privacy": "Privacy"
+    },
+    "words": {
+        "name": "Name",
+        "mobile": "Mobile number",
+        "mobile_hint": "Write 11 digits like 01XXXXXXXXX. Bangla digits work too.",
+        "email": "Email",
+        "date": "Date",
+        "amount": "Amount",
+        "search": "Search",
+        "required": "Required",
+        "status": "Status",
+        "reason": "Reason"
+    },
+    "guide_steps": {
+        "search_open": "Type a name in the search box at the top, then open the one you need from the list.",
+        "filter": "Use the tabs or filters at the top to make the list shorter.",
+        "confirm": "Big changes ask you first. Read the message, then confirm.",
+        "export": "Use the Export button at the top to take the list to Excel, PDF or print.",
+        "inherited": "When a value comes from the level above or is locked, it says where it comes from."
     }
 }

@@ -93,5 +93,24 @@
         "platform_save_text": "The platform price becomes {price} a month, for new months from today.",
         "platform_stop_text": "It will no longer be sold in {currency} at the platform price (partners with their own price still sell it).",
         "reset_unpriced_text": "The platform does not price it in this currency, so your clients will not be able to add it."
+    },
+    "guide": {
+        "store": {
+            "title": "How to add add-ons",
+            "steps": {
+                "1": "An add-on is a module outside your plan, at its own price.",
+                "2": "The \"Can be added\" tab shows what you can take and its monthly price.",
+                "3": "Press \"Start trial\" to try it first, or \"Add\" to take it now.",
+                "4": "After adding, turn it on under Modules.",
+                "5": "Press \"Cancel\" when you no longer need it; it ends at the month's end."
+            },
+            "tips": {
+                "1": "Modules under \"In my plan\" cost nothing extra."
+            },
+            "mistakes": {
+                "1": "Some add-ons need another module first; the card says which."
+            },
+            "settings": "Trial days and self-purchase are in the billing settings."
+        }
     }
 }

@@ -1,5 +1,5 @@
 {
-    "title": "Roles",
+    "title": "Roles & permissions",
     "text": "A role is a set of permissions. Roles made here can be given to members of this unit and every unit below it.",
     "new": "New role",
     "search": "Search roles…",
@@ -112,5 +112,24 @@
         "made_at": "Made at",
         "permissions": "Permissions",
         "members": "People holding it"
+    },
+    "guide": {
+        "roles": {
+            "title": "How to set up roles and permissions",
+            "steps": {
+                "1": "A role is a set of permissions, such as accountant or cashier.",
+                "2": "Press \"New role\" and pick a template, or start blank.",
+                "3": "Type a name and tick the work this role may do.",
+                "4": "Save. People holding this role get the new permissions at once.",
+                "5": "Give roles to people on the organization's \"Members\" tab."
+            },
+            "tips": {
+                "1": "If a similar role exists, use \"Copy into a new role\"."
+            },
+            "mistakes": {
+                "1": "A role someone holds cannot be deleted; remove it from its members first.",
+                "2": "Roles \"From above\" can only be changed where they were made."
+            }
+        }
     }
 }

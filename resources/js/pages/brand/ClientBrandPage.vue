@@ -94,7 +94,7 @@ async function removeLogo() {
 </script>
 
 <template>
-    <PageFrame :title="t('brand.title')" :description="t('brand.text')" width="full">
+    <PageFrame guide="brand.guide.brand" :title="t('brand.title')" :description="t('brand.text')" width="full">
 
         <SkeletonRows v-if="brand.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="brand.error.value" :error="brand.error.value" @retry="brand.reload()" />

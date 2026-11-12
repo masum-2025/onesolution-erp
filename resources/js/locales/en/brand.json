@@ -17,5 +17,22 @@
     "save": "Save brand",
     "preview": "What your people see",
     "sample_button": "Sample button",
-    "preview_note": "Invoices keep your provider’s details."
+    "preview_note": "Invoices keep your provider’s details.",
+    "guide": {
+        "brand": {
+            "title": "How to set your own brand",
+            "steps": {
+                "1": "Type your organization's name in \"Name shown\".",
+                "2": "Choose a \"Main color\".",
+                "3": "Press \"Upload logo\" to add your logo.",
+                "4": "Check what your people will see, then press \"Save brand\"."
+            },
+            "tips": {
+                "1": "A small, clean PNG or SVG logo looks best."
+            },
+            "mistakes": {
+                "1": "Very light colours make text hard to read; check the sample button."
+            }
+        }
+    }
 }

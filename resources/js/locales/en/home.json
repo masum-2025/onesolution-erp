@@ -33,5 +33,21 @@
         "members": "Invite members",
         "members_text": "Give people access to this organization"
     },
-    "read_only_note": "You can view everything here. Changes need a role that allows them. Ask an administrator."
+    "read_only_note": "You can view everything here. Changes need a role that allows them. Ask an administrator.",
+    "guide": {
+        "overview": {
+            "title": "How to use the overview",
+            "steps": {
+                "1": "The numbers at the top show your units, modules that are on, and settings changed here.",
+                "2": "If something is under \"Waiting for approval\", look at it first.",
+                "3": "Use \"Manage modules\" to turn parts of the app on or off.",
+                "4": "Go to Organizations to add a branch or a department.",
+                "5": "Invite members to bring new people in."
+            },
+            "tips": {
+                "1": "Click the organization's name at the top to switch to another workspace."
+            },
+            "settings": "Values such as late grace, overtime and the financial year are on the \"All settings\" page."
+        }
+    }
 }

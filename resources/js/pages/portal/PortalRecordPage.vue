@@ -20,7 +20,7 @@ const data = computed(() => record.data.value);
 </script>
 
 <template>
-    <PageFrame :title="data ? data.name : ''" :description="data ? `${data.kind} · ${t(`portal.record.relation.${data.relation}`)}` : ''" :resource="record" :skeleton-rows="4" width="full" class="mx-auto max-w-2xl">
+    <PageFrame guide="portal.guide.record" :title="data ? data.name : ''" :description="data ? `${data.kind} · ${t(`portal.record.relation.${data.relation}`)}` : ''" :resource="record" :skeleton-rows="4" width="full" class="mx-auto max-w-2xl">
         <template #before>
             <AppButton class="mb-4" variant="ghost" size="sm" :icon="ArrowLeft" to="/portal">{{ t('portal.record.back') }}</AppButton>
         </template>

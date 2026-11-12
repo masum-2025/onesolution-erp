@@ -101,7 +101,7 @@ const themeOptions = computed(() => [
 </script>
 
 <template>
-    <PageFrame :title="t('appearance.title')" :description="t('appearance.description')" width="full" class="space-y-6">
+    <PageFrame guide="appearance.guide.look" :title="t('appearance.title')" :description="t('appearance.description')" width="full" class="space-y-6">
         <template v-if="hasOwnChoice" #actions>
             <AppButton :icon="RotateCcw" :loading="saving === 'reset'" @click="reset">{{ t('appearance.reset') }}</AppButton>
         </template>

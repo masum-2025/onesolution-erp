@@ -80,7 +80,7 @@ async function submit() {
 </script>
 
 <template>
-    <PageFrame :title="t('billing.upgrade.title')" :description="t('billing.upgrade.text')" width="md">
+    <PageFrame guide="billing.guide.upgrade" :title="t('billing.upgrade.title')" :description="t('billing.upgrade.text')" width="md">
 
         <SkeletonRows v-if="preview.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="preview.error.value" :error="preview.error.value" @retry="preview.reload()" />

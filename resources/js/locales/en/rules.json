@@ -1,5 +1,5 @@
 {
-    "title": "Rules",
+    "title": "All settings",
     "text": "Business numbers for every module. Set them here, or let this unit follow the level above.",
     "search": "Search rules…",
     "all_modules": "All modules",
@@ -199,5 +199,36 @@
         "asked_by": "Asked by",
         "asked_on": "Asked on",
         "reason": "Reason"
+    },
+    "guide": {
+        "list": {
+            "title": "How to find and change settings",
+            "steps": {
+                "1": "Choose a module at the side, or type a setting's name in the search box.",
+                "2": "Use \"Set here\" or \"Locked\" to make the list shorter.",
+                "3": "Click a setting; its value and history open at the side.",
+                "4": "Give the new value, write a reason and save.",
+                "5": "@core.guide_steps.inherited"
+            },
+            "tips": {
+                "1": "Choose another unit at the top to see its settings."
+            },
+            "mistakes": {
+                "1": "A change at a higher level applies to every branch below unless it keeps its own value."
+            }
+        },
+        "approvals": {
+            "title": "How to approve setting changes",
+            "steps": {
+                "1": "Changes to sensitive settings that someone asked for come here.",
+                "2": "Read the setting, where, the new value and the reason.",
+                "3": "Press \"Approve\" if it is right, otherwise \"Reject\".",
+                "4": "Once approved, the new value starts on the date shown."
+            },
+            "mistakes": {
+                "1": "You cannot approve your own request; someone else must."
+            },
+            "settings": "Which settings need approval is shown on the \"All settings\" page."
+        }
     }
 }

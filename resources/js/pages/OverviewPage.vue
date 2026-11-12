@@ -107,7 +107,7 @@ const actions = computed(() =>
 </script>
 
 <template>
-    <PageFrame :title="greeting" :description="t('home.subtitle', { org: org.name, type: t(`core.org_types.${org.organization_type}`) })" width="full">
+    <PageFrame guide="home.guide.overview" :title="greeting" :description="t('home.subtitle', { org: org.name, type: t(`core.org_types.${org.organization_type}`) })" width="full">
         <template #eyebrow>
             <p class="mb-1 text-[12.5px] font-medium text-muted">{{ today }}</p>
         </template>

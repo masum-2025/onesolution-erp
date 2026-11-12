@@ -29,7 +29,8 @@ const router = useRouter();
 const rules = useResource(() => props.adapter.list());
 const query = ref('');
 const filter = ref('all');
-const moduleKey = ref('all');
+// A link may open one module's settings: /rules?module=billing.
+const moduleKey = ref(typeof route.query.module === 'string' && /^[a-z][a-z0-9_]*$/.test(route.query.module) ? route.query.module : 'all');
 
 watch(() => props.adapter, () => rules.reload());
 

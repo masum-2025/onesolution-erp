@@ -28,7 +28,7 @@ const adapter = computed(() => organizationRules(org.id, { module: moduleKey.val
 </script>
 
 <template>
-    <PageFrame :title="data ? t('dashboard.settings_title', { module: data.module.name }) : t('dashboard.settings')" :description="t('dashboard.settings_text')" width="full">
+    <PageFrame guide="dashboard.guide.settings" :title="data ? t('dashboard.settings_title', { module: data.module.name }) : t('dashboard.settings')" :description="t('dashboard.settings_text')" width="full">
         <template #actions>
             <AppButton :to="`/m/${moduleKey}`" :icon="LayoutDashboard">{{ t('dashboard.title') }}</AppButton>
             <AppButton v-if="data?.can_manage_modules" to="/modules" :icon="Blocks">{{ t('dashboard.on_off') }}</AppButton>

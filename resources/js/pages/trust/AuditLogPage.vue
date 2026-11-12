@@ -82,7 +82,7 @@ function details(entry) {
 </script>
 
 <template>
-    <PageFrame :title="t('trust.audit.title')" :description="t('trust.audit.text')" width="full">
+    <PageFrame guide="trust.guide.audit" :title="t('trust.audit.title')" :description="t('trust.audit.text')" width="full">
 
         <div v-if="tabs.length > 1" class="mb-5">
             <AppTabs v-model="tab" :tabs="tabs" :label="t('trust.audit.title')" />

@@ -1,6 +1,6 @@
 {
     "audit": {
-        "title": "Audit log",
+        "title": "Who changed what",
         "text": "Every change in this organization, and every page your service provider opened during support access.",
         "filter": {
             "label": "Show",
@@ -72,7 +72,7 @@
         }
     },
     "support": {
-        "title": "Support access",
+        "title": "Allow support",
         "text": "Your service provider can look inside only when you allow it: read-only, for at most {minutes} minutes, and every page they open is logged.",
         "see_log": "See what they opened",
         "empty_title": "No support requests",
@@ -167,5 +167,50 @@
         "reason": "Reason",
         "status": "Status",
         "decision": "Decision note"
+    },
+    "guide": {
+        "audit": {
+            "title": "How to see who changed what",
+            "steps": {
+                "1": "Every change is kept here: who, when, what and why.",
+                "2": "Pick the period with \"From\" and \"To\".",
+                "3": "Pick one part (such as payroll or settings) under \"Area\".",
+                "4": "Click a row to see the value before and after.",
+                "5": "Use the \"Report\" or \"Export\" tab to give a file to your auditor."
+            },
+            "tips": {
+                "1": "Rows marked \"Support\" are your provider looking with your permission."
+            },
+            "mistakes": {
+                "1": "Nothing found? Press \"Clear filters\" or choose a longer period."
+            }
+        },
+        "support": {
+            "title": "How to allow support",
+            "steps": {
+                "1": "When your provider asks for short, read-only access to look at a problem, it comes here.",
+                "2": "Read the reason, how urgent it is and how many minutes they asked for.",
+                "3": "Press \"Approve\" if it is right, otherwise \"Reject\".",
+                "4": "You can press \"End access now\" at any time.",
+                "5": "Press \"See what they opened\" to see every page they looked at."
+            },
+            "mistakes": {
+                "1": "Never give access to someone who asks by phone; only requests on this page are real."
+            }
+        },
+        "export": {
+            "title": "How to export your data",
+            "steps": {
+                "1": "Press \"Prepare an export\".",
+                "2": "It may take a few minutes; you can close the page meanwhile.",
+                "3": "When it is ready, press \"Download\"."
+            },
+            "tips": {
+                "1": "The file stays available until the date shown; prepare a new one after that."
+            },
+            "mistakes": {
+                "1": "The file holds everyone's data; keep it safe and do not send it around."
+            }
+        }
     }
 }

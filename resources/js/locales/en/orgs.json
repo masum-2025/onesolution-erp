@@ -158,5 +158,40 @@
         "name": "Name",
         "type": "Kind",
         "path": "Under"
+    },
+    "guide": {
+        "list": {
+            "title": "How to arrange your organizations",
+            "steps": {
+                "1": "Groups, companies, branches and departments are shown as a tree.",
+                "2": "Press \"Add unit\" to add a branch or a department.",
+                "3": "In \"Under\", choose where the new unit belongs.",
+                "4": "Choose the type and name (and the sector for a company), then save.",
+                "5": "@core.guide_steps.search_open"
+            },
+            "tips": {
+                "1": "Leave country, currency and language empty to use the level above."
+            },
+            "mistakes": {
+                "1": "Do not place a branch under the wrong company; you can move it later, but its settings change."
+            }
+        },
+        "unit": {
+            "title": "How to look after one unit",
+            "steps": {
+                "1": "The \"Overview\" tab shows its details and the units under it.",
+                "2": "On \"Members\", press \"Add member\" and send an invitation with email and name.",
+                "3": "Use \"Change roles\" next to a member to decide what they may do.",
+                "4": "Suspend someone to stop them for now; you can reactivate them later.",
+                "5": "The \"Settings\" tab shows and changes this unit's own values."
+            },
+            "tips": {
+                "1": "When an invitation link ran out, press \"Send again\"."
+            },
+            "mistakes": {
+                "1": "A member without a role sees nothing after signing in."
+            },
+            "settings": "This unit's values are on the \"Settings\" tab; a value locked above cannot be changed here."
+        }
     }
 }

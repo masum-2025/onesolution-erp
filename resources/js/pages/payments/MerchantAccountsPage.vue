@@ -142,7 +142,7 @@ async function submitForm() {
 </script>
 
 <template>
-    <PageFrame :title="t('payments.merchant.title')" :description="t('payments.merchant.text')" width="full">
+    <PageFrame guide="payments.guide.accounts" :title="t('payments.merchant.title')" :description="t('payments.merchant.text')" width="full">
 
         <SkeletonRows v-if="resource.loading.value && !data" :rows="4" />
         <ErrorState v-else-if="resource.error.value" :error="resource.error.value" @retry="resource.reload()" />

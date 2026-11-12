@@ -20,6 +20,7 @@ beforeAll(async () => {
                 settings: 'Discount limits are in Rules.',
             },
             half: { title: 'Only a title' },
+            shared: { title: 'Shared', steps: { 1: '@core.guide_steps.demo_step', 2: '@core.guide_steps.missing', 3: '@demo.guide.sell.title' } },
         },
     };
 });
@@ -42,6 +43,11 @@ describe('guide content', () => {
             mistakes: ['Never above MRP.'],
             settings: 'Discount limits are in Rules.',
         });
+    });
+
+    it('shows a shared step by reference, only from core.guide_steps', () => {
+        i18n.messages.en.core.guide_steps = { ...(i18n.messages.en.core.guide_steps ?? {}), demo_step: 'Search, then open.' };
+        expect(guideContent('demo.guide.shared').steps).toEqual(['Search, then open.', '@core.guide_steps.missing', '@demo.guide.sell.title']);
     });
 
     it('has no guide without a title and a first step', () => {
