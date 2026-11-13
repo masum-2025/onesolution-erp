@@ -102,6 +102,10 @@ it('builds a section\'s routine on working days and class periods, with the subj
     ($this->as)()->postJson(($this->tt)('routines'), ['section_id' => $this->school->section['id'], 'bell_schedule_id' => $this->bells['id']])->assertStatus(409)->assertJsonPath('code', 'already_exists');
 
     ($this->as)()->postJson(($this->tt)("routines/{$routine['id']}/publish"), ['base_version' => 1])->assertUnprocessable()->assertJsonPath('code', 'empty_routine');
+    // The subject picker offers only the section's curriculum.
+    $setupSection = collect(($this->as)()->getJson(($this->tt)('setup'))->assertOk()->json('data.sections'))->firstWhere('id', $this->school->section['id']);
+    expect(collect($setupSection['subjects'])->pluck('code')->all())->toEqualCanonicalizing(['BAN1', 'MATH'])
+        ->and($setupSection['timetable']['id'])->toBe($routine['id']);
 
     $math = ($this->add)($routine, ['room_id' => $this->room['id'], 'op_id' => 'tap-1'])->assertCreated();
     expect($math->json('data'))->toMatchArray(['teacher_id' => $this->rina->employee, 'starts_at' => '08:00', 'ends_at' => '08:45', 'day' => 'sun'])

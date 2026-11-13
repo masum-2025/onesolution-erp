@@ -66,6 +66,12 @@ class RoutineController extends Controller
         $reach = array_values(array_unique([...$units, ...array_map('strval', $unit->ancestorIds())]));
         $schedules = $this->bells->schedules($company, $reach)->where('is_active', true)->values();
         $periods = $this->bells->periods($company, $schedules->pluck('id')->all())->groupBy('bell_schedule_id');
+        // Each section's subjects by its curriculum (one look-up per class), so the picker offers only these.
+        $curricula = [];
+        foreach ($sections as $section) {
+            $curricula[$section['level_id']] ??= array_values(array_unique(array_column($this->academic->curriculum($company, $section['level_id'], $section['session_id']), 'subject_id')));
+        }
+        $subjects = $this->academic->subjects($company, array_values(array_unique(array_merge([], ...array_values($curricula)))));
 
         return response()->json(['data' => [
             'can' => ['view' => true, 'manage' => $manages],
@@ -83,6 +89,8 @@ class RoutineController extends Controller
             'sections' => $sections->map(fn (array $section) => [
                 'id' => $section['id'], 'unit_id' => $section['unit_id'], 'name' => $section['name'], 'level_id' => $section['level_id'],
                 'level' => $levels[$section['level_id']]['name'] ?? null,
+                'subjects' => collect($curricula[$section['level_id']])->filter(fn (string $id) => isset($subjects[$id]))
+                    ->map(fn (string $id) => ['id' => $id, 'code' => $subjects[$id]['code'], 'name' => $subjects[$id]['name']])->values(),
                 'timetable' => isset($timetables[$section['id']]) ? $this->presenter->timetable($timetables[$section['id']]) : null,
             ])->values(),
             'bell_schedules' => $schedules->map(fn (BellSchedule $schedule) => $this->presenter->bells($schedule, $periods[$schedule->getKey()] ?? collect()))->values(),
