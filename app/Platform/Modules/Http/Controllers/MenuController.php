@@ -38,6 +38,15 @@ class MenuController extends Controller
         // EDU-0: children joining a menu group, keyed by group; the order keeps module order, then manifest order.
         $joined = [];
         $groups = $registry->menuGroups();
+        // A module may serve many sectors: it joins a group only where the group fits (the group's
+        // sectors, else its owner module's) and the owner module is on; elsewhere it keeps its own entry.
+        $groupFits = function (string $groupKey) use ($groups, $registry, $resolved, $sector): bool {
+            $owner = $groups[$groupKey]['owner'];
+            $sectors = $groups[$groupKey]['sectors'] ?? $registry->get($owner)->sectors;
+
+            return $resolved[$owner]->enabled
+                && (in_array('*', $sectors, true) || ($sector !== null && in_array($sector, $sectors, true)));
+        };
 
         foreach ($registry->all() as $key => $module) {
             if (! $resolved[$key]->enabled || array_intersect($module->permissions, $held) === []) {
@@ -56,8 +65,8 @@ class MenuController extends Controller
 
                 // In a group the entry has no line of its own: each child goes to its group, and the
                 // module's settings to the settings group of the same owner. (No dashboard line there.)
-                $grouped = isset($item['group']) || collect($item['children'] ?? [])->contains(fn (array $child) => isset($child['group']));
-                if ($grouped) {
+                $groupKeys = array_filter([$item['group'] ?? null, ...array_column($item['children'] ?? [], 'group')]);
+                if ($groupKeys !== [] && collect($groupKeys)->every($groupFits)) {
                     $owner = null;
                     // An entry without sub-pages joins as one line.
                     foreach (array_filter(($item['children'] ?? []) ?: [$item], $allows) as $child) {
