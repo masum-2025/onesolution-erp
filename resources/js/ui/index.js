@@ -23,6 +23,7 @@ export { default as AppMenu } from '@/components/AppMenu.vue';
 export { default as AppSegmented } from '@/components/AppSegmented.vue';
 export { default as AppSwitch } from '@/components/AppSwitch.vue';
 export { default as AppTabs } from '@/components/AppTabs.vue';
+export { default as ListPager } from '@/components/ListPager.vue';
 
 // Forms
 export { default as AppField } from '@/components/AppField.vue';

@@ -15,8 +15,10 @@ use Modules\OnlineExam\Exceptions\OnlineExamException;
 use Modules\OnlineExam\Http\Controllers\Concerns\InOnlineExam;
 use Modules\OnlineExam\Http\OnlineExamPresenter;
 use Modules\OnlineExam\Http\Requests\QuestionRequest;
+use Modules\OnlineExam\Models\Answer;
 use Modules\OnlineExam\Models\Question;
 use Modules\OnlineExam\Models\QuestionOption;
+use Modules\OnlineExam\Models\TestQuestion;
 use Modules\OnlineExam\Services\Place;
 use Modules\OnlineExam\Services\Questions;
 use Modules\OnlineExam\Services\Teaching;
@@ -58,9 +60,13 @@ class QuestionController extends Controller
             ->orderByDesc('created_at')->paginate(PerPage::from($request, 20));
         $items = collect($page->items());
         $options = $this->place->query(QuestionOption::class, $company)->whereIn('question_id', $items->pluck('id'))->orderBy('sort_order')->get()->groupBy('question_id');
+        $used = array_flip([
+            ...$this->place->query(TestQuestion::class, $company)->whereIn('question_id', $items->pluck('id'))->pluck('question_id')->all(),
+            ...$this->place->query(Answer::class, $company)->whereIn('question_id', $items->pluck('id'))->distinct()->pluck('question_id')->all(),
+        ]);
 
         return response()->json([
-            'data' => $items->map(fn (Question $question) => $this->presenter->question($question, $options[$question->getKey()] ?? collect()))->values(),
+            'data' => $items->map(fn (Question $question) => $this->presenter->question($question, $options[$question->getKey()] ?? collect(), ['used' => isset($used[$question->getKey()])]))->values(),
             'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'last_page' => $page->lastPage(), ...$this->names($company, $items)],
         ]);
     }

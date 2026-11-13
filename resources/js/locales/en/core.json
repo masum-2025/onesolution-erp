@@ -23,6 +23,10 @@
         "save": "Save changes",
         "undo": "Undo"
     },
+    "pager": {
+        "label": "Pages",
+        "page": "Page {page} of {pages}"
+    },
     "auth": {
         "sign_out": "Sign out",
         "signed_out": "You have been signed out."

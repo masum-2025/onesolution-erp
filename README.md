@@ -4978,6 +4978,19 @@ Rules: `max_attempts_default` (1), `default_minutes` (30), `show_answers_after` 
 `grace_seconds` (30), `attempt_counts` (best), `results_to_guardians` (on), `notify_published`
 (on), `image_max_kb` (2048).
 
+**Screens (EDU-13b)** (`Modules/OnlineExam/resources/js`, each a lazy chunk): Online tests
+(`/online-exams`: tabs, set/change a test with class, sections, subject, times, pass mark,
+negative marks, shuffling, picked or drawn questions; publish, close, delete a draft), Question
+bank (`/online-exams/questions`: filters in the address, options editor, true/false, accepted
+answers, picture after saving), Instructions (`/online-exams/instructions`), Results
+(`/online-exams/{id}/results`: counts, export, a try in a drawer with marks for short answers,
+send to an exam part). Portal: tests list (`/portal/online-exams/{record?}`), taking a test
+(`/portal/online-exam/take/{test}`: one question per screen, a clock from the server's seconds,
+each answer saved with `op_id` + `seq`, unsent answers kept in this tab and resent when the network
+is back, hand in by itself at zero, "opened on another device" stop), and the result
+(`/portal/online-exam/attempts/{id}/{record?}`). Every page has a "How to" guide in Bangla and
+English. The shared `ListPager` (`@/ui`) came out of this step.
+
 ### Future expansion (online exams)
 
 - A new country or partner changes only rules and wording; a new kind of institution turns the
