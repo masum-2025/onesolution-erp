@@ -28,7 +28,7 @@ return [
         'modules' => [
             'accounting', 'api_integration', 'attendance', 'client_portal', 'course_registration', 'crm', 'edu_website', 'education', 'education_exams', 'education_fees', 'education_lectures', 'external_integrations',
             'expenses', 'factory_erp', 'hrm', 'inventory', 'leave', 'multi_currency', 'multi_language',
-            'offline_mode', 'online_payments', 'payroll', 'pos', 'student_attendance', 'teacher_feedback', 'timetable', 'notices',
+            'offline_mode', 'online_payments', 'payroll', 'pos', 'student_attendance', 'teacher_feedback', 'timetable', 'notices', 'online_exam',
         ],
         'prices' => [
             ['currency' => 'BDT', 'period' => 'monthly', 'amount_minor' => 150000],
