@@ -6,6 +6,7 @@ use App\Platform\Notifications\Models\NotificationDelivery;
 use App\Platform\Portal\Models\PortalLink;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /*
  * EDU-5: live classes. A plain meeting link (sites from the rule) at the
@@ -42,8 +43,8 @@ beforeEach(function () {
     $this->rahim = newStudent($this, $this->school, ['name' => 'Rahim', 'guardians' => []])->assertCreated()->json('data');
     $this->sumi = newStudent($this, $this->school, ['name' => 'Sumi', 'guardians' => []])->assertCreated()->json('data');
 
-    $this->teacher = function (string $name, ?string $subject = null) {
-        $user = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'education_lectures.view', 'education_lectures.post'], "Teacher {$name}"));
+    $this->teacher = function (string $name, ?string $subject = null, array $extra = []) {
+        $user = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'education_lectures.view', 'education_lectures.post', ...$extra], "Teacher {$name}"));
         $employee = hireVia($this, $this->token, $this->w->c1, ['full_name' => $name, 'joined_on' => '2026-01-01'])->assertCreated()->json('data.id');
         DB::table('hrm_employees')->where('id', $employee)->update(['user_id' => $user->id]);
         if ($subject !== null) {
@@ -192,4 +193,35 @@ it('keeps live classes to who may see them, the section, the company and the mod
     toggles()->disable($this->w->g1, 'education_lectures', 'Test', confirm: true);
     ($this->as)()->getJson(($this->lc)())->assertForbidden();
     $this->asToken($karimToken)->getJson('/api/portal/live-classes')->assertForbidden();
+});
+
+it('takes live class attendance kept on a phone, once the class began, from its teacher only', function () {
+    toggles()->enable($this->w->g1, 'offline_mode', 'Test setup');
+    $ana = ($this->teacher)('Ana', 'BAN1', ['offline_mode.use']);
+    $class = ($this->schedule)($ana->token, 'BAN1')->assertCreated()->json('data');
+    $math = ($this->schedule)($this->rina->token, 'MATH', ['starts' => '09:00', 'ends' => '09:40'])->assertCreated()->json('data');
+    // Ten minutes before Ana's class (10:00 in Dhaka), on her phone.
+    $this->travelTo(CarbonImmutable::parse('2026-03-11 03:50:00', 'UTC'));
+    $ana->token = orgToken($ana->user, $this->w->c1);
+    $device = ($this->as)($ana->token)->postJson('/api/offline/devices', ['name' => 'Ana phone', 'platform' => 'Android'])->assertCreated()->json('data');
+    $sync = fn (array $operations) => ($this->as)($ana->token)->postJson('/api/sync', ['device_id' => $device['device']['id'], 'lease' => $device['lease'], 'operations' => $operations]);
+    $op = fn (string $classId) => [
+        'op_id' => (string) Str::ulid(), 'kind' => 'education_lectures.live_attendance', 'action' => 'create', 'made_at' => '2026-03-11T04:20:00+00:00',
+        'lease_id' => $device['lease_id'], 'base_version' => null,
+        'data' => ['live_class_id' => $classId, 'marks' => [['student_id' => $this->rahim['id'], 'status' => 'present'], ['student_id' => $this->sumi['id'], 'status' => 'absent']]],
+    ];
+
+    // Before it starts: refused.
+    $early = $op($class['id']);
+    expect($sync([$early])->json("results.{$early['op_id']}.status"))->toBe('rejected');
+
+    $this->travelTo(CarbonImmutable::parse('2026-03-11 04:20:00', 'UTC'));
+    $marks = $op($class['id']);
+    $notMine = $op($math['id']);
+    $results = $sync([$marks, $notMine])->assertOk()->json('results');
+    expect($results[$marks['op_id']]['status'])->toBe('applied')->and($results[$notMine['op_id']]['status'])->toBe('rejected');
+    expect(DB::table('lec_live_attendance')->where('live_class_id', $class['id'])->pluck('status', 'student_id')->all())
+        ->toMatchArray([$this->rahim['id'] => 'present', $this->sumi['id'] => 'absent']);
+    expect(DB::table('lec_live_attendance')->where('live_class_id', $math['id'])->count())->toBe(0);
+    expect(AuditLog::query()->where('action', 'education_lectures.live_attendance_marked')->count())->toBe(1);
 });

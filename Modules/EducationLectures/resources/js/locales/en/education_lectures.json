@@ -134,6 +134,285 @@
             "mistakes": {
                 "1": "If no lecture shows, the teacher has not posted one yet; check again later."
             }
+        },
+        "homework": {
+            "title": "How to give homework",
+            "steps": {
+                "1": "Press \"Give homework\".",
+                "2": "Pick the section and subject, the due day and the questions; give full marks if it has marks.",
+                "3": "Press \"Save draft\", add a question file if needed, then \"Publish\".",
+                "4": "Press \"Check answers\" to give marks and comments."
+            },
+            "tips": {
+                "1": "The \"To check\" tab shows homework with answers waiting for you."
+            },
+            "mistakes": {
+                "1": "Given homework cannot be deleted; \"Withdraw\" it with a reason.",
+                "2": "Close homework when you take no more answers."
+            },
+            "settings": "Late answers, file size and how many files — in the lecture settings."
+        },
+        "check": {
+            "title": "How to check answers",
+            "steps": {
+                "1": "Open the \"To check\" tab.",
+                "2": "Read the answer and its files.",
+                "3": "Give marks and a comment, then \"Save\"; or \"Do it again\" to send it back."
+            },
+            "tips": {
+                "1": "Without a network, turn on Offline mode: checks are kept on the phone and sent later."
+            },
+            "mistakes": {
+                "1": "Marks above full marks are refused."
+            }
+        },
+        "live": {
+            "title": "How to run a live class",
+            "steps": {
+                "1": "Make a meeting in Zoom, Meet, Jitsi or Teams and copy its link.",
+                "2": "Press \"Schedule a class\", pick the section, subject, day and time, and paste the link.",
+                "3": "After the class starts, press \"Attendance\"."
+            },
+            "tips": {
+                "1": "Students see \"Join now\" in the portal a few minutes before the class."
+            },
+            "mistakes": {
+                "1": "A teacher or a section cannot have two classes at the same time."
+            },
+            "settings": "Allowed meeting sites and when \"Join now\" opens — in the lecture settings."
+        },
+        "live_attendance": {
+            "title": "How to take live class attendance",
+            "steps": {
+                "1": "Who joined from the portal is already present.",
+                "2": "Mark the others present or absent, or press \"Rest absent\".",
+                "3": "Press \"Save attendance\"."
+            },
+            "tips": {
+                "1": "Without a network the marks are kept on the phone (Offline mode) and sent later."
+            }
+        },
+        "portal_homework": {
+            "title": "How to do homework",
+            "steps": {
+                "1": "The \"To do\" tab shows homework not answered yet.",
+                "2": "Write the answer and press \"Send answer\".",
+                "3": "Then add a photo or file if needed."
+            },
+            "mistakes": {
+                "1": "After the due day a late answer may be refused; send it in time."
+            }
+        },
+        "portal_live": {
+            "title": "How to join a live class",
+            "steps": {
+                "1": "Open this page a little before the class.",
+                "2": "Press \"Join now\"; the meeting opens in a new tab.",
+                "3": "Type the meeting ID or passcode if the meeting asks."
+            }
         }
+    },
+    "homework": {
+        "title": "Homework",
+        "text": "Give homework to a section, see who answered, and check the answers.",
+        "new": "Give homework",
+        "edit_title": "Change homework",
+        "dialog_text": "Saved as a draft; students see it once you publish it.",
+        "given_on": "Given on",
+        "due_on": "Due on",
+        "due_before": "The due day cannot be before the day it is given.",
+        "title_hint": "e.g. Exercise 3.1",
+        "body": "Questions or instructions",
+        "body_hint": "What the students should do.",
+        "full_marks": "Full marks",
+        "full_marks_hint": "Leave empty if this homework has no marks.",
+        "files_after": "After saving, use \"Add file\" on the homework to attach a question sheet.",
+        "saved": "Homework saved as a draft.",
+        "changed": "Homework changed.",
+        "due": "Due {date}",
+        "marks_of": "Full marks {marks}",
+        "check": "Check answers",
+        "close": "Close",
+        "reopen": "Open again",
+        "delete_title": "Delete this draft?",
+        "withdraw_title": "Withdraw this homework?",
+        "withdraw_text": "Students and guardians will no longer see it. Write why.",
+        "empty_title": "No homework here",
+        "empty_text": "Homework your sections are given shows here.",
+        "empty_text_post": "Press \"Give homework\" to give the first one.",
+        "statuses": {
+            "draft": "Draft",
+            "published": "Given",
+            "closed": "Closed",
+            "withdrawn": "Withdrawn"
+        },
+        "tabs": {
+            "all": "All",
+            "to_check": "To check",
+            "draft": "Drafts",
+            "published": "Given",
+            "closed": "Closed",
+            "withdrawn": "Withdrawn"
+        },
+        "done": {
+            "publish": "Homework given; the section can see it now.",
+            "close": "Homework closed; no more answers are taken.",
+            "reopen": "Homework open again.",
+            "withdraw": "Homework withdrawn."
+        },
+        "counts": {
+            "submitted": "{count} of {students} answered",
+            "to_check": "{count} to check",
+            "checked": "{count} checked",
+            "late": "{count} late"
+        }
+    },
+    "answer_statuses": {
+        "submitted": "Waiting for check",
+        "checked": "Checked",
+        "redo": "Do it again"
+    },
+    "check": {
+        "title": "Check answers",
+        "title_of": "Check: {title}",
+        "back": "Back to homework",
+        "no_marks": "This homework has no marks; write a comment.",
+        "tabs": {
+            "to_check": "To check ({count})",
+            "answered": "Answered ({count})",
+            "missing": "Not answered ({count})",
+            "all": "All students"
+        },
+        "empty": {
+            "to_check": "Nothing left to check.",
+            "answered": "No one has answered yet.",
+            "missing": "Everyone has answered.",
+            "all": "This section has no students."
+        },
+        "roll": "Roll",
+        "sent_at": "Sent {time}",
+        "late": "Late",
+        "not_answered": "Not answered",
+        "marks": "Marks",
+        "marks_for": "Marks for {name}",
+        "comment": "Comment",
+        "comment_for": "Comment for {name}",
+        "comment_hint": "Well done / see question 3",
+        "save": "Save",
+        "redo": "Do it again",
+        "saved": "Answer of {name} checked.",
+        "sent_back": "Answer of {name} sent back to do again.",
+        "conflict": "The answer of {name} was changed a moment ago. The list is fresh now; check again."
+    },
+    "live": {
+        "title": "Live classes",
+        "text": "Online classes with a meeting link, a week at a time; attendance after the class.",
+        "new": "Schedule a class",
+        "edit_title": "Change live class",
+        "dialog_text": "Paste the meeting link from Zoom, Google Meet, Jitsi or Teams. The section's families are told.",
+        "title_hint": "e.g. Fractions revision",
+        "class_on": "Day",
+        "starts": "Starts",
+        "ends": "Ends",
+        "ends_before": "The class must end after it starts.",
+        "join_url": "Meeting link",
+        "join_hint": "A link from: {sites}.",
+        "meeting_code": "Meeting ID",
+        "passcode": "Passcode",
+        "note": "Note for students",
+        "sites_off": "Live class links are turned off in the settings (allowed meeting sites).",
+        "sites": {
+            "zoom": "Zoom",
+            "google_meet": "Google Meet",
+            "jitsi": "Jitsi",
+            "teams": "Microsoft Teams"
+        },
+        "schedule": "Schedule",
+        "saved": "Live class scheduled.",
+        "changed": "Live class changed.",
+        "week_before": "Week before",
+        "week_after": "Week after",
+        "this_week": "From today",
+        "present_count": "{count} came",
+        "open_link": "Open {site}",
+        "attendance": "Attendance",
+        "attendance_of": "Attendance: {title}",
+        "cancel": "Cancel class",
+        "cancel_title": "Cancel this class?",
+        "cancel_text": "The students will see that it is cancelled and why.",
+        "cancel_hint": "e.g. Teacher is ill",
+        "cancelled": "Live class cancelled.",
+        "cancel_reason": "Cancelled: {reason}",
+        "states": {
+            "upcoming": "Coming",
+            "on": "On now",
+            "over": "Over",
+            "cancelled": "Cancelled"
+        },
+        "empty_title": "No live class this week",
+        "empty_text": "Live classes of your sections show here.",
+        "empty_text_post": "Press \"Schedule a class\" to add one.",
+        "back": "Back to live classes",
+        "present": "Present",
+        "absent": "Absent",
+        "not_marked": "Not marked",
+        "rest_absent": "Rest absent",
+        "joined_note": "Students who joined from the portal are already marked present.",
+        "joined_at": "Joined {time}",
+        "not_joined": "Did not join from the portal",
+        "no_students": "This section has no students.",
+        "mark_present": "Mark {name} present",
+        "mark_absent": "Mark {name} absent",
+        "changes": "{count} changes to save",
+        "no_changes": "No changes",
+        "save_attendance": "Save attendance",
+        "attendance_saved": "Attendance saved ({count}).",
+        "leave_title": "Leave without saving?",
+        "leave_text": "The attendance you marked is not saved yet.",
+        "leave": "Leave"
+    },
+    "offline": {
+        "kept": "No network: kept on this phone. It is sent when you are back online.",
+        "off": "No network. Turn on Offline mode to keep work on this phone, or try again when online.",
+        "waiting": "Kept on this phone; waiting to send"
+    },
+    "portal_homework": {
+        "title": "Homework",
+        "text": "Homework of {name}",
+        "tabs": {
+            "pending": "To do",
+            "pending_count": "To do ({count})",
+            "done": "Done",
+            "all": "All"
+        },
+        "empty": {
+            "pending": "Nothing to do. Well done!",
+            "done": "Nothing done yet.",
+            "all": "No homework yet."
+        }
+    },
+    "answer": {
+        "title": "Answer",
+        "hint": "Write your answer here…",
+        "send": "Send answer",
+        "change": "Change answer",
+        "sent": "Answer sent.",
+        "changed": "Answer changed.",
+        "files_after": "Send the answer first, then add photos or files.",
+        "marks": "{marks} / {full}",
+        "teacher_said": "Teacher: {comment}",
+        "none_yet": "Not answered yet.",
+        "closed": "This homework is closed.",
+        "too_late": "The due day has passed; late answers are not taken."
+    },
+    "portal_live": {
+        "title": "Live classes",
+        "text": "Online classes of {name}. \"Join now\" opens {minutes} minutes before a class.",
+        "coming": "Coming",
+        "past": "Earlier",
+        "join": "Join now",
+        "opens": "\"Join now\" opens {minutes} minutes before the class.",
+        "empty_title": "No live class",
+        "empty_text": "When a teacher schedules a live class, it shows here."
     }
 }

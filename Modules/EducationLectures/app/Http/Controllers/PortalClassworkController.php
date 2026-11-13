@@ -22,6 +22,7 @@ use Modules\EducationLectures\Services\Classroom;
 use Modules\EducationLectures\Services\Homeworks;
 use Modules\EducationLectures\Services\LiveClasses;
 use Modules\EducationLectures\Services\PortalStudents;
+use Modules\EducationLectures\Services\Uploads;
 
 /**
  * Homework and live classes in the client's portal (B2B2C), for the
@@ -64,6 +65,7 @@ class PortalClassworkController extends Controller
         $files = $this->classroom->query(HomeworkFile::class, $company)->whereIn('homework_id', $items->pluck('id'))
             ->where(fn ($query) => $query->whereNull('submission_id')->orWhereIn('submission_id', $answers->pluck('id')))->orderBy('created_at')->get();
         $pending = $this->classroom->query(Homework::class, $company)->where('section_id', $enrollment['section_id'])->where('status', 'published')->whereNotIn('id', $answered())->count();
+        $context = $this->contexts->forOrganization(Organization::query()->find($enrollment['unit_id']) ?? $company);
 
         return response()->json([
             'data' => $items->map(fn (Homework $homework) => $this->presenter->homework($company, $homework, $files->where('homework_id', $homework->getKey())->whereNull('submission_id'), [
@@ -76,7 +78,11 @@ class PortalClassworkController extends Controller
                 'student' => ['id' => $student['id'], 'name' => $student['name']],
                 // Only the student answers; a guardian reads.
                 'may_submit' => ($data['record'] ?? null) === null,
-                'late_allowed' => (bool) $this->rules->get('education_lectures.late_submission_allowed', $this->contexts->forOrganization(Organization::query()->find($enrollment['unit_id']) ?? $company)),
+                'late_allowed' => (bool) $this->rules->get('education_lectures.late_submission_allowed', $context),
+                // What the answer form checks before sending (the server checks again).
+                'max_file_kb' => (int) $this->rules->get('education_lectures.max_file_kb', $context),
+                'max_files' => (int) $this->rules->get('education_lectures.max_files', $context),
+                'file_types' => array_values(array_unique(Uploads::MIME_TYPES)),
                 ...$this->names($company, $items),
             ],
         ]);

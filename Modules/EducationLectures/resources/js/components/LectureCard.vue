@@ -10,7 +10,8 @@ import { sizeText, statusTone } from '../lib';
 /**
  * One lecture: subject, class and section, the day and teacher, its text
  * (long text folds), the video link and the files (each opens through a
- * link that lasts minutes). Staff screens add their buttons in the slot.
+ * link that lasts minutes). Staff screens add their buttons in the slot;
+ * homework uses it too ("when" adds its due day, "after" its answer).
  */
 const props = defineProps({
     lecture: { type: Object, required: true },
@@ -18,6 +19,10 @@ const props = defineProps({
     names: { type: Object, default: () => ({}) },
     showStatus: Boolean,
     showSection: { type: Boolean, default: true },
+    // Homework reuses the card: its day (given_on), its status words and tones.
+    dateField: { type: String, default: 'lesson_on' },
+    statusKey: { type: String, default: 'statuses' },
+    tone: { type: Function, default: statusTone },
 });
 
 const LONG = 280;
@@ -48,10 +53,10 @@ const videoHost = computed(() => {
                 </p>
                 <h3 class="text-[15.5px] font-semibold leading-snug text-fg">{{ lecture.title }}</h3>
                 <p class="mt-0.5 text-[12.5px] text-muted">
-                    {{ day(lecture.lesson_on) }}<template v-if="teacher"> · {{ teacher }}</template>
+                    {{ day(lecture[dateField]) }}<template v-if="teacher"> · {{ teacher }}</template><slot name="when" />
                 </p>
             </div>
-            <AppBadge v-if="showStatus" :tone="statusTone(lecture.status)" dot>{{ t(`education_lectures.statuses.${lecture.status}`) }}</AppBadge>
+            <AppBadge v-if="showStatus" :tone="tone(lecture.status)" dot>{{ t(`education_lectures.${statusKey}.${lecture.status}`) }}</AppBadge>
         </header>
 
         <p v-if="lecture.status === 'withdrawn' && lecture.withdrawn_reason" class="mt-3 rounded-lg bg-bad-soft px-3 py-2 text-[12.5px] text-bad">
@@ -87,6 +92,8 @@ const videoHost = computed(() => {
                 <span class="tabular shrink-0 text-faint">{{ sizeText(file.size_bytes, formatNumber) }}</span>
             </a>
         </div>
+
+        <slot name="after" />
 
         <footer v-if="$slots.default" class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
             <slot />

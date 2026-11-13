@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\EducationLectures\Events\HomeworkGiven;
 
 /*
@@ -46,8 +47,8 @@ beforeEach(function () {
     $this->rahim = newStudent($this, $this->school, ['name' => 'Rahim', 'guardians' => []])->assertCreated()->json('data');
     $this->sumi = newStudent($this, $this->school, ['name' => 'Sumi', 'guardians' => []])->assertCreated()->json('data');
 
-    $this->teacher = function (string $name, ?string $subject = null) {
-        $user = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'education_lectures.view', 'education_lectures.post'], "Teacher {$name}"));
+    $this->teacher = function (string $name, ?string $subject = null, array $extra = []) {
+        $user = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'education_lectures.view', 'education_lectures.post', ...$extra], "Teacher {$name}"));
         $employee = hireVia($this, $this->token, $this->w->c1, ['full_name' => $name, 'joined_on' => '2026-01-01'])->assertCreated()->json('data.id');
         DB::table('hrm_employees')->where('id', $employee)->update(['user_id' => $user->id]);
         if ($subject !== null) {
@@ -253,4 +254,48 @@ it('keeps homework to who may see it, the section, the campus, the company and t
     toggles()->disable($this->w->g1, 'education_lectures', 'Test', confirm: true);
     ($this->as)()->getJson(($this->hw)())->assertForbidden();
     $this->asToken($karimToken)->getJson('/api/portal/homework')->assertForbidden();
+});
+
+it('takes a check made offline once, never over a newer check, and only from the subject teacher', function () {
+    toggles()->enable($this->w->g1, 'offline_mode', 'Test setup');
+    $ana = ($this->teacher)('Ana', 'BAN1', ['offline_mode.use']);
+    $homework = ($this->publish)($ana->token, ($this->give)($ana->token, 'BAN1')->assertCreated()->json('data'));
+    [$rahimToken] = ($this->join)($this->rahim, 'self', 'rahim@example.com');
+    $sent = $this->asToken($rahimToken)->postJson("/api/portal/homework/{$homework['id']}/submission", ['body' => 'My answer'])->assertCreated()->json('data');
+    $math = ($this->publish)($this->rina->token, ($this->give)($this->rina->token)->assertCreated()->json('data'));
+    $mathAnswer = $this->asToken($rahimToken)->postJson("/api/portal/homework/{$math['id']}/submission", ['body' => 'Sums'])->assertCreated()->json('data');
+
+    $device = ($this->as)($ana->token)->postJson('/api/offline/devices', ['name' => 'Ana phone', 'platform' => 'Android'])->assertCreated()->json('data');
+    $sync = fn (array $operations) => ($this->as)($ana->token)->postJson('/api/sync', ['device_id' => $device['device']['id'], 'lease' => $device['lease'], 'operations' => $operations]);
+    $op = fn (array $data) => [
+        'op_id' => (string) Str::ulid(), 'kind' => 'education_lectures.homework_checks', 'action' => 'create', 'made_at' => '2026-03-10T04:00:00+00:00',
+        'lease_id' => $device['lease_id'], 'base_version' => null, 'data' => $data,
+    ];
+
+    $first = $op(['homework_id' => $homework['id'], 'submission_id' => $sent['id'], 'marks' => 8, 'comment' => 'Good', 'base_version' => $sent['version']]);
+    expect($sync([$first])->assertOk()->json("results.{$first['op_id']}.status"))->toBe('applied');
+    expect($sync([$first])->json("results.{$first['op_id']}.status"))->toBe('applied');
+    $row = DB::table('lec_submissions')->where('id', $sent['id'])->first();
+    expect($row->status)->toBe('checked')->and((int) $row->marks)->toBe(8)->and((int) $row->version)->toBe($sent['version'] + 1);
+    expect(AuditLog::query()->where('action', 'education_lectures.submission_checked')->count())->toBe(1);
+
+    // Read before the first check went in: a conflict, the newer check stays.
+    $stale = $op(['homework_id' => $homework['id'], 'submission_id' => $sent['id'], 'marks' => 2, 'base_version' => $sent['version']]);
+    expect($sync([$stale])->json("results.{$stale['op_id']}.status"))->toBe('conflict');
+    expect((int) DB::table('lec_submissions')->where('id', $sent['id'])->value('marks'))->toBe(8);
+
+    // Not her subject, marks over full marks, an unknown answer: refused.
+    $notMine = $op(['homework_id' => $math['id'], 'submission_id' => $mathAnswer['id'], 'marks' => 5, 'base_version' => $mathAnswer['version']]);
+    $over = $op(['homework_id' => $homework['id'], 'submission_id' => $sent['id'], 'marks' => 11, 'base_version' => $sent['version'] + 1]);
+    $unknown = $op(['homework_id' => $homework['id'], 'submission_id' => str_repeat('A', 26), 'marks' => 5, 'base_version' => 1]);
+    $results = $sync([$notMine, $over, $unknown])->json('results');
+    expect($results[$notMine['op_id']]['status'])->toBe('rejected')->and($results[$over['op_id']]['status'])->toBe('rejected')->and($results[$unknown['op_id']]['status'])->toBe('rejected');
+    expect(DB::table('lec_submissions')->where('id', $mathAnswer['id'])->value('status'))->toBe('submitted');
+});
+
+it('tells the portal answer form the file limits from the rules', function () {
+    ($this->publish)($this->rina->token, ($this->give)($this->rina->token)->assertCreated()->json('data'));
+    [$rahimToken] = ($this->join)($this->rahim, 'self', 'rahim@example.com');
+    $meta = $this->asToken($rahimToken)->getJson('/api/portal/homework')->assertOk()->json('meta');
+    expect($meta['max_file_kb'])->toBeInt()->toBeGreaterThan(0)->and($meta['max_files'])->toBeInt()->and($meta['file_types'])->toContain('pdf');
 });
