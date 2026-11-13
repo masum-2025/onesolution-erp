@@ -4850,6 +4850,56 @@ Rules: `working_days` (Mon–Fri; Bangladesh Sun–Thu), `default_period_minutes
 - Later: substitute teachers (TT-3); student attendance by routine period (a contract Timetable
   offers to Student attendance); notices to families on publish (EDU-2 listens to the event).
 
+## Notices module (EDU-2a backend)
+
+Module `notices` (`Modules/Notices`, no requirements, every sector). In Education's menu group
+"Notices" where the sector fits; elsewhere its own entry. Sends through the platform's `Notifier`
+(partner brand, SMS only where the partner has SMS on); reads classes, students and guardians only
+through Education's `AcademicDirectory`, and what a student owes through EducationFees'
+`StudentDues`.
+
+- **Who**: `notices.send` writes and sends; without `notices.send_all` a sender (a teacher) reaches
+  only students and guardians of the sections Education lets them see. `notices.send_all` adds
+  staff, roles, chosen people and whole sessions. `notices.view` sees every notice of the unit and
+  below (else only one's own). `notices.templates` keeps templates.
+- **Audience** (`audience`): `staff` (`{}` every staff member and owner of the unit and below, or
+  `{role_ids}`), `people` (members of the unit and below), `education` (`session_id`, optional
+  `level_ids`, `section_ids`, `who`: students | guardians | both). Portal members are never staff.
+  Guardians: portal-linked logins, and guardians who receive notices (login, else the phone or
+  mail kept on the record). A parent of two students hears about each.
+- **Channels**: `board` (by login), `sms`, `mail`. **Fields** in title and body: `{name}`,
+  `{organization}`, `{student_name}`, `{class}`, `{section}`, `{roll}`, `{due_amount}`; any other
+  `{word}` is refused, and a "show on website" notice may not use fields about one person.
+- **Estimate** (`…/estimate`): people, board, mail and SMS counts, SMS parts (GSM 160/153,
+  Bangla 70/67), cost by `sms_price_minor`, today's SMS used and left, and when quiet hours end.
+- **Send**: refused without SMS on (`sms_off`, says where to turn it on) or over today's limit
+  (`sms_daily_limit`). Sends now (queued `SendNotice`), at `send_at`, or with SMS in quiet hours
+  when they end (`notices:send-due` every minute). Scheduled ones can be cancelled. Sent notices
+  are final. Sending, scheduling and cancelling are audited. Writes carry `op_id` and
+  `base_version`.
+- **Board**: staff at `/api/notice-board`, students and guardians at `/api/portal/notices`
+  (client portal on): own rows only, fields filled in, unread count, read and acknowledge.
+- **Website**: a sent "show on website" notice fires `NoticeSent` (ids only); EduWebsite puts it on
+  the site's notice board when the site and module are on.
+
+| Method | Path (`/api/organizations/{id}/notices/…`) | What |
+|---|---|---|
+| GET | setup | channels, fields, audience options (`?session_id=` for sections), SMS rules, templates |
+| GET, POST, GET/PATCH/DELETE | `/`, `{id}` | list (`?status=`), draft (`op_id`), change or remove a draft (`base_version`) |
+| GET | {id}/estimate, {id}/recipients | the estimate; who got it (`?state=read|unread|acknowledged|not_acknowledged`) |
+| POST | {id}/send, {id}/cancel | `base_version` |
+| GET/POST/PATCH/DELETE | templates[/{id}] | templates (`base_version`) |
+
+Rules: `sms_daily_limit` (500, 0 = none), `sms_price_minor` (0; Bangladesh 35 paisa),
+`quiet_hours` (on, 21:00–08:00; a branch may differ).
+
+### Future expansion (notices)
+
+- A new sector uses staff, roles and people as they are; a new country or partner changes the SMS
+  price, limit and quiet hours by rule and the wording by language files. No code change.
+- Later: an SMS wallet (balance check before sending), a staff mailbox with replies, more
+  audiences from other modules (patients, customers) through the same Audience service.
+
 ## Student attendance module (STA-1 backend)
 
 Module `student_attendance` (`Modules/StudentAttendance`, requires Education; school, college,

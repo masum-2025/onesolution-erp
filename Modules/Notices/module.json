@@ -1,0 +1,11 @@
+{
+    "name": "Notices",
+    "alias": "notices",
+    "description": "Notices and messages: one notice to staff, roles, people or (with Education) classes, sections, students and guardians, on the notice board, by SMS and by mail.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Notices\\Providers\\NoticesServiceProvider"
+    ],
+    "files": []
+}
