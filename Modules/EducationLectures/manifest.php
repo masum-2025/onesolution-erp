@@ -8,6 +8,8 @@
 use Modules\EducationLectures\Dashboard\HomeworkToCheck;
 use Modules\EducationLectures\Dashboard\LectureWidgets;
 use Modules\EducationLectures\Dashboard\QuietSubjects;
+use Modules\EducationLectures\Offline\HomeworkCheckSync;
+use Modules\EducationLectures\Offline\LiveAttendanceSync;
 
 return [
     'key' => 'education_lectures',
@@ -159,11 +161,14 @@ return [
             'dashboard' => false,
             'children' => [
                 ['key' => 'lectures', 'label' => 'education_lectures::module.menu_lectures', 'route' => '/lectures', 'permission' => 'education_lectures.view'],
+                ['key' => 'homework', 'label' => 'education_lectures::module.menu_homework', 'route' => '/homework', 'permission' => 'education_lectures.view'],
+                ['key' => 'live_classes', 'label' => 'education_lectures::module.menu_live_classes', 'route' => '/live-classes', 'permission' => 'education_lectures.view'],
             ],
         ],
     ],
     'quick_actions' => [
         ['key' => 'lecture', 'label' => 'education_lectures::module.new_lecture', 'route' => '/lectures?new=1', 'permission' => 'education_lectures.post', 'icon' => 'book'],
+        ['key' => 'homework', 'label' => 'education_lectures::module.new_homework', 'route' => '/homework?new=1', 'permission' => 'education_lectures.post', 'icon' => 'book'],
     ],
     // Payloads carry ids only.
     'events' => ['education_lectures.published', 'education_lectures.homework_given', 'education_lectures.homework_checked', 'education_lectures.live_class_scheduled'],
@@ -206,6 +211,8 @@ return [
         ['subject' => 'education.student', 'label' => 'education_lectures::module.portal_homework', 'route' => '/portal/homework/{record}'],
         ['subject' => 'education.student', 'label' => 'education_lectures::module.portal_live_classes', 'route' => '/portal/live-classes/{record}'],
     ],
+    // Checks and live-class attendance queued on a phone without a network.
+    'sync_records' => [HomeworkCheckSync::class, LiveAttendanceSync::class],
     'attention' => [LectureWidgets::class, HomeworkToCheck::class],
     'is_core' => false,
     'requires_consent' => false,

@@ -6,12 +6,12 @@ import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
 import { currentOrganization } from '@/lib/session';
-import { textIn } from '@/lib/texts';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { lecturesApi } from '../api';
 import { useLecturesSetup } from '../setup';
 import { looksLikeVideo } from '../lib';
+import ClassPicker from './ClassPicker.vue';
 
 /**
  * Posting a lecture (or changing one): the section and subject (only the
@@ -40,23 +40,12 @@ watch(() => props.open, (open) => {
     errors.value = {};
     opId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     const lecture = props.lecture;
-    const first = setup.postable.value.find((section) => section.id === props.start.section_id) ?? setup.postable.value[0];
+    // ClassPicker keeps the section and subject to ones the person teaches.
     Object.assign(form, lecture
         ? { section_id: lecture.section_id, subject_id: lecture.subject_id, lesson_on: lecture.lesson_on, title: lecture.title, body: lecture.body ?? '', video_url: lecture.video_url ?? '' }
-        : { section_id: first?.id ?? '', subject_id: '', lesson_on: setup.today.value, title: '', body: '', video_url: '' });
-    if (!lecture) {
-        const subjects = first?.subjects ?? [];
-        form.subject_id = subjects.find((subject) => subject.id === props.start.subject_id)?.id ?? (subjects.length === 1 ? subjects[0].id : '');
-    }
+        : { section_id: props.start.section_id ?? '', subject_id: props.start.subject_id ?? '', lesson_on: setup.today.value, title: '', body: '', video_url: '' });
 });
 
-const section = computed(() => setup.postable.value.find((item) => item.id === form.section_id));
-const subjects = computed(() => section.value?.subjects ?? []);
-watch(() => form.section_id, () => {
-    if (!props.lecture && !subjects.value.some((subject) => subject.id === form.subject_id)) {
-        form.subject_id = subjects.value.length === 1 ? subjects.value[0].id : '';
-    }
-});
 const videoBad = computed(() => !looksLikeVideo(form.video_url.trim()));
 const ready = computed(() => form.section_id && form.subject_id && form.lesson_on && form.title.trim().length >= 3 && !videoBad.value);
 
@@ -88,17 +77,7 @@ async function save() {
     <AppDialog :open="open" size="lg" :icon="BookOpen" :title="lecture ? t('education_lectures.dialog.edit_title') : t('education_lectures.dialog.title')" :description="t('education_lectures.dialog.text')" @close="emit('close')">
         <p v-if="!lecture && !setup.postable.value.length" class="rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn">{{ t('education_lectures.dialog.nothing_to_post') }}</p>
         <form v-else class="grid gap-4 sm:grid-cols-2" @submit.prevent="ready && save()">
-            <AppField v-slot="{ id }" :label="t('education_lectures.fields.section')" :error="errors.section_id?.[0] ?? null">
-                <select :id="id" v-model="form.section_id" class="field-input" :disabled="!!lecture">
-                    <option v-for="item in lecture ? setup.sections.value : setup.postable.value" :key="item.id" :value="item.id">{{ textIn(item.level) }} · {{ item.name }}</option>
-                </select>
-            </AppField>
-            <AppField v-slot="{ id }" :label="t('education_lectures.fields.subject')" :error="errors.subject_id?.[0] ?? null">
-                <select :id="id" v-model="form.subject_id" class="field-input" :disabled="!!lecture">
-                    <option value="" disabled>{{ t('education_lectures.fields.subject_pick') }}</option>
-                    <option v-for="item in lecture ? (setup.sections.value.find((s) => s.id === form.section_id)?.subjects ?? []) : subjects" :key="item.id" :value="item.id">{{ textIn(item.name) }} ({{ item.code }})</option>
-                </select>
-            </AppField>
+            <ClassPicker v-model:section="form.section_id" v-model:subject="form.subject_id" :locked="!!lecture" :errors="errors" />
             <AppField v-slot="{ id }" :label="t('education_lectures.fields.lesson_on')" :error="errors.lesson_on?.[0] ?? null">
                 <DateInput :id="id" v-model="form.lesson_on" required />
             </AppField>

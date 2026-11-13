@@ -4838,6 +4838,28 @@ Future expansion: a new sector or country changes only the rules and wording; a 
 one entry in `LiveClasses::HOSTS` and the rule's list. Later: homework marks into Exams (by event),
 creating Google Meet or Zoom meetings automatically (owner said not needed now).
 
+#### Screens (EDU-5b)
+
+- Menu under Lessons and homework: **Homework** (`/homework`) and **Live classes** (`/live-classes`);
+  quick action "Give homework".
+- `/homework`: section and subject filter, tabs (to check, drafts, given, closed, withdrawn), counts
+  per homework (answered of students, to check, checked, late); give, change, add file, publish,
+  close / open again, withdraw with a reason, delete a draft.
+- `/homework/{id}/check`: every student of the section with the answer, files and late flag; marks
+  and comment on the same row, or "do it again".
+- `/live-classes`: a week by day; schedule, change, cancel with a reason; `/live-classes/{id}/attendance`
+  after it began (who joined from the portal starts present; "rest absent").
+- Portal: `/portal/homework/{record?}` (to do / done, answer with text then files; a guardian reads)
+  and `/portal/live-classes/{record?}` ("Join now" while open, meeting ID and passcode).
+- Offline (Offline mode on): a check (`education_lectures.homework_checks`) and live-class marks
+  (`education_lectures.live_attendance`) are queued on the phone and applied through the same
+  services; a check read before a newer one is a conflict, never an overwrite. The phone keeps no
+  answers or student lists (the students' own words stay on the server).
+- `portal/homework` meta now carries `max_file_kb`, `max_files` and `file_types` for the answer form.
+- Shared pieces in the module: `ClassPicker` (used by the lecture, homework and live class dialogs),
+  `SectionSubjectFilter`, `ListPager`, `useListFilters`, `useRowAction`, `sendOrKeep`; `LectureCard`
+  also draws homework (`date-field`, `status-key`, `tone`).
+
 ## Class routine module (EDU-1a backend)
 
 Module `timetable` (`Modules/Timetable`, requires Education; school, college, university, madrasa,
