@@ -10,4 +10,5 @@ return [
     'promote' => 'Prepare promotions',
     'approve_promotion' => 'Approve promotions',
     'issue_documents' => 'Issue, print and revoke ID cards and certificates',
+    'admission_rounds' => 'Make, open and close admission rounds (online admission)',
 ];

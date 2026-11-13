@@ -183,6 +183,11 @@ Sitemap: {$origin}/sitemap.xml
             return response($this->public->sitemap($company, $site, $origin), 200, ['Content-Type' => 'application/xml; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
         }
 
+        // EDU-3a: online admission (never kept, never in a preview).
+        if (! $preview && in_array($path, ['apply', 'apply/status'], true)) {
+            return app(ApplyController::class)->show($request, $slug, $path, $base);
+        }
+
         $locale = $this->public->locale($site, $request->query('lang'));
         // Back from sending an enquiry: the thanks shows (made afresh, never kept).
         $state = $request->query('enquiry') === 'sent' ? ['sent' => true] : [];
@@ -210,7 +215,7 @@ Sitemap: {$origin}/sitemap.xml
      * script allowed by hash, pictures and fonts from the site only, no
      * other scripts, no framing by others.
      */
-    private function guarded(Response $response, array $headers = []): Response
+    public function guarded(Response $response, array $headers = []): Response
     {
         $html = (string) $response->getContent();
         $hashes = fn (string $tag) => preg_match_all("#<{$tag}>(.*?)</{$tag}>#s", $html, $found)
@@ -285,7 +290,7 @@ Sitemap: {$origin}/sitemap.xml
         return response()->view('edu_website::missing', [...$frame, 'page' => null], 404);
     }
 
-    private function unavailable(): Response
+    public function unavailable(): Response
     {
         return $this->guarded(response()->view('edu_website::unavailable', ['css' => self::UNAVAILABLE_CSS], 404), ['Cache-Control' => 'no-store']);
     }

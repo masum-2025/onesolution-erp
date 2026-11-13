@@ -35,6 +35,8 @@ const REVIEWED_PUBLIC_ROUTES = [
     'GET files/education/{organization}/{student}/photo',
     // Images of document designs and the photo on an issued document (Education): signed, thirty minutes.
     'GET files/education/{organization}/assets/{asset}', 'GET files/education/{organization}/documents/{document}/photo',
+    // A photo or paper sent with an online application (EDU-3a): signed, ten minutes, given only with education.admit.
+    'GET files/education/{organization}/admission-files/{file}',
     // Letter images: signed links only (Letters' Templates::assetLink).
     'GET files/letters/{organization}/assets/{asset}',
     // The QR check of an issued document (Education): throttled per address, one answer for every code that does
@@ -68,6 +70,14 @@ const REVIEWED_PUBLIC_ROUTES = [
     // An admission enquiry from a published page (WEB-3b): its own signed token of the site, robots
     // dropped, five an hour per address and a few a day per number, details kept encrypted.
     'POST s/{slug}/enquiry',
+    // Online admission (EDU-3a): the application with its files (the site's own signed token, robots dropped,
+    // files checked by kind and size onto the private disk, ten an hour per address, a few per phone and round),
+    // its SMS code (five tries, twenty an hour per address), and the status check (number + mobile, one answer
+    // for every mismatch, thirty an hour per address). Only on published sites with Education on.
+    'POST s/{slug}/apply/{step?}',
+    // An online application's fee (EDU-3a): signed (company + application, two hours), no session, no scripts,
+    // a strict CSP, the amount always the application's own fee still due; 20 a minute per address.
+    'GET pay/admissions/{organization}/{admission}', 'POST pay/admissions/{organization}/{admission}',
     // A company's careers page (REC-1): open public jobs only, no session or cookie, no scripts and a
     // strict CSP, 60 pages a minute per address. Applying: the page's own signed token, robots dropped,
     // ten an hour per address and a few a day per email, CV kind and size checked, details encrypted,

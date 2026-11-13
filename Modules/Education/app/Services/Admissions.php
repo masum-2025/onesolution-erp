@@ -5,9 +5,12 @@ namespace Modules\Education\Services;
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Tenancy\Models\Organization;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Education\Events\AdmissionDecided;
 use Modules\Education\Exceptions\EducationException;
 use Modules\Education\Models\Admission;
+use Modules\Education\Models\AdmissionRound;
 use Modules\Education\Models\Level;
 use Modules\Education\Models\Program;
 use Modules\Education\Models\Session;
@@ -27,9 +30,11 @@ class Admissions
 {
     /** Which decision may follow which (admitted only through admit()). */
     private const NEXT = [
-        'applied' => ['test', 'offered', 'rejected', 'withdrawn'],
-        'test' => ['offered', 'rejected', 'withdrawn'],
-        'offered' => ['rejected', 'withdrawn'],
+        'applied' => ['test', 'waiting', 'offered', 'rejected', 'withdrawn'],
+        'test' => ['waiting', 'offered', 'rejected', 'withdrawn'],
+        // The waiting list (EDU-3a): a seat may come free later.
+        'waiting' => ['test', 'offered', 'rejected', 'withdrawn'],
+        'offered' => ['waiting', 'rejected', 'withdrawn'],
     ];
 
     /** What an applicant may carry (birth registration is taken when admitted). */
@@ -45,8 +50,9 @@ class Admissions
 
     /**
      * @param  array<string, mixed>  $data  Validated by AdmissionRequest.
+     * @param  array{round_id?: string, phone_hash?: string, fee_minor?: int, locale?: string, confirmed_at?: mixed, status?: string}  $intake  From an online round (AdmissionIntake).
      */
-    public function create(Organization $company, string $unitId, array $data, ?User $actor, string $source = 'direct', ?string $sourceRef = null): Admission
+    public function create(Organization $company, string $unitId, array $data, ?User $actor, string $source = 'direct', ?string $sourceRef = null, array $intake = []): Admission
     {
         if (! empty($data['op_id'])) {
             $existing = $this->education->query(Admission::class, $company)->where('op_id', $data['op_id'])->first();
@@ -65,7 +71,7 @@ class Admissions
         // Required own fields of an application are asked for now (people from another module may not have them yet).
         $applicant['extra'] = $this->fields->apply($company, 'admission', (array) ($applicant['extra'] ?? []), [], $source === 'direct', 'applicant.extra');
 
-        return $this->education->transaction($company, function () use ($company, $unitId, $data, $actor, $source, $sourceRef, $applicant) {
+        return $this->education->transaction($company, function () use ($company, $unitId, $data, $actor, $source, $sourceRef, $applicant, $intake) {
             $admission = new Admission;
             $admission->fill([
                 'organization_id' => $company->getKey(),
@@ -82,6 +88,9 @@ class Admissions
                 'created_by' => $actor?->getKey(),
                 'op_id' => $data['op_id'] ?? null,
                 'version' => 1,
+                // Made by the office or another module: confirmed now. An online one waits for its SMS code when asked.
+                'confirmed_at' => now(),
+                ...array_intersect_key($intake, array_flip(['round_id', 'phone_hash', 'fee_minor', 'locale', 'confirmed_at', 'status'])),
             ]);
             $admission->search_text = Admission::searchText($applicant);
             $admission->save();
@@ -128,6 +137,10 @@ class Admissions
             if (! in_array($status, self::NEXT[$admission->status] ?? [], true)) {
                 throw EducationException::wrongStatus($admission->status);
             }
+            $this->checkConfirmed($admission);
+            if ($status === 'offered' && $admission->feeDue() > 0) {
+                throw EducationException::feeUnpaid();
+            }
             $old = $admission->status;
             $admission->forceFill([
                 'status' => $status,
@@ -137,6 +150,8 @@ class Admissions
                 'version' => $admission->version + 1,
             ])->save();
             $this->audit->record('education.admission_moved', $admission, old: ['status' => $old], new: ['status' => $status, 'note' => $note], actor: $actor, organizationId: $company->getKey());
+            $event = new AdmissionDecided($company->getKey(), $admission->getKey(), $status);
+            DB::afterCommit(fn () => event($event));
 
             return $admission;
         });
@@ -158,6 +173,11 @@ class Admissions
             if ($admission->program_id === null || $admission->level_id === null || $admission->session_id === null) {
                 throw EducationException::notPlaced();
             }
+            $this->checkConfirmed($admission);
+            if ($admission->feeDue() > 0) {
+                throw EducationException::feeUnpaid();
+            }
+            $this->checkSeat($company, $admission);
             $applicant = $admission->applicant;
             if (trim((string) ($applicant['name'] ?? '')) === '') {
                 throw ValidationException::withMessages(['applicant.name' => __('education::education.validation.applicant_name')]);
@@ -180,9 +200,89 @@ class Admissions
                 'version' => $admission->version + 1,
             ])->save();
             $this->audit->record('education.admission_admitted', $admission, new: ['student_id' => $student->getKey(), 'code' => $student->code], actor: $actor, organizationId: $company->getKey());
+            $event = new AdmissionDecided($company->getKey(), $admission->getKey(), 'admitted');
+            DB::afterCommit(fn () => event($event));
 
             return $student;
         });
+    }
+
+    /** EDU-3a: the test score (hundredths; null clears it), while undecided. */
+    public function score(Organization $company, Admission $admission, int $baseVersion, ?int $scoreCenti, User $actor): Admission
+    {
+        return $this->education->transaction($company, function () use ($company, $admission, $baseVersion, $scoreCenti, $actor) {
+            $admission = $this->locked($company, $admission, $baseVersion);
+            if (in_array($admission->status, Admission::FINAL, true)) {
+                throw EducationException::wrongStatus($admission->status);
+            }
+            $this->checkConfirmed($admission);
+            $old = $admission->test_score_centi;
+            $admission->forceFill(['test_score_centi' => $scoreCenti, 'version' => $admission->version + 1])->save();
+            $this->audit->record('education.admission_scored', $admission, old: ['test_score_centi' => $old], new: ['test_score_centi' => $scoreCenti], actor: $actor, organizationId: $company->getKey());
+
+            return $admission;
+        });
+    }
+
+    /**
+     * EDU-3a: the application fee taken at the desk (cash or otherwise): the
+     * whole amount still due, recorded once, with who took it.
+     */
+    public function feeTaken(Organization $company, Admission $admission, int $baseVersion, User $actor): Admission
+    {
+        return $this->education->transaction($company, function () use ($company, $admission, $baseVersion, $actor) {
+            $admission = $this->locked($company, $admission, $baseVersion);
+            $due = $admission->feeDue();
+            if ($due === 0 || in_array($admission->status, Admission::FINAL, true)) {
+                throw EducationException::wrongStatus($admission->status);
+            }
+            $admission->forceFill(['fee_paid_minor' => $admission->fee_minor, 'fee_ref' => 'desk', 'version' => $admission->version + 1])->save();
+            $this->audit->record('education.admission_fee_taken', $admission, new: ['amount_minor' => $due, 'way' => 'desk'], actor: $actor, organizationId: $company->getKey());
+
+            return $admission;
+        });
+    }
+
+    /**
+     * EDU-3a: the application fee paid online (OnlinePayments). Once per
+     * payment reference; more than due is never counted.
+     */
+    public function feePaidOnline(Organization $company, string $admissionId, int $amountMinor, string $reference): void
+    {
+        $this->education->transaction($company, function () use ($company, $admissionId, $amountMinor, $reference) {
+            /** @var Admission|null $admission */
+            $admission = $this->education->query(Admission::class, $company)->whereKey($admissionId)->lockForUpdate()->first();
+            if ($admission === null || $admission->fee_ref === $reference || $admission->feeDue() === 0) {
+                return;
+            }
+            $paid = min($admission->fee_minor, $admission->fee_paid_minor + $amountMinor);
+            $admission->forceFill(['fee_paid_minor' => $paid, 'fee_ref' => mb_substr($reference, 0, 80), 'version' => $admission->version + 1])->save();
+            $this->audit->record('education.admission_fee_taken', $admission, new: ['amount_minor' => $amountMinor, 'way' => 'online'], organizationId: $company->getKey());
+        });
+    }
+
+    private function checkConfirmed(Admission $admission): void
+    {
+        if ($admission->confirmed_at === null) {
+            throw EducationException::notConfirmed();
+        }
+    }
+
+    /** A round with seats admits no more than its seats. */
+    private function checkSeat(Organization $company, Admission $admission): void
+    {
+        if ($admission->round_id === null) {
+            return;
+        }
+        /** @var AdmissionRound|null $round */
+        $round = $this->education->query(AdmissionRound::class, $company)->whereKey($admission->round_id)->lockForUpdate()->first();
+        if ($round?->seats === null) {
+            return;
+        }
+        $taken = $this->education->query(Admission::class, $company)->where('round_id', $round->getKey())->where('status', 'admitted')->count();
+        if ($taken >= $round->seats) {
+            throw EducationException::roundFull($round->seats);
+        }
     }
 
     /**
@@ -190,7 +290,7 @@ class Admissions
      * in. No place at all is allowed (an application from CRM, placed later);
      * half a place is not.
      */
-    private function checkPlace(Organization $company, ?string $programId, ?string $levelId, ?string $sessionId): void
+    public function checkPlace(Organization $company, ?string $programId, ?string $levelId, ?string $sessionId): void
     {
         if ($programId === null && $levelId === null && $sessionId === null) {
             return;

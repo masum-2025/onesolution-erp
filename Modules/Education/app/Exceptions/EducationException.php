@@ -145,4 +145,46 @@ class EducationException extends TenancyException
     {
         return new self('verify_not_found', 404);
     }
+
+    /** EDU-3a: the round takes no applications now (not open, outside its dates, or online admission off). */
+    public static function roundClosed(): self
+    {
+        return new self('round_closed', 409);
+    }
+
+    /** Every seat of the round is taken by admitted students. */
+    public static function roundFull(int $seats): self
+    {
+        return new self('round_full', 409, ['seats' => (string) $seats]);
+    }
+
+    /** The same child already applied to this round from this phone (and is still waiting for a decision). */
+    public static function alreadyApplied(): self
+    {
+        return new self('already_applied', 409, [], ['field' => 'phone']);
+    }
+
+    /** The phone has reached education.admission_max_per_phone applications in the round. */
+    public static function tooManyApplications(int $max): self
+    {
+        return new self('too_many_applications', 429, ['max' => (string) $max], ['field' => 'phone']);
+    }
+
+    /** The application fee is not paid yet: no offer or admission before. */
+    public static function feeUnpaid(): self
+    {
+        return new self('fee_unpaid', 409);
+    }
+
+    /** An online application whose phone is not confirmed yet. */
+    public static function notConfirmed(): self
+    {
+        return new self('not_confirmed', 409);
+    }
+
+    /** A round's dates or papers that do not fit. */
+    public static function badRound(string $field): self
+    {
+        return new self("bad_round_{$field}", 422, [], ['field' => $field]);
+    }
 }

@@ -5,6 +5,7 @@ namespace Modules\Education\Http;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Education\Models\Admission;
+use Modules\Education\Models\AdmissionRound;
 use Modules\Education\Models\Document;
 use Modules\Education\Models\DocumentAsset;
 use Modules\Education\Models\DocumentTemplate;
@@ -132,11 +133,46 @@ class EducationPresenter
             'applicant' => $applicant,
             'source' => $admission->source,
             'status' => $admission->status,
+            'round_id' => $admission->round_id,
+            'test_score_centi' => $admission->test_score_centi,
+            'fee_minor' => (int) $admission->fee_minor,
+            'fee_paid_minor' => (int) $admission->fee_paid_minor,
+            'fee_due_minor' => $admission->feeDue(),
             'note' => $admission->note,
             'student_id' => $admission->student_id,
             'decided_at' => $admission->decided_at?->toIso8601String(),
             'created_at' => $admission->created_at?->toIso8601String(),
             'version' => $admission->version,
+        ];
+    }
+
+    /**
+     * EDU-3a: an admission round, with how many applications are in each status.
+     *
+     * @param  array<string, int>  $counts
+     * @return array<string, mixed>
+     */
+    public function round(AdmissionRound $round, array $counts = []): array
+    {
+        return [
+            'id' => $round->getKey(),
+            'unit_id' => $round->unit_id,
+            'session_id' => $round->session_id,
+            'program_id' => $round->program_id,
+            'level_id' => $round->level_id,
+            'name' => $round->texts('name'),
+            'opens_on' => $round->opens_on->toDateString(),
+            'closes_on' => $round->closes_on->toDateString(),
+            'seats' => $round->seats,
+            'fee_minor' => $round->fee_minor,
+            'currency' => $round->currency_code,
+            'documents' => $round->documents ?? [],
+            'photo_required' => $round->photo_required,
+            'test_on' => $round->test_on?->toDateString(),
+            'instructions' => $round->texts('instructions'),
+            'status' => $round->status,
+            'counts' => (object) $counts,
+            'version' => $round->version,
         ];
     }
 

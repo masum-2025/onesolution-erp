@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Education\Http\Controllers\AdmissionController;
+use Modules\Education\Http\Controllers\AdmissionRoundController;
 use Modules\Education\Http\Controllers\DocumentController;
 use Modules\Education\Http\Controllers\DocumentTemplateController;
 use Modules\Education\Http\Controllers\EnrollmentController;
@@ -33,6 +34,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:education'])
         Route::get('students', [StudentController::class, 'index']);
         Route::get('students/{student}', [StudentController::class, 'show']);
         Route::get('sections/{section}/students', [EnrollmentController::class, 'roster']);
+        Route::get('admission-rounds', [AdmissionRoundController::class, 'index']);
         Route::get('admissions', [AdmissionController::class, 'index']);
         Route::get('admissions/{admission}', [AdmissionController::class, 'show']);
         Route::get('promotions', [PromotionController::class, 'index']);
@@ -75,6 +77,11 @@ Route::middleware(['auth:sanctum', 'org', 'module:education'])
             Route::patch('admissions/{admission}', [AdmissionController::class, 'update']);
             Route::post('admissions/{admission}/step', [AdmissionController::class, 'step']);
             Route::post('admissions/{admission}/admit', [AdmissionController::class, 'admit']);
+            Route::post('admissions/{admission}/score', [AdmissionController::class, 'score']);
+            Route::post('admissions/{admission}/fee-taken', [AdmissionController::class, 'feeTaken']);
+            Route::post('admission-rounds', [AdmissionRoundController::class, 'store']);
+            Route::patch('admission-rounds/{round}', [AdmissionRoundController::class, 'update']);
+            Route::post('admission-rounds/{round}/step', [AdmissionRoundController::class, 'step']);
 
             Route::post('document-templates', [DocumentTemplateController::class, 'store']);
             Route::patch('document-templates/{template}', [DocumentTemplateController::class, 'update']);
