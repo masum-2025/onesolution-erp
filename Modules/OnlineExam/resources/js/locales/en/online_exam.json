@@ -1,0 +1,383 @@
+{
+    "conflict": "Someone changed this a moment ago. It is fresh now; make your change again.",
+    "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+    },
+    "words": {
+        "on": "On",
+        "off": "Off",
+        "marks": "{marks} marks"
+    },
+    "fields": {
+        "class": "Class",
+        "subject": "Subject",
+        "title": "Title",
+        "pick": "Choose…"
+    },
+    "filters": {
+        "all_classes": "All classes",
+        "all_subjects": "All subjects",
+        "any_difficulty": "Any difficulty",
+        "any_type": "Any type",
+        "search": "Find in questions"
+    },
+    "types": {
+        "single": "One right answer",
+        "multi": "More than one right answer",
+        "true_false": "True or false",
+        "fill_blank": "Fill in the blank",
+        "short": "Short written answer"
+    },
+    "difficulty": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+    },
+    "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "closed": "Closed"
+    },
+    "attempt_statuses": {
+        "in_progress": "Under way",
+        "marking": "Waiting for marks",
+        "marked": "Marked"
+    },
+    "show_answers": {
+        "never": "Never show the right answers",
+        "after_close": "Show right answers after the test closes",
+        "immediately": "Show right answers as soon as they finish"
+    },
+    "answer": {
+        "true": "True",
+        "false": "False",
+        "right": "Right answer",
+        "wrong": "Wrong answer",
+        "right_is": "Right answer: {answer}"
+    },
+    "instructions": {
+        "title": "Test instructions",
+        "text": "What students read before a test starts. Pick one when you set a test.",
+        "new": "New instruction",
+        "edit_title": "Change instruction",
+        "title_hint": "For example: General instructions",
+        "body": "Instruction",
+        "body_hint": "For example: Answer every question. Wrong answers lose marks. Do not close the page.",
+        "active": "Can be picked for new tests",
+        "saved": "Instruction saved.",
+        "deleted": "Instruction deleted.",
+        "delete_title": "Delete this instruction?",
+        "delete_text": "\"{title}\" will be deleted. An instruction a test uses cannot be deleted; switch it off instead.",
+        "empty_title": "No instructions yet",
+        "empty_text": "Write one short instruction once and use it for every test."
+    },
+    "questions": {
+        "title": "Question bank",
+        "text": "Questions of the classes and subjects you teach. Tests pick or draw from here.",
+        "new": "New question",
+        "edit_title": "Change question",
+        "dialog_text": "Write the question in Bangla or English, give its marks and, for a choice question, mark the right option.",
+        "type": "Kind of question",
+        "difficulty": "Difficulty",
+        "body": "Question",
+        "body_hint": {
+            "single": "For example: ২ + ২ = ?",
+            "multi": "For example: Which of these are prime numbers?",
+            "true_false": "For example: A square has four equal sides.",
+            "fill_blank": "For example: The capital of Bangladesh is ___.",
+            "short": "For example: Write two uses of water."
+        },
+        "marks": "Marks",
+        "marks_bad": "Write marks as a number, like 1 or 2.5.",
+        "options_single": "Options (tick the one right answer)",
+        "options_multi": "Options (tick every right answer)",
+        "option_n": "Option {n}",
+        "right_option": "Option {n} is right",
+        "add_option": "Add an option",
+        "remove_option": "Remove",
+        "need_two": "Write at least two options.",
+        "need_one_right": "Tick exactly one right option.",
+        "need_right": "Tick at least one right option.",
+        "correct_value": "The statement is",
+        "accepted": "Accepted answers",
+        "accepted_hint": "Any one of these counts as right. Capital letters, extra spaces and Bangla or English digits do not matter.",
+        "accepted_n": "Accepted answer {n}",
+        "add_accepted": "Add another accepted answer",
+        "short_note": "A short answer is marked by the teacher after the test, on the results page.",
+        "explanation": "Explanation",
+        "explanation_hint": "Shown with the right answer when the test shows answers.",
+        "active": "Use this question in tests",
+        "image": "Picture of the question",
+        "add_image": "Add a picture",
+        "change_image": "Change the picture",
+        "remove_image": "Remove the picture",
+        "image_after_save": "Save the question first; then you can add a picture.",
+        "image_added": "Picture added.",
+        "image_too_big": "This picture is too big. Use one up to {kb} KB.",
+        "locked": "A test uses this question, so the question, options, answer and marks stay as they are. You can still switch it off and change the difficulty and explanation.",
+        "in_use": "Used in a test",
+        "saved": "Question saved.",
+        "deleted": "Question deleted.",
+        "delete_title": "Delete this question?",
+        "delete_text": "It will be deleted from the bank. This cannot be undone.",
+        "empty_title": "No questions yet",
+        "empty_text": "Add questions for a class and subject you teach. Tests are made from them."
+    },
+    "picker": {
+        "chosen": "{count} questions chosen, {marks} marks",
+        "pick_class_first": "Choose the class and subject first.",
+        "empty": "No switched-on questions for this class and subject. Add some in the question bank.",
+        "add": "Add: {question}",
+        "marks": "Marks in this test"
+    },
+    "tests": {
+        "title": "Online tests",
+        "text": "Tests students take in the portal. Set one, publish it, then see the results.",
+        "new": "New online test",
+        "edit_title": "Change online test",
+        "dialog_text": "Choose the class, sections and subject, the time it is open, and its questions.",
+        "nothing_to_set": "You do not teach a subject in a section of this session yet. Ask the head teacher to name you as a subject teacher.",
+        "live_note": "This test is published, so only its title, note, instruction, closing time and showing answers can change.",
+        "sections": "Sections",
+        "title_hint": "For example: Maths class test 1",
+        "opens_at": "Opens at",
+        "closes_at": "Closes at",
+        "closes_before": "The closing time must be after the opening time.",
+        "minutes": "Minutes for each student",
+        "max_attempts": "Tries",
+        "max_attempts_hint": "How many times a student may take it.",
+        "pass_type": "Pass mark",
+        "pass_percent": "Percentage",
+        "pass_marks": "Marks",
+        "pass_percent_value": "Pass percentage",
+        "pass_marks_value": "Pass marks",
+        "negative": "Negative marks (%)",
+        "negative_hint": "A wrong answer loses this percent of the question's marks. 0 = no negative marks.",
+        "show_answers": "Right answers",
+        "instruction": "Instruction",
+        "no_instruction": "No instruction",
+        "shuffle_questions": "Shuffle the questions",
+        "shuffle_options": "Shuffle the options",
+        "mode": "Questions",
+        "mode_fixed": "Pick from the bank",
+        "mode_random": "Draw for each student",
+        "marks_each": "Marks each",
+        "random_hint": "Each student gets this many questions of each difficulty, drawn from the bank.",
+        "full_marks": "Full marks: {marks}",
+        "note": "Note",
+        "save_draft": "Save draft",
+        "saved": "Test saved.",
+        "tabs": {
+            "all": "All",
+            "mine": "Mine",
+            "draft": "Drafts",
+            "published": "Published",
+            "closed": "Closed"
+        },
+        "open_now": "Open now",
+        "window": "{opens} to {closes}",
+        "minutes_n": "{n} minutes",
+        "attempts_n": "{n} tries",
+        "results": "Results",
+        "publish": "Publish",
+        "publish_title": "Publish this test?",
+        "publish_text": "Students of the sections will see \"{title}\" and can take it between its opening and closing times. After publishing, its questions cannot change.",
+        "published": "Test published.",
+        "close": "Close now",
+        "close_title": "Close this test now?",
+        "close_text": "No one can start \"{title}\" any more, and tests under way are handed in now.",
+        "closed": "Test closed.",
+        "delete_title": "Delete this draft?",
+        "delete_text": "\"{title}\" will be deleted.",
+        "deleted": "Draft deleted.",
+        "empty_title": "No online tests yet",
+        "empty_text": "When a teacher sets a test for your sections, it shows here.",
+        "empty_text_write": "Add questions to the bank, then set a test for your sections."
+    },
+    "results": {
+        "title": "Results",
+        "text": "{subject} · full marks {marks}",
+        "counts": {
+            "students": "Students",
+            "started": "Took it",
+            "in_progress": "Under way",
+            "to_mark": "To mark",
+            "passed": "Passed"
+        },
+        "roll": "Roll",
+        "student": "Student",
+        "section": "Section",
+        "score": "Score",
+        "status": "Result",
+        "result": "Result",
+        "tries": "Tries",
+        "tries_n": "({n} tries)",
+        "passed": "Passed",
+        "failed": "Failed",
+        "not_started": "Not taken",
+        "open": "Open",
+        "mark": "Give marks",
+        "attempt": "Try",
+        "attempt_line": "Try {n}",
+        "by_time": "handed in when the time ran out",
+        "empty_title": "No students",
+        "empty_text": "The sections of this test have no students now.",
+        "send": "Send marks to an exam",
+        "send_text": "Each student's counted score goes into a part of an exam paper, scaled to that part's full marks.",
+        "send_note": "Students who did not take the test are left blank. Every try must be marked first.",
+        "send_now": "Send marks",
+        "no_parts": "No exam of this class and subject is taking marks now. Open the exam for marking first."
+    },
+    "review": {
+        "got": "{got} of {of}",
+        "waiting": "Waiting for the teacher",
+        "chosen": "Chosen",
+        "no_answer": "Not answered",
+        "explanation": "Why: {text}",
+        "give_marks": "Marks (out of {of})",
+        "save_marks": "Save marks",
+        "marked": "Marks saved."
+    },
+    "portal": {
+        "title": "Online tests",
+        "text": "Online tests of {name}'s section.",
+        "no_student": "No tests to show",
+        "empty_title": "No online tests yet",
+        "empty_text": "When a teacher publishes a test for this section, it shows here.",
+        "states": {
+            "open": "Open now",
+            "in_progress": "Under way",
+            "upcoming": "Not open yet",
+            "done": "Done"
+        },
+        "tries_left": "{n} of {max} tries left",
+        "negative": "Wrong answers lose {n}% of the marks",
+        "counted": "Counts",
+        "see": "See",
+        "start": "Start the test",
+        "continue": "Go on with the test"
+    },
+    "take": {
+        "title": "Online test",
+        "before_1": "The time starts when you press Start and does not stop if you leave.",
+        "before_2": "Each answer is saved at once. On a weak network it waits on this phone and is sent when the network is back.",
+        "cannot": {
+            "upcoming": "This test is not open yet. Come back at its opening time.",
+            "done": "This test is over or you have used all your tries."
+        },
+        "not_found": "Test not found",
+        "not_found_text": "This test is not for you, or it is gone. Go back to your tests.",
+        "time_left": "Time left",
+        "offline": "No network: {n} answers will be sent",
+        "saving": "Saving…",
+        "saved": "All answers saved",
+        "submit": "Hand in",
+        "submit_title": "Hand in your answers?",
+        "submit_text": "You cannot change your answers after handing in.",
+        "submit_unanswered": "{n} questions are not answered. You cannot change your answers after handing in.",
+        "submitted": "Your answers are handed in.",
+        "unsent_wait": "Some answers are not sent yet. Wait for the network, then hand in again.",
+        "question_n": "Question {n} of {count}",
+        "choose": "Choose your answer",
+        "multi_hint": "Tick every right answer.",
+        "your_answer": "Your answer",
+        "all_questions": "All questions",
+        "go_to": "Go to question {n}",
+        "legend": "Green: answered. Yellow: waiting to be sent. White: not answered.",
+        "moved_title": "This test was opened on another device",
+        "moved_text": "Answers are now saved there only. Go on there, or take it back to this device.",
+        "take_back": "Take it back here"
+    },
+    "result": {
+        "title": "Test result",
+        "finished": "Handed in {when}",
+        "waiting": "Waiting for the teacher to mark the written answers.",
+        "hidden": "The score is not shown here.",
+        "answers_later": "The right answers will be shown when the test allows it.",
+        "in_progress": "This test is still under way."
+    },
+    "guide": {
+        "tests": {
+            "title": "How to set an online test",
+            "steps": {
+                "1": "First add questions in the \"Question bank\".",
+                "2": "Press \"New online test\", choose the class, sections and subject, the opening and closing time and the minutes.",
+                "3": "Pick the questions (or let each student draw some by difficulty) and press \"Save draft\".",
+                "4": "Press \"Publish\". Students see it in the portal at its opening time."
+            },
+            "tips": {
+                "1": "Shuffling questions and options makes copying harder."
+            },
+            "mistakes": {
+                "1": "After publishing, questions and times cannot change; check before publishing."
+            },
+            "settings": "Default tries, minutes and when answers show: in the online exam settings."
+        },
+        "questions": {
+            "title": "How to keep a question bank",
+            "steps": {
+                "1": "Press \"New question\" and choose the class and subject.",
+                "2": "Choose the kind of question, write it and give its marks.",
+                "3": "For a choice question, tick the right option; for fill in the blank, write the accepted answers.",
+                "4": "Press \"Save\". You can then add a picture."
+            },
+            "tips": {
+                "1": "Mark questions easy, medium or hard so a test can draw a fair mix."
+            },
+            "mistakes": {
+                "1": "A question used in a test cannot change; switch it off and write a new one."
+            },
+            "settings": "Picture size: in the online exam settings."
+        },
+        "instructions": {
+            "title": "How to write test instructions",
+            "steps": {
+                "1": "Press \"New instruction\".",
+                "2": "Give it a short title and write what students must know before starting.",
+                "3": "Press \"Save\" and pick it when you set a test."
+            }
+        },
+        "results": {
+            "title": "How to see results and give marks",
+            "steps": {
+                "1": "Each student shows with the try that counts and pass or fail.",
+                "2": "Press \"Give marks\" for a try waiting for marks, write marks for each written answer and press \"Save marks\".",
+                "3": "To use the marks in an exam, press \"Send marks to an exam\" and choose the part."
+            },
+            "tips": {
+                "1": "Use Export to keep the result sheet."
+            },
+            "settings": "Which try counts and whether guardians see scores: in the online exam settings."
+        },
+        "portal": {
+            "title": "How to take an online test",
+            "steps": {
+                "1": "Find a test that is open now and press \"Start the test\".",
+                "2": "Answer each question and press \"Next\".",
+                "3": "Press \"Hand in\" when you finish."
+            },
+            "tips": {
+                "1": "Guardians see the results here too."
+            }
+        },
+        "take": {
+            "title": "How to answer the test",
+            "steps": {
+                "1": "Read the question and choose or write your answer: it is saved at once.",
+                "2": "Use the numbers at the bottom to go to any question.",
+                "3": "Press \"Hand in\" before the time runs out; at zero it is handed in by itself."
+            },
+            "mistakes": {
+                "1": "Do not open the test on two phones: only the last one saves answers."
+            }
+        },
+        "result": {
+            "title": "How to read your result",
+            "steps": {
+                "1": "The top shows your score and pass or fail.",
+                "2": "Below, each question shows your answer and the marks it got."
+            }
+        }
+    }
+}
