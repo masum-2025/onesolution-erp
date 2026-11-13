@@ -93,7 +93,7 @@ screens session.
 | EDU-0 ✓ | Menu groups and the new Education menu (**done** 2026-11-13). Fix: a module that serves many sectors joins a group only where the company's sector fits the group and the owner module is on; elsewhere it keeps its own entry | — |
 | EDU-0b | Gap review of the modules we already have | all files |
 | EDU-1a/b | Class routine (`timetable`). 1a backend + 1b screens **done** 2026-11-13 (own bell times per campus and shift; attendance by routine period and substitutes later) | academic.md |
-| EDU-2a/b | Notices, messages and SMS (`notices`). 2a backend **done** 2026-11-13 (any sector; SMS wallet and staff mailbox later); 2b screens next | communication.md |
+| EDU-2a/b | Notices, messages and SMS (`notices`). 2a backend **done** 2026-11-13 (any sector; SMS wallet and staff mailbox later); 2b screens **done** 2026-11-13 | communication.md |
 | EDU-3 | Online admission (in `education`, with EduWebsite) | other.md |
 | EDU-4a/b | Exam routine, admit cards, exam attendance (in `education_exams`) | exam.md |
 | EDU-5a/b | Homework and live classes (in `education_lectures`) | academic.md |
