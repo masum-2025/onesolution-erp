@@ -5,6 +5,7 @@
 | Business numbers never live here; they are rules.
 */
 
+use Modules\EducationLectures\Dashboard\HomeworkToCheck;
 use Modules\EducationLectures\Dashboard\LectureWidgets;
 use Modules\EducationLectures\Dashboard\QuietSubjects;
 
@@ -88,6 +89,62 @@ return [
             'category' => 'lectures',
             'sort_order' => 60,
         ],
+        [
+            'key' => 'education_lectures.late_submission_allowed',
+            'type' => 'boolean',
+            // On: an answer after the due day is taken and marked late. Off: it is refused.
+            'default' => true,
+            'label' => 'education_lectures::rules.late_submission_allowed.label',
+            'description' => 'education_lectures::rules.late_submission_allowed.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'homework',
+            'sort_order' => 70,
+        ],
+        [
+            'key' => 'education_lectures.notify_homework',
+            'type' => 'boolean',
+            // Families with a login get a mail for new homework and when it is checked.
+            'default' => true,
+            'label' => 'education_lectures::rules.notify_homework.label',
+            'description' => 'education_lectures::rules.notify_homework.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'homework',
+            'sort_order' => 80,
+        ],
+        [
+            'key' => 'education_lectures.live_class_hosts',
+            'type' => 'multi_enum',
+            // Meeting sites a live class link may be on (plain links; no vendor account).
+            'schema' => ['items' => ['enum' => ['zoom', 'google_meet', 'jitsi', 'teams']]],
+            'default' => ['zoom', 'google_meet', 'jitsi', 'teams'],
+            'label' => 'education_lectures::rules.live_class_hosts.label',
+            'description' => 'education_lectures::rules.live_class_hosts.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'live_classes',
+            'sort_order' => 90,
+        ],
+        [
+            'key' => 'education_lectures.join_opens_minutes',
+            'type' => 'integer',
+            // Students see the link this many minutes before the start, until the end.
+            'schema' => ['minimum' => 0, 'maximum' => 120],
+            'default' => 10,
+            'label' => 'education_lectures::rules.join_opens_minutes.label',
+            'description' => 'education_lectures::rules.join_opens_minutes.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'live_classes',
+            'sort_order' => 100,
+        ],
+        [
+            'key' => 'education_lectures.notify_live_classes',
+            'type' => 'boolean',
+            'default' => true,
+            'label' => 'education_lectures::rules.notify_live_classes.label',
+            'description' => 'education_lectures::rules.notify_live_classes.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'live_classes',
+            'sort_order' => 110,
+        ],
     ],
     'menu' => [
         [
@@ -109,7 +166,7 @@ return [
         ['key' => 'lecture', 'label' => 'education_lectures::module.new_lecture', 'route' => '/lectures?new=1', 'permission' => 'education_lectures.post', 'icon' => 'book'],
     ],
     // Payloads carry ids only.
-    'events' => ['education_lectures.published'],
+    'events' => ['education_lectures.published', 'education_lectures.homework_given', 'education_lectures.homework_checked', 'education_lectures.live_class_scheduled'],
     // Mail only: a lecture a day for a whole section would be many paid SMS.
     'notifications' => [
         'education_lectures.published' => [
@@ -118,12 +175,38 @@ return [
             'audience' => 'person',
             'path' => '/portal/lectures',
         ],
+        'education_lectures.homework_given' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'subject', 'title', 'due', 'link'],
+            'audience' => 'person',
+            'path' => '/portal/homework',
+        ],
+        'education_lectures.homework_checked' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'subject', 'title', 'marks', 'link'],
+            'audience' => 'person',
+            'path' => '/portal/homework',
+        ],
+        'education_lectures.homework_redo' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'subject', 'title', 'link'],
+            'audience' => 'person',
+            'path' => '/portal/homework',
+        ],
+        'education_lectures.live_class_scheduled' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'subject', 'title', 'starts', 'link'],
+            'audience' => 'person',
+            'path' => '/portal/live-classes',
+        ],
     ],
-    // A student's (or their child's) lectures from their record in the portal.
+    // A student's (or their child's) lectures, homework and live classes from their record in the portal.
     'portal_pages' => [
         ['subject' => 'education.student', 'label' => 'education_lectures::module.portal_page', 'route' => '/portal/lectures/{record}'],
+        ['subject' => 'education.student', 'label' => 'education_lectures::module.portal_homework', 'route' => '/portal/homework/{record}'],
+        ['subject' => 'education.student', 'label' => 'education_lectures::module.portal_live_classes', 'route' => '/portal/live-classes/{record}'],
     ],
-    'attention' => [LectureWidgets::class],
+    'attention' => [LectureWidgets::class, HomeworkToCheck::class],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => [

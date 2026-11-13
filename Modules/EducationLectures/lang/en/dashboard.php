@@ -8,4 +8,5 @@ return [
     'quiet_never' => 'No lecture yet',
     'quiet_since' => 'Last lecture',
     'attention_waiting' => 'Lectures waiting for your approval',
+    'attention_to_check' => 'Homework answers to check',
 ];

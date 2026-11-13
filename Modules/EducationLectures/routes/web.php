@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\EducationLectures\Http\Controllers\HomeworkFileController;
 use Modules\EducationLectures\Http\Controllers\LectureFileController;
 
 // A lecture's file: only through a short-lived signed link from a lecture.
@@ -8,3 +9,8 @@ use Modules\EducationLectures\Http\Controllers\LectureFileController;
 Route::get('files/lectures/{organization}/{file}', [LectureFileController::class, 'download'])
     ->middleware('signed:relative')
     ->name('education_lectures.files.download');
+
+// A homework's or a student's answer's file: only through a short-lived signed link.
+Route::get('files/homework/{organization}/{file}', [HomeworkFileController::class, 'download'])
+    ->middleware('signed:relative')
+    ->name('education_lectures.homework_files.download');

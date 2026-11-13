@@ -8,4 +8,5 @@ return [
     'quiet_never' => 'এখনো কোনো লেকচার নেই',
     'quiet_since' => 'শেষ লেকচার',
     'attention_waiting' => 'আপনার অনুমোদনের অপেক্ষায় লেকচার',
+    'attention_to_check' => 'দেখা বাকি বাড়ির কাজের খাতা',
 ];
