@@ -578,6 +578,188 @@
             "mistakes": {
                 "1": "If results do not show, contact the school office."
             }
+        },
+        "routine": {
+            "title": "How to read and set the exam routine",
+            "steps": {
+                "1": "Pick how to look: by class, by room or by invigilator.",
+                "2": "Papers without a date wait at the bottom. Set their date in the paper.",
+                "3": "Press \"Rooms and invigilators\" on a paper to choose the room and who watches.",
+                "4": "Press \"Print\" to print the routine."
+            },
+            "tips": {
+                "1": "Your last choice is remembered on this device."
+            },
+            "mistakes": {
+                "1": "If a save is refused, a room or teacher is already busy at that time. Pick another."
+            }
+        },
+        "attendance": {
+            "title": "How to take exam attendance",
+            "steps": {
+                "1": "Press \"Present\" or \"Absent\" for each student.",
+                "2": "Press \"Everyone present\" first if most students came.",
+                "3": "Press \"Save\" at the bottom."
+            },
+            "tips": {
+                "1": "With no network, turn on Offline mode. The list is sent later."
+            },
+            "mistakes": {
+                "1": "Do not leave before saving. The page asks you first."
+            }
+        },
+        "invigilation": {
+            "title": "How to see your invigilation",
+            "steps": {
+                "1": "Your papers are listed by date. Today is first.",
+                "2": "Press \"Take attendance\" on your section."
+            },
+            "mistakes": {
+                "1": "If a paper is missing, ask the exam office to add you in the routine."
+            }
+        },
+        "admit_cards": {
+            "title": "How to give admit cards",
+            "steps": {
+                "1": "Choose the card design and the section.",
+                "2": "Press \"Give and print\".",
+                "3": "Print the cards on the next page."
+            },
+            "tips": {
+                "1": "Cards already given are kept. Turn on \"Replace\" only to make them again."
+            },
+            "mistakes": {
+                "1": "Set the exam routine first. The card shows the dates and rooms."
+            }
+        },
+        "portal_admit": {
+            "title": "How to get the admit card",
+            "steps": {
+                "1": "Your child's card is shown here.",
+                "2": "Press \"Print\" and bring the card to the exam."
+            },
+            "mistakes": {
+                "1": "If no card shows, contact the school office."
+            }
         }
+    },
+    "routine": {
+        "title": "Exam routine",
+        "title_of": "Routine of {name}",
+        "text": "When and where each paper sits, and who watches.",
+        "views": "Show the routine",
+        "by_class": "By class",
+        "by_room": "By room",
+        "by_teacher": "By invigilator",
+        "print": "Print",
+        "back": "Back to the exam",
+        "no_date": "No date yet",
+        "no_date_hint": "These papers have no date. Open the exam, press \"Edit\" on the paper and set the date and time.",
+        "whole_class": "Whole class",
+        "no_room": "Room not set",
+        "no_invigilator": "No invigilator",
+        "no_room_group": "No room yet",
+        "no_teacher_group": "No invigilator yet",
+        "rooms_button": "Rooms and invigilators",
+        "empty": "No papers yet",
+        "empty_text": "Add papers to the exam first, then give them dates.",
+        "invigilators": "Invigilators: {names}",
+        "room_value": "Room {room}",
+        "conflict_reloaded": "Someone changed this paper meanwhile. The routine is updated. Please check and save again."
+    },
+    "rooms": {
+        "title": "Rooms and invigilators",
+        "text": "Say which room each section sits in and who watches it.",
+        "clash_hint": "The system checks clashes: a room or a teacher cannot be in two papers at the same time.",
+        "no_time": "This paper has no date and time yet. Set them first in the paper.",
+        "section": "Section",
+        "room": "Room",
+        "room_pick": "Choose a room",
+        "room_type": "Type a room",
+        "room_name": "Room name",
+        "teachers": "Invigilators",
+        "teachers_chosen": "{count} chosen",
+        "search": "Search a teacher",
+        "none_found": "No teacher found",
+        "add_row": "Add a room",
+        "remove": "Remove this room",
+        "remove_title": "Remove this room?",
+        "remove_text": "It is taken out of the list. Nothing changes until you press Save.",
+        "remove_confirm": "Remove",
+        "saved": "Rooms and invigilators saved.",
+        "row": "Room {number}"
+    },
+    "attendance": {
+        "title": "Exam attendance",
+        "back": "Back",
+        "present": "Present",
+        "absent": "Absent",
+        "not_taken": "Not taken",
+        "everyone_present": "Everyone present",
+        "save": "Save",
+        "saved": "Attendance saved for {count} students.",
+        "changes": "{count} changed",
+        "no_changes": "No changes yet",
+        "read_only": "You can only look at this list. Only the invigilators of this paper take attendance.",
+        "kept_offline": "Kept on this phone. It is sent when you are online again.",
+        "offline_off": "No network. Turn on Offline mode to keep this on your phone.",
+        "conflicts": "{count} students were changed by someone else. Their latest answer is shown.",
+        "leave_title": "Leave without saving?",
+        "leave_text": "You changed some students and did not save. If you leave, these changes are lost.",
+        "leave": "Leave",
+        "empty": "No students in this section",
+        "roll": "Roll",
+        "row_state": "{name}: {state}",
+        "mark_present": "Mark {name} present",
+        "mark_absent": "Mark {name} absent",
+        "section_value": "Section {name}",
+        "title_of": "{subject} · {section}"
+    },
+    "invigilation": {
+        "title": "My invigilation",
+        "text": "The papers you watch, from today.",
+        "today": "Today",
+        "take": "Take attendance",
+        "empty": "No papers to watch",
+        "empty_text": "The exam office names invigilators in the exam routine.",
+        "room_value": "Room {room}",
+        "no_room": "Room not set",
+        "whole_class": "Whole class"
+    },
+    "admit_cards": {
+        "title": "Admit cards",
+        "text": "Give admit cards to a whole section and print them.",
+        "design": "Card design",
+        "design_pick": "Choose a design",
+        "section": "Section",
+        "section_pick": "Choose a section",
+        "section_value": "{name} ({count} students)",
+        "replace": "Replace cards already given",
+        "replace_hint": "Leave this off to keep cards already given. Turn it on only if cards must be made again.",
+        "give": "Give and print",
+        "no_design": "No admit card design yet",
+        "no_design_text": "Go to Education, then Designs. Add the ready-made \"Exam admit card\" design and make it active.",
+        "open_designs": "Open designs",
+        "done": "{new} new cards given, {old} already given before.",
+        "held_title": "{count} students are held",
+        "held_text": "These students owe fees and the rule asks for clear dues, so no card was given:",
+        "print_given": "Print the cards given",
+        "exam_label": "Exam: {name}"
+    },
+    "portal_admit": {
+        "title_of": "Admit cards of {name}",
+        "held": "Admit cards are not shown yet",
+        "held_text": "Please contact the office about the fees. The card is given when the dues are clear.",
+        "empty": "No admit card yet",
+        "empty_text": "The school gives them before the exam.",
+        "print": "Print",
+        "exam_label": "Exam: {name}",
+        "number": "Card {number}",
+        "scroll_hint": "Slide sideways to see the whole card.",
+        "not_found": "This page is not available. Open it again from the student's record."
+    },
+    "exam_buttons": {
+        "routine": "Routine",
+        "admit_cards": "Admit cards"
     }
 }

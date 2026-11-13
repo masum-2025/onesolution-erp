@@ -6,6 +6,8 @@ return [
     'description' => 'Exams, papers and routines, marks entered by teachers and approved, grading and results.',
     'menu' => 'Exams and results',
     'portal_page' => 'Results',
+    'portal_admit_cards' => 'Admit cards',
+    'menu_invigilation' => 'My invigilation',
     'menu_exams' => 'Exams',
     'menu_my_sheets' => 'My mark sheets',
     'menu_combinations' => 'Final results',

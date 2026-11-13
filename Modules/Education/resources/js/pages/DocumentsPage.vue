@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Award, Ban, ChevronLeft, ChevronRight, IdCard, Mail, Palette, Printer, Search } from 'lucide-vue-next';
+import { Award, Ban, ChevronLeft, ChevronRight, IdCard, Mail, Palette, Printer, Search, Ticket } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -30,7 +30,7 @@ const education = educationApi(org.id);
 const setup = useEducationSetup();
 const route = useRoute();
 const router = useRouter();
-const KIND_ICONS = { id_card: IdCard, certificate: Award, letter: Mail };
+const KIND_ICONS = { id_card: IdCard, certificate: Award, letter: Mail, admit_card: Ticket };
 
 const kind = ref(route.query.kind ?? '');
 const status = ref(route.query.status ?? '');
@@ -123,7 +123,7 @@ const exported = computed(() => ({
             <AppField v-slot="{ id }" :label="t('education.documents.all_kinds')" sr-only-label>
                 <select :id="id" v-model="kind" class="field-input">
                     <option value="">{{ t('education.documents.all_kinds') }}</option>
-                    <option v-for="value in ['id_card', 'certificate', 'letter']" :key="value" :value="value">{{ t(`education.document_kinds.${value}`) }}</option>
+                    <option v-for="value in ['id_card', 'certificate', 'letter', 'admit_card']" :key="value" :value="value">{{ t(`education.document_kinds.${value}`) }}</option>
                 </select>
             </AppField>
             <AppField v-slot="{ id }" :label="t('education.documents.all_statuses')" sr-only-label>

@@ -7,6 +7,7 @@
 
 use Modules\EducationExams\Dashboard\ExamWidgets;
 use Modules\EducationExams\Dashboard\UpcomingPapers;
+use Modules\EducationExams\Offline\ExamAttendanceSync;
 
 return [
     'key' => 'education_exams',
@@ -229,6 +230,7 @@ return [
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [
+                ['key' => 'invigilation', 'label' => 'education_exams::module.menu_invigilation', 'route' => '/exams/invigilation', 'permission' => 'education_exams.take_attendance'],
                 ['key' => 'my_sheets', 'label' => 'education_exams::module.menu_my_sheets', 'route' => '/exams/my-sheets', 'permission' => 'education_exams.enter_marks'],
                 ['key' => 'exams', 'label' => 'education_exams::module.menu_exams', 'route' => '/exams', 'permission' => 'education_exams.view'],
                 ['key' => 'combinations', 'label' => 'education_exams::module.menu_combinations', 'route' => '/exams/combinations', 'permission' => 'education_exams.view'],
@@ -247,7 +249,10 @@ return [
     // A family opens the student's results from the student's record in the portal.
     'portal_pages' => [
         ['subject' => 'education.student', 'label' => 'education_exams::module.portal_page', 'route' => '/portal/results/{record}'],
+        ['subject' => 'education.student', 'label' => 'education_exams::module.portal_admit_cards', 'route' => '/portal/admit-cards/{record}'],
     ],
+    // Exam attendance taken in the hall without a network (EDU-4b).
+    'sync_records' => [ExamAttendanceSync::class],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => [

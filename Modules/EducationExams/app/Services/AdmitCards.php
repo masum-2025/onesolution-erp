@@ -88,6 +88,25 @@ class AdmitCards
     }
 
     /**
+     * A family's admit cards (portal): valid cards of exams not over yet,
+     * ready to print; none while held for fees owed (rule above).
+     *
+     * @return array{held: bool, cards: list<array<string, mixed>>}
+     */
+    public function forStudent(Organization $company, Organization $unit, string $studentId, string $host): array
+    {
+        if ($this->owing($company, $unit, [$studentId]) !== []) {
+            return ['held' => true, 'cards' => []];
+        }
+        $today = $this->office->today($company)->toDateString();
+        $exams = $this->office->query(Exam::class, $company)->whereIn('status', ['draft', 'marking'])
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $today))->limit(50)->get()->keyBy(fn (Exam $exam) => "exam:{$exam->getKey()}");
+        $cards = app(DocumentDesk::class)->printable($company, $studentId, self::KIND, $exams->keys()->all(), $host);
+
+        return ['held' => false, 'cards' => array_map(fn (array $card) => [...$card, 'exam' => ['id' => $exams[$card['ref']]->getKey(), 'name' => $exams[$card['ref']]->texts('name')]], $cards)];
+    }
+
+    /**
      * Students who owe fees, when the rule asks for clear dues and fees are on.
      *
      * @param  list<string>  $studentIds

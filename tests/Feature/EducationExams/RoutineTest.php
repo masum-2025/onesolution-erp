@@ -1,7 +1,14 @@
 <?php
 
+use App\Models\User;
+use App\Platform\Portal\Models\PortalLink;
+use App\Platform\Tenancy\Actions\AddMember;
+use App\Platform\Tenancy\Enums\AccessScope;
+use App\Platform\Tenancy\Enums\MembershipType;
+use App\Platform\Tenancy\Models\OrganizationMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\Education\Models\Document;
 
 /*
@@ -211,4 +218,64 @@ it('keeps routines, attendance and admit cards to the people allowed, inside the
     }
     toggles()->disable($this->w->g1, 'education_exams', 'Test');
     ($this->as)()->getJson(($this->exams)("{$this->exam['id']}/routine"))->assertForbidden();
+});
+
+it('shows a family their own child\'s admit cards in the portal, and none while fees are owed by rule', function () {
+    ($this->time)('BAN1', ['sits_on' => '2026-06-01', 'starts_at' => '10:00', 'minutes' => 180])->assertOk();
+    $made = ($this->as)()->postJson(($this->api)('document-templates/presets/bd_admit_card/apply'))->assertSuccessful()->json('data');
+    $design = ($this->as)()->patchJson(($this->api)("document-templates/{$made['id']}"), ['base_version' => $made['version'], 'status' => 'active'])->assertOk()->json('data');
+    ($this->as)()->postJson(($this->exams)("{$this->exam['id']}/admit-cards"), ['template_id' => $design['id'], 'section_id' => $this->school->section['id']])->assertCreated();
+
+    toggles()->enable($this->w->g1, 'client_portal', 'Test setup');
+    $parent = User::factory()->create(['email_verified_at' => now()]);
+    app(AddMember::class)->handle($this->w->c1, $parent, MembershipType::Portal, AccessScope::Own);
+    $membership = OrganizationMembership::query()->where('user_id', $parent->id)->where('organization_id', $this->w->c1->id)->sole();
+    $link = new PortalLink;
+    $link->forceFill([
+        'organization_id' => $this->w->c1->id, 'membership_id' => $membership->id, 'user_id' => $parent->id,
+        'subject_type' => 'education.student', 'subject_id' => $this->rahim['id'], 'relation' => 'mother', 'status' => PortalLink::ACTIVE, 'linked_via' => 'invitation',
+    ])->save();
+    $token = orgToken($parent, $this->w->c1);
+
+    $view = $this->asToken($token)->getJson("/api/portal/results/admit-cards?record={$link->id}")->assertOk()->json('data');
+    expect($view['held'])->toBeFalse()->and($view['cards'])->toHaveCount(1)
+        ->and($view['cards'][0]['student_id'])->toBe($this->rahim['id'])
+        ->and($view['cards'][0]['exam']['id'])->toBe($this->exam['id'])
+        ->and($view['cards'][0])->toHaveKeys(['layout', 'values', 'page_size', 'qr'])->not->toHaveKey('issued_by');
+    // Another child's record is the same 404; staff routes stay closed to the family.
+    $this->asToken($token)->getJson('/api/portal/results/admit-cards?record='.Str::ulid())->assertNotFound();
+    $this->asToken($token)->getJson(($this->exams)("{$this->exam['id']}/routine"))->assertForbidden();
+
+    orgRule($this->w->c1, 'education_exams.admit_card_requires_clear_dues', true);
+    toggles()->enable($this->w->g1, 'education_fees', 'Test setup');
+    $fees = fn (string $path) => "/api/organizations/{$this->w->c1->id}/fees/{$path}";
+    $tuition = ($this->as)()->postJson($fees('heads'), ['code' => 'TUI', 'name' => ['en' => 'Tuition'], 'frequency' => 'monthly', 'income_key' => 'education_fees.tuition_income'])->json('data');
+    $structure = ($this->as)()->postJson($fees('structures'), ['name' => 'Fees', 'session_id' => $this->school->session['id'], 'lines' => [['head_id' => $tuition['id'], 'amount_minor' => 150000]]])->json('data');
+    ($this->as)()->postJson($fees("structures/{$structure['id']}/activate"), ['base_version' => $structure['version']])->assertOk();
+    $run = ($this->as)()->postJson($fees('runs'), ['kind' => 'monthly', 'session_id' => $this->school->session['id'], 'period' => '2026-05', 'issue_date' => '2026-05-01'])->json('data');
+    ($this->as)()->postJson($fees("runs/{$run['id']}/finalize"), ['base_version' => $run['version']])->assertOk();
+    expect($this->asToken($token)->getJson("/api/portal/results/admit-cards?record={$link->id}")->json('data'))->toMatchArray(['held' => true, 'cards' => []]);
+});
+
+it('takes exam attendance from a phone offline once, and gives the phone only the papers the person watches', function () {
+    toggles()->enable($this->w->g1, 'offline_mode', 'Test setup');
+    ($this->time)('BAN1', ['sits_on' => '2026-06-01', 'starts_at' => '10:00', 'minutes' => 180])->assertOk();
+    $ali = ($this->teacher)('Ali', ['education.view', 'education_exams.view', 'education_exams.take_attendance', 'offline_mode.use']);
+    ($this->rooms)('BAN1', [['room_name' => 'Hall 1', 'invigilator_ids' => [$ali->employee]]])->assertOk();
+    $device = ($this->as)($ali->token)->postJson('/api/offline/devices', ['name' => 'Ali phone', 'platform' => 'Android'])->assertCreated()->json('data');
+    $sync = fn (array $operations) => ($this->as)($ali->token)->postJson('/api/sync', ['device_id' => $device['device']['id'], 'lease' => $device['lease'], 'operations' => $operations]);
+    $op = [
+        'op_id' => (string) Str::ulid(), 'kind' => 'education_exams.sittings', 'action' => 'create', 'made_at' => '2026-05-20T03:30:00+00:00', 'lease_id' => $device['lease_id'],
+        'base_version' => null, 'data' => ['exam_id' => $this->exam['id'], 'paper_id' => $this->papers['BAN1']['id'], 'section_id' => $this->school->section['id'],
+            'rows' => [['student_id' => $this->karim['id'], 'present' => false], ['student_id' => $this->rahim['id'], 'present' => true]]],
+    ];
+    $response = $sync([$op])->assertOk();
+    expect($response->json("results.{$op['op_id']}.status"))->toBe('applied');
+    expect($sync([$op])->json("results.{$op['op_id']}.status"))->toBe('applied');
+    $register = ($this->as)()->getJson(($this->sittings)('BAN1').'?section_id='.$this->school->section['id'])->json('data.students');
+    expect(collect($register)->firstWhere('id', $this->karim['id'])['present'])->toBeFalse()->and(collect($register)->firstWhere('id', $this->karim['id'])['version'])->toBe(1);
+
+    $kept = collect($response->json('changes')['education_exams.sittings']['records'] ?? [])->firstWhere('id', $this->papers['BAN1']['id']);
+    expect($kept['rooms'])->toBe(['Hall 1'])->and($kept['sections'][0]['students'])->toHaveCount(2)
+        ->and(array_keys($kept['sections'][0]['students'][0]))->toEqualCanonicalizing(['id', 'name', 'name_local', 'roll', 'present', 'version']);
 });

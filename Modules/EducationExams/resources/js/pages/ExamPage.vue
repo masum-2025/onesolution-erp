@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { ArrowLeft, Calculator, Check, ClipboardList, FileText, ListPlus, Lock, LockOpen, Megaphone, Pencil, Play, Plus, Printer, Send, Trash2, Undo2, UserRoundCog } from 'lucide-vue-next';
+import { ArrowLeft, CalendarDays, Calculator, IdCard, Check, ClipboardList, FileText, ListPlus, Lock, LockOpen, Megaphone, Pencil, Play, Plus, Printer, Send, Trash2, Undo2, UserRoundCog } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -298,6 +298,8 @@ async function assign() {
         </template>
         <template #actions>
             <AppBadge :tone="examTone[exam.status]" dot>{{ t(`education_exams.exam_statuses.${exam.status}`) }}</AppBadge>
+            <AppButton :icon="CalendarDays" :to="{ name: 'exams-routine', params: { id: exam.id } }">{{ t('education_exams.exam_buttons.routine') }}</AppButton>
+            <AppButton v-if="setup.can('manage')" :icon="IdCard" :to="{ name: 'exams-admit-cards', params: { id: exam.id } }">{{ t('education_exams.exam_buttons.admit_cards') }}</AppButton>
             <template v-if="manage">
                 <AppButton :icon="Pencil" @click="editingExam = true">{{ t('education_exams.exam.edit') }}</AppButton>
                 <AppButton v-for="next in nextStatuses(exam.status)" :key="next" :variant="next === 'marking' ? 'primary' : 'secondary'"

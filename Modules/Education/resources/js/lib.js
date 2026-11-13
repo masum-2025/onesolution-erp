@@ -289,10 +289,10 @@ export function chunk(items, size) {
 /** Placeholders grouped for the designer's picker (the ones a design may use come from the server). */
 export function placeholderGroups(keys) {
     const group = (key) => (key.startsWith('student.') ? 'student' : key.startsWith('guardian.') ? 'guardian' : key.startsWith('document.') || key.startsWith('institution.') ? 'document'
-        : key.startsWith('field.') ? 'fields' : key.startsWith('input.') ? 'inputs' : 'class');
+        : key.startsWith('field.') ? 'fields' : key.startsWith('input.') ? 'inputs' : key.startsWith('exam.') ? 'exam' : 'class');
     const groups = {};
     for (const key of keys) (groups[group(key)] ??= []).push(key);
-    return ['student', 'guardian', 'class', 'document', 'fields', 'inputs'].filter((name) => groups[name]).map((name) => ({ name, keys: groups[name] }));
+    return ['student', 'guardian', 'class', 'exam', 'document', 'fields', 'inputs'].filter((name) => groups[name]).map((name) => ({ name, keys: groups[name] }));
 }
 
 /** A new item of a kind in the middle of a page (tenths of a millimetre), with a fresh id. */

@@ -17,6 +17,7 @@ use Modules\EducationExams\Exceptions\ExamException;
 use Modules\EducationExams\Models\Combination;
 use Modules\EducationExams\Models\Exam;
 use Modules\EducationExams\Models\Result;
+use Modules\EducationExams\Services\AdmitCards;
 use Modules\EducationExams\Services\ExamOffice;
 use Modules\EducationExams\Services\ReportCards;
 use Modules\EducationExams\Services\ResultHolds;
@@ -66,6 +67,17 @@ class PortalResultController extends Controller
                 'sessions' => $results->pluck('session_id')->unique()->filter()->mapWithKeys(fn (string $id) => [$id => $academic->session($company, $id)['name'] ?? []])->all(),
                 'levels' => $results->pluck('level_id')->unique()->filter()->mapWithKeys(fn (string $id) => [$id => $academic->level($company, $id)['name'] ?? []])->all(),
             ],
+        ]]);
+    }
+
+    /** The student's admit cards of exams not over yet, to print (none while held for fees owed). */
+    public function admitCards(Request $request): JsonResponse
+    {
+        [$company, $unit, $student] = $this->me($request);
+
+        return response()->json(['data' => [
+            'student' => array_intersect_key($student, array_flip(['id', 'code', 'name', 'name_local'])),
+            ...app(AdmitCards::class)->forStudent($company, $unit, $student['id'], $request->getSchemeAndHttpHost()),
         ]]);
     }
 

@@ -650,7 +650,8 @@
     "document_kinds": {
         "id_card": "ID card",
         "certificate": "Certificate",
-        "letter": "Letter"
+        "letter": "Letter",
+        "admit_card": "Admit card"
     },
     "template_statuses": {
         "draft": "Draft",
@@ -817,7 +818,8 @@
             "class": "Class",
             "document": "Document",
             "fields": "Extra fields",
-            "inputs": "Questions"
+            "inputs": "Questions",
+            "exam": "Exam (admit card)"
         },
         "private_value": "private",
         "keys": "Arrow keys move the chosen item by 1 mm (with Shift: 0.1 mm).",

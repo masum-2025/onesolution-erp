@@ -16,8 +16,13 @@ export default [
     { path: 'exams/students', name: 'exams-students', component: () => import('./pages/TranscriptPage.vue'), meta },
     { path: 'exams/students/:id', name: 'exams-transcript', component: () => import('./pages/TranscriptPage.vue'), meta },
     { path: 'exams/report-cards/:type(exam|combination)/:id', name: 'exams-report-cards', component: () => import('./pages/ReportCardsPage.vue'), meta },
+    { path: 'exams/invigilation', name: 'exams-invigilation', component: () => import('./pages/InvigilationPage.vue'), meta },
+    { path: 'exams/:id/routine', name: 'exams-routine', component: () => import('./pages/RoutinePage.vue'), meta },
+    { path: 'exams/:id/papers/:paper/attendance', name: 'exams-attendance', component: () => import('./pages/ExamAttendancePage.vue'), meta },
+    { path: 'exams/:id/admit-cards', name: 'exams-admit-cards', component: () => import('./pages/AdmitCardsPage.vue'), meta },
     { path: 'exams/:id', name: 'exams-exam', component: () => import('./pages/ExamPage.vue'), meta },
     // A family's results in the client's portal (B2B2C): portal members may open these.
     { path: 'portal/results/:record', name: 'exams-portal', component: () => import('./pages/PortalResultsPage.vue'), meta: { ...meta, portal: true } },
+    { path: 'portal/admit-cards/:record', name: 'exams-portal-admit-cards', component: () => import('./pages/PortalAdmitCardsPage.vue'), meta: { ...meta, portal: true } },
     { path: 'portal/results/:record/cards/:id', name: 'exams-portal-card', component: () => import('./pages/PortalReportCardPage.vue'), meta: { ...meta, portal: true } },
 ];

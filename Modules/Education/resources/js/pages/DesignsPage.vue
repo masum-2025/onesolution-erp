@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ArrowLeft, Award, Check, IdCard, ImagePlus, Mail, Plus, Sparkles } from 'lucide-vue-next';
+import { ArrowLeft, Award, Check, IdCard, ImagePlus, Mail, Plus, Sparkles, Ticket } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -28,7 +28,7 @@ import { educationApi } from '../api';
 const org = currentOrganization();
 const education = educationApi(org.id);
 const router = useRouter();
-const KIND_ICONS = { id_card: IdCard, certificate: Award, letter: Mail };
+const KIND_ICONS = { id_card: IdCard, certificate: Award, letter: Mail, admit_card: Ticket };
 
 const list = useResource(() => education.templates());
 const templates = computed(() => list.data.value?.data ?? []);
@@ -62,6 +62,8 @@ function openNew() {
 }
 function kindChanged() {
     if (form.kind === 'id_card') Object.assign(form, { size: 'id_card', orientation: 'landscape' });
+    // An admit card: A5 across, two to an A4 sheet.
+    else if (form.kind === 'admit_card') Object.assign(form, { size: 'a5', orientation: 'landscape' });
     else if (form.size === 'id_card') Object.assign(form, { size: 'a4', orientation: 'portrait' });
 }
 async function create() {
@@ -207,7 +209,7 @@ const statusTone = { draft: 'neutral', active: 'ok', retired: 'outline' };
                 <div class="grid gap-4 sm:grid-cols-2">
                     <AppField v-slot="{ id }" :label="t('education.designs.kind')">
                         <select :id="id" v-model="form.kind" class="field-input" @change="kindChanged">
-                            <option v-for="kind in ['id_card', 'certificate', 'letter']" :key="kind" :value="kind">{{ t(`education.document_kinds.${kind}`) }}</option>
+                            <option v-for="kind in ['id_card', 'certificate', 'letter', 'admit_card']" :key="kind" :value="kind">{{ t(`education.document_kinds.${kind}`) }}</option>
                         </select>
                     </AppField>
                     <AppField v-slot="{ id }" :label="t('education.designs.language')">

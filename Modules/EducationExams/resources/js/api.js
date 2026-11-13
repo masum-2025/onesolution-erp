@@ -54,6 +54,13 @@ export function examsApi(organizationId) {
         reportCards: (examId, query) => api(`${base}/${examId}/report-cards`, { query }),
         combinationReportCards: (id, query) => api(`${base}/combinations/${id}/report-cards`, { query }),
         sendResults: (examId, body = {}) => api(`${base}/${examId}/send-results`, { method: 'POST', body }),
+        routine: (examId) => api(`${base}/${examId}/routine`),
+        saveRooms: (examId, paperId, body) => api(`${base}/${examId}/papers/${paperId}/rooms`, { method: 'PUT', body }),
+        invigilation: () => api(`${base}/invigilation`),
+        sittings: (examId, paperId, sectionId) => api(`${base}/${examId}/papers/${paperId}/sittings`, { query: { section_id: sectionId } }),
+        saveSittings: (examId, paperId, body) => api(`${base}/${examId}/papers/${paperId}/sittings`, { method: 'PUT', body }),
+        admitCards: (examId) => api(`${base}/${examId}/admit-cards`),
+        giveAdmitCards: (examId, body) => api(`${base}/${examId}/admit-cards`, { method: 'POST', body }),
         sendCombinationResults: (id, body = {}) => api(`${base}/combinations/${id}/send-results`, { method: 'POST', body }),
     };
 }
@@ -66,5 +73,12 @@ export function portalResultsApi(record) {
     return {
         show: () => api('/api/portal/results', { query: { record } }),
         reportCard: (resultId) => api(`/api/portal/results/${resultId}/report-card`, { query: { record } }),
+    };
+}
+
+/** A family's admit cards in the portal: the cards given to the linked student, held for fees owed (rule). */
+export function portalAdmitCardsApi(record) {
+    return {
+        show: () => api('/api/portal/results/admit-cards', { query: { record } }),
     };
 }

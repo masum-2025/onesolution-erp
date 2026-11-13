@@ -7,11 +7,13 @@ use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Modules\Education\Exceptions\EducationException;
+use Modules\Education\Http\EducationPresenter;
 use Modules\Education\Models\Document;
 use Modules\Education\Models\DocumentTemplate;
 use Modules\Education\Models\Student;
 use Modules\Education\Services\DocumentLayout;
 use Modules\Education\Services\Documents;
+use Modules\Education\Services\DocumentTemplates;
 use Modules\Education\Services\Education;
 
 /**
@@ -70,5 +72,34 @@ class DocumentDesk
             'id' => $document->getKey(), 'student_id' => $document->student_id, 'number' => $document->number,
             'issued_on' => $document->issued_on->toDateString(), 'new' => $document->wasRecentlyCreated,
         ], $made);
+    }
+
+    /**
+     * A student's valid documents of a kind issued for these refs, ready to
+     * print (the design, values, photo and QR as at issue), newest first.
+     * For a family in the portal: who issued it and notes stay out.
+     *
+     * @param  list<string>  $refs
+     * @return list<array<string, mixed>>
+     */
+    public function printable(Organization $company, string $studentId, string $kind, array $refs, string $host): array
+    {
+        if ($refs === []) {
+            return [];
+        }
+        $presenter = app(EducationPresenter::class);
+
+        return $this->education->query(Document::class, $company)->where('student_id', $studentId)->where('kind', $kind)->whereIn('ref', $refs)
+            ->whereNull('revoked_at')->orderByDesc('issued_on')->limit(20)->get()
+            ->map(function (Document $document) use ($company, $presenter, $host) {
+                $verify = Documents::verifyPath($document);
+                $view = $presenter->document($document, [
+                    'asset_links' => (object) app(DocumentTemplates::class)->assetLinks($company, $document->snapshot['layout'] ?? []),
+                    'photo_url' => $this->documents->photoLink($document),
+                    'qr' => $this->documents->qr($host.$verify),
+                ]);
+
+                return [...array_diff_key($view, array_flip(['issued_by', 'revoked_at', 'revoke_reason', 'template_id', 'template_version'])), 'ref' => $document->ref];
+            })->values()->all();
     }
 }
