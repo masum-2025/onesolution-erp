@@ -88,7 +88,7 @@ it('names the people on a promotion list and tells the screens the rules', funct
     expect((array) $list['people'])->toBe([$this->owner->id => $this->owner->name])->and((array) $list['decisions'])->toBe(['promote' => 1]);
 
     $setup = ($this->as)()->getJson(($this->api)('setup'))->assertOk()->json('data');
-    expect($setup['rules'])->toBe(['promotion_approval' => true, 'promotion_undo_days' => $setup['rules']['promotion_undo_days'], 'max_repeats' => $setup['rules']['max_repeats']])
+    expect($setup['rules'])->toBe(['promotion_approval' => true, 'promotion_undo_days' => $setup['rules']['promotion_undo_days'], 'max_repeats' => $setup['rules']['max_repeats'], 'online_admission_open' => false])
         ->and($setup['can'])->toMatchArray(['promote' => true, 'approve_promotion' => true]);
 
     $head = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'education.approve_promotion'], 'Head'));

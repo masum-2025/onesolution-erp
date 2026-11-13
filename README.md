@@ -4951,8 +4951,27 @@ Rules: `online_admission_open` (off), `admission_verify_phone` (off), `admission
 
 - A new sector or country changes only words (`sector_labels`, language files), its own fields, the
   fee and the rules. No code change. A partner's SMS wording is edited in messaging templates.
-- Later (EDU-3b): office screens for rounds and the merit list, and a website block linking to
-  `/apply`. After that: resending the SMS code, and posting desk and online fees to Accounting.
+- Later: resending the SMS code, offering many applications from the merit list at once, and
+  posting desk and online fees to Accounting.
+
+### Screens (EDU-3b)
+
+- **Admission rounds** (`/education/admission-rounds`, menu group "Admission"): one card per round,
+  showing the class and session, dates, fee, seats taken (meter), applications per status, and
+  whether the website takes applications now (if not, it says why). People with
+  `education.admission_rounds` make and change rounds (campus, class, dates, seats, fee through
+  `MoneyInput`, test date, photo, papers, words for applicants) and open or close them (closing asks
+  first). A note appears when `online_admission_open` is off, with a link to the settings.
+- **Applications**: a "Waiting list" tab, a filter by round, and a round's **merit list** (scored
+  applications only, ranked; rank and score are also in Export/Print). Applications that came online
+  have a website icon; unpaid fees show a badge.
+- **One application**: the test score (0–1000, Bangla digits accepted), the fee (paid or not, "Fee
+  taken at the desk" asks first and is audited), the photo and papers through signed links, and the
+  "Put on the waiting list" step.
+- **Website**: the Admission block has "Show the apply online button". The button links to the
+  site's `/apply` page and shows only while Education is on and a round takes applications.
+- `GET …/education/setup` also gives `can.admission_rounds`, `rules.online_admission_open` and
+  `currency`.
 
 ## Student attendance module (STA-1 backend)
 

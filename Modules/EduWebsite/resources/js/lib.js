@@ -54,6 +54,8 @@ export const BLOCKS = {
             title,
             { key: 'body', kind: 'text', max: 3000, long: true, required: true },
             { key: 'deadline', kind: 'date' },
+            // EDU-3b: a button to the site's own online admission form (while a round takes applications).
+            { key: 'apply_button', kind: 'switch', default: true },
             { key: 'button_label', kind: 'text', max: 40 },
             { key: 'button_url', kind: 'link' },
         ],

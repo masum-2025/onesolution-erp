@@ -47,6 +47,13 @@ export function educationApi(organizationId) {
         updateAdmission: (id, body) => api(`${base}/admissions/${id}`, { method: 'PATCH', body }),
         admissionStep: (id, body) => api(`${base}/admissions/${id}/step`, { method: 'POST', body }),
         admit: (id, body) => api(`${base}/admissions/${id}/admit`, { method: 'POST', body }),
+        admissionScore: (id, body) => api(`${base}/admissions/${id}/score`, { method: 'POST', body }),
+        admissionFeeTaken: (id, body) => api(`${base}/admissions/${id}/fee-taken`, { method: 'POST', body }),
+
+        rounds: (query = {}) => api(`${base}/admission-rounds`, { query }),
+        createRound: (body) => api(`${base}/admission-rounds`, { method: 'POST', body }),
+        updateRound: (id, body) => api(`${base}/admission-rounds/${id}`, { method: 'PATCH', body }),
+        roundStep: (id, body) => api(`${base}/admission-rounds/${id}/step`, { method: 'POST', body }),
 
         promotions: (query = {}) => api(`${base}/promotions`, { query }),
         promotion: (id) => api(`${base}/promotions/${id}`),

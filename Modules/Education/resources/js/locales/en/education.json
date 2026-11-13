@@ -416,7 +416,8 @@
         "offered": "Offered a seat",
         "admitted": "Admitted",
         "rejected": "Not admitted",
-        "withdrawn": "Withdrawn"
+        "withdrawn": "Withdrawn",
+        "waiting": "Waiting list"
     },
     "promotion_statuses": {
         "draft": "Draft",
@@ -448,7 +449,19 @@
         "no_place": "Place not chosen yet",
         "from_crm": "From Customers",
         "from_direct": "At the office",
-        "guardian": "Guardian"
+        "guardian": "Guardian",
+        "round": "Admission round",
+        "all_rounds": "All rounds",
+        "view": "Show",
+        "view_list": "List",
+        "view_merit": "Merit list",
+        "merit_hint": "The merit list shows applications of this round with a test score, highest first. Give scores on each application.",
+        "rank": "Rank",
+        "score": "Score",
+        "from_online": "From the website",
+        "fee_due": "Fee due {amount}",
+        "merit_empty_title": "No scores yet",
+        "merit_empty_text": "Open an application of this round and give its test score; it then shows here by rank."
     },
     "admission": {
         "back": "Admissions",
@@ -463,7 +476,8 @@
             "test": "Call for the test",
             "offered": "Offer a seat",
             "rejected": "Do not admit",
-            "withdrawn": "Withdrawn by the family"
+            "withdrawn": "Withdrawn by the family",
+            "waiting": "Put on the waiting list"
         },
         "step_title": "{step}: {name}",
         "step_note": "Note",
@@ -477,7 +491,26 @@
         "open_student": "Open the student",
         "edit": "Change application",
         "closed": "This application is closed: {status}.",
-        "place_needed": "Choose the program, class and session first (Change application)."
+        "place_needed": "Choose the program, class and session first (Change application).",
+        "photo": "Photo",
+        "picture": "Picture",
+        "files": "Photo and papers",
+        "files_hint": "Each link works for a few minutes; reload the page for a new one.",
+        "score": "Admission test score",
+        "score_edit": "Give score",
+        "score_title": "Test score: {name}",
+        "score_hint": "From 0 to 1000, up to two decimals (87.5). Leave empty to clear.",
+        "score_invalid": "Write a number such as 87 or 87.5.",
+        "score_saved": "Score saved.",
+        "test_on": "Test on {date}",
+        "fee": "Application fee",
+        "fee_paid": "Paid",
+        "fee_unpaid": "Not paid",
+        "fee_needed": "An offer or admission needs the fee first.",
+        "fee_take": "Fee taken at the desk",
+        "fee_take_title": "Took {amount} at the desk?",
+        "fee_take_text": "The application fee of {name} is marked as paid. This is kept in the audit log.",
+        "fee_taken": "Fee marked as paid."
     },
     "application_form": {
         "title": "New application",
@@ -1136,6 +1169,102 @@
             "mistakes": {
                 "1": "The kind of answer and the key cannot change later; a field is switched off, never deleted."
             }
+        },
+        "rounds": {
+            "title": "How to take admission applications online",
+            "steps": {
+                "1": "Press \"New round\"; choose the class and session, the dates, seats and fee.",
+                "2": "Add the papers you need (birth certificate, previous result) and whether a photo is needed.",
+                "3": "Press \"Open\". Turn on \"Take applications on the website\" in Education settings once.",
+                "4": "On your website, in the Admission block, turn on \"Show the apply online button\".",
+                "5": "Press \"Applications\" or \"Merit list\" on a round to review, score and admit."
+            },
+            "tips": {
+                "1": "Guardians get the application number by SMS and see the status with it and their mobile."
+            },
+            "mistakes": {
+                "1": "Do not close a round to stop one family: decide on that application instead."
+            },
+            "settings": "Online admission, the SMS code and applications per phone are in the Education settings."
+        }
+    },
+    "round_statuses": {
+        "draft": "Draft",
+        "open": "Open",
+        "closed": "Closed"
+    },
+    "rounds": {
+        "title": "Admission rounds",
+        "text": "Calls for applications on the website: a class, its dates, seats and fee.",
+        "new": "New round",
+        "empty_title": "No admission round yet",
+        "empty_text": "Make a round for a class: its dates, seats, fee and papers. Then open it to take applications on the website.",
+        "empty_text_view": "The office has not made an admission round yet.",
+        "website_off": "The website does not take applications here yet: the rule \"Take applications on the website\" is off.",
+        "website_off_link": "Open Education settings",
+        "dates": "Applications",
+        "fee": "Application fee",
+        "free": "Free",
+        "test_on": "Admission test",
+        "no_limit": "No seat limit",
+        "admitted": "{count} admitted",
+        "by_status": "Applications by status",
+        "no_applications": "No applications yet",
+        "taking": "The website takes applications now.",
+        "why": {
+            "draft": "Draft: open it to take applications.",
+            "closed": "Closed: the website takes no applications.",
+            "not_yet": "Opens on the website on {date}.",
+            "ended": "Ended on {date}.",
+            "rule": "Online admission is off for this campus (Education settings)."
+        },
+        "applications": "Applications",
+        "merit": "Merit list",
+        "edit": "Change",
+        "open": "Open",
+        "close": "Close",
+        "close_title": "Close {name}?",
+        "close_text": "The website stops taking applications for this round. Applications already in stay, and you can open it again.",
+        "opened": "Round opened.",
+        "closed": "Round closed.",
+        "export": {
+            "name": "Round",
+            "place": "Class and session",
+            "opens_on": "Opens",
+            "closes_on": "Closes",
+            "seats": "Seats (admitted / all)",
+            "fee": "Fee",
+            "applications": "Applications",
+            "status": "Status"
+        },
+        "form": {
+            "title": "New admission round",
+            "edit_title": "Change admission round",
+            "hint": "It starts as a draft; open it when the website should take applications.",
+            "name": "Name of the round",
+            "place": "Class applied for",
+            "campus": "Campus",
+            "campus_hint": "Applications go to this campus.",
+            "when": "Dates, seats and fee",
+            "opens_on": "Applications from",
+            "closes_on": "Applications until",
+            "test_on": "Admission test date",
+            "seats": "Seats",
+            "seats_hint": "Empty: no limit. When full, new applications go on the waiting list.",
+            "fee": "Application fee",
+            "fee_hint": "0 for no fee. Paid online from the status page, or at the desk.",
+            "fee_invalid": "Write an amount such as 500.",
+            "closes_after": "The last day must be on or after the first day.",
+            "papers": "Photo and papers",
+            "papers_hint": "What the applicant uploads with the form (JPG, PNG or PDF).",
+            "photo_required": "A photo of the child is needed",
+            "paper_name": "Paper",
+            "paper_required": "Needed",
+            "paper_remove": "Remove",
+            "paper_add": "Add a paper",
+            "instructions": "Words for applicants (shown above the form)",
+            "saved": "Round saved as a draft.",
+            "updated": "Round saved."
         }
     }
 }

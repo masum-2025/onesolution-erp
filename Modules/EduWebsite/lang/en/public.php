@@ -82,6 +82,7 @@ return [
     'enquiry_bad_level' => 'Choose a class from the list.',
     'enquiry_expired' => 'This form is old. Reload the page and send it again.',
     // EDU-3a: online admission.
+    'apply_online' => 'Apply online',
     'apply_title' => 'Apply for admission',
     'apply_status_title' => 'Application status',
     'apply_dates' => 'Applications from :from to :to',

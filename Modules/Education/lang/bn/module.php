@@ -8,6 +8,7 @@ return [
     'menu_overview' => 'সারসংক্ষেপ',
     'menu_students' => 'শিক্ষার্থী',
     'menu_admissions' => 'ভর্তি',
+    'menu_admission_rounds' => 'ভর্তি রাউন্ড (অনলাইন)',
     'menu_sections' => 'শাখা',
     'menu_promotions' => 'পরের শ্রেণিতে তোলা (প্রমোশন)',
     'menu_structure' => 'প্রোগ্রাম, শ্রেণি ও সেশন',

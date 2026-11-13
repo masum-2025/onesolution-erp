@@ -82,6 +82,7 @@ return [
     'enquiry_expired' => 'ফর্মটি পুরনো হয়ে গেছে। পাতাটি আবার খুলে পাঠান।',
     'powered_by' => ':name দ্বারা চালিত',
     // EDU-3a: online admission.
+    'apply_online' => 'অনলাইনে আবেদন করুন',
     'apply_title' => 'ভর্তির আবেদন',
     'apply_status_title' => 'আবেদনের অবস্থা',
     'apply_dates' => ':from থেকে :to পর্যন্ত আবেদন',

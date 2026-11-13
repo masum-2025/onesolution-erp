@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ChevronLeft, ChevronRight, FilePlus, FileText, Handshake, Search, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, FilePlus, FileText, Globe, Handshake, ListOrdered, Search, X } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -18,7 +18,9 @@ import { textIn } from '@/lib/texts';
 import { t } from '@/lib/i18n';
 import { educationApi } from '../api';
 import { useEducationSetup } from '../setup';
-import { admissionTone, phoneText } from '../lib';
+import { ADMISSION_STATUSES, admissionTone, phoneText, scoreText } from '../lib';
+import { formatMoney } from '@/lib/format';
+import AppSegmented from '@/components/AppSegmented.vue';
 import ApplicationDialog from '../components/ApplicationDialog.vue';
 import StudentAvatar from '../components/StudentAvatar.vue';
 
@@ -32,18 +34,31 @@ const education = educationApi(org.id);
 const setup = useEducationSetup();
 const route = useRoute();
 const router = useRouter();
-const STATUSES = ['applied', 'test', 'offered', 'admitted', 'rejected', 'withdrawn'];
+const STATUSES = ADMISSION_STATUSES;
 
 const search = ref(route.query.q ?? '');
 const status = ref(STATUSES.includes(route.query.status) ? route.query.status : 'all');
 const programId = ref(route.query.program ?? '');
+// EDU-3b: one admission round, and its merit list (scored applications, highest first).
+const roundId = ref(route.query.round ?? '');
+const view = ref(route.query.view === 'merit' && route.query.round ? 'merit' : 'list');
 const page = ref(Number(route.query.page) || 1);
 
-const list = useResource(() => education.admissions({ q: search.value.trim(), status: status.value === 'all' ? '' : status.value, program_id: programId.value, page: page.value, per_page: 25 }));
+const rounds = useResource(() => education.rounds());
+const roundOptions = computed(() => rounds.data.value?.data ?? []);
+const merit = computed(() => view.value === 'merit' && roundId.value !== '');
+const query = (number, perPage) => ({
+    q: search.value.trim(), status: status.value === 'all' ? '' : status.value, program_id: programId.value, round_id: roundId.value,
+    ...(merit.value ? { sort: 'merit' } : {}), page: number, per_page: perPage,
+});
+const list = useResource(() => education.admissions(query(page.value, 25)));
 const admissions = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
 const counts = computed(() => meta.value?.counts ?? {});
-const filtering = computed(() => search.value.trim() !== '' || programId.value !== '');
+const filtering = computed(() => search.value.trim() !== '' || programId.value !== '' || roundId.value !== '');
+/** Place on the merit list (across pages). */
+const rank = (index) => ((meta.value?.page ?? 1) - 1) * 25 + index + 1;
+const feeDue = (admission) => (admission.fee_due_minor > 0 ? formatMoney({ amount: admission.fee_due_minor, currency: roundOptions.value.find((round) => round.id === admission.round_id)?.currency ?? setup.data.value?.currency }) : '');
 const tabs = computed(() => [
     { key: 'all', label: t('education.admissions.all'), count: Object.values(counts.value).reduce((sum, count) => sum + count, 0) },
     ...STATUSES.map((key) => ({ key, label: t(`education.admission_statuses.${key}`), count: counts.value[key] ?? 0 })),
@@ -54,7 +69,10 @@ watch([search, programId], () => {
     clearTimeout(timer);
     timer = setTimeout(() => go(1), 300);
 });
-watch(status, () => go(1));
+watch([status, roundId, view], () => {
+    if (!roundId.value) view.value = 'list';
+    go(1);
+});
 onBeforeUnmount(() => clearTimeout(timer));
 
 function go(to) {
@@ -64,6 +82,8 @@ function go(to) {
             ...(search.value.trim() ? { q: search.value.trim() } : {}),
             ...(status.value !== 'all' ? { status: status.value } : {}),
             ...(programId.value ? { program: programId.value } : {}),
+            ...(roundId.value ? { round: roundId.value } : {}),
+            ...(merit.value ? { view: 'merit' } : {}),
             ...(page.value > 1 ? { page: page.value } : {}),
         },
     });
@@ -91,6 +111,7 @@ const exported = computed(() => ({
     module: 'education',
     page: 'education.admissions',
     columns: [
+        ...(merit.value ? [{ key: 'rank', label: t('education.admissions.rank'), value: (admission) => String(admission.rank ?? '') }, { key: 'score', label: t('education.admissions.score'), value: (admission) => scoreText(admission.test_score_centi) }] : []),
         { key: 'number', label: t('education.export.number') },
         { key: 'applicant', label: t('education.export.name'), value: (admission) => admission.applicant?.name ?? '' },
         { key: 'place', label: t('education.export.place'), value: (admission) => placeText(admission) },
@@ -98,7 +119,7 @@ const exported = computed(() => ({
         { key: 'created_at', label: t('education.export.applied_on'), value: (admission) => formatDate(admission.created_at) },
         { key: 'status', label: t('education.export.status'), value: (admission) => t(`education.admission_statuses.${admission.status}`) },
     ],
-    fetchAll: (maxRows) => fetchPages((number) => education.admissions({ q: search.value.trim(), status: status.value === 'all' ? '' : status.value, program_id: programId.value, page: number, per_page: 100 }), maxRows),
+    fetchAll: async (maxRows) => (await fetchPages((number) => education.admissions(query(number, 100)), maxRows)).map((admission, index) => ({ ...admission, rank: index + 1 })),
 }));
 </script>
 
@@ -123,8 +144,21 @@ const exported = computed(() => ({
                     <option v-for="item in setup.data.value?.programs ?? []" :key="item.id" :value="item.id">{{ textIn(item.name) }}</option>
                 </select>
             </AppField>
-            <AppButton v-if="filtering" variant="ghost" :icon="X" @click="search = ''; programId = ''">{{ t('education.students.filters.clear') }}</AppButton>
+            <AppField v-if="roundOptions.length" v-slot="{ id }" :label="t('education.admissions.round')" sr-only-label class="sm:w-56">
+                <select :id="id" v-model="roundId" class="field-input">
+                    <option value="">{{ t('education.admissions.all_rounds') }}</option>
+                    <option v-for="item in roundOptions" :key="item.id" :value="item.id">{{ textIn(item.name) }}</option>
+                </select>
+            </AppField>
+            <AppSegmented
+                v-if="roundId"
+                v-model="view"
+                :label="t('education.admissions.view')"
+                :options="[{ value: 'list', label: t('education.admissions.view_list'), icon: FileText }, { value: 'merit', label: t('education.admissions.view_merit'), icon: ListOrdered }]"
+            />
+            <AppButton v-if="filtering" variant="ghost" :icon="X" @click="search = ''; programId = ''; roundId = ''">{{ t('education.students.filters.clear') }}</AppButton>
         </div>
+        <p v-if="merit" class="mb-4 rounded-xl bg-subtle px-4 py-3 text-[12.5px] text-muted print:hidden">{{ t('education.admissions.merit_hint') }}</p>
 
         <section class="card">
             <SkeletonRows v-if="list.loading.value && !list.data.value" :rows="6" avatar />
@@ -132,8 +166,8 @@ const exported = computed(() => ({
             <EmptyState
                 v-else-if="!admissions.length"
                 :icon="FileText"
-                :title="filtering || status !== 'all' ? t('education.admissions.none_title') : t('education.admissions.empty_title')"
-                :text="filtering || status !== 'all' ? t('education.admissions.none_text') : t('education.admissions.empty_text')"
+                :title="merit ? t('education.admissions.merit_empty_title') : filtering || status !== 'all' ? t('education.admissions.none_title') : t('education.admissions.empty_title')"
+                :text="merit ? t('education.admissions.merit_empty_text') : filtering || status !== 'all' ? t('education.admissions.none_text') : t('education.admissions.empty_text')"
                 compact
             >
                 <AppButton v-if="!filtering && status === 'all' && setup.ready.value" variant="primary" :icon="FilePlus" @click="adding = true">{{ t('education.admissions.new') }}</AppButton>
@@ -141,20 +175,24 @@ const exported = computed(() => ({
             <template v-else>
                 <header class="border-b border-line px-4 py-2.5 text-[12.5px] text-muted sm:px-5">{{ t('education.admissions.count', { count: meta?.total ?? admissions.length }) }}</header>
                 <ul class="divide-y divide-line">
-                    <li v-for="admission in admissions" :key="admission.id">
+                    <li v-for="(admission, index) in admissions" :key="admission.id">
                         <RouterLink :to="{ name: 'education-admission', params: { id: admission.id } }" class="flex items-center gap-3.5 px-4 py-3 transition hover:bg-subtle/60 sm:px-5">
+                            <span v-if="merit" class="tabular w-8 shrink-0 text-center text-[15px] font-semibold text-fg" :aria-label="t('education.admissions.rank')">{{ rank(index) }}</span>
                             <StudentAvatar :name="admission.applicant?.name ?? '?'" />
                             <span class="min-w-0 flex-1">
                                 <span class="flex items-center gap-2 truncate text-[14px] font-medium text-fg">
                                     <span class="truncate">{{ admission.applicant?.name || '—' }}</span>
                                     <Handshake v-if="admission.source === 'crm'" class="size-3.5 shrink-0 text-muted" :aria-label="t('education.admissions.from_crm')" />
+                                    <Globe v-if="admission.source === 'online'" class="size-3.5 shrink-0 text-muted" :aria-label="t('education.admissions.from_online')" />
+                                    <AppBadge v-if="admission.fee_due_minor > 0" tone="warn" class="shrink-0">{{ t('education.admissions.fee_due', { amount: feeDue(admission) }) }}</AppBadge>
                                 </span>
                                 <span class="mt-0.5 block truncate text-[12.5px] text-muted">
                                     <span class="font-mono" dir="ltr">{{ admission.number }}</span> · {{ placeText(admission) }}
                                     <template v-if="guardianPhone(admission)"> · <span dir="ltr">{{ phoneText(guardianPhone(admission)) }}</span></template>
                                 </span>
                             </span>
-                            <span class="hidden shrink-0 text-[12px] text-faint md:block">{{ t('education.admissions.applied_on', { date: formatDate(admission.created_at) }) }}</span>
+                            <span v-if="merit" class="tabular shrink-0 text-[14px] font-semibold text-fg" :aria-label="t('education.admissions.score')">{{ scoreText(admission.test_score_centi) }}</span>
+                            <span v-else class="hidden shrink-0 text-[12px] text-faint md:block">{{ t('education.admissions.applied_on', { date: formatDate(admission.created_at) }) }}</span>
                             <AppBadge :tone="admissionTone(admission.status)" dot class="shrink-0">{{ t(`education.admission_statuses.${admission.status}`) }}</AppBadge>
                         </RouterLink>
                     </li>

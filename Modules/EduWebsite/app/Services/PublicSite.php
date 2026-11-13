@@ -15,6 +15,7 @@ use Modules\EduWebsite\Models\Notice;
 use Modules\EduWebsite\Models\Page;
 use Modules\EduWebsite\Models\Site;
 use Modules\Education\Directory\AcademicDirectory;
+use Modules\Education\Services\AdmissionIntake;
 use Modules\Recruitment\Directory\JobBoard;
 use Modules\StudentAttendance\Services\TodayCounts as StudentCounts;
 
@@ -135,6 +136,7 @@ class PublicSite
             'extra' => match ($block['type']) {
                 'notices' => ['notices' => $this->notices($company, $site, (int) ($block['data']['count'] ?? 5), $base)],
                 'programs' => ['programs' => ($block['data']['source'] ?? 'manual') === 'education' ? $this->programs($company) : []],
+                'admission' => ['media' => $media, 'apply' => (bool) ($block['data']['apply_button'] ?? false) && $this->takingApplications($company)],
                 'enquiry' => ['levels' => ($block['data']['ask_level'] ?? true) ? app(Enquiries::class)->levels($company) : [], 'token' => app(Enquiries::class)->token($site)],
                 'attendance' => $this->attendance($company, (bool) ($block['data']['students'] ?? true), (bool) ($block['data']['staff'] ?? false)),
                 'jobs' => $this->jobs($company, (int) ($block['data']['count'] ?? 5)),
@@ -235,6 +237,13 @@ class PublicSite
         $texts ??= [];
 
         return (string) ($texts[$locale] ?? null ?: ($texts[$fallback] ?? null ?: ($texts['en'] ?? null ?: (collect($texts)->first(fn ($value) => is_string($value) && $value !== '') ?? ''))));
+    }
+
+    /** EDU-3b: whether the site's "/apply" form takes applications now (Education on, an open round in its dates). */
+    private function takingApplications(Organization $company): bool
+    {
+        return class_exists(AdmissionIntake::class) && $this->modules->isEnabled('education', $company)
+            && app(AdmissionIntake::class)->openRounds($company) !== [];
     }
 
     /**

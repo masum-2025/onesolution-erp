@@ -218,6 +218,8 @@ return [
             'children' => [
                 ['key' => 'overview', 'label' => 'education::module.menu_overview', 'route' => '/education', 'permission' => 'education.view', 'group' => 'education.today'],
                 ['key' => 'admissions', 'label' => 'education::module.menu_admissions', 'sector_labels' => $sectorWords('menu_admissions', ['university']), 'route' => '/education/admissions', 'permission' => 'education.admit', 'group' => 'education.admission'],
+                // EDU-3b: online admission rounds (seen by the admission desk; made with education.admission_rounds).
+                ['key' => 'admission_rounds', 'label' => 'education::module.menu_admission_rounds', 'route' => '/education/admission-rounds', 'permission' => 'education.admit', 'group' => 'education.admission'],
                 ['key' => 'students', 'label' => 'education::module.menu_students', 'route' => '/education/students', 'permission' => 'education.view', 'group' => 'education.students'],
                 // Approvers (who may not make lists) reach waiting lists from the overview.
                 ['key' => 'promotions', 'label' => 'education::module.menu_promotions', 'sectors' => $withoutCoaching, 'route' => '/education/promotions', 'permission' => 'education.promote', 'group' => 'education.students'],

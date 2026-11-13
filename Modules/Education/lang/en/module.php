@@ -8,6 +8,7 @@ return [
     'menu_overview' => 'Overview',
     'menu_students' => 'Students',
     'menu_admissions' => 'Admissions',
+    'menu_admission_rounds' => 'Admission rounds (online)',
     'menu_sections' => 'Sections',
     'menu_promotions' => 'Promotions',
     'menu_structure' => 'Programs, classes and sessions',
