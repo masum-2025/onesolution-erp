@@ -65,7 +65,7 @@ class DocumentTemplateController extends Controller
             ...$this->presenter->template($found, true),
             'asset_links' => (object) $this->templates->assetLinks($company, $found->layout),
             // Values a design may print: the fixed ones, own fields printed on documents and its questions.
-            'placeholders' => $this->layout->placeholders($company, array_column($found->inputs ?? [], 'key')),
+            'placeholders' => $this->layout->placeholders($company, array_column($found->inputs ?? [], 'key'), $found->kind),
             'sensitive_placeholders' => DocumentLayout::SENSITIVE,
         ]]);
     }

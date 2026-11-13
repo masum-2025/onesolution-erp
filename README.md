@@ -5568,7 +5568,39 @@ the server does it, texts in `locales/{bn,en}/education_exams.json`). Menu "Exam
   portal, the report card answers `result_held`, and the message to the family has no grades.
 - New sector, country or partner: signatures, holding, messages and their channels are rules;
   wording is in the language files; branding comes from the partner. No code change.
-- Next: QR verification on report cards (Education's document check), admit cards and seat plans.
+- Next: QR verification on report cards (Education's document check), seat plans.
+
+### Exam routine, exam attendance and admit cards (EDU-4a, backend)
+
+- **Routine** (`Services/ExamRoutine`, `GET /exams/{exam}/routine`,
+  `PUT /exams/{exam}/papers/{paper}/rooms`, `.manage`): each paper's day, start and length stay on
+  the paper; its rooms (`exm_paper_rooms`, one section or the whole class each) and invigilators
+  (`exm_invigilators`, HRM employees) are set with the paper's version. Rooms come from Timetable's
+  public `Directory\RoomDirectory` when Timetable is on, else are typed. Checks: a class never sits
+  two papers at once (`class_clash`; two electives or optionals may); an invigilator is never in two
+  rooms at once in any exam (`invigilator_clash`); a room holds one paper at a time only when rule
+  `education_exams.room_can_be_shared` is off (`room_clash`). Changing a paper's time re-checks them.
+- **Exam attendance** (`Services/ExamAttendance`, `GET|PUT /exams/{exam}/papers/{paper}/sittings`,
+  `GET /exams/invigilation`): taken by the room's invigilators or the class teacher with the new
+  permission `education_exams.take_attendance` (managers: any). Offline-safe: an `op_id` sent again
+  changes nothing; a row with an older `base_version` comes back in `conflicts`. Absent students
+  are absent in every part of the paper's open mark sheet (also when marks open later); marked
+  present again, the absence is cleared. Rule `education_exams.marks_only_for_present` (on) refuses
+  marks for them (`absent_from_paper`). Once the sheet is handed in, attendance stays
+  (`sheet_handed_in`).
+- **Admit cards** (`Services/AdmitCards`, `GET|POST /exams/{exam}/admit-cards`, `.manage`): issued for
+  a section from an active Education design of the new kind `admit_card` (ready-made
+  `bd_admit_card`, A5, two to an A4 page) through Education's public `Directory\DocumentDesk`.
+  Exams gives the values only it knows: `{exam.name}`, `{exam.session}`, `{exam.dates}` and
+  `{exam.routine}` (one paper a line: day, time, subject, room; Bangla digits in a Bangla design).
+  Numbers `ADC-YYYY-NNNN`, the QR check, revoking and printing are Education's. One valid card per
+  student and exam (`edu_documents.ref = exam:{id}`): printing again gives the same cards;
+  `replace` makes new ones. Education's documents page refuses this kind (`issued_elsewhere`).
+  Rule `education_exams.admit_card_requires_clear_dues` (off) with fees on: students who owe are
+  held and named back.
+- New sector, country or partner: the three checks are rules, the card is a design the institution
+  edits, words are in the language files. No code change.
+- Next (EDU-4b): routine, attendance and admit card screens, portal admit card, seat plans.
 
 ## Browser app (frontend foundation)
 

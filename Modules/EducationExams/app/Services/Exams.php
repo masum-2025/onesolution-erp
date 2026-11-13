@@ -9,10 +9,13 @@ use Illuminate\Support\Collection;
 use Modules\Education\Directory\AcademicDirectory;
 use Modules\EducationExams\Exceptions\ExamException;
 use Modules\EducationExams\Models\Exam;
+use Modules\EducationExams\Models\Invigilator;
 use Modules\EducationExams\Models\Mark;
 use Modules\EducationExams\Models\MarkSheet;
 use Modules\EducationExams\Models\Paper;
 use Modules\EducationExams\Models\PaperPart;
+use Modules\EducationExams\Models\PaperRoom;
+use Modules\EducationExams\Models\Sitting;
 
 /**
  * Exams and their papers.
@@ -104,6 +107,14 @@ class Exams
             }
             $paper ??= new Paper(['organization_id' => $company->getKey(), 'exam_id' => $exam->getKey(), 'version' => 0]);
             $paper->fill(collect($data)->only(['level_id', 'subject_id', 'kind', 'full_marks_centi', 'pass_marks_centi', 'sits_on', 'starts_at', 'minutes', 'room'])->all());
+            // The routine (EDU-4a): the class free at that time, and the paper's rooms and invigilators still free.
+            if ($paper->isDirty(['sits_on', 'starts_at', 'minutes', 'kind'])) {
+                $routine = app(ExamRoutine::class);
+                $routine->assertClassFree($company, $exam, $paper);
+                if ($paper->exists) {
+                    $routine->assertPaperRoomsFree($company, Organization::query()->find($exam->unit_id) ?? $company, $paper);
+                }
+            }
             $paper->version++;
             $paper->save();
 
@@ -167,6 +178,9 @@ class Exams
             }
             $this->office->query(MarkSheet::class, $company)->where('paper_id', $paper->getKey())->delete();
             $this->office->query(PaperPart::class, $company)->where('paper_id', $paper->getKey())->delete();
+            foreach ([Invigilator::class, PaperRoom::class, Sitting::class] as $routineRows) {
+                $this->office->query($routineRows, $company)->where('paper_id', $paper->getKey())->delete();
+            }
             $this->audit->record('education_exams.paper_deleted', $paper, old: $paper->only(['exam_id', 'level_id', 'subject_id']), actor: $actor, organizationId: $company->getKey());
             $paper->delete();
         });

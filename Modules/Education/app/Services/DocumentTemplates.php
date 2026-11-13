@@ -68,6 +68,7 @@ class DocumentTemplates
                     (array) ($data['page'] ?? $template->page ?? []),
                     (array) ($data['layout'] ?? $template->layout ?? []),
                     array_values((array) ($data['inputs'] ?? $template->inputs ?? [])),
+                    $template->kind,
                 );
                 $template->fill(['page' => $checked['page'], 'layout' => $checked['layout'], 'inputs' => $checked['inputs'] ?: null]);
             }
@@ -113,7 +114,7 @@ class DocumentTemplates
         $preset = require $file;
 
         return $this->education->transaction($company, function () use ($company, $key, $preset, $actor) {
-            $checked = $this->layout->check($company, $preset['page'], $preset['layout'], $preset['inputs'] ?? []);
+            $checked = $this->layout->check($company, $preset['page'], $preset['layout'], $preset['inputs'] ?? [], $preset['kind']);
             $template = new DocumentTemplate;
             $template->fill([
                 'organization_id' => $company->getKey(), 'key' => $key, 'kind' => $preset['kind'], 'locale' => $preset['locale'],

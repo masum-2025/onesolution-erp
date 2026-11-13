@@ -97,6 +97,10 @@ class DocumentController extends Controller
         ]);
         /** @var DocumentTemplate $template */
         $template = $this->education->find(DocumentTemplate::class, $company, $data['template_id'], 'template');
+        // An admit card needs its exam: it is issued from the exam (education_exams), never here.
+        if (isset(DocumentTemplate::ISSUED_ELSEWHERE[$template->kind])) {
+            throw EducationException::issuedElsewhere(__('education::education.document.kinds.'.$template->kind));
+        }
         if ($this->layout->isSensitive($company, $template->layout)) {
             Gate::authorize('education.view_sensitive', $unit);
         }

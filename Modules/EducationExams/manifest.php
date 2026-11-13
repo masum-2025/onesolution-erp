@@ -20,7 +20,7 @@ return [
     'plans' => ['*'],
     'permissions' => [
         'education_exams.view', 'education_exams.manage', 'education_exams.enter_marks', 'education_exams.moderate',
-        'education_exams.publish', 'education_exams.correct',
+        'education_exams.publish', 'education_exams.correct', 'education_exams.take_attendance',
     ],
     'rules' => [
         [
@@ -181,6 +181,39 @@ return [
             'sensitive' => true,
             'category' => 'results',
             'sort_order' => 70,
+        ],
+        [
+            'key' => 'education_exams.marks_only_for_present',
+            'type' => 'boolean',
+            // A student marked absent in the exam attendance gets no marks for that paper (absent only).
+            'default' => true,
+            'label' => 'education_exams::rules.marks_only_for_present.label',
+            'description' => 'education_exams::rules.marks_only_for_present.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'routine',
+            'sort_order' => 130,
+        ],
+        [
+            'key' => 'education_exams.room_can_be_shared',
+            'type' => 'boolean',
+            // Several papers (classes) in one room at the same time, as in a big hall; off: one paper a room.
+            'default' => true,
+            'label' => 'education_exams::rules.room_can_be_shared.label',
+            'description' => 'education_exams::rules.room_can_be_shared.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'routine',
+            'sort_order' => 140,
+        ],
+        [
+            'key' => 'education_exams.admit_card_requires_clear_dues',
+            'type' => 'boolean',
+            // With fees on: a student who owes fees gets no admit card (named back as held).
+            'default' => false,
+            'label' => 'education_exams::rules.admit_card_requires_clear_dues.label',
+            'description' => 'education_exams::rules.admit_card_requires_clear_dues.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'routine',
+            'sort_order' => 150,
         ],
     ],
     // Each screen shows to those holding its permission; results inside follow ResultAccess (rules above).

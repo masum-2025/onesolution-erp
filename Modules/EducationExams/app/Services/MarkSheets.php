@@ -26,6 +26,9 @@ use Modules\EducationExams\Models\PaperPart;
  *   class teacher (with education_exams.enter_marks); people who manage
  *   exams enter any. Marks are saved as often as needed while the sheet is
  *   open or returned; never above a part's full marks; absent is a mark.
+ * - A student marked absent in the paper's attendance (ExamAttendance)
+ *   is absent on the sheet; with rule education_exams.marks_only_for_present
+ *   their marks cannot be entered.
  * - Handed in when every student has every part (or is absent); with rule
  *   education_exams.moderation_required someone else (.moderate, never
  *   who handed it in) approves it or returns it with a note; without it,
@@ -55,10 +58,13 @@ class MarkSheets
                 if (isset($have["{$paper->getKey()}:{$section['id']}"])) {
                     continue;
                 }
-                (new MarkSheet)->fill([
+                $sheet = (new MarkSheet)->fill([
                     'organization_id' => $company->getKey(), 'unit_id' => $section['unit_id'], 'exam_id' => $exam->getKey(), 'paper_id' => $paper->getKey(),
                     'section_id' => $section['id'], 'status' => 'open', 'version' => 1,
-                ])->save();
+                ]);
+                $sheet->save();
+                // Attendance taken before marks opened: the absent are absent on the sheet at once.
+                app(ExamAttendance::class)->applyToSheet($company, $sheet);
                 $count++;
             }
         }
@@ -145,12 +151,17 @@ class MarkSheets
             $this->assertWritable($company, $sheet, $actor);
             $parts = $this->office->query(PaperPart::class, $company)->where('paper_id', $sheet->paper_id)->get()->keyBy('id');
             $students = array_flip(array_column($this->academic->sectionStudents($company, $sheet->section_id), 'id'));
+            // Absent from the paper by its attendance (rule education_exams.marks_only_for_present): absent only.
+            $absentees = app(ExamAttendance::class)->absentStudents($company, $sheet)->flip();
             foreach ($rows as $row) {
                 $part = $parts[$row['part_id']] ?? throw ExamException::notFound('part');
                 if (! isset($students[$row['student_id']])) {
                     throw ExamException::studentNotInSection();
                 }
                 $absent = (bool) ($row['absent'] ?? false);
+                if (! $absent && isset($absentees[$row['student_id']])) {
+                    throw ExamException::absentFromPaper((string) ($this->academic->students($company, [$row['student_id']])[$row['student_id']]['name'] ?? ''));
+                }
                 $marks = $absent || ! isset($row['marks_centi']) ? null : (int) $row['marks_centi'];
                 if ($marks !== null && $marks > $part->full_marks_centi) {
                     throw ExamException::marksTooHigh($part->code, ExamMath::centiText($part->full_marks_centi));

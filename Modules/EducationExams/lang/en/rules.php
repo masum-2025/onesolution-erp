@@ -20,6 +20,19 @@ return [
         'results' => 'Results',
         'access' => 'Who sees results',
         'families' => 'Families',
+        'routine' => 'Routine, attendance and admit cards',
+    ],
+    'marks_only_for_present' => [
+        'label' => 'Marks only for those present',
+        'description' => 'On: a student marked absent in the exam attendance is absent on the mark sheet, and no marks can be entered for them.',
+    ],
+    'room_can_be_shared' => [
+        'label' => 'Several classes may share a room',
+        'description' => 'On: two papers may be sat in one room at the same time (a big hall). Off: one paper a room at a time.',
+    ],
+    'admit_card_requires_clear_dues' => [
+        'label' => 'Admit card only with fees paid',
+        'description' => 'On (with fees in use): a student who owes fees gets no admit card until they pay. The office sees who was held.',
     ],
     'fail_any_subject' => [
         'label' => 'Failing a subject fails the result',

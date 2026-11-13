@@ -3,6 +3,18 @@
 // Exam messages (API errors, checks).
 return [
     'errors' => [
+        'section_not_found' => 'That section does not exist here.',
+        'room_not_found' => 'That room does not exist here. Pick one from the list, or type the room name.',
+        'design_not_found' => 'That admit card design does not exist or is not active. Make a design active in Education, Designs.',
+        'class_clash' => 'This class sits :subject at :time that day. Pick another time, or make both papers elective.',
+        'invigilator_clash' => ':name already watches :subject at :time. Pick another invigilator.',
+        'room_clash' => ':room holds :subject at :time. Pick another room, or allow shared rooms in the exam settings.',
+        'routine_time_missing' => 'Set the paper\'s date and start time first, then its rooms.',
+        'room_missing' => 'Pick a room, or type its name.',
+        'routine_not_set' => 'This class has no paper with a date yet. Set the exam routine first.',
+        'not_your_paper' => 'You do not take attendance for this paper. Its invigilators (or the section\'s class teacher) do.',
+        'sheet_handed_in' => 'The marks of this paper are already handed in, so attendance no longer changes. Ask for a correction instead.',
+        'absent_from_paper' => ':name was absent from this paper, so no marks can be entered. If that is wrong, change the exam attendance first.',
         'not_company_unit' => 'Open an institution or one of its campuses: a group has no students of its own.',
         'exam_not_found' => 'That exam does not exist here.',
         'paper_not_found' => 'That paper does not exist here.',

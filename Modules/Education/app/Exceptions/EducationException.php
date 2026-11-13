@@ -120,6 +120,12 @@ class EducationException extends TenancyException
         return new self('document_exists', 409, ['name' => $name, 'kind' => $kind, 'number' => $number], ['student_id' => $studentId, 'number' => $number]);
     }
 
+    /** A kind another module issues (an admit card: from its exam). */
+    public static function issuedElsewhere(string $kind): self
+    {
+        return new self('issued_elsewhere', 422, ['kind' => $kind]);
+    }
+
     public static function documentRevoked(): self
     {
         return new self('document_revoked', 409);

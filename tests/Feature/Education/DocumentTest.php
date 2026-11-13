@@ -49,7 +49,7 @@ beforeEach(function () {
 it('adds every ready-made design once, as a draft that passes the checks', function () {
     $list = ($this->as)()->getJson(($this->api)('document-templates'))->assertOk()->json('meta.presets');
     $keys = collect($list)->pluck('key')->all();
-    expect($keys)->toBe(['bd_character_certificate', 'bd_id_card', 'bd_testimonial', 'bd_transfer_certificate', 'id_card_en']);
+    expect($keys)->toBe(['bd_admit_card', 'bd_character_certificate', 'bd_id_card', 'bd_testimonial', 'bd_transfer_certificate', 'id_card_en']);
 
     foreach ($keys as $key) {
         $made = ($this->as)()->postJson(($this->api)("document-templates/presets/{$key}/apply"))->assertCreated()->json('data');

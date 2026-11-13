@@ -8,4 +8,5 @@ return [
     'moderate' => 'Approve handed-in marks or send them back',
     'publish' => 'Publish results',
     'correct' => 'Correct published marks, with a reason',
+    'take_attendance' => 'Take exam attendance of the papers one invigilates',
 ];

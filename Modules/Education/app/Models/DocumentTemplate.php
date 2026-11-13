@@ -20,7 +20,10 @@ class DocumentTemplate extends Model
 {
     use BelongsToOrganization, HasTranslatedTexts, HasUlids, UsesTenantDatabase;
 
-    public const KINDS = ['id_card', 'certificate', 'letter'];
+    public const KINDS = ['id_card', 'certificate', 'letter', 'admit_card'];
+
+    /** Kinds another module issues, with values only it knows (EDU-4a: admit cards from exams). */
+    public const ISSUED_ELSEWHERE = ['admit_card' => 'education_exams'];
 
     public const STATUSES = ['draft', 'active', 'retired'];
 
