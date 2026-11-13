@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/notices",
+    "description": "Notices and messages: one notice to staff, roles, people or (with Education) classes, sections, students and guardians, on the notice board, by SMS and by mail.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Notices\\": "app/"
+        }
+    }
+}

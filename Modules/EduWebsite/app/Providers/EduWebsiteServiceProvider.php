@@ -4,14 +4,17 @@ namespace Modules\EduWebsite\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Http\Request;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\EduWebsite\Console\PruneEnquiries;
 use Modules\EduWebsite\Export\WebsiteExporter;
 use Modules\EduWebsite\Http\Middleware\ServeSiteByHost;
+use Modules\EduWebsite\Listeners\PublishSentNotice;
+use Modules\Notices\Events\NoticeSent;
 
 /**
  * A school's public website: a template, pages built from blocks, a notice
@@ -49,6 +52,11 @@ class EduWebsiteServiceProvider extends ServiceProvider
         $root = dirname(__DIR__, 2);
         $this->loadTranslationsFrom($root.'/lang', 'edu_website');
         $this->loadViewsFrom($root.'/resources/views', 'edu_website');
+
+        // A notice sent with "show on website" goes on the site's notice board.
+        if (class_exists(NoticeSent::class)) {
+            Event::listen(NoticeSent::class, PublishSentNotice::class);
+        }
 
         RateLimiter::for('edu-website-writes', fn (Request $request) => Limit::perMinute(self::WRITES_PER_MINUTE)
             ->by('edu-website-writes:'.($request->user()?->getKey() ?? $request->ip())));

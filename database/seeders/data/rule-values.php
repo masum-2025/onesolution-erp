@@ -43,6 +43,12 @@ return [
         'reason' => 'Ministry of Education, 2022: schools and colleges close on Friday and Saturday, so classes run Sunday to Thursday.',
     ],
     [
+        'key' => 'notices.sms_price_minor',
+        'country' => 'BD',
+        'value' => 35,
+        'reason' => 'Typical non-masking bulk SMS price in Bangladesh, 2026: about 0.35 BDT a part. Only for the estimate shown before sending; partners set their own price.',
+    ],
+    [
         'key' => 'factory_erp.export_permit_required',
         'country' => 'BD',
         'value' => true,
