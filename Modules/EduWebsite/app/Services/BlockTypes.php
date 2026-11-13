@@ -27,7 +27,9 @@ final class BlockTypes
             'text' => [...$title, ...self::text($main, 'body', 5000, true)],
             'notices' => [...$title, 'count' => ['required', 'integer', 'min:1', 'max:20']],
             'admission' => [...$title, ...self::text($main, 'body', 3000, true), 'deadline' => ['nullable', 'date_format:Y-m-d'],
-                ...self::text($main, 'button_label', 40, false), 'button_url' => self::link()],
+                ...self::text($main, 'button_label', 40, false), 'button_url' => self::link(),
+                // EDU-3b: a button to the site's online admission form (shown while a round takes applications).
+                'apply_button' => ['boolean']],
             // The admission enquiry form: its words, the thanks shown after sending, the class asked or not.
             'enquiry' => [...$title, ...self::text($main, 'text', 300, false), ...self::text($main, 'thanks', 300, false), 'ask_level' => ['boolean']],
             'programs' => [...$title, 'source' => ['required', 'in:education,manual'], 'items' => ['array', 'max:40', 'required_if:source,manual'],

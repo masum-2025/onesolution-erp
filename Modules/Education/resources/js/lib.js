@@ -142,19 +142,36 @@ export function stepOfError(keys, steps) {
 
 /** Decisions an application can take next, as the server allows them (admitting is its own step). */
 export const ADMISSION_NEXT = {
-    applied: ['test', 'offered', 'rejected', 'withdrawn'],
-    test: ['offered', 'rejected', 'withdrawn'],
-    offered: ['rejected', 'withdrawn'],
+    applied: ['test', 'waiting', 'offered', 'rejected', 'withdrawn'],
+    test: ['waiting', 'offered', 'rejected', 'withdrawn'],
+    waiting: ['test', 'offered', 'rejected', 'withdrawn'],
+    offered: ['waiting', 'rejected', 'withdrawn'],
 };
+
+/** Statuses of an application, in the order of the tabs. */
+export const ADMISSION_STATUSES = ['applied', 'test', 'waiting', 'offered', 'admitted', 'rejected', 'withdrawn'];
 
 /** An application still waiting for a decision can be admitted. */
 export function canAdmit(status) {
-    return ['applied', 'test', 'offered'].includes(status);
+    return ['applied', 'test', 'waiting', 'offered'].includes(status);
 }
 
 /** Status of an application -> badge tone. */
 export function admissionTone(status) {
-    return { applied: 'brand', test: 'warn', offered: 'ok', admitted: 'ok', rejected: 'bad', withdrawn: 'neutral' }[status] ?? 'neutral';
+    return { applied: 'brand', test: 'warn', waiting: 'warn', offered: 'ok', admitted: 'ok', rejected: 'bad', withdrawn: 'neutral' }[status] ?? 'neutral';
+}
+
+/** Status of an admission round -> badge tone. */
+export function roundTone(status) {
+    return { draft: 'neutral', open: 'ok', closed: 'outline' }[status] ?? 'neutral';
+}
+
+/** A test score in hundredths as people write it ("87.5"); empty when there is none. */
+export function scoreText(centi) {
+    if (centi === null || centi === undefined) return '';
+    const whole = Math.trunc(centi / 100);
+    const part = String(centi % 100).padStart(2, '0').replace(/0+$/, '');
+    return part ? `${whole}.${part}` : String(whole);
 }
 
 /** Status of a promotion list -> badge tone. */

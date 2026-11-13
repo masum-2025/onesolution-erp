@@ -13,6 +13,7 @@ export default [
     { path: 'education/sections/:id', name: 'education-section', component: () => import('./pages/SectionPage.vue'), meta },
     { path: 'education/admissions', name: 'education-admissions', component: () => import('./pages/AdmissionsPage.vue'), meta },
     { path: 'education/admissions/:id', name: 'education-admission', component: () => import('./pages/AdmissionPage.vue'), meta },
+    { path: 'education/admission-rounds', name: 'education-admission-rounds', component: () => import('./pages/AdmissionRoundsPage.vue'), meta },
     { path: 'education/promotions', name: 'education-promotions', component: () => import('./pages/PromotionsPage.vue'), meta },
     { path: 'education/promotions/:id', name: 'education-promotion', component: () => import('./pages/PromotionPage.vue'), meta },
     { path: 'education/documents', name: 'education-documents', component: () => import('./pages/DocumentsPage.vue'), meta },

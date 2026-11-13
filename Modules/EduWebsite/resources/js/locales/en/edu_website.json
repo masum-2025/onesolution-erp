@@ -246,6 +246,7 @@
         "add_pictures": "Add pictures",
         "thanks": "Thanks after sending",
         "ask_level": "Ask which class",
+        "apply_button": "Show the apply online button (while an admission round is open)",
         "events": "Events",
         "from": "Date",
         "to": "Until (optional)",

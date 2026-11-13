@@ -306,3 +306,32 @@ it('keeps rounds and applications to their institution and partner, and answers 
     $this->post('/s/abc-school/apply/status', ['number' => $admission->number, 'phone' => '01711000000'])->assertNotFound();
     expect(Admission::query()->withoutGlobalScopes()->count())->toBe(1);
 });
+
+it('tells the screens who may keep rounds, whether the website takes applications and the currency', function () {
+    $setup = ($this->as)()->getJson(($this->api)('setup'))->assertOk()->json('data');
+    expect($setup['can']['admission_rounds'])->toBeTrue()->and($setup['rules']['online_admission_open'])->toBeTrue()->and($setup['currency'])->toBe('BDT');
+
+    ($this->rule)('education.online_admission_open', false);
+    $clerk = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'education.admit'], 'Admission desk')), $this->w->c1);
+    $setup = ($this->as)($clerk)->getJson(($this->api)('setup'))->assertOk()->json('data');
+    expect($setup['can']['admission_rounds'])->toBeFalse()->and($setup['rules']['online_admission_open'])->toBeFalse();
+});
+
+it('shows the apply online button in the website admission block only while a round takes applications', function () {
+    $web = fn (string $path = '') => "/api/organizations/{$this->w->c1->id}/website".($path === '' ? '' : "/{$path}");
+    $home = ($this->as)()->getJson($web('pages'))->json('data.0');
+    ($this->as)()->postJson($web("pages/{$home['id']}/blocks"), ['type' => 'admission', 'data' => [
+        'title' => ['en' => 'Admission 2026'], 'body' => ['en' => 'Seats for Class Six.'], 'apply_button' => true,
+    ]])->assertCreated();
+    ($this->as)()->postJson($web("pages/{$home['id']}/blocks"), ['type' => 'admission', 'data' => ['body' => ['en' => 'x'], 'apply_button' => 'yes please']])->assertUnprocessable();
+    $publish = function () use ($web) {
+        $site = ($this->as)()->getJson($web())->json('data');
+        ($this->as)()->postJson($web('publish'), ['base_version' => $site['version']])->assertOk();
+    };
+    $publish();
+    expect($this->get('/s/abc-school')->assertOk()->getContent())->toContain('Seats for Class Six.')->not->toContain('/s/abc-school/apply?lang=en');
+
+    ($this->openRound)();
+    $publish();
+    expect($this->get('/s/abc-school')->assertOk()->getContent())->toContain('href="/s/abc-school/apply?lang=en"')->toContain('Apply online');
+});
