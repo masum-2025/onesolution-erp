@@ -5600,7 +5600,18 @@ the server does it, texts in `locales/{bn,en}/education_exams.json`). Menu "Exam
   held and named back.
 - New sector, country or partner: the three checks are rules, the card is a design the institution
   edits, words are in the language files. No code change.
-- Next (EDU-4b): routine, attendance and admit card screens, portal admit card, seat plans.
+- **Screens (EDU-4b)**: the exam page links to its **Routine** (`/exams/{id}/routine`: by class,
+  by room or by invigilator, printable; managers set rooms and invigilators in a dialog) and
+  **Admit cards** (`/exams/{id}/admit-cards`: pick an active design and a section, give and print
+  through Education's print page, two A5 cards to an A4 sheet; held students named).
+  **My invigilation** (`/exams/invigilation`, menu, `.take_attendance`) lists the papers a teacher
+  watches; **exam attendance** (`/exams/{id}/papers/{paper}/attendance?section=`) is phone-first and
+  kept on the phone when the network is gone (offline kind `education_exams.sittings`,
+  `Offline\ExamAttendanceSync`: the papers the person watches with their students' names and rolls).
+  Families see the child's admit cards in the portal (`/portal/admit-cards/{record}`,
+  `GET /api/portal/results/admit-cards?record=`; none while held for fees). Education's designer
+  has the kind `admit_card` and an "Exam" group of placeholders; its documents page never issues it.
+- Next: seat plans; an elective student's admit card lists every paper of the class.
 
 ## Browser app (frontend foundation)
 

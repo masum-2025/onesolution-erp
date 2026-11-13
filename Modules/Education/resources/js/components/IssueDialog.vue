@@ -42,7 +42,8 @@ watch(
         opId = newOpId();
         loading.value = true;
         try {
-            templates.value = (await props.education.templates({ status: 'active', ...(props.kind ? { kind: props.kind } : {}) })).data;
+            // Admit cards are issued from their exam (Exams), never here.
+            templates.value = (await props.education.templates({ status: 'active', ...(props.kind ? { kind: props.kind } : {}) })).data.filter((item) => item.kind !== 'admit_card');
             if (templates.value.length === 1) form.template_id = templates.value[0].id;
         } catch {
             templates.value = [];

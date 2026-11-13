@@ -650,7 +650,8 @@
     "document_kinds": {
         "id_card": "আইডি কার্ড",
         "certificate": "সনদ",
-        "letter": "চিঠি"
+        "letter": "চিঠি",
+        "admit_card": "প্রবেশপত্র"
     },
     "template_statuses": {
         "draft": "খসড়া",
@@ -817,7 +818,8 @@
             "class": "শ্রেণি",
             "document": "কার্ড ও সনদ",
             "fields": "বাড়তি তথ্যের ঘর",
-            "inputs": "প্রশ্ন"
+            "inputs": "প্রশ্ন",
+            "exam": "পরীক্ষা (প্রবেশপত্র)"
         },
         "private_value": "ব্যক্তিগত",
         "keys": "তীর-চিহ্নের বোতাম দিয়ে বাছাই করা জিনিস ১ মিমি সরে (Shift-সহ ০.১ মিমি)।",

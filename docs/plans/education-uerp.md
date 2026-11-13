@@ -95,7 +95,7 @@ screens session.
 | EDU-1a/b | Class routine (`timetable`). 1a backend + 1b screens **done** 2026-11-13 (own bell times per campus and shift; attendance by routine period and substitutes later) | academic.md |
 | EDU-2a/b | Notices, messages and SMS (`notices`). 2a backend **done** 2026-11-13 (any sector; SMS wallet and staff mailbox later); 2b screens **done** 2026-11-13 | communication.md |
 | EDU-3a/b | Online admission (in `education`, with EduWebsite). 3a backend + public pages **done** 2026-11-13 (fee per round, SMS code by rule, off by default); 3b office screens **done** 2026-11-14 (rounds page, merit list, files, website apply button) | other.md |
-| EDU-4a/b | Exam routine, admit cards, exam attendance (in `education_exams`). 4a backend **done** 2026-11-14 (rooms + invigilators with clash checks, attendance offline-safe, admit cards as an Education design kind `admit_card`); 4b screens next | exam.md |
+| EDU-4a/b | Exam routine, admit cards, exam attendance (in `education_exams`). 4a backend **done** 2026-11-14 (rooms + invigilators with clash checks, attendance offline-safe, admit cards as an Education design kind `admit_card`); 4b screens **done** 2026-11-14 (routine page, rooms dialog, invigilation, phone attendance offline, admit cards print, portal admit cards) | exam.md |
 | EDU-5a/b | Homework and live classes (in `education_lectures`) | academic.md |
 | ~~EDU-6~~ | Student ID cards: **already built** (Education documents: designs, QR check, `education.id_card_valid_months`). Any gap goes to EDU-0b | — |
 | EDU-7a/b | Student transport (`student_transport`) | library.md |

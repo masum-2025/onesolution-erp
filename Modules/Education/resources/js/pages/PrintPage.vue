@@ -49,10 +49,15 @@ function printPage() {
     window.print();
 }
 
-const cards = computed(() => documents.value.filter((document) => document.kind === 'id_card'));
-const pages = computed(() => documents.value.filter((document) => document.kind !== 'id_card'));
+// ID cards several to a sheet; admit cards (A5 across) two to a sheet, edge to edge.
+const SHEETED = ['id_card', 'admit_card'];
+const cards = computed(() => documents.value.filter((document) => SHEETED.includes(document.kind)));
+const pages = computed(() => documents.value.filter((document) => !SHEETED.includes(document.kind)));
+const admit = computed(() => cards.value[0]?.kind === 'admit_card');
 const card = computed(() => cards.value[0]?.page_size ?? [856, 540]);
-const grid = computed(() => sheetLayout(card.value, SHEET));
+const margin = computed(() => (admit.value ? 0 : 50));
+const gap = computed(() => (admit.value ? 10 : 30));
+const grid = computed(() => sheetLayout(card.value, SHEET, margin.value, gap.value));
 const sheets = computed(() => chunk(cards.value, grid.value.perSheet));
 const paper = computed(() => (pages.value.length ? [...new Set(pages.value.map((document) => document.page.size.toUpperCase().replace('ID_CARD', 'ID')))].join(', ') : 'A4'));
 </script>
@@ -78,9 +83,9 @@ const paper = computed(() => (pages.value.length ? [...new Set(pages.value.map((
                 v-for="(sheet, index) in sheets"
                 :key="`sheet-${index}`"
                 class="print-page mx-auto bg-white shadow-sm ring-1 ring-black/5 print:shadow-none print:ring-0"
-                :style="{ width: mm(SHEET[0]), height: mm(SHEET[1]), padding: mm(50) }"
+                :style="{ width: mm(SHEET[0]), height: mm(SHEET[1]), padding: mm(margin) }"
             >
-                <div class="grid content-start justify-center" :style="{ gridTemplateColumns: `repeat(${grid.columns}, ${mm(card[0])})`, gap: mm(30) }">
+                <div class="grid content-start justify-center" :style="{ gridTemplateColumns: `repeat(${grid.columns}, ${mm(card[0])})`, gap: mm(gap) }">
                     <div v-for="document in sheet" :key="document.id" class="relative outline outline-[0.1mm] outline-dashed outline-slate-300">
                         <DocumentCanvas :page-size="document.page_size" :layout="document.layout" :values="document.values" :asset-links="document.asset_links" :photo-url="document.photo_url" :qr="document.qr" />
                         <span v-if="document.status === 'revoked'" class="absolute inset-0 grid place-items-center bg-white/60 text-[14pt] font-bold tracking-widest text-red-600 uppercase">{{ t('education.print.revoked') }}</span>

@@ -80,5 +80,6 @@ Route::middleware(['auth:sanctum', 'org', 'module:client_portal', 'module:educat
     ->prefix('portal/results')
     ->group(function () {
         Route::get('/', [PortalResultController::class, 'show']);
+        Route::get('admit-cards', [PortalResultController::class, 'admitCards']);
         Route::get('{result}/report-card', [PortalResultController::class, 'reportCard']);
     });
