@@ -178,16 +178,41 @@ return [
             'section' => 'education',
             // Its home is the "Overview" line (with the family's widgets).
             'dashboard' => false,
+            // EDU-0: each page sits in the group of the job it is for.
             'children' => [
-                ['key' => 'overview', 'label' => 'education::module.menu_overview', 'route' => '/education', 'permission' => 'education.view'],
-                ['key' => 'students', 'label' => 'education::module.menu_students', 'route' => '/education/students', 'permission' => 'education.view'],
-                ['key' => 'sections', 'label' => 'education::module.menu_sections', 'sector_labels' => $sectorWords('menu_sections', ['school', 'madrasa', 'college', 'university', 'coaching']), 'route' => '/education/sections', 'permission' => 'education.view'],
-                ['key' => 'admissions', 'label' => 'education::module.menu_admissions', 'sector_labels' => $sectorWords('menu_admissions', ['university']), 'route' => '/education/admissions', 'permission' => 'education.admit'],
+                ['key' => 'overview', 'label' => 'education::module.menu_overview', 'route' => '/education', 'permission' => 'education.view', 'group' => 'education.today'],
+                ['key' => 'admissions', 'label' => 'education::module.menu_admissions', 'sector_labels' => $sectorWords('menu_admissions', ['university']), 'route' => '/education/admissions', 'permission' => 'education.admit', 'group' => 'education.admission'],
+                ['key' => 'students', 'label' => 'education::module.menu_students', 'route' => '/education/students', 'permission' => 'education.view', 'group' => 'education.students'],
                 // Approvers (who may not make lists) reach waiting lists from the overview.
-                ['key' => 'promotions', 'label' => 'education::module.menu_promotions', 'sectors' => $withoutCoaching, 'route' => '/education/promotions', 'permission' => 'education.promote'],
-                ['key' => 'documents', 'label' => 'education::module.menu_documents', 'sectors' => $withoutCoaching, 'route' => '/education/documents', 'permission' => 'education.issue_documents'],
+                ['key' => 'promotions', 'label' => 'education::module.menu_promotions', 'sectors' => $withoutCoaching, 'route' => '/education/promotions', 'permission' => 'education.promote', 'group' => 'education.students'],
+                ['key' => 'documents', 'label' => 'education::module.menu_documents', 'sectors' => $withoutCoaching, 'route' => '/education/documents', 'permission' => 'education.issue_documents', 'group' => 'education.students'],
+                ['key' => 'sections', 'label' => 'education::module.menu_sections', 'sector_labels' => $sectorWords('menu_sections', ['school', 'madrasa', 'college', 'university', 'coaching']), 'route' => '/education/sections', 'permission' => 'education.view', 'group' => 'education.classes'],
             ],
         ],
+    ],
+    /*
+     * EDU-0: the education menu by the job people do, in the order of a school day. The
+     * education modules put their pages in these groups; a group with nothing in it (a
+     * module off, or not built yet) does not show. "Settings" gathers each module's settings.
+     */
+    'menu_groups' => [
+        ['key' => 'education.today', 'label' => 'education::module.group_today', 'icon' => 'sun', 'order' => 5, 'section' => 'education'],
+        ['key' => 'education.admission', 'label' => 'education::module.group_admission', 'icon' => 'user-plus', 'order' => 6, 'section' => 'education'],
+        ['key' => 'education.students', 'label' => 'education::module.group_students', 'icon' => 'graduation-cap', 'order' => 7, 'section' => 'education'],
+        ['key' => 'education.classes', 'label' => 'education::module.group_classes', 'sector_labels' => $sectorWords('group_classes', ['college', 'university', 'coaching']), 'icon' => 'calendar-clock', 'order' => 8, 'section' => 'education'],
+        ['key' => 'education.attendance', 'label' => 'education::module.group_attendance', 'icon' => 'user-check', 'order' => 9, 'section' => 'education'],
+        ['key' => 'education.lessons', 'label' => 'education::module.group_lessons', 'icon' => 'book', 'order' => 10, 'section' => 'education'],
+        ['key' => 'education.exams', 'label' => 'education::module.group_exams', 'icon' => 'clipboard', 'order' => 11, 'section' => 'education'],
+        ['key' => 'education.fees', 'label' => 'education::module.group_fees', 'icon' => 'wallet', 'order' => 12, 'section' => 'education'],
+        ['key' => 'education.notices', 'label' => 'education::module.group_notices', 'icon' => 'megaphone', 'order' => 13, 'section' => 'education'],
+        ['key' => 'education.library', 'label' => 'education::module.group_library', 'icon' => 'library', 'order' => 14, 'section' => 'education'],
+        ['key' => 'education.transport', 'label' => 'education::module.group_transport', 'icon' => 'bus', 'order' => 15, 'section' => 'education'],
+        ['key' => 'education.hostel', 'label' => 'education::module.group_hostel', 'icon' => 'bed', 'order' => 16, 'section' => 'education'],
+        ['key' => 'education.front_desk', 'label' => 'education::module.group_front_desk', 'icon' => 'door-open', 'order' => 17, 'section' => 'education'],
+        ['key' => 'education.feedback', 'label' => 'education::module.group_feedback', 'icon' => 'star', 'order' => 18, 'section' => 'education'],
+        ['key' => 'education.website', 'label' => 'education::module.group_website', 'icon' => 'globe', 'order' => 19, 'section' => 'education'],
+        ['key' => 'education.reports', 'label' => 'education::module.group_reports', 'icon' => 'chart', 'order' => 20, 'section' => 'education'],
+        ['key' => 'education.settings', 'label' => 'education::module.group_settings', 'icon' => 'settings', 'order' => 21, 'section' => 'education', 'settings' => true],
     ],
     // The header "New" menu.
     'quick_actions' => [

@@ -136,6 +136,7 @@ return [
             'icon' => 'clipboard',
             'order' => 6,
             'section' => 'education',
+            'group' => 'education.attendance',
             'dashboard' => false,
             'children' => [
                 ['key' => 'today', 'label' => 'student_attendance::module.menu_today', 'route' => '/student-attendance', 'permission' => 'student_attendance.view'],

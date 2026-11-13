@@ -11,10 +11,13 @@ use App\Platform\Modules\Exceptions\ModuleException;
  */
 final class ModuleRegistry
 {
+    private const GROUP_KEY = '/^[a-z][a-z0-9_]{1,49}\.[a-z][a-z0-9_]{1,49}$/';
+
     /**
      * @param  array<string, ModuleDefinition>  $modules  Keyed by module key, dependency-ordered.
+     * @param  array<string, array<string, mixed>>  $menuGroups  Keyed by group key.
      */
-    private function __construct(private array $modules) {}
+    private function __construct(private array $modules, private array $menuGroups = []) {}
 
     /**
      * @param  list<array<string, mixed>>  $manifests
@@ -43,7 +46,47 @@ final class ModuleRegistry
             }
         }
 
-        return new self(self::sortByDependencies($definitions));
+        $groups = self::collectMenuGroups($definitions);
+        foreach ($definitions as $definition) {
+            foreach ($definition->menu as $item) {
+                foreach ([$item['group'] ?? null, ...array_map(fn (array $child) => $child['group'] ?? null, $item['children'] ?? [])] as $group) {
+                    if ($group !== null && ! isset($groups[$group])) {
+                        throw InvalidModuleManifest::because($definition->key, "menu joins unknown group [{$group}]");
+                    }
+                }
+            }
+        }
+
+        return new self(self::sortByDependencies($definitions), $groups);
+    }
+
+    /**
+     * Menu groups of every module, keyed by group key, each with the module that declares it.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function menuGroups(): array
+    {
+        return $this->menuGroups;
+    }
+
+    /**
+     * @param  array<string, ModuleDefinition>  $definitions
+     * @return array<string, array<string, mixed>>
+     */
+    private static function collectMenuGroups(array $definitions): array
+    {
+        $groups = [];
+        foreach ($definitions as $definition) {
+            foreach ($definition->menuGroups as $group) {
+                if (isset($groups[$group['key']])) {
+                    throw InvalidModuleManifest::because($definition->key, "duplicate menu group [{$group['key']}]");
+                }
+                $groups[$group['key']] = [...$group, 'owner' => $definition->key];
+            }
+        }
+
+        return $groups;
     }
 
     /**
@@ -127,7 +170,7 @@ final class ModuleRegistry
             }
         }
 
-        foreach (['requires', 'sectors', 'plans', 'permissions', 'rules', 'menu', 'events', 'separation_of_duties'] as $field) {
+        foreach (['requires', 'sectors', 'plans', 'permissions', 'rules', 'menu', 'menu_groups', 'events', 'separation_of_duties'] as $field) {
             if (isset($manifest[$field]) && ! array_is_list($manifest[$field])) {
                 throw InvalidModuleManifest::because($key, "{$field} must be a list");
             }
@@ -203,6 +246,33 @@ final class ModuleRegistry
                 self::validatePermission($manifest, $child['permission'] ?? null, 'menu child', required: false);
                 self::validateSectorFit($manifest, $child, 'menu child');
             }
+
+            // A menu entry joins a group as a whole, or each of its children names its own group.
+            foreach ([$item, ...($item['children'] ?? [])] as $entry) {
+                if (isset($entry['group']) && ! (is_string($entry['group']) && preg_match(self::GROUP_KEY, $entry['group']))) {
+                    throw InvalidModuleManifest::because($key, "menu [{$entry['key']}] group must look like \"module.name\"");
+                }
+            }
+            $childGroups = array_map(fn (array $child) => isset($child['group']), $item['children'] ?? []);
+            if (! isset($item['group']) && in_array(true, $childGroups, true) && in_array(false, $childGroups, true)) {
+                throw InvalidModuleManifest::because($key, "menu item [{$item['key']}] children must all name a group, or the item itself must");
+            }
+        }
+
+        foreach ($manifest['menu_groups'] ?? [] as $group) {
+            if (! is_string($group['key'] ?? null) || ! preg_match(self::GROUP_KEY, $group['key']) || ! str_starts_with($group['key'], $key.'.')) {
+                throw InvalidModuleManifest::because($key, "menu group key must start with \"{$key}.\"");
+            }
+            if (! is_string($group['label'] ?? null) || ! is_int($group['order'] ?? null)) {
+                throw InvalidModuleManifest::because($key, "menu group [{$group['key']}] needs a label and an integer order");
+            }
+            if (isset($group['section']) && ! (is_string($group['section']) && preg_match('/^[a-z][a-z0-9_]{1,49}$/', $group['section']))) {
+                throw InvalidModuleManifest::because($key, 'menu group section must be snake_case');
+            }
+            if (isset($group['settings']) && ! is_bool($group['settings'])) {
+                throw InvalidModuleManifest::because($key, 'menu group settings must be true or false');
+            }
+            self::validateSectorFit($manifest, $group, 'menu group');
         }
 
         // Creating something always needs a permission of the module itself.

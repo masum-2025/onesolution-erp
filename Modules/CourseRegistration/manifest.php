@@ -110,6 +110,7 @@ return [
             'icon' => 'clipboard',
             'order' => 6,
             'section' => 'education',
+            'group' => 'education.classes',
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [

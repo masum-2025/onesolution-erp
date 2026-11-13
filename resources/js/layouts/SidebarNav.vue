@@ -59,6 +59,9 @@ const route = useRoute();
 const router = useRouter();
 const linkTo = (item) => menuLink(item, router);
 const itemKey = (item) => `${item.module}-${item.key}`;
+// A group's sub-pages come from several modules (EDU-0): each names its own, else the entry's.
+const childLink = (item, child) => linkTo({ ...child, module: child.module ?? item.module });
+const childKey = (item, child) => `${child.module ?? item.module}.${child.key}`;
 const isPartner = computed(() => session.me?.context?.type === 'partner');
 
 const exportItem = () => ({ to: '/export', label: t('core.nav.export'), icon: Download });
@@ -167,10 +170,10 @@ function isActive(item) {
 const activeLink = computed(() => {
     let best = null;
     const consider = (item, child) => {
-        const link = linkTo(child ? { ...child, module: item.module } : item);
+        const link = child ? childLink(item, child) : linkTo(item);
         const longer = !best || link.length > best.link.length || (link.length === best.link.length && child && !best.child);
         if ((route.path === link || route.path.startsWith(`${link}/`)) && longer) {
-            best = { item: itemKey(item), child: child?.key ?? null, link };
+            best = { item: itemKey(item), child: child ? childKey(item, child) : null, link };
         }
     };
     for (const item of props.menu) {
@@ -212,7 +215,7 @@ function pointAt(event) {
 watch(
     () => props.menu,
     (menu) => {
-        const paths = menu.flatMap((item) => (item.children?.length ? item.children.map((child) => linkTo({ ...child, module: item.module })) : [linkTo(item)]));
+        const paths = menu.flatMap((item) => (item.children?.length ? item.children.map((child) => childLink(item, child)) : [linkTo(item)]));
         prefetchWhenIdle(router, paths);
     },
     { immediate: true },
@@ -336,16 +339,16 @@ const linkClass = (active) => [
                                 enter-from-class="opacity-0 -translate-y-1"
                             >
                                 <ul v-if="open[itemKey(item)]" :id="`side-${itemKey(item)}`" class="relative ms-[1.4rem] mt-1 space-y-0.5 border-s border-side-line ps-3">
-                                    <li v-for="child in item.children" :key="child.key">
+                                    <li v-for="child in item.children" :key="childKey(item, child)">
                                         <RouterLink
-                                            :to="linkTo({ ...child, module: item.module })"
+                                            :to="childLink(item, child)"
                                             class="relative flex h-9 items-center rounded-lg px-3 text-[13px] transition-colors"
-                                            :class="activeChild(item) === child.key ? 'bg-side-active font-semibold text-side-fg' : 'text-side-fg-2 hover:bg-side-hover hover:text-side-fg'"
-                                            :aria-current="activeChild(item) === child.key ? 'page' : undefined"
+                                            :class="activeChild(item) === childKey(item, child) ? 'bg-side-active font-semibold text-side-fg' : 'text-side-fg-2 hover:bg-side-hover hover:text-side-fg'"
+                                            :aria-current="activeChild(item) === childKey(item, child) ? 'page' : undefined"
                                             @click="emit('navigate')"
                                         >
                                             <span
-                                                v-if="activeChild(item) === child.key"
+                                                v-if="activeChild(item) === childKey(item, child)"
                                                 class="absolute inset-y-2 -start-[13.5px] w-0.5 rounded-full bg-side-accent"
                                                 aria-hidden="true"
                                             />

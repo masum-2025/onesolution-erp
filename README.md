@@ -4645,6 +4645,36 @@ registrations to approve, registered this session with where the window stands.
   "Semesters and sections" in a university, "Courses and batches" in a coaching centre, and
   leaves promotions and ID cards out of a coaching centre. The sector is the company's, else
   its group's. The wording editor (LANG-1) still overrides any of these words per organization.
+- **Menu groups (EDU-0)**: a module may declare `menu_groups` (`key` "{module}.{name}",
+  `label`, `order`, `icon`, `section`, `sectors`/`sector_labels`, and `settings: true` on the
+  one group that gathers settings links). Another module's menu entry joins one with
+  `'group' => 'education.exams'`. A child may name its own group instead. Either the entry
+  names a group, or all its children do. A grouped entry has no line of its own and no
+  dashboard line, and its settings link goes to the owner's settings group. `/api/menu` returns
+  a group as one entry with `group: true`, and each child carries its `module`. Each child
+  still obeys its module's on/off switch, permission and sector. A group with nothing visible
+  is left out. A manifest that names an unknown group fails to load. Education's groups,
+  in the order of a school day, are:
+  - Today
+  - Admission
+  - Students
+  - Classes and routine
+  - Attendance
+  - Lessons and homework
+  - Exams and results
+  - Fees
+  - Notices
+  - Library
+  - Transport
+  - Hostel
+  - Front desk
+  - Teacher feedback
+  - Website
+  - Reports
+  - Settings
+
+  The groups for modules that are not built yet stay hidden until those modules arrive.
+  Modules without groups (HR, Accounting, health) are unchanged.
 
 ### Plainer words in Bangla (UX-5)
 
