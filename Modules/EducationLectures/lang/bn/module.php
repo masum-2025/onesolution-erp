@@ -8,4 +8,6 @@ return [
     'menu_lectures' => 'সব লেকচার',
     'new_lecture' => 'নতুন লেকচার',
     'portal_page' => 'লেকচার',
+    'portal_homework' => 'বাড়ির কাজ',
+    'portal_live_classes' => 'অনলাইন ক্লাস',
 ];

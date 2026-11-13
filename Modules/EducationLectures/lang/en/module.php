@@ -8,4 +8,6 @@ return [
     'menu_lectures' => 'All lectures',
     'new_lecture' => 'New lecture',
     'portal_page' => 'Lectures',
+    'portal_homework' => 'Homework',
+    'portal_live_classes' => 'Live classes',
 ];

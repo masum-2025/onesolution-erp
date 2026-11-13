@@ -3,18 +3,15 @@
 namespace Modules\EducationLectures\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Platform\Portal\Models\PortalLink;
-use App\Platform\Portal\PortalAccess;
 use App\Platform\Support\Http\PerPage;
-use App\Platform\Tenancy\Context\CurrentContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Education\Directory\AcademicDirectory;
-use Modules\EducationLectures\Exceptions\LectureException;
 use Modules\EducationLectures\Http\LecturePresenter;
 use Modules\EducationLectures\Models\Lecture;
 use Modules\EducationLectures\Models\LectureFile;
 use Modules\EducationLectures\Services\Classroom;
+use Modules\EducationLectures\Services\PortalStudents;
 
 /**
  * Lectures in the client's portal (B2B2C): the student's own (their
@@ -25,8 +22,7 @@ use Modules\EducationLectures\Services\Classroom;
 class PortalLectureController extends Controller
 {
     public function __construct(
-        private CurrentContext $context,
-        private PortalAccess $portal,
+        private PortalStudents $portalStudents,
         private Classroom $classroom,
         private AcademicDirectory $academic,
         private LecturePresenter $presenter,
@@ -38,20 +34,7 @@ class PortalLectureController extends Controller
             'record' => ['nullable', 'string', 'size:26'], 'subject_id' => ['nullable', 'string', 'size:26'],
             'page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
-        if (! $this->portal->isPortal()) {
-            throw LectureException::notFound('student');
-        }
-        $membership = $this->context->membership();
-        $link = PortalLink::query()->where('membership_id', $membership->getKey())->where('organization_id', $membership->organization_id)
-            ->where('subject_type', 'education.student')->where('status', PortalLink::ACTIVE)
-            ->when(($data['record'] ?? null) === null, fn ($query) => $query->where('relation', 'self'), fn ($query) => $query->whereKey($data['record']))
-            ->first(['subject_id']);
-        $company = $this->classroom->companyOf($this->context->organization());
-        $student = $link === null ? null : $this->academic->student($company, $link->subject_id);
-        $enrollment = $student === null ? null : $this->academic->enrollment($company, $student['id']);
-        if ($student === null || ($enrollment['section_id'] ?? null) === null) {
-            throw LectureException::notFound('student');
-        }
+        ['company' => $company, 'student' => $student, 'enrollment' => $enrollment] = $this->portalStudents->resolve($data['record'] ?? null);
 
         $base = $this->classroom->query(Lecture::class, $company)->where('section_id', $enrollment['section_id'])->where('status', 'published');
         $page = (clone $base)->when($data['subject_id'] ?? null, fn ($query, $id) => $query->where('subject_id', $id))

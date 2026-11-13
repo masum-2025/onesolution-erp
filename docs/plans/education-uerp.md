@@ -189,6 +189,8 @@ screens session.
   - a live class link (Zoom, Meet or Jitsi) as a plain URL, with no vendor lock-in,
   - attendance for the live class.
 - **Rules**: `education_lectures.late_submission_allowed`, `education_lectures.max_upload_mb`.
+- **EDU-5a done (backend)**: see README "Homework and live classes". Uploads reuse the lecture rules `max_file_kb` and `max_files` instead of a new `max_upload_mb`. Live class links are plain URLs; the owner said automatic Google Meet creation is not needed. A guardian reads homework (only the student answers) and may open a live class for the child.
+- **EDU-5b (screens)**: homework page (list with counts, give dialog, checking screen with marks and comment per student, offline queue), live classes page (week list, schedule dialog, attendance after the class), portal pages `/portal/homework/{record}` and `/portal/live-classes/{record}` (pending work, answer form with files, "join now"), menu items under Lessons and homework, the How-to guides and the rules on the settings page.
 
 ### EDU-0b Gap review of the modules we already have
 - **Why**: the modules we built (Education, Student attendance, Fees, Exams, Lectures,

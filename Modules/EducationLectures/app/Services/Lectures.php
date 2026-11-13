@@ -11,14 +11,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Education\Directory\AcademicDirectory;
 use Modules\EducationLectures\Events\LecturePublished;
 use Modules\EducationLectures\Exceptions\LectureException;
 use Modules\EducationLectures\Models\Lecture;
 use Modules\EducationLectures\Models\LectureFile;
-use ZipArchive;
 
 /**
  * Posting, publishing and withdrawing lectures, and their files.
@@ -41,14 +39,7 @@ class Lectures
     public const LINK_MINUTES = 10;
 
     /** Content types a lecture file may have (by what the file is, not its name). */
-    public const MIME_TYPES = [
-        'application/pdf' => 'pdf',
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
-    ];
+    public const MIME_TYPES = Uploads::MIME_TYPES;
 
     /** Hosts of each video site the rule education_lectures.video_hosts may allow. */
     public const VIDEO_HOSTS = [
@@ -64,6 +55,7 @@ class Lectures
         private AuditLogger $audit,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private Uploads $uploads,
     ) {}
 
     /**
@@ -240,23 +232,12 @@ class Lectures
         if ($this->classroom->query(LectureFile::class, $company)->where('lecture_id', $lecture->getKey())->count() >= $maxFiles) {
             throw LectureException::tooManyFiles($maxFiles);
         }
-        if ($upload->getSize() > $maxKb * 1024) {
-            throw ValidationException::withMessages(['file' => __('education_lectures::lectures.validation.file_size', ['max' => intdiv($maxKb, 1024) ?: 1])]);
-        }
-        $mime = $this->contentType($upload);
-        if ($mime === null) {
-            throw ValidationException::withMessages(['file' => __('education_lectures::lectures.validation.file_type')]);
-        }
-
-        $path = $upload->storeAs("lectures/{$company->getKey()}/{$lecture->getKey()}", Str::ulid().'.'.self::MIME_TYPES[$mime], 'local');
-        // A safe name to show and download under (any script with its vowel signs, no path or quote).
-        $name = Str::limit(trim(preg_replace('/[^\pL\pM\pN ._()-]+/u', '_', pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME))) ?: 'file', 120, '').'.'.self::MIME_TYPES[$mime];
+        $stored = $this->uploads->store("lectures/{$company->getKey()}/{$lecture->getKey()}", $upload, $maxKb);
 
         $file = $this->classroom->query(LectureFile::class, $company)->create([
-            'organization_id' => $company->getKey(), 'lecture_id' => $lecture->getKey(), 'name' => $name, 'mime' => $mime,
-            'size_bytes' => (int) $upload->getSize(), 'path' => $path, 'checksum' => hash_file('sha256', $upload->getRealPath()), 'created_by' => $actor->getKey(),
+            'organization_id' => $company->getKey(), 'lecture_id' => $lecture->getKey(), ...$stored, 'created_by' => $actor->getKey(),
         ]);
-        $this->audit->record('education_lectures.file_added', $lecture, new: ['file' => $name, 'size_bytes' => $file->size_bytes], actor: $actor, organizationId: $company->getKey());
+        $this->audit->record('education_lectures.file_added', $lecture, new: ['file' => $stored['name'], 'size_bytes' => $file->size_bytes], actor: $actor, organizationId: $company->getKey());
 
         return $file;
     }
@@ -328,35 +309,6 @@ class Lectures
         if (($parts['scheme'] ?? null) !== 'https' || ! in_array(strtolower($parts['host'] ?? ''), $allowed, true) || isset($parts['user']) || isset($parts['pass'])) {
             throw ValidationException::withMessages(['video_url' => __('education_lectures::lectures.validation.video', ['sites' => implode(', ', array_unique(array_map(fn (string $host) => preg_replace('/^(www|m|player)\./', '', $host), $allowed))) ?: '—'])]);
         }
-    }
-
-    /**
-     * What the file is, from its content: Word and PowerPoint files are zip
-     * archives, recognised by the parts inside them. Null for anything else.
-     */
-    private function contentType(UploadedFile $upload): ?string
-    {
-        // Read from the bytes themselves, never from the name or what the browser said.
-        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($upload->getRealPath());
-        if (isset(self::MIME_TYPES[$mime]) && ! in_array(self::MIME_TYPES[$mime], ['docx', 'pptx'], true)) {
-            return $mime;
-        }
-        if (! in_array($mime, ['application/zip', 'application/octet-stream', ...array_keys(array_filter(self::MIME_TYPES, fn (string $ext) => in_array($ext, ['docx', 'pptx'], true)))], true)) {
-            return null;
-        }
-        $zip = new ZipArchive;
-        if ($zip->open($upload->getRealPath(), ZipArchive::RDONLY) !== true) {
-            return null;
-        }
-        $types = $zip->locateName('[Content_Types].xml') !== false;
-        $kind = match (true) {
-            $types && $zip->locateName('word/document.xml') !== false => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            $types && $zip->locateName('ppt/presentation.xml') !== false => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-            default => null,
-        };
-        $zip->close();
-
-        return $kind;
     }
 
     /**

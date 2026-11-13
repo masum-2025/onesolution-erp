@@ -8,7 +8,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\EducationLectures\Events\HomeworkChecked;
+use Modules\EducationLectures\Events\HomeworkGiven;
 use Modules\EducationLectures\Events\LecturePublished;
+use Modules\EducationLectures\Events\LiveClassScheduled;
+use Modules\EducationLectures\Listeners\TellClasswork;
 use Modules\EducationLectures\Listeners\TellLecturePublished;
 
 /**
@@ -35,6 +39,9 @@ class EducationLecturesServiceProvider extends ServiceProvider
             ->by('education-lectures-uploads:'.($request->user()?->getKey() ?? $request->ip())));
 
         Event::listen(LecturePublished::class, TellLecturePublished::class);
+        Event::listen(HomeworkGiven::class, [TellClasswork::class, 'homeworkGiven']);
+        Event::listen(HomeworkChecked::class, [TellClasswork::class, 'homeworkChecked']);
+        Event::listen(LiveClassScheduled::class, [TellClasswork::class, 'liveClassScheduled']);
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('api')->prefix('api')->group($root.'/routes/api.php');

@@ -74,8 +74,12 @@ class Classroom
     /** Today at the institution, as a date. */
     public function today(Organization $company): CarbonImmutable
     {
-        $timezone = ($this->settings->values($company)['timezone'] ?? null) ?: 'UTC';
+        return CarbonImmutable::parse(CarbonImmutable::now()->setTimezone($this->timezone($company))->toDateString(), 'UTC');
+    }
 
-        return CarbonImmutable::parse(CarbonImmutable::now()->setTimezone($timezone)->toDateString(), 'UTC');
+    /** The institution's time zone (its settings; UTC when none is set). */
+    public function timezone(Organization $company): string
+    {
+        return ($this->settings->values($company)['timezone'] ?? null) ?: 'UTC';
     }
 }

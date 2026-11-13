@@ -4797,6 +4797,47 @@ Rules: `approval_required` (false), `max_file_kb` (10240), `max_files` (5), `vid
   kind of institution gets lectures by naming the module in its sector package. No code change.
 - Later: lectures linked to curriculum topics, students marking a lecture read, offline reading.
 
+### Homework and live classes (EDU-5a, backend)
+
+Inside `education_lectures`, with the same permissions: who may post a lecture for a subject of a
+section (`education_lectures.post`, a subject they teach) gives homework and schedules live classes
+there; `education_lectures.manage` does it anywhere on the campus.
+
+- **Homework** (`lec_homework`): title, text, files, given day, due day (the institution's local
+  day) and optional full marks. Draft → published (families told, rule `notify_homework`) →
+  closed (no more answers) / opened again → withdrawn with a reason. Only a draft is deleted.
+- **Answers** (`lec_submissions`, `lec_homework_files`): one per student, sent from the portal by
+  the student's own login (`self` link); a guardian reads only. A first answer carries `op_id`, a
+  change `base_version`. After the due day it is marked late, or refused when
+  `late_submission_allowed` is off. Files are checked by content, size (`max_file_kb`) and count
+  (`max_files`) like lecture files (`Services/Uploads`), opened through a 10-minute signed link.
+- **Checking**: `GET homework/{id}/submissions` lists every student of the section with their
+  answer (or none); `POST …/submissions/{id}/check` gives marks (never above full marks) and a
+  comment, or `redo` sends it back. Every check is audited and told to the student and guardians.
+  The bell counts answers waiting to be checked (`education_lectures.to_check`).
+- **Live classes** (`lec_live_classes`): a plain https meeting link on a site the rule
+  `live_class_hosts` allows (Zoom, Google Meet, Jitsi, Teams; no vendor account), local day and
+  times kept in UTC. A teacher or a section is never in two at once (`teacher_busy`,
+  `section_busy`). The passcode is encrypted and never written to the audit log. The portal shows
+  the link and passcode only from `join_opens_minutes` (10) before the start until the end;
+  `portal/live-classes/{id}/join` records who came (a guardian may open it for a young child).
+  Changes and cancelling (with a reason) stop when it ends.
+- **Attendance** (`lec_live_attendance`): `GET/POST live-classes/{id}/attendance` once it began;
+  joined time from the portal, present or absent from the teacher; the same list resent changes
+  nothing (offline-safe).
+
+API: `organizations/{org}/homework…`, `organizations/{org}/live-classes…`, portal
+`portal/homework`, `portal/homework/{id}/submission(/files)`, `portal/live-classes(/{id}/join)`.
+`lectures/setup` also returns the new rules and the institution's time zone.
+
+Rules: `late_submission_allowed` (true), `notify_homework` (true), `live_class_hosts` (all four),
+`join_opens_minutes` (10), `notify_live_classes` (true). Mail only: homework given, checked, to do
+again; live class scheduled.
+
+Future expansion: a new sector or country changes only the rules and wording; a new meeting site is
+one entry in `LiveClasses::HOSTS` and the rule's list. Later: homework marks into Exams (by event),
+creating Google Meet or Zoom meetings automatically (owner said not needed now).
+
 ## Class routine module (EDU-1a backend)
 
 Module `timetable` (`Modules/Timetable`, requires Education; school, college, university, madrasa,
