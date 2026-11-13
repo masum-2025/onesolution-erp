@@ -4913,6 +4913,78 @@ Rules: `working_days` (Mon–Fri; Bangladesh Sun–Thu), `default_period_minutes
 - Later: substitute teachers (TT-3); student attendance by routine period (a contract Timetable
   offers to Student attendance); notices to families on publish (EDU-2 listens to the event).
 
+## Online exams module (EDU-13a backend)
+
+Module `online_exam` (`Modules/OnlineExam`, requires Education; school, college, university,
+madrasa, coaching). Menu group "Exams". Reads classes, sections, subjects, subject teachers and
+students through Education's `AcademicDirectory`, and the portal student through Education's
+`PortalStudents` (a public service other modules' portal pages can share). Exams is optional:
+marks go into a paper part through its public `MarkEntry` service.
+
+- **Who**: `online_exam.view` sees tests (a teacher: tests of the sections Education lets them
+  see and those they set). `online_exam.write` writes questions and sets tests for a subject one
+  teaches in every chosen section; `online_exam.manage` for any class and subject.
+  `online_exam.mark` sees every result, marks short answers and sends marks to an exam. The
+  question bank opens only for who writes (viewing tests alone does not open it).
+- **Question bank** (`oex_questions`, `oex_question_options`): per class and subject, difficulty
+  (easy, medium, hard), marks in hundredths, an optional private picture (JPG/PNG/WebP by content,
+  `image_max_kb`, a signed link). Types: single answer (2–6 options, one right), multiple answers
+  (all-or-nothing), true/false, fill in the blank (accepted answers; case, spaces and Bangla/Latin
+  digits ignored), short (marked by a teacher). A question a test uses keeps what it asks; it can
+  be switched off; it is never deleted.
+- **Instructions** (`oex_instructions`): text shown before a test; one in use is switched off.
+- **Tests** (`oex_tests`, `oex_test_sections`, `oex_test_questions`): a subject for one or more
+  sections of one class and session, open between two moments (UTC), minutes, tries, pass by
+  percent or marks, negative marking (percent of a question's marks), shuffled questions and
+  options, fixed questions (own marks each) or a random draw per student (so many easy, medium,
+  hard, each worth the same marks). Draft → published (`TestPublished`, mail to families) →
+  closed (tries under way end). Published, only title, note, instruction, closing time and when
+  answers are shown change. Only a draft is deleted.
+- **Taking it** (portal, the student only): start fixes the paper and returns a 48-character
+  device key; the server keeps the time (due = start + minutes, never after closing; answers
+  `grace_seconds` late are still taken). Answers are saved one at a time with `op_id` (a resend
+  is the same save) and `seq` (an older save never overwrites a newer one). Starting again moves
+  the try to the new device; the old key gets `session_moved`. The scheduler
+  (`online-exam:end-overdue`, every minute) and every read end tries whose time is over. The
+  paper never carries right answers.
+- **Marking**: by itself on submit or time; a try with a short answer waits (`marking`) for a
+  teacher (`…/attempts/{id}/mark`, audited). The score is never below zero. `ResultReady` mails
+  the student, and guardians by `results_to_guardians`.
+- **Results**: per test, every student of its sections with their tries; the counted try by
+  `attempt_counts` (best, last, first). Right answers and explanations show to the student by the
+  test's `show_answers` (never, after_close, immediately).
+- **To an exam**: with Education exams on, `…/exam-parts` lists parts of this class and subject's
+  papers in exams that are in marking; `…/send-to-paper` enters each counted score scaled to the
+  part's full marks through the marksheet's own checks (audited). Every try must be marked first.
+
+| Method | Path (`/api/organizations/{id}/online-exam/…`) | What |
+|---|---|---|
+| GET | setup | can, teaches, rules, open session's sections, classes, subjects, instructions, exams_link |
+| GET/POST/PATCH/DELETE | instructions[/{id}] | instructions (`base_version`) |
+| GET/POST/PATCH/DELETE | questions[/{id}] | question bank (`op_id`, `base_version`) |
+| POST/DELETE | questions/{id}/image | picture |
+| GET/POST/PATCH/DELETE | tests[/{id}] | tests with `section_ids`, `questions` (`op_id`, `base_version`) |
+| POST | tests/{id}/publish, /close | `base_version` |
+| GET | tests/{id}/results, attempts/{id} | results; one try with answers and right answers |
+| POST | attempts/{id}/mark | short-answer marks (`base_version`) |
+| GET, POST | tests/{id}/exam-parts, /send-to-paper | exam parts; send (`part_id`, needs `online_exam.mark`) |
+
+Portal (`/api/portal/online-exams/…`, `?record=` a guardian's linked child): `GET /` (tests with
+state open/upcoming/in_progress/done, tries left, scores by rule), `POST {test}/start`,
+`GET attempts/{id}`, `PUT attempts/{id}/answers` (`key`, `question_id`, `option_ids`/`text`,
+`seq`, `op_id`), `POST attempts/{id}/submit` (`key`).
+
+Rules: `max_attempts_default` (1), `default_minutes` (30), `show_answers_after` (after_close),
+`grace_seconds` (30), `attempt_counts` (best), `results_to_guardians` (on), `notify_published`
+(on), `image_max_kb` (2048).
+
+### Future expansion (online exams)
+
+- A new country or partner changes only rules and wording; a new kind of institution turns the
+  module on in its sector package. No code change.
+- Later: importing questions from a sheet; part marks for multiple answers (a rule); corporate
+  training would put its learners behind a contract instead of Education's students.
+
 ## Notices module (EDU-2a backend)
 
 Module `notices` (`Modules/Notices`, no requirements, every sector). In Education's menu group

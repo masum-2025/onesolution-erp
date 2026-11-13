@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/online-exam",
+    "description": "Online exams: a question bank, timed tests in the portal, auto-marking and results.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\OnlineExam\\": "app/"
+        }
+    }
+}
