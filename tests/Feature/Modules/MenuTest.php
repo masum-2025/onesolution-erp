@@ -1,6 +1,10 @@
 <?php
 
 use App\Platform\Modules\Http\Controllers\MenuController;
+use App\Platform\Modules\ManifestLoader;
+use App\Platform\Modules\ModuleRegistry;
+use App\Platform\Modules\ModuleResolver;
+use App\Platform\Packaging\PlanCatalog;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Enums\MembershipType;
 
@@ -88,6 +92,36 @@ it('shows a menu group only with the pages the person may use, and leaves other 
         // A module without groups keeps its own entry, unchanged.
         ->and($menu['hrm']['children'][0])->toBe(['key' => 'dashboard', 'label' => 'Dashboard', 'route' => '/m/hrm'])
         ->and($menu['hrm'])->not->toHaveKey('group');
+});
+
+it('puts a many-sector module in a group only where the group\'s sector fits and its owner is on (EDU-0)', function () {
+    // HR serves every sector; pretend it joins the education Students group.
+    $manifests = array_map(
+        fn (array $manifest) => $manifest['key'] === 'hrm'
+            ? [...$manifest, 'menu' => array_map(fn (array $item) => [...$item, 'group' => 'education.students'], $manifest['menu'])]
+            : $manifest,
+        app(ManifestLoader::class)->load(),
+    );
+    app()->instance(ModuleRegistry::class, ModuleRegistry::fromManifests($manifests, app(PlanCatalog::class)->keys()));
+    app()->forgetInstance(ModuleResolver::class);
+    toggles()->enable($this->w->c1, 'education', 'Start education');
+    $menu = fn () => collect($this->asToken(orgToken($this->owner, $this->w->c1))->getJson('/api/menu')->assertOk()->json('data'))->keyBy('key');
+
+    // A school: HR's pages sit in the group, with no line of their own.
+    $school = $menu();
+    expect($school->keys())->not->toContain('hrm')
+        ->and(collect($school['education.students']['children'])->where('module', 'hrm')->pluck('key')->all())->toContain('employees');
+
+    // Another sector: HR keeps its own entry, dashboard and settings, as before.
+    $this->w->c1->forceFill(['sector_key' => 'factory'])->save();
+    $factory = $menu();
+    expect($factory->keys())->not->toContain('education.students')
+        ->and(array_column($factory['hrm']['children'], 'key'))->toBe(['dashboard', 'employees', 'departments', 'positions', 'org_chart', 'fields', 'import', 'settings']);
+
+    // A school without the education module on: HR keeps its own entry too.
+    $this->w->c1->forceFill(['sector_key' => 'school'])->save();
+    toggles()->disable($this->w->c1, 'education', 'Stop education');
+    expect($menu()['hrm']['children'][0])->toBe(['key' => 'dashboard', 'label' => 'Dashboard', 'route' => '/m/hrm']);
 });
 
 it('gives every module entry a dashboard and settings, also without its own sub-pages', function () {

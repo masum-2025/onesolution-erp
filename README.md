@@ -4653,7 +4653,11 @@ registrations to approve, registered this session with where the window stands.
   dashboard line, and its settings link goes to the owner's settings group. `/api/menu` returns
   a group as one entry with `group: true`, and each child carries its `module`. Each child
   still obeys its module's on/off switch, permission and sector. A group with nothing visible
-  is left out. A manifest that names an unknown group fails to load. Education's groups,
+  is left out. A manifest that names an unknown group fails to load. A module may serve
+  many sectors: it joins a group only in a company whose sector fits the group (the group's
+  `sectors`, otherwise its owner module's) and where the owner module is on. Anywhere else it
+  keeps its own entry with dashboard and settings. The menu is built for the company being
+  worked in, so one owner's school and factory each get their own. Education's groups,
   in the order of a school day, are:
   - Today
   - Admission

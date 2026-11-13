@@ -90,7 +90,7 @@ screens session.
 
 | Step | Module (key) | UERP file |
 |---|---|---|
-| EDU-0 ✓ | Menu groups and the new Education menu (**done** 2026-11-13) | — |
+| EDU-0 ✓ | Menu groups and the new Education menu (**done** 2026-11-13). Fix: a module that serves many sectors joins a group only where the company's sector fits the group and the owner module is on; elsewhere it keeps its own entry | — |
 | EDU-0b | Gap review of the modules we already have | all files |
 | EDU-1a/b | Class routine (`timetable`) | academic.md |
 | EDU-2a/b | Notices, messages and SMS (`notices`) | communication.md |
