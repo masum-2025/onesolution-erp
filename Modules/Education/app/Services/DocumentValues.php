@@ -33,7 +33,7 @@ class DocumentValues
     /**
      * @param  array<string, mixed>  $template  kind, locale, layout, inputs
      * @param  array<string, string|null>  $inputs  What was asked when issuing.
-     * @param  array{number?: string, date?: CarbonImmutable, valid_until?: CarbonImmutable|null}  $document
+     * @param  array{number?: string, date?: CarbonImmutable, valid_until?: CarbonImmutable|null, context?: array<string, string>}  $document
      * @return array<string, string> placeholder => text, only for the placeholders the design uses.
      */
     public function for(Organization $company, Student $student, array $template, array $inputs, array $document): array
@@ -77,6 +77,8 @@ class DocumentValues
                 $key === 'document.valid_until' => $this->date($document['valid_until'] ?? null, $locale),
                 str_starts_with($key, 'field.') => $this->field($company, $student, substr($key, 6), $locale),
                 str_starts_with($key, 'input.') => trim((string) ($inputs[substr($key, 6)] ?? '')),
+                // Values of a kind another module issues (an admit card's exam), given by that module.
+                str_starts_with($key, 'exam.') => (string) ($document['context'][$key] ?? ''),
                 default => '',
             };
         }

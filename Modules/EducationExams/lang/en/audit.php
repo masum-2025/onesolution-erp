@@ -2,6 +2,8 @@
 
 // Audit log labels of exam actions (education_exams.*).
 return [
+    'rooms_saved' => 'Rooms and invigilators of a paper saved',
+    'attendance_saved' => 'Exam attendance saved',
     'scheme_saved' => 'Grading scheme saved',
     'results_sent' => 'Results sent to families again',
     'exam_saved' => 'Exam saved',

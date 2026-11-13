@@ -63,9 +63,11 @@ class Documents
     /**
      * @param  list<Student>  $students  Students the issuer may see (checked by the caller).
      * @param  array<string, mixed>  $inputs
+     * @param  array<string, array<string, string>>  $contexts  Per student id: values of the kind another module issues (KIND_PLACEHOLDERS).
+     * @param  string|null  $ref  What it was issued for ("exam:{id}"): one valid document per student and ref; again gives the one there unless replacing.
      * @return list<Document>
      */
-    public function issue(Organization $company, DocumentTemplate $template, array $students, array $inputs, ?string $issuedOn, bool $replace, ?string $opId, User $actor): array
+    public function issue(Organization $company, DocumentTemplate $template, array $students, array $inputs, ?string $issuedOn, bool $replace, ?string $opId, User $actor, array $contexts = [], ?string $ref = null): array
     {
         if ($template->status !== 'active') {
             throw EducationException::templateNotActive();
@@ -76,7 +78,7 @@ class Documents
         $withPhoto = collect($template->layout['elements'] ?? [])->contains('type', 'photo');
         $months = (int) $this->rules->get('education.id_card_valid_months', $this->contexts->forOrganization($company));
 
-        $made = $this->education->transaction($company, function () use ($company, $template, $students, $inputs, $day, $replace, $opId, $actor, $sensitive, $withPhoto, $months) {
+        $made = $this->education->transaction($company, function () use ($company, $template, $students, $inputs, $day, $replace, $opId, $actor, $sensitive, $withPhoto, $months, $contexts, $ref) {
             $documents = [];
             foreach ($students as $student) {
                 $op = $opId === null ? null : mb_substr("{$opId}:{$student->getKey()}", 0, 64);
@@ -97,17 +99,28 @@ class Documents
                     }
                 }
 
+                if ($ref !== null) {
+                    $replaced = $this->education->query(Document::class, $company)->where('ref', $ref)->where('student_id', $student->getKey())
+                        ->whereNull('revoked_at')->lockForUpdate()->orderByDesc('issued_on')->first();
+                    if ($replaced !== null && ! $replace) {
+                        $documents[] = $replaced;
+
+                        continue;
+                    }
+                }
+
                 $validUntil = $template->kind === 'id_card' ? $this->cardValidUntil($company, $student, $day, $months) : null;
                 $document = new Document;
                 $document->id = (string) Str::ulid();
                 $number = $this->numbers->documentNumber($company, $template->kind, (int) $day->format('Y'));
-                $values = $this->values->for($company, $student, $template->only(['kind', 'locale', 'layout', 'inputs']), $inputs, ['number' => $number, 'date' => $day, 'valid_until' => $validUntil]);
+                $values = $this->values->for($company, $student, $template->only(['kind', 'locale', 'layout', 'inputs']), $inputs, ['number' => $number, 'date' => $day, 'valid_until' => $validUntil, 'context' => $contexts[$student->getKey()] ?? []]);
                 $document->fill([
                     'organization_id' => $company->getKey(),
                     'unit_id' => $student->unit_id,
                     'template_id' => $template->getKey(),
                     'template_version' => $template->version,
                     'kind' => $template->kind,
+                    'ref' => $ref,
                     'student_id' => $student->getKey(),
                     'number' => $number,
                     'code' => $this->newCode($company),

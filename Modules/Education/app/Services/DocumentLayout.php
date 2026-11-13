@@ -41,6 +41,14 @@ class DocumentLayout
         'document.number', 'document.date', 'document.valid_until',
     ];
 
+    /**
+     * Placeholders of one kind only, filled by the module that issues it
+     * (an admit card: the exam, its dates and the student's routine, one paper a line).
+     */
+    public const KIND_PLACEHOLDERS = [
+        'admit_card' => ['exam.name', 'exam.session', 'exam.dates', 'exam.routine'],
+    ];
+
     /** Placeholders that print private details. */
     public const SENSITIVE = ['student.date_of_birth', 'student.birth_registration_no'];
 
@@ -67,7 +75,7 @@ class DocumentLayout
      * @param  list<array<string, mixed>>  $inputs
      * @return array{page: array<string, string>, layout: array<string, mixed>, inputs: list<array<string, mixed>>}
      */
-    public function check(Organization $company, array $page, array $layout, array $inputs): array
+    public function check(Organization $company, array $page, array $layout, array $inputs, ?string $kind = null): array
     {
         $errors = [];
         if (! isset(self::SIZES[$page['size'] ?? null])) {
@@ -84,7 +92,7 @@ class DocumentLayout
 
         $inputs = $this->inputs($inputs, $errors);
         $assets = $this->assetIds($company);
-        $allowed = $this->placeholders($company, array_column($inputs, 'key'));
+        $allowed = $this->placeholders($company, array_column($inputs, 'key'), $kind);
 
         $background = (array) ($layout['background'] ?? []);
         $clean = ['background' => ['color' => $this->color($background['color'] ?? null, 'layout.background.color', $errors, true), 'asset_id' => null]];
@@ -189,16 +197,16 @@ class DocumentLayout
     }
 
     /**
-     * Placeholders allowed here: the fixed ones, own student fields printed on documents, and the design's inputs.
+     * Placeholders allowed here: the fixed ones, those of the design's kind, own student fields printed on documents, and the design's inputs.
      *
      * @param  list<string>  $inputKeys
      * @return list<string>
      */
-    public function placeholders(Organization $company, array $inputKeys): array
+    public function placeholders(Organization $company, array $inputKeys, ?string $kind = null): array
     {
         $fields = $this->fields->of($company, 'student')->where('on_documents', true)->map(fn (Field $field) => "field.{$field->key}")->values()->all();
 
-        return [...self::PLACEHOLDERS, ...$fields, ...array_map(fn (string $key) => "input.{$key}", $inputKeys)];
+        return [...self::PLACEHOLDERS, ...(self::KIND_PLACEHOLDERS[$kind] ?? []), ...$fields, ...array_map(fn (string $key) => "input.{$key}", $inputKeys)];
     }
 
     /** @return list<string> */

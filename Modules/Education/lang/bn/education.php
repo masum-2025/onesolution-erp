@@ -47,7 +47,8 @@ return [
         'document_not_found' => 'এই কার্ড বা সনদ এখানে নেই।',
         'asset_not_found' => 'এই ছবি এখানে নেই।',
         'template_not_active' => 'এই নকশা ব্যবহারে নেই। কিছু দেওয়ার আগে এটি চালু করুন।',
-        'document_exists' => ':name-এর একটি বৈধ :kind (:number) আছে। সেটি বাতিল করুন, অথবা সেটির বদলে নতুন একটি দিন।',
+        'issued_elsewhere' => ':kind পরীক্ষা থেকে দেওয়া হয়: পরীক্ষা মেনু খুলুন, পরীক্ষাটি বেছে সেখানে প্রবেশপত্র ছাপুন।',
+        'document_exists' =>':name-এর একটি বৈধ :kind (:number) আছে। সেটি বাতিল করুন, অথবা সেটির বদলে নতুন একটি দিন।',
         'document_revoked' => 'এটি আগেই বাতিল করা হয়েছে।',
         'bad_asset' => ':kb KB পর্যন্ত JPG, PNG বা WebP ছবি দিন।',
         'not_active_student' => 'আইডি কার্ড এখন যারা পড়ছে তাদের জন্য; :name এখন :status।',
@@ -142,7 +143,7 @@ return [
     'document' => [
         'yes' => 'হ্যাঁ',
         'no' => 'না',
-        'kinds' => ['id_card' => 'আইডি কার্ড', 'certificate' => 'সনদ', 'letter' => 'চিঠি'],
+        'kinds' => ['id_card' => 'আইডি কার্ড', 'certificate' => 'সনদ', 'letter' => 'চিঠি', 'admit_card' => 'প্রবেশপত্র'],
         'statuses' => ['active' => 'অধ্যয়নরত', 'suspended' => 'স্থগিত', 'left' => 'চলে গেছে', 'graduated' => 'উত্তীর্ণ'],
         'replaced_by' => ':number দিয়ে বদলানো হয়েছে',
     ],

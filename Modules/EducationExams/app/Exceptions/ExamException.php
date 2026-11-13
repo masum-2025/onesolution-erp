@@ -129,4 +129,54 @@ class ExamException extends TenancyException
     {
         return new self('result_held', 403);
     }
+
+    /** EDU-4a: the class sits another paper then (both elective or optional is allowed). */
+    public static function classClash(string $subject, string $time): self
+    {
+        return new self('class_clash', 422, ['subject' => $subject, 'time' => $time], ['field' => 'starts_at']);
+    }
+
+    /** An invigilator is in another room at that time. */
+    public static function invigilatorClash(string $name, string $subject, string $time): self
+    {
+        return new self('invigilator_clash', 422, ['name' => $name, 'subject' => $subject, 'time' => $time]);
+    }
+
+    /** The room holds another paper then (rule education_exams.room_can_be_shared off). */
+    public static function roomClash(string $room, string $subject, string $time): self
+    {
+        return new self('room_clash', 422, ['room' => $room, 'subject' => $subject, 'time' => $time]);
+    }
+
+    public static function routineTimeMissing(): self
+    {
+        return new self('routine_time_missing', 422);
+    }
+
+    public static function roomMissing(): self
+    {
+        return new self('room_missing', 422);
+    }
+
+    public static function routineNotSet(): self
+    {
+        return new self('routine_not_set', 422);
+    }
+
+    public static function notYourPaper(): self
+    {
+        return new self('not_your_paper', 403);
+    }
+
+    /** Attendance of a sheet already handed in does not change (a correction does). */
+    public static function sheetHandedIn(): self
+    {
+        return new self('sheet_handed_in', 409);
+    }
+
+    /** Marks for a student marked absent from the paper (rule education_exams.marks_only_for_present). */
+    public static function absentFromPaper(string $name): self
+    {
+        return new self('absent_from_paper', 422, ['name' => $name]);
+    }
 }

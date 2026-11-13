@@ -95,7 +95,7 @@ screens session.
 | EDU-1a/b | Class routine (`timetable`). 1a backend + 1b screens **done** 2026-11-13 (own bell times per campus and shift; attendance by routine period and substitutes later) | academic.md |
 | EDU-2a/b | Notices, messages and SMS (`notices`). 2a backend **done** 2026-11-13 (any sector; SMS wallet and staff mailbox later); 2b screens **done** 2026-11-13 | communication.md |
 | EDU-3a/b | Online admission (in `education`, with EduWebsite). 3a backend + public pages **done** 2026-11-13 (fee per round, SMS code by rule, off by default); 3b office screens **done** 2026-11-14 (rounds page, merit list, files, website apply button) | other.md |
-| EDU-4a/b | Exam routine, admit cards, exam attendance (in `education_exams`) | exam.md |
+| EDU-4a/b | Exam routine, admit cards, exam attendance (in `education_exams`). 4a backend **done** 2026-11-14 (rooms + invigilators with clash checks, attendance offline-safe, admit cards as an Education design kind `admit_card`); 4b screens next | exam.md |
 | EDU-5a/b | Homework and live classes (in `education_lectures`) | academic.md |
 | ~~EDU-6~~ | Student ID cards: **already built** (Education documents: designs, QR check, `education.id_card_valid_months`). Any gap goes to EDU-0b | — |
 | EDU-7a/b | Student transport (`student_transport`) | library.md |
@@ -173,7 +173,9 @@ screens session.
   - bulk printing of admit cards (A4, 2 or 4 to a page),
   - exam attendance on a phone, offline-safe,
   - absent students get "Absent" on the mark sheet automatically.
-- **Rules**: `education_exams.admit_card_requires_clear_dues`, `education_exams.marks_only_for_present`.
+- **Rules**: `education_exams.admit_card_requires_clear_dues`, `education_exams.marks_only_for_present`, `education_exams.room_can_be_shared`.
+- **EDU-4a done (backend)**: see README "Exam routine, exam attendance and admit cards". Admit cards reuse Education's designer (kind `admit_card`, `{exam.*}` values from Exams through `DocumentDesk`), as the owner chose.
+- **EDU-4b (screens)**: routine page (by class, room, invigilator; print), rooms and invigilators dialog, attendance on a phone (offline queue with op_id), admit card page (pick design and section, print 2 to an A4), `{exam.*}` in the designer's placeholder list and the admit_card kind label in the front end, the student's admit card in the portal, menu items, seat plan print. Leftover: an elective student's routine lists every paper of the class.
 
 ### EDU-5 Homework and live classes (in `education_lectures`)
 - **Take from UERP**:

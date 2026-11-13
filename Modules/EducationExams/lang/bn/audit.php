@@ -2,6 +2,8 @@
 
 // Audit log labels of exam actions (education_exams.*).
 return [
+    'rooms_saved' => 'পেপারের রুম ও পরিদর্শক সংরক্ষিত',
+    'attendance_saved' => 'পরীক্ষার হাজিরা সংরক্ষিত',
     'scheme_saved' => 'গ্রেডিং পদ্ধতি সংরক্ষণ',
     'results_sent' => 'পরিবারকে আবার ফল পাঠানো',
     'exam_saved' => 'পরীক্ষা সংরক্ষণ',

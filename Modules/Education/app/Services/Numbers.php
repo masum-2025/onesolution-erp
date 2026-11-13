@@ -51,9 +51,9 @@ class Numbers
     public function documentNumber(Organization $company, string $kind, int $year): string
     {
         $prefixes = (array) $this->rules->get('education.number_prefixes', $this->contexts->forOrganization($company));
-        $prefix = $prefixes[$kind] ?? ['id_card' => 'IDC', 'certificate' => 'CRT', 'letter' => 'LTR'][$kind] ?? 'DOC';
+        $prefix = $prefixes[$kind] ?? ['id_card' => 'IDC', 'certificate' => 'CRT', 'letter' => 'LTR', 'admit_card' => 'ADC'][$kind] ?? 'DOC';
 
-        return $prefix.'-'.$year.'-'.str_pad((string) $this->next($company, ['id_card' => 'doc_card', 'certificate' => 'doc_cert', 'letter' => 'doc_letter'][$kind] ?? 'doc_other', $year), 4, '0', STR_PAD_LEFT);
+        return $prefix.'-'.$year.'-'.str_pad((string) $this->next($company, ['id_card' => 'doc_card', 'certificate' => 'doc_cert', 'letter' => 'doc_letter', 'admit_card' => 'doc_admit'][$kind] ?? 'doc_other', $year), 4, '0', STR_PAD_LEFT);
     }
 
     private function next(Organization $company, string $kind, int $year): int

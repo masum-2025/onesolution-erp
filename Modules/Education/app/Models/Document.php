@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * revoked with a reason, never deleted.
  */
 #[Fillable([
-    'organization_id', 'unit_id', 'template_id', 'template_version', 'kind', 'title', 'student_id', 'number', 'code', 'locale',
+    'organization_id', 'unit_id', 'template_id', 'template_version', 'kind', 'ref', 'title', 'student_id', 'number', 'code', 'locale',
     'snapshot', 'has_sensitive', 'photo_path', 'issued_on', 'valid_until', 'issued_by', 'revoked_at', 'revoked_by', 'revoke_reason', 'op_id',
 ])]
 class Document extends Model
