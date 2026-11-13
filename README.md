@@ -4797,6 +4797,59 @@ Rules: `approval_required` (false), `max_file_kb` (10240), `max_files` (5), `vid
   kind of institution gets lectures by naming the module in its sector package. No code change.
 - Later: lectures linked to curriculum topics, students marking a lecture read, offline reading.
 
+## Class routine module (EDU-1a backend)
+
+Module `timetable` (`Modules/Timetable`, requires Education; school, college, university, madrasa,
+coaching). Menu group "Classes and routine". Reads sections, curricula, subject teachers and
+teachers through Education's `AcademicDirectory`; never touches Education's tables.
+
+- **Who**: `timetable.view` reads (who manages: every section of the unit; a teacher: the sections
+  Education lets them see, plus their own week). `timetable.manage` makes routines, bell times
+  and rooms.
+- **Bell times** (`tt_bell_schedules`, `tt_periods`): per campus and shift, saved whole with their
+  periods (number, name bn/en, start, end, break). Periods never overlap; a period with no end
+  lasts `default_period_minutes`. New times move the classes in them. A period with a class, or
+  bell times a routine uses, cannot be removed.
+- **Rooms** (`tt_rooms`): per campus; one in use is switched off, not removed.
+- **Routine** (`tt_timetables`, `tt_slots`): one per section, on bell times of its campus (or
+  above). A class goes on a working day, in a class period (not a break), for a subject of the
+  section's curriculum; its teacher defaults to the subject teacher; its room is an open room of
+  the campus. Split groups (Practical A / B) share a period by `group_label`.
+- **Clash checks** (by time, across every routine of the institution whose session runs at the
+  same time): section busy, teacher busy (unless `allow_teacher_double_booking`), room busy
+  (unless `allow_room_double_booking`), teacher's day full (`max_periods_per_teacher_day`).
+  Each clash names the teacher/room/section, day and time. `…/check` runs them without saving
+  (for dragging); `…/clashes` lists every clash running today.
+- **Copy**: an empty routine is filled from another (sister section, last session) by period
+  number, with this section's subject teachers; what does not fit is listed.
+- **Publish**: shows the routine in the portal (`TimetablePublished`, ids only); later changes
+  show at once. Writes carry `op_id` (adds) and `base_version` (changes). Everything is audited.
+- **Portal**: `GET /api/portal/timetable` (`?record=` a guardian's linked child): the published
+  routine of the student's section now, with `today` for "today's classes".
+
+| Method | Path (`/api/organizations/{id}/timetable/…`) | What |
+|---|---|---|
+| GET | setup | can, rules, days, today, open session's sections (with routine), bells, rooms, teachers |
+| GET/POST/PATCH/DELETE | bells[/{id}] | bell times with periods (`base_version`) |
+| GET/POST/PATCH/DELETE | rooms[/{id}] | rooms (`base_version`) |
+| POST, GET, PATCH | routines, routines/{id} | start (`section_id`, `bell_schedule_id`, `op_id`), the week grid, change bells while empty |
+| POST | routines/{id}/publish, /copy | `base_version`; `from_timetable_id` |
+| POST/PATCH/DELETE | routines/{id}/slots[/{slot}] | add (`op_id`), move/change, remove (`base_version`) |
+| POST | routines/{id}/check | clashes of a class here, nothing saved (`slot_id` when moving) |
+| GET | mine, teachers/{employee}, rooms/{id}/week | weeks (`?session_id=`, default the sessions running today) |
+| GET | clashes | every clash today (`?date=`) |
+
+Rules: `working_days` (Mon–Fri; Bangladesh Sun–Thu), `default_period_minutes` (45),
+`max_periods_per_teacher_day` (6, 0 = none), `allow_teacher_double_booking` (false),
+`allow_room_double_booking` (false).
+
+### Future expansion (class routine)
+
+- A new country changes `working_days` (country value) and the wording; a new partner or kind of
+  institution changes only rules and its sector package. No code change.
+- Later: substitute teachers (TT-3); student attendance by routine period (a contract Timetable
+  offers to Student attendance); notices to families on publish (EDU-2 listens to the event).
+
 ## Student attendance module (STA-1 backend)
 
 Module `student_attendance` (`Modules/StudentAttendance`, requires Education; school, college,

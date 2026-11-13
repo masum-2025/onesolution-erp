@@ -25,6 +25,7 @@
     "EducationFees": true,
     "EducationExams": true,
     "EducationLectures": true,
+    "Timetable": true,
     "TeacherFeedback": true,
     "Fleet": true,
     "StudentAttendance": true,

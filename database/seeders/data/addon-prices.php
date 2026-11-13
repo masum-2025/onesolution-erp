@@ -54,6 +54,7 @@ $prices = [
     'letters' => [50000, 30000, 500, 300],
     'course_registration' => [50000, 30000, 500, 300],
     'education_lectures' => [50000, 30000, 500, 300],
+    'timetable' => [50000, 30000, 500, 300],
     'student_attendance' => [50000, 30000, 500, 300],
     'teacher_feedback' => [50000, 30000, 500, 300],
     'edu_website' => [50000, 30000, 500, 300],
