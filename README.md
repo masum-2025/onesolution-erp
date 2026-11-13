@@ -4900,6 +4900,60 @@ Rules: `sms_daily_limit` (500, 0 = none), `sms_price_minor` (0; Bangladesh 35 pa
 - Later: an SMS wallet (balance check before sending), a staff mailbox with replies, more
   audiences from other modules (patients, customers) through the same Audience service.
 
+## Online admission (EDU-3a backend)
+
+In Education (`education`), with the public pages in School website (`edu_website`). Education
+owns rounds, applications and files (public service `AdmissionIntake`); the website only shows the
+form and calls that service. Every sector that has Education uses it the same way.
+
+- **Who**: `education.admission_rounds` makes, changes, opens and closes rounds; `education.admit`
+  sees rounds, reviews applications, gives test scores, takes the fee at the desk, offers and admits.
+  Guardians apply on the school's website without signing in.
+- **Round** (`edu_admission_rounds`): one class (`level_id`) of one session at a campus, with open
+  and close dates, seats (empty means no limit), the fee in minor units (the company's currency),
+  papers asked for (`documents`: key, name per language, required), a photo asked for or not, the
+  test date and words for the applicant. It goes draft -> open -> closed (and can open again).
+- **Website** (`/apply`, `/apply/status`; `/s/{slug}/…` or the site's own host): open rounds take
+  applications only between their dates and while `education.online_admission_open` is on at the
+  campus. The form asks for the child, a guardian and their mobile (Bangla digits accepted), the
+  school's own public admission fields (private ones are taken at the desk), a photo and the papers.
+  It has a signed token, robots are dropped (hidden field filled, or sent within seconds), and each
+  address may send 10 an hour. Files must be JPG/PNG (photo, 2 MB) or JPG/PNG/PDF (papers, 5 MB)
+  and go to the private disk. The office opens them through 10-minute signed links. The same child
+  can apply once from the same phone while undecided, and a phone can make at most
+  `education.admission_max_per_phone` applications to a round. A full round puts new applications
+  on the waiting list.
+- **SMS code**: with `education.admission_verify_phone` on, the guardian types the code from the SMS
+  (5 tries) before the office sees the application. Unconfirmed ones are removed after 24 hours,
+  with their files (`education:prune-applications`, nightly). With the rule off, the application
+  reaches the office at once.
+- **Applicant**: sees only their own application, by number and mobile (one answer for every
+  mismatch, 30 an hour per address), and pays the fee through a 2-hour signed link
+  (`/pay/admissions/{company}/{admission}`, collectable `education.admission_fee`, the company's
+  own merchant account, counted once per payment).
+- **Decisions**: `waiting` is a new status. There is no offer or admission before the fee is paid,
+  and no admission beyond the seats. Each decision fires `AdmissionDecided` (ids only), and a queued
+  listener texts the guardian (offered, waiting, admitted, rejected). Templates:
+  `education.admission_code` (not editable), `education.admission_received`,
+  `education.admission_decided`.
+
+| Method | Path (`/api/organizations/{id}/education/…`) | What |
+|---|---|---|
+| GET, POST, PATCH | admission-rounds[/{id}] | rounds with counts per status and `taking`; make (draft); change (`base_version`) |
+| POST | admission-rounds/{id}/step | `status`: open or closed |
+| GET | admissions?round_id=&sort=merit | applications of a round, by test score (scored first) |
+| GET | admissions/{id} | adds `files` with signed links |
+| POST | admissions/{id}/score, admissions/{id}/fee-taken | test score (0–1000, two decimals); fee taken at the desk |
+
+Rules: `online_admission_open` (off), `admission_verify_phone` (off), `admission_max_per_phone` (3).
+
+### Future expansion (online admission)
+
+- A new sector or country changes only words (`sector_labels`, language files), its own fields, the
+  fee and the rules. No code change. A partner's SMS wording is edited in messaging templates.
+- Later (EDU-3b): office screens for rounds and the merit list, and a website block linking to
+  `/apply`. After that: resending the SMS code, and posting desk and online fees to Accounting.
+
 ## Student attendance module (STA-1 backend)
 
 Module `student_attendance` (`Modules/StudentAttendance`, requires Education; school, college,

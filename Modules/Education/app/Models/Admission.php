@@ -12,12 +12,12 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * An application and its decision; admitted, it becomes a student and an enrollment.
  */
-#[Fillable(['organization_id', 'unit_id', 'number', 'program_id', 'level_id', 'session_id', 'applicant', 'source', 'source_ref', 'status', 'note', 'student_id', 'decided_at', 'decided_by', 'created_by', 'op_id', 'version'])]
+#[Fillable(['organization_id', 'unit_id', 'number', 'program_id', 'level_id', 'session_id', 'applicant', 'source', 'source_ref', 'status', 'note', 'student_id', 'decided_at', 'decided_by', 'created_by', 'op_id', 'version', 'round_id', 'phone_hash', 'confirmed_at', 'fee_minor', 'locale'])]
 class Admission extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;
 
-    public const STATUSES = ['applied', 'test', 'offered', 'admitted', 'rejected', 'withdrawn'];
+    public const STATUSES = ['applied', 'test', 'waiting', 'offered', 'admitted', 'rejected', 'withdrawn'];
 
     /** Decisions that end an application. */
     public const FINAL = ['admitted', 'rejected', 'withdrawn'];
@@ -46,11 +46,28 @@ class Admission extends Model
         return (string) preg_replace('/\D/', '', Digits::latin($text));
     }
 
+    /** The application fee still to pay (minor units). */
+    public function feeDue(): int
+    {
+        return max(0, (int) $this->fee_minor - (int) $this->fee_paid_minor);
+    }
+
+    /** The keyed hash of a normalized phone (limits and duplicates without reading applicants). */
+    public static function phoneHash(string $phone): string
+    {
+        return hash_hmac('sha256', 'education.applicant_phone|'.$phone, (string) config('app.key'));
+    }
+
     protected function casts(): array
     {
         return [
             'applicant' => 'array',
             'decided_at' => 'immutable_datetime',
+            'confirmed_at' => 'immutable_datetime',
+            'test_score_centi' => 'integer',
+            'code_tries' => 'integer',
+            'fee_minor' => 'integer',
+            'fee_paid_minor' => 'integer',
             'version' => 'integer',
         ];
     }

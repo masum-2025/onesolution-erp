@@ -6,6 +6,7 @@
 */
 
 use Modules\Education\Dashboard\EducationWidgets;
+use Modules\Education\Payments\AdmissionFeeCollectable;
 use Modules\Education\Portal\StudentSubjects;
 
 // Menu words of each kind of institution ("education::module.sector.university.menu_sections").
@@ -26,6 +27,7 @@ return [
     'permissions' => [
         'education.view', 'education.manage', 'education.admit', 'education.edit_students',
         'education.view_sensitive', 'education.promote', 'education.approve_promotion', 'education.issue_documents',
+        'education.admission_rounds',
     ],
     'rules' => [
         [
@@ -140,6 +142,40 @@ return [
             'category' => 'admissions',
             'sort_order' => 90,
         ],
+        // EDU-3a: online admission from the website.
+        [
+            'key' => 'education.online_admission_open',
+            'type' => 'boolean',
+            // Off until the institution is ready; an open round takes applications only while on.
+            'default' => false,
+            'label' => 'education::rules.online_admission_open.label',
+            'description' => 'education::rules.online_admission_open.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'admissions',
+            'sort_order' => 91,
+        ],
+        [
+            'key' => 'education.admission_verify_phone',
+            'type' => 'boolean',
+            // On: the guardian confirms an SMS code before the office sees the application.
+            'default' => false,
+            'label' => 'education::rules.admission_verify_phone.label',
+            'description' => 'education::rules.admission_verify_phone.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'admissions',
+            'sort_order' => 92,
+        ],
+        [
+            'key' => 'education.admission_max_per_phone',
+            'type' => 'integer',
+            'schema' => ['minimum' => 1, 'maximum' => 20],
+            'default' => 3,
+            'label' => 'education::rules.admission_max_per_phone.label',
+            'description' => 'education::rules.admission_max_per_phone.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'admissions',
+            'sort_order' => 93,
+        ],
         [
             'key' => 'education.id_card_valid_months',
             'type' => 'integer',
@@ -220,7 +256,15 @@ return [
         ['key' => 'student', 'label' => 'education::module.new_student', 'route' => '/education/students?new=1', 'permission' => 'education.admit', 'icon' => 'user-plus'],
     ],
     // Other modules (fees, attendance, exams) listen to these; payloads carry ids only.
-    'events' => ['education.student_admitted', 'education.student_left', 'education.enrollment_changed', 'education.document_issued', 'education.document_revoked'],
+    'events' => ['education.student_admitted', 'education.student_left', 'education.enrollment_changed', 'education.document_issued', 'education.document_revoked', 'education.admission_decided'],
+    // EDU-3a: SMS to online applicants (wording in education::notifications). The code is never editable.
+    'notifications' => [
+        'education.admission_code' => ['channels' => ['sms'], 'placeholders' => ['product', 'organization', 'number', 'name', 'code', 'minutes'], 'audience' => 'person', 'path' => '/', 'editable' => false],
+        'education.admission_received' => ['channels' => ['sms'], 'placeholders' => ['product', 'organization', 'number', 'name'], 'audience' => 'person', 'path' => '/'],
+        'education.admission_decided' => ['channels' => ['sms'], 'placeholders' => ['product', 'organization', 'number', 'name', 'status'], 'audience' => 'person', 'path' => '/'],
+    ],
+    // EDU-3a: the online application fee, paid by the applicant through a signed link.
+    'payment_collectables' => [AdmissionFeeCollectable::class],
     'portal_subjects' => [StudentSubjects::class],
     'is_core' => false,
     'requires_consent' => false,

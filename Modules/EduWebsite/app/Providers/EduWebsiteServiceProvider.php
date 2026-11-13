@@ -66,6 +66,9 @@ class EduWebsiteServiceProvider extends ServiceProvider
             ->by('edu-website-export:'.($request->user()?->getKey() ?? $request->ip())));
         RateLimiter::for('edu-website-enquiry', fn (Request $request) => Limit::perHour(self::ENQUIRIES_PER_HOUR)
             ->by('edu-website-enquiry-route:'.$request->ip())->response(fn () => response('', 429)));
+        // EDU-3a: everything sent to "/apply" (applications, codes, status checks) per address; each has its own tighter limit too.
+        RateLimiter::for('edu-website-apply', fn (Request $request) => Limit::perHour(60)
+            ->by('edu-website-apply-route:'.$request->ip())->response(fn () => response('', 429)));
         RateLimiter::for('edu-website-uploads', fn (Request $request) => Limit::perMinute(self::UPLOADS_PER_MINUTE)
             ->by('edu-website-uploads:'.($request->user()?->getKey() ?? $request->ip())));
 

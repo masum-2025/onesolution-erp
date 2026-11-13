@@ -47,6 +47,18 @@ return [
         'label' => 'Customer pipelines that bring applications',
         'description' => 'A deal won in one of these Crm pipelines arrives here as an admission application. Type the pipeline keys, for example admissions.',
     ],
+    'online_admission_open' => [
+        'label' => 'Take applications on the website',
+        'description' => 'On: open admission rounds take applications from the website between their dates. Off: the website takes none (the office can still take them at the desk).',
+    ],
+    'admission_verify_phone' => [
+        'label' => 'Confirm the phone by SMS code',
+        'description' => 'On: the guardian types a code sent by SMS before the office sees the application; unconfirmed applications go after a day. Off: the application reaches the office at once.',
+    ],
+    'admission_max_per_phone' => [
+        'label' => 'Applications per phone in a round',
+        'description' => 'How many applications one phone number may make to one admission round (siblings count separately).',
+    ],
     'id_card_valid_months' => [
         'label' => 'ID cards are valid for (months)',
         'description' => '0: until the end of the session the student is in now. Any other number: this many months from the day the card is issued.',

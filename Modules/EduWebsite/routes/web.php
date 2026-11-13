@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Modules\EduWebsite\Http\Controllers\ApplyController;
 use Modules\EduWebsite\Http\Controllers\PublicSiteController;
 
 /*
@@ -26,6 +27,11 @@ Route::post('s/{slug}/enquiry', [PublicSiteController::class, 'enquireByPath'])
     ->middleware('throttle:edu-website-enquiry')
     ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, AddQueuedCookiesToResponse::class])
     ->name('edu-website.enquiry');
+
+// EDU-3a: an online application (with its files), its SMS code, and the status check (signed token or limits in the controller).
+$noSession = [StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, AddQueuedCookiesToResponse::class];
+Route::post('s/{slug}/apply/{step?}', [ApplyController::class, 'byPath'])
+    ->where(['slug' => SiteResolver::SLUG_PATTERN, 'step' => 'confirm|status'])->middleware('throttle:edu-website-apply')->withoutMiddleware($noSession)->name('edu-website.apply');
 
 Route::get('s/{slug}/{path?}', [PublicSiteController::class, 'byPath'])
     ->where('slug', SiteResolver::SLUG_PATTERN)

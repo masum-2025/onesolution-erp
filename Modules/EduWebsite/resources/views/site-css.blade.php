@@ -300,6 +300,19 @@ header.top.scrolled{background:rgb(255 255 255/.8);box-shadow:0 12px 30px -20px 
 .enquiry-actions .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .enquiry-done{text-align:center;padding:36px 24px;border-radius:22px;background:#fff;border:1px solid #e6eaf1}
 .enquiry-done .tile{margin-inline:auto;background:#dcfae6;color:#067647}
+/* Online admission (EDU-3a) */
+.apply{display:grid;gap:18px}
+.apply h2{margin:0 0 4px;font-size:21px}
+.apply h3{margin:22px 0 12px;font-size:16px}
+.apply h3:first-of-type{margin-block-start:0}
+.apply .muted{color:#5f6b7d}
+.apply-round .btn{margin-block-start:8px}
+.apply-link{text-align:center}
+.apply-choices{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:400}
+.apply-choices input{inline-size:auto}
+.apply-status dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:12px 0 16px}
+.apply-status dt{color:#5f6b7d}
+.apply-status dd{margin:0}
 .hp{position:absolute;inset-inline-start:-10000px;inline-size:1px;block-size:1px;overflow:hidden}
 .tpl-premium .enquiry-form,.tpl-premium .enquiry-done{border-radius:10px;border-color:#ebe3d0;border-block-start:3px solid var(--a)}
 .tpl-premium .enquiry input,.tpl-premium .enquiry select,.tpl-premium .enquiry textarea{border-radius:6px}
