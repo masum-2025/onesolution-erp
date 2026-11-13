@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/timetable",
+    "description": "Class routine: each section's weekly periods with subject, teacher and room, checked for clashes.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Timetable\\": "app/"
+        }
+    }
+}

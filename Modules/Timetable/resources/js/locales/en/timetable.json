@@ -1,0 +1,239 @@
+{
+    "days": {
+        "sat": "Saturday", "sun": "Sunday", "mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday"
+    },
+    "status": { "draft": "Draft", "published": "Published" },
+    "conflict": "Someone changed this a moment ago. The latest is shown now; make your change again.",
+    "fields": {
+        "section": "Section",
+        "day": "Day",
+        "period": "Period",
+        "subject": "Subject",
+        "subject_pick": "Choose a subject",
+        "teacher": "Teacher",
+        "teacher_default": "The subject's teacher",
+        "teacher_hint": "Leave as it is to use the teacher named for this subject in the section.",
+        "room": "Room",
+        "room_none": "No room",
+        "group": "Group name",
+        "group_hint": "Only when a section splits, for example Practical A.",
+        "bells": "Bell times",
+        "name": "Name",
+        "status": "Status"
+    },
+    "grid": {
+        "day": "Day",
+        "today": "today",
+        "time": "Time",
+        "break": "Break",
+        "add_class": "Add a class on {day}, {period}",
+        "add_group": "Another group"
+    },
+    "page": {
+        "title": "Class routine",
+        "text": "The weekly routine of each section: which subject, teacher and room in each period.",
+        "print": "Print",
+        "no_sections": "No sections yet",
+        "no_sections_text": "Open a session and add sections in Education first; then make their routines here.",
+        "no_routine": "No routine yet",
+        "no_routine_text": "The routine for this section has not been made yet. Check again later.",
+        "draft_note": "This routine is a draft. Students and guardians see it only after you publish it.",
+        "rules": "Classes run on {days}. A teacher can take at most {max} classes a day.",
+        "no_limit": "any number of"
+    },
+    "start": {
+        "title": "Start this routine",
+        "text": "Choose the bell times, then add classes one by one, or copy another section's routine to begin with.",
+        "button": "Start routine",
+        "copy": "Copy from another section",
+        "copy_hint": "Copies the classes that fit this section; the others are listed as skipped.",
+        "copy_none": "Do not copy",
+        "started": "Routine started. Add classes by pressing a + box.",
+        "copied": "Routine started. {copied} classes copied, {skipped} skipped.",
+        "no_bells": "No bell times yet",
+        "no_bells_text": "Add the bell times (the periods of a day) first.",
+        "go_bells": "Add bell times"
+    },
+    "publish": {
+        "button": "Publish",
+        "title": "Publish this routine?",
+        "text": "Students and guardians will see it in their portal.",
+        "confirm": "Publish",
+        "done": "Routine published."
+    },
+    "slot": {
+        "new_title": "Add a class",
+        "edit_title": "Change class",
+        "text": "Pick the day, period and subject. Clashes show here before you save.",
+        "save_new": "Add class",
+        "save_change": "Save changes",
+        "added": "Class added.",
+        "changed": "Class changed.",
+        "moved": "Class moved.",
+        "removed": "Class removed.",
+        "remove": "Remove class",
+        "remove_title": "Remove this class?",
+        "remove_text": "It is taken out of the routine. You can add it again later.",
+        "clashes": "This will clash:"
+    },
+    "week": {
+        "text": "Every class in the week, across sections.",
+        "back": "Back",
+        "teacher_title": "{name}: week",
+        "teacher_plain": "Teacher's week",
+        "room_title": "{name}: week",
+        "room_plain": "Room's week",
+        "not_found": "Not found",
+        "empty_title": "No classes this week",
+        "empty_text": "Nothing is in the routines for this yet."
+    },
+    "mine": {
+        "title": "My routine",
+        "text": "Your classes this week, by time.",
+        "not_teacher": "You are not linked to a teacher record",
+        "not_teacher_text": "Ask the office to link your login to your employee record, then your routine shows here.",
+        "empty_text": "No classes are in your routine yet."
+    },
+    "clashes": {
+        "title": "Clashes",
+        "text": "Places where a teacher, room or section is in two places at once.",
+        "date": "Day to check",
+        "date_hint": "Today unless you pick a date.",
+        "kind": "Kind",
+        "message": "What clashes",
+        "none_title": "No clashes",
+        "none_text": "Nothing clashes in the routines running on this day.",
+        "open": "Open {section}",
+        "kinds": { "section": "Section", "teacher": "Teacher", "room": "Room", "teacher_day_full": "Too many classes" }
+    },
+    "bells": {
+        "title": "Bell times",
+        "text": "The periods of a school day. Each routine picks one set of bell times.",
+        "new": "Add bell times",
+        "new_title": "Add bell times",
+        "edit_title": "Change bell times",
+        "dialog_text": "Give each period a number, a name and its times. Mark tiffin and prayer times as breaks.",
+        "periods": "Periods",
+        "number": "Number",
+        "starts": "Starts",
+        "ends": "Ends",
+        "end_hint": "Empty: ends at {time} ({minutes} minutes).",
+        "period_name": "Period name",
+        "is_break": "This is a break",
+        "add_period": "Add a period",
+        "remove_period": "Remove period",
+        "active": "In use (switch off to hide from new routines)",
+        "on": "In use",
+        "off": "Switched off",
+        "switch_off": "Switch off",
+        "switch_on": "Switch on",
+        "switched_off": "Bell times switched off.",
+        "switched_on": "Bell times switched on.",
+        "save_new": "Add bell times",
+        "save_change": "Save changes",
+        "added": "Bell times added.",
+        "changed": "Bell times changed.",
+        "remove": "Remove",
+        "remove_title": "Remove these bell times?",
+        "remove_text": "\"{name}\" is removed. Bell times used by a routine cannot be removed; switch them off instead.",
+        "removed": "Bell times removed.",
+        "empty_title": "No bell times yet",
+        "empty_text": "Add the periods of your school day, then make routines."
+    },
+    "rooms": {
+        "title": "Rooms",
+        "text": "Classrooms, labs and halls a class can be given.",
+        "new": "Add room",
+        "new_title": "Add a room",
+        "edit_title": "Change room",
+        "code": "Code",
+        "kind": "Kind",
+        "capacity": "Seats",
+        "seats": "{count} seats",
+        "active": "In use",
+        "on": "In use",
+        "off": "Not in use",
+        "kinds": { "classroom": "Classroom", "lab": "Lab", "hall": "Hall", "other": "Other" },
+        "save_new": "Add room",
+        "save_change": "Save changes",
+        "added": "Room added.",
+        "changed": "Room changed.",
+        "remove": "Remove",
+        "remove_title": "Remove this room?",
+        "remove_text": "\"{name}\" is removed from the list.",
+        "removed": "Room removed.",
+        "empty_title": "No rooms yet",
+        "empty_text": "Add rooms to name where each class meets. Rooms are optional."
+    },
+    "portal": {
+        "title": "Class routine",
+        "text": "The weekly routine of {name}.",
+        "no_student": "No routine to show",
+        "today": "Today's classes",
+        "today_none": "No classes today.",
+        "week": "This week",
+        "not_published_title": "The routine is not published yet",
+        "not_published_text": "The school has not published this section's routine. Check again later."
+    },
+    "guide": {
+        "routine": {
+            "title": "How to make a class routine",
+            "steps": {
+                "1": "Pick the section at the top.",
+                "2": "Press \"Start routine\" and choose the bell times (or copy another section's routine).",
+                "3": "Press a + box to add a class: choose subject, room and, if needed, the teacher.",
+                "4": "Press a class to change or remove it. Drag a class to another box to move it.",
+                "5": "When it is ready, press \"Publish\" so students and guardians can see it."
+            },
+            "tips": {
+                "1": "Leave the teacher as it is to use the teacher named for that subject in the section.",
+                "2": "On a phone, pick the day with the day buttons."
+            },
+            "mistakes": {
+                "1": "A red box means a clash (a teacher, room or section in two places). Read the message and pick another period.",
+                "2": "Only subjects of this section's class can be added."
+            },
+            "settings": "The days classes run, the length of a period and how many classes a teacher can take in a day — in the routine settings."
+        },
+        "mine": {
+            "title": "How to read my routine",
+            "steps": { "1": "Your classes are in the grid by time.", "2": "On a phone, pick a day with the day buttons.", "3": "Press Print for a paper copy." },
+            "mistakes": { "1": "If it says you are not linked, ask the office to link your login to your teacher record." }
+        },
+        "week": {
+            "title": "How to read this week",
+            "steps": { "1": "Each box is one class with its section, subject and room.", "2": "Press Back to return to the routine." }
+        },
+        "clashes": {
+            "title": "How to fix clashes",
+            "steps": {
+                "1": "Pick the day to check (today by default).",
+                "2": "Read each message to see who or what is in two places.",
+                "3": "Press \"Open\" to go to the routine and move one of the classes."
+            },
+            "settings": "Whether a teacher or room may be booked twice is set in the routine settings."
+        },
+        "bells": {
+            "title": "How to set bell times",
+            "steps": {
+                "1": "Press \"Add bell times\" and name them, for example Morning shift.",
+                "2": "Add a row for each period: number, name, start time and, if you wish, end time.",
+                "3": "Tick \"This is a break\" for tiffin or prayer time.",
+                "4": "Save. Routines can now use these times."
+            },
+            "tips": { "1": "A period without an end time lasts the default length." },
+            "mistakes": { "1": "Periods must not overlap and each needs its own number." },
+            "settings": "The default length of a period is in the routine settings."
+        },
+        "rooms": {
+            "title": "How to add rooms",
+            "steps": { "1": "Press \"Add room\".", "2": "Give a name, the kind and, if you wish, the seats.", "3": "Save. The room can now be chosen for a class." },
+            "mistakes": { "1": "Two rooms cannot have the same name in one campus." }
+        },
+        "portal": {
+            "title": "How to read the routine",
+            "steps": { "1": "Today's classes are at the top.", "2": "The whole week is below.", "3": "On a phone, pick a day with the day buttons." },
+            "mistakes": { "1": "If it says the routine is not published, check again later." }
+        }
+    }
+}

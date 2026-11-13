@@ -1,0 +1,11 @@
+{
+    "name": "Timetable",
+    "alias": "timetable",
+    "description": "Class routine: each section's weekly periods with subject, teacher and room, checked for clashes.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Timetable\\Providers\\TimetableServiceProvider"
+    ],
+    "files": []
+}

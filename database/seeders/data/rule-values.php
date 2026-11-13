@@ -37,6 +37,12 @@ return [
         'reason' => 'Ministry of Education, 2022: schools and colleges close on Friday and Saturday every week.',
     ],
     [
+        'key' => 'timetable.working_days',
+        'country' => 'BD',
+        'value' => ['sun', 'mon', 'tue', 'wed', 'thu'],
+        'reason' => 'Ministry of Education, 2022: schools and colleges close on Friday and Saturday, so classes run Sunday to Thursday.',
+    ],
+    [
         'key' => 'factory_erp.export_permit_required',
         'country' => 'BD',
         'value' => true,
