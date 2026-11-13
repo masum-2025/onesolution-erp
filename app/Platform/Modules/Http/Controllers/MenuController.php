@@ -35,6 +35,9 @@ class MenuController extends Controller
         $canCreate = $context->mode() === CurrentContext::MODE_NORMAL;
         $items = [];
         $actions = [];
+        // EDU-0: children joining a menu group, keyed by group; the order keeps module order, then manifest order.
+        $joined = [];
+        $groups = $registry->menuGroups();
 
         foreach ($registry->all() as $key => $module) {
             if (! $resolved[$key]->enabled || array_intersect($module->permissions, $held) === []) {
@@ -50,6 +53,26 @@ class MenuController extends Controller
                 // further entries (e.g. Accounting's Sales and Purchases) list only their own screens.
                 $withEnds = $first;
                 $first = false;
+
+                // In a group the entry has no line of its own: each child goes to its group, and the
+                // module's settings to the settings group of the same owner. (No dashboard line there.)
+                $grouped = isset($item['group']) || collect($item['children'] ?? [])->contains(fn (array $child) => isset($child['group']));
+                if ($grouped) {
+                    $owner = null;
+                    // An entry without sub-pages joins as one line.
+                    foreach (array_filter(($item['children'] ?? []) ?: [$item], $allows) as $child) {
+                        $group = $child['group'] ?? $item['group'];
+                        $owner ??= $groups[$group]['owner'];
+                        $joined[$group][] = ['module' => $key, 'key' => $child['key'], 'label' => $label($child), 'route' => $child['route']];
+                    }
+                    $owner ??= isset($item['group']) ? $groups[$item['group']]['owner'] : null;
+                    $settings = $withEnds && $owner !== null ? collect($groups)->first(fn (array $g) => $g['owner'] === $owner && ($g['settings'] ?? false)) : null;
+                    if ($settings !== null) {
+                        $joined[$settings['key']][] = ['module' => $key, 'key' => 'settings', 'label' => $module->label(), 'route' => "/m/{$key}/settings"];
+                    }
+
+                    continue;
+                }
 
                 $section = $item['section'] ?? $module->category;
                 $items[] = [
@@ -84,6 +107,27 @@ class MenuController extends Controller
                     ];
                 }
             }
+        }
+
+        // A group shows only with something in it, and only where its sector fits.
+        foreach ($joined as $groupKey => $children) {
+            $group = $groups[$groupKey];
+            if (! $allows($group)) {
+                continue;
+            }
+            $section = $group['section'] ?? $registry->get($group['owner'])->category;
+            $items[] = [
+                'module' => $group['owner'],
+                'key' => $groupKey,
+                'label' => $label($group),
+                'route' => $children[0]['route'],
+                'icon' => $group['icon'] ?? null,
+                'order' => $group['order'],
+                'section' => $section,
+                'section_label' => $this->sectionLabel($section),
+                'group' => true,
+                'children' => $children,
+            ];
         }
 
         usort($items, fn (array $a, array $b) => [$a['order'], $a['key']] <=> [$b['order'], $b['key']]);

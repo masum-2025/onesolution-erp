@@ -192,6 +192,7 @@ return [
             'icon' => 'clipboard',
             'order' => 8,
             'section' => 'education',
+            'group' => 'education.exams',
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [

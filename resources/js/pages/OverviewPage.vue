@@ -30,7 +30,9 @@ const icons = ref({});
 onMounted(async () => {
     refreshAttention();
     try {
-        icons.value = Object.fromEntries((await loadMenu()).data.map((item) => [item.module, item.icon]));
+        // A menu group's pages come from several modules (EDU-0): each takes the icon of the group it first appears in.
+        const pairs = (await loadMenu()).data.flatMap((item) => [...(item.group ? [] : [[item.module, item.icon]]), ...(item.children ?? []).filter((child) => child.module).map((child) => [child.module, item.icon])]);
+        icons.value = Object.fromEntries(pairs.reverse());
     } catch {
         icons.value = {};
     }

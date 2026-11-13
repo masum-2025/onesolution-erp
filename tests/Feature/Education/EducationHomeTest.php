@@ -23,7 +23,9 @@ beforeEach(function () {
     $this->api = fn (string $path, $unit = null) => '/api/organizations/'.($unit ?? $this->w->c1)->id."/education/{$path}";
     $this->exams = fn (string $path = '', $unit = null) => '/api/organizations/'.($unit ?? $this->w->c1)->id.'/exams'.($path === '' ? '' : "/{$path}");
     $this->as = fn (?string $token = null) => $this->asToken($token ?? $this->token);
-    $this->children = fn (?string $token = null) => collect(collect(($this->as)($token)->getJson('/api/menu')->assertOk()->json('data'))->firstWhere('module', 'education')['children'])->pluck('label', 'key')->all();
+    // EDU-0: Education's pages sit in the education menu groups.
+    $this->children = fn (?string $token = null) => collect(($this->as)($token)->getJson('/api/menu')->assertOk()->json('data'))
+        ->flatMap(fn (array $item) => $item['children'])->where('module', 'education')->pluck('label', 'key')->all();
 });
 
 it('names the education menu in each kind of institution\'s own words and leaves out what it does not use', function () {
@@ -45,7 +47,7 @@ it('names the education menu in each kind of institution\'s own words and leaves
     // In Bangla too; a sector set on the group reaches its companies.
     $sector(null);
     $this->w->g1->forceFill(['sector_key' => 'college'])->save();
-    $bn = collect(collect(($this->as)()->withHeader('X-Locale', 'bn')->getJson('/api/menu')->json('data'))->firstWhere('module', 'education')['children'])->pluck('label', 'key');
+    $bn = collect(($this->as)()->withHeader('X-Locale', 'bn')->getJson('/api/menu')->json('data'))->flatMap(fn (array $item) => $item['children'])->where('module', 'education')->pluck('label', 'key');
     expect($bn['sections'])->toBe('বর্ষ ও গ্রুপ')->and($bn['promotions'])->toBe('পরের শ্রেণিতে তোলা (প্রমোশন)');
 });
 
@@ -54,26 +56,34 @@ it('puts the education family first, in one Education section, its home the only
         toggles()->enable($this->w->g1, $module, 'Test setup');
     }
     $this->w->c1->forceFill(['sector_key' => 'university'])->save();
-    $menu = collect(($this->as)()->getJson('/api/menu')->assertOk()->json('data'))->keyBy('module');
+    $menu = collect(($this->as)()->getJson('/api/menu')->assertOk()->json('data'));
+    $groups = $menu->where('section', 'education')->keyBy('key');
 
-    foreach (['education', 'education_fees', 'education_exams', 'course_registration'] as $module) {
-        expect($menu[$module])->toMatchArray(['section' => 'education', 'section_label' => 'Education']);
-    }
-    expect($menu['education']['label'])->toBe('Students and semesters')
-        ->and(collect($menu['education']['children'])->pluck('key')->first())->toBe('overview')
-        ->and($menu['education_exams']['label'])->toBe('Exams and results')
+    // EDU-0: grouped by the job, in the order of a school day; groups with nothing in them do not show.
+    expect($groups->keys()->all())->toBe(['education.today', 'education.admission', 'education.students', 'education.classes', 'education.exams', 'education.fees', 'education.settings'])
+        ->and($groups->every(fn (array $group) => $group['group'] === true && $group['section_label'] === 'Education'))->toBeTrue()
+        ->and($groups['education.classes']['label'])->toBe('Courses and routine')
+        ->and($groups['education.exams']['label'])->toBe('Exams and results')
+        ->and(collect($groups['education.classes']['children'])->pluck('module')->unique()->values()->all())->toBe(['education', 'course_registration'])
+        ->and(collect($groups['education.today']['children'])->pluck('key')->all())->toBe(['overview'])
+        // Each module's settings in one place; no module dashboard lines; nothing left outside the groups.
+        ->and(collect($groups['education.settings']['children'])->pluck('route')->all())->toBe(['/m/education/settings', '/m/course_registration/settings', '/m/education_exams/settings', '/m/education_fees/settings'])
+        ->and($menu->flatMap(fn (array $item) => $item['children'])->where('module', '!=', null)->pluck('key'))->not->toContain('dashboard')
+        ->and($menu->whereIn('module', ['education_fees', 'education_exams', 'course_registration'])->all())->toBe([])
         // Their main work comes first: the section leads the sidebar.
         ->and($menu->first()['section'])->toBe('education');
-    foreach (['education', 'education_fees', 'education_exams', 'course_registration'] as $module) {
-        $keys = collect($menu[$module]['children'])->pluck('key');
-        expect($keys)->not->toContain('dashboard')->and($keys->last())->toBe('settings');
-    }
     // Off the menu, a module's own dashboard still opens.
     ($this->as)()->getJson('/api/modules/education_fees/dashboard')->assertOk();
 
+    // A module turned off leaves its group's other pages, and an emptied group goes.
+    toggles()->disable($this->w->g1, 'course_registration', 'Test setup');
+    $off = collect(($this->as)()->getJson('/api/menu')->json('data'))->keyBy('key');
+    expect(collect($off['education.classes']['children'])->pluck('module')->unique()->all())->toBe(['education'])
+        ->and(collect($off['education.settings']['children'])->pluck('module'))->not->toContain('course_registration');
+
     // In Bangla; a company of another kind keeps its menu as it was.
-    $bn = collect(($this->as)()->withHeader('X-Locale', 'bn')->getJson('/api/menu')->json('data'))->keyBy('module');
-    expect($bn['education']['section_label'])->toBe('শিক্ষা')->and($bn['course_registration']['label'])->toBe('কোর্স নিবন্ধন');
+    $bn = collect(($this->as)()->withHeader('X-Locale', 'bn')->getJson('/api/menu')->json('data'))->keyBy('key');
+    expect($bn['education.today']['section_label'])->toBe('শিক্ষা')->and($bn['education.today']['label'])->toBe('আজকের কাজ')->and($bn['education.classes']['label'])->toBe('কোর্স ও রুটিন');
     toggles()->enable($this->w->c2, 'hrm', 'Test setup');
     $other = createMember($this->w->c2);
     expect(collect($this->asToken(orgToken($other, $this->w->c2))->getJson('/api/menu')->json('data'))->firstWhere('module', 'hrm')['section'])->toBe('people');

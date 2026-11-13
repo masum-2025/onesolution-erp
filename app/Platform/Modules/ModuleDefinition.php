@@ -25,6 +25,7 @@ final readonly class ModuleDefinition
      * @param  list<array{key: string, label: string, route: string, permission?: string}>  $settingsPages  The module's own setting screens (besides its rules).
      * @param  array<string, array{label: string, type: string}>  $ledgerAccounts  Accounts the module posts to, keyed "{module}.{name}" (Accounting maps each to an account).
      * @param  list<class-string>  $connectionKinds  ConnectionMessageHandler classes.
+     * @param  list<array{key: string, label: string, order: int, icon?: string, section?: string, settings?: bool, sectors?: list<string>, sector_labels?: array<string, string>}>  $menuGroups
      */
     public function __construct(
         public string $key,
@@ -66,6 +67,8 @@ final readonly class ModuleDefinition
         public array $connectionKinds = [],
         // Whether an account may buy it as an add-on beyond its plan (manifest addon.sellable; a price must exist too).
         public bool $sellable = true,
+        // Menu groups it declares (EDU-0): other modules' menu entries and children join them with 'group' => '{module}.{name}'.
+        public array $menuGroups = [],
     ) {}
 
     /**
@@ -101,6 +104,7 @@ final readonly class ModuleDefinition
             portalPages: array_values($manifest['portal_pages'] ?? []),
             connectionKinds: array_values($manifest['connection_kinds'] ?? []),
             sellable: ! ($manifest['is_core'] ?? false) && (bool) ($manifest['addon']['sellable'] ?? true),
+            menuGroups: array_values($manifest['menu_groups'] ?? []),
         );
     }
 

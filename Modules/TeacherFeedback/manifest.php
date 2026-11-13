@@ -73,6 +73,7 @@ return [
             'icon' => 'sparkles',
             'order' => 10,
             'section' => 'education',
+            'group' => 'education.feedback',
             // Its widget is on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [

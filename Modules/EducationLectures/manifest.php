@@ -97,6 +97,7 @@ return [
             'icon' => 'book',
             'order' => 9,
             'section' => 'education',
+            'group' => 'education.lessons',
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [

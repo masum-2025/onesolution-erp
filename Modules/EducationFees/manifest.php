@@ -234,6 +234,7 @@ return [
             'icon' => 'wallet',
             'order' => 7,
             'section' => 'education',
+            'group' => 'education.fees',
             // Its widgets are on the education home; the menu keeps only its settings.
             'dashboard' => false,
             'children' => [

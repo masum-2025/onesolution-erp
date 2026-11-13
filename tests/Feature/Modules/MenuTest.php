@@ -75,6 +75,21 @@ it('does not show one organization\'s modules in another\'s menu', function () {
         ->and($response->json('quick_actions'))->toBe([]);
 });
 
+it('shows a menu group only with the pages the person may use, and leaves other modules as they were (EDU-0)', function () {
+    toggles()->enable($this->w->c1, 'education', 'Start education');
+    $viewer = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view', 'hrm.view'], 'Viewer'));
+
+    $menu = collect($this->asToken(orgToken($viewer, $this->w->c1))->getJson('/api/menu')->assertOk()->json('data'))->keyBy('key');
+
+    expect($menu->keys())->toContain('education.today', 'education.students', 'education.classes', 'education.settings')
+        // Admission needs education.admit: the group has nothing for this person and does not show.
+        ->and($menu->keys())->not->toContain('education.admission')
+        ->and(collect($menu['education.students']['children'])->all())->toBe([['module' => 'education', 'key' => 'students', 'label' => 'Students', 'route' => '/education/students']])
+        // A module without groups keeps its own entry, unchanged.
+        ->and($menu['hrm']['children'][0])->toBe(['key' => 'dashboard', 'label' => 'Dashboard', 'route' => '/m/hrm'])
+        ->and($menu['hrm'])->not->toHaveKey('group');
+});
+
 it('gives every module entry a dashboard and settings, also without its own sub-pages', function () {
     toggles()->enable($this->w->c1, 'api_integration', 'Integrations');
 

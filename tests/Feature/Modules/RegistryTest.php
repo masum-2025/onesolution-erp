@@ -86,6 +86,16 @@ it('rejects invalid manifests', function (array $manifests, string $problem) {
     'menu dashboard not a yes or no' => [[manifest('alpha', ['menu' => [['key' => 'a', 'label' => 'x', 'route' => '/a', 'order' => 1, 'dashboard' => 'no']]])], 'dashboard must be true or false'],
     'empty menu sectors' => [[manifest('alpha', ['menu' => [['key' => 'a', 'label' => 'x', 'route' => '/a', 'order' => 1, 'sectors' => []]]])], 'sectors must be a list of the module'],
     'menu child sector name for a stranger' => [[manifest('alpha', ['sectors' => ['school'], 'menu' => [['key' => 'a', 'label' => 'x', 'route' => '/a', 'order' => 1, 'children' => [['key' => 'b', 'label' => 'y', 'route' => '/b', 'sector_labels' => ['retail' => 'alpha::m.b']]]]]])], 'sector_labels must map'],
+    // EDU-0 menu groups.
+    'menu joins an unknown group' => [[manifest('alpha', ['menu' => [['key' => 'a', 'label' => 'x', 'route' => '/a', 'order' => 1, 'group' => 'beta.today']]])], 'unknown group [beta.today]'],
+    'menu group named badly' => [[manifest('alpha', ['menu' => [['key' => 'a', 'label' => 'x', 'route' => '/a', 'order' => 1, 'group' => 'Today']]])], 'group must look like'],
+    'menu group of another module' => [[manifest('alpha', ['menu_groups' => [['key' => 'beta.today', 'label' => 'x', 'order' => 1]]])], 'must start with "alpha."'],
+    'menu group without order' => [[manifest('alpha', ['menu_groups' => [['key' => 'alpha.today', 'label' => 'x']]])], 'integer order'],
+    'menu group twice' => [[manifest('alpha', ['menu_groups' => [['key' => 'alpha.today', 'label' => 'x', 'order' => 1], ['key' => 'alpha.today', 'label' => 'y', 'order' => 2]]])], 'duplicate menu group'],
+    'menu group sector the module is not for' => [[manifest('alpha', ['sectors' => ['school'], 'menu_groups' => [['key' => 'alpha.today', 'label' => 'x', 'order' => 1, 'sectors' => ['factory']]]])], 'sectors must be a list of the module'],
+    'only some children in a group' => [[manifest('alpha', ['menu_groups' => [['key' => 'alpha.today', 'label' => 'x', 'order' => 1]], 'menu' => [['key' => 'a', 'label' => 'x', 'route' => '/a', 'order' => 1, 'children' => [
+        ['key' => 'b', 'label' => 'y', 'route' => '/b', 'group' => 'alpha.today'], ['key' => 'c', 'label' => 'z', 'route' => '/c'],
+    ]]]])], 'children must all name a group'],
     'quick action without permission' => [[manifest('alpha', ['permissions' => ['alpha.view'], 'quick_actions' => [
         ['key' => 'new', 'label' => 'x', 'route' => '/a/new'],
     ]])], 'quick action permission'],
