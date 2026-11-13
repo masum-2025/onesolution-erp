@@ -1,0 +1,231 @@
+{
+    "back": "Back to notices",
+    "loading": "Loading…",
+    "pages": "Pages",
+    "not_found": "This notice was not found",
+    "conflict": "Someone changed this a moment ago. The latest is shown now; make your change again.",
+    "status": {
+        "all": "All", "draft": "Draft", "scheduled": "Scheduled", "sending": "Sending", "sent": "Sent", "cancelled": "Cancelled"
+    },
+    "channel": { "board": "Notice board", "sms": "SMS", "mail": "Email" },
+    "field": {
+        "name": "Person's name", "organization": "Institution name", "student_name": "Student's name", "class": "Class", "section": "Section", "roll": "Roll", "due_amount": "Amount due"
+    },
+    "fields": {
+        "title": "Title", "body": "Message", "status": "Status", "when": "Date",
+        "show_on_website": "Show on the website", "requires_ack": "Ask people to confirm they read it"
+    },
+    "counts": {
+        "recipients": "People", "sms": "SMS", "parts": "{count} parts", "read": "Read", "acknowledged": "Confirmed"
+    },
+    "sms": {
+        "counter": "{chars} characters, {parts} SMS",
+        "unicode": "Bangla or special letters: fewer letters fit in one SMS",
+        "off": "SMS is not turned on for your account. Ask your service provider to turn it on in Messaging settings, or send without SMS."
+    },
+    "audience": {
+        "nothing": "You cannot choose anyone here. Ask the office to give you a class or section, or to send it for you.",
+        "staff": "Staff",
+        "staff_on": "Send to staff",
+        "staff_all": "All staff",
+        "staff_roles": "Only some roles",
+        "education": "Students and guardians",
+        "education_on": "Send to students and guardians",
+        "own_sections": "You can choose only your own sections.",
+        "session": "Session",
+        "levels": "Classes",
+        "sections": "Sections",
+        "all_if_none": "choose none for all",
+        "no_sections": "No sections in this session.",
+        "who_title": "Who gets it",
+        "who": { "students": "Students", "guardians": "Guardians", "both": "Both" },
+        "line_staff": "All staff",
+        "line_roles": "Staff with {count} chosen roles",
+        "line_people": "{count} chosen people",
+        "line_education": "Students and guardians ({who})"
+    },
+    "sent": {
+        "title": "Notices",
+        "text": "Notices you wrote and sent: who got them, who read them.",
+        "new": "New notice",
+        "empty_title": "No notices yet",
+        "empty_text": "Write a notice to reach staff, classes or guardians on their notice board, by SMS or by email.",
+        "goes_at": "Goes at {time}"
+    },
+    "compose": {
+        "title": "New notice",
+        "edit_title": "Edit notice",
+        "text": "Write it once; each person gets it in their own language.",
+        "template": "Start from a template",
+        "template_hint": "Fills the title and message. You can change them.",
+        "template_none": "No template",
+        "fields": "Put a person's detail in the text",
+        "fields_hint": "Press a button to add it where the cursor is. Each person's own detail is filled in when sent.",
+        "fields_website": "Details about one person are not offered because this notice will be on the website.",
+        "channels": "How to send",
+        "audience": "Who gets it",
+        "website_hint": "Also shows on the institution's website notice board. Details about one person cannot be used then.",
+        "ack_hint": "People see a \"I have read and understood\" button, and you see who pressed it.",
+        "schedule": "Send later",
+        "send_at": "Send at",
+        "send_at_hint": "Choose a time in the future. You can cancel it before then.",
+        "save_draft": "Save draft",
+        "send": "Send…",
+        "saved": "Draft saved.",
+        "need_words": "Write a title and a message in at least one language.",
+        "need_channel": "Choose at least one way to send.",
+        "need_audience": "Choose who gets this notice.",
+        "need_time": "Choose the time to send, or turn off \"Send later\"."
+    },
+    "estimate": {
+        "title": "Ready to send?",
+        "text": "This is what sending will do now.",
+        "text_later": "It will go at the time you chose. This is what it will do.",
+        "people": "People",
+        "parts": "{each} SMS part for each person, {total} in all",
+        "cost": "SMS cost: {amount}",
+        "today": "SMS today: {used} of {limit}",
+        "no_limit": "no limit",
+        "left": "{left} left",
+        "no_phone": "{count} people have no phone number and will not get the SMS.",
+        "over_limit": "This is more than the {left} SMS left today. Send tomorrow, send without SMS, or ask an admin to raise the limit.",
+        "quiet": "It is quiet hours for SMS. The SMS will go at {time}.",
+        "nobody": "Nobody would get this notice. Go back and choose who gets it.",
+        "confirm": "Send now",
+        "confirm_later": "Schedule it"
+    },
+    "send": { "done": "Sending now." },
+    "show": {
+        "edit": "Edit",
+        "send": "Send…",
+        "remove": "Delete draft",
+        "cancel": "Cancel sending",
+        "sent_at": "Sent {time}",
+        "sms_skipped": "{count} people were left out of the SMS (no phone number)."
+    },
+    "cancel": {
+        "title": "Cancel this notice?",
+        "text": "It has not gone yet. If you cancel, nobody gets it.",
+        "confirm": "Cancel notice",
+        "done": "Notice cancelled."
+    },
+    "remove": {
+        "title": "Delete this draft?",
+        "text": "The draft is removed for good. Nothing has been sent.",
+        "confirm": "Delete draft",
+        "done": "Draft deleted."
+    },
+    "recipients": {
+        "title": "Who got it",
+        "all": "All", "unread": "Not read", "read": "Read", "acknowledged": "Confirmed", "not_acknowledged": "Not confirmed",
+        "name": "Name", "about": "About",
+        "empty": "Nobody in this list.",
+        "no_login": "No login (SMS or email only)",
+        "read_at": "Read {time}"
+    },
+    "board": {
+        "title": "Notice board",
+        "text": "Notices sent to you, newest first.",
+        "empty_title": "No notices for you",
+        "empty_text": "When someone sends you a notice, it shows here.",
+        "unread": "New",
+        "unread_count": "{count} not read yet",
+        "needs_ack": "Please confirm",
+        "about": "About {name}",
+        "acknowledge": "I have read and understood",
+        "acknowledged_at": "You confirmed {time}",
+        "acknowledged_done": "Thank you. Your confirmation is saved.",
+        "more": "Show older notices"
+    },
+    "portal": { "text": "Notices from the school or institution for you and your family." },
+    "templates": {
+        "title": "Notice templates",
+        "text": "Ready wording for notices that are sent often.",
+        "new": "New template",
+        "new_title": "New template",
+        "edit_title": "Edit template",
+        "dialog_text": "You can use fields such as {name} or {student_name}; they are filled in for each person.",
+        "name": "Template name",
+        "active": "Offer when writing a notice",
+        "on": "On",
+        "off": "Off",
+        "switch_on": "Switch on",
+        "switch_off": "Switch off",
+        "switched_on": "Template switched on.",
+        "switched_off": "Template switched off.",
+        "added": "Template added.",
+        "changed": "Template changed.",
+        "remove": "Delete",
+        "remove_title": "Delete this template?",
+        "remove_text": "\"{name}\" is deleted. Notices already written from it stay as they are.",
+        "removed": "Template deleted.",
+        "empty_title": "No templates yet",
+        "empty_text": "Add a template for notices you send again and again, like a fee reminder or a holiday notice."
+    },
+    "guide": {
+        "sent": {
+            "title": "How to read your sent notices",
+            "steps": {
+                "1": "Each row is a notice with how many people got it and how many read it.",
+                "2": "Use the buttons on top to see only drafts, scheduled or sent notices.",
+                "3": "Press a notice to see who read it, or to edit a draft.",
+                "4": "Press \"New notice\" to write another."
+            },
+            "tips": { "1": "Press Export to keep a list." },
+            "mistakes": { "1": "A sent notice cannot be changed. Write a new one if something was wrong." }
+        },
+        "compose": {
+            "title": "How to write and send a notice",
+            "steps": {
+                "1": "Write the title and message. Start from a template if you have one.",
+                "2": "Press a detail button (like Student's name) to put it where the cursor is.",
+                "3": "Choose how to send: notice board, SMS, email.",
+                "4": "Choose who gets it: staff, or classes and sections.",
+                "5": "Press \"Send…\" and check the people, SMS and cost, then confirm. Or press \"Save draft\" to send later."
+            },
+            "tips": {
+                "1": "Bangla letters make an SMS shorter: about 70 letters for one SMS.",
+                "2": "Turn on \"Send later\" to choose a time. SMS is held during quiet hours."
+            },
+            "mistakes": {
+                "1": "SMS cannot be chosen until your service provider turns it on.",
+                "2": "A notice shown on the website cannot use a student's name or other personal details."
+            },
+            "settings": "The daily SMS limit, the SMS price and quiet hours are set in the notices settings."
+        },
+        "notice": {
+            "title": "How to read a notice's details",
+            "steps": {
+                "1": "The top shows the message, how it was sent and the counts.",
+                "2": "Below, the list shows who read it. Use the buttons to see only those who have not read it.",
+                "3": "A draft can be edited, sent or deleted. A scheduled notice can be cancelled before its time."
+            }
+        },
+        "board": {
+            "title": "How to use your notice board",
+            "steps": {
+                "1": "New notices have a dot and a \"New\" mark.",
+                "2": "Press a notice to read it. It is then marked as read.",
+                "3": "If it says \"Please confirm\", press \"I have read and understood\"."
+            }
+        },
+        "portal": {
+            "title": "How to read your notices",
+            "steps": {
+                "1": "New notices have a dot and a \"New\" mark.",
+                "2": "Press a notice to read it.",
+                "3": "If it says \"Please confirm\", press \"I have read and understood\"."
+            }
+        },
+        "templates": {
+            "title": "How to keep templates",
+            "steps": {
+                "1": "Press \"New template\" and write a name, a title and a message.",
+                "2": "Use fields like {name} where each person's detail should appear.",
+                "3": "Switch a template off to stop offering it; delete it if it is not needed."
+            },
+            "tips": { "1": "Anyone who writes notices can pick a template. Only people with the templates permission can change them." },
+            "settings": "The SMS rules are in the notices settings."
+        }
+    }
+}
