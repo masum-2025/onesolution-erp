@@ -6,6 +6,12 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    /** What every install needs (the installer runs the same list). */
+    public const BASE = [HousePartnerSeeder::class, RulesSeeder::class, CountriesSeeder::class, AccessSeeder::class, PackagingSeeder::class, BillingSeeder::class, LegalSeeder::class];
+
+    /** Local demo data; DemoHouseSeeder adds the demo owner login. */
+    public const DEMO = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoPartnerSeeder::class, DemoHouseSeeder::class, DemoIdentitySeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class];
+
     /**
      * Seed the application's database.
      *
@@ -13,10 +19,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([HousePartnerSeeder::class, RulesSeeder::class, CountriesSeeder::class, AccessSeeder::class, PackagingSeeder::class, BillingSeeder::class, LegalSeeder::class]);
+        $this->call(self::BASE);
 
         if (app()->environment('local')) {
-            $this->call([DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoPartnerSeeder::class, DemoHouseSeeder::class, DemoIdentitySeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class]);
+            $this->call(self::DEMO);
         }
     }
 }

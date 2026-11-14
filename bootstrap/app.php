@@ -4,6 +4,7 @@ use App\Http\Middleware\ApplyRequestLocale;
 use App\Http\Middleware\SecurityHeaders;
 use App\Platform\Identity\Http\Middleware\RequireRecentTwoFactor;
 use App\Platform\Identity\Http\Middleware\TrackUserSession;
+use App\Platform\Install\Installation;
 use App\Platform\Marketing\Http\Middleware\ServeMarketingByHost;
 use App\Platform\Modules\Http\Middleware\EnsureModuleEnabled;
 use App\Platform\Partners\Http\Middleware\ResolveHost;
@@ -17,15 +18,41 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+// A fresh upload (no .env) or an unfinished install: only the installer answers,
+// with nothing that needs a database, Redis or an app key yet. Providers also
+// register their console commands, which the seeders call (web installs on hosts
+// without SSH run them inside the request).
+$installing = Installation::at(dirname(__DIR__))->pending();
+if ($installing) {
+    foreach (['SESSION_DRIVER' => 'array', 'CACHE_STORE' => 'file', 'QUEUE_CONNECTION' => 'sync', 'APP_RUNNING_IN_CONSOLE' => 'true'] as $key => $value) {
+        putenv("{$key}={$value}");
+        $_ENV[$key] = $_SERVER[$key] = $value;
+    }
+}
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
+        web: $installing ? null : __DIR__.'/../routes/web.php',
+        api: $installing ? null : __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Outside the web group (no session, cookies or CSRF before install); a 404 once installed.
+        then: function () use ($installing) {
+            Route::middleware([])->group(__DIR__.'/../routes/install.php');
+            if ($installing) {
+                Route::redirect('/', '/install');
+            }
+        },
     )
-    ->withMiddleware(function (Middleware $middleware): void {
+    ->withMiddleware(function (Middleware $middleware) use ($installing): void {
+        if ($installing) {
+            $middleware->append(BaselineSecurityHeaders::class);
+            $middleware->redirectGuestsTo('/install');
+
+            return;
+        }
         // The browser app calls /api with its session cookie (+ CSRF); tokens keep working.
         $middleware->statefulApi();
         // Behind a load balancer, the client's own address comes from X-Forwarded-For, trusted

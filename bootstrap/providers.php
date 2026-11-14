@@ -1,8 +1,8 @@
 <?php
 
 use App\Platform\Access\AccessServiceProvider;
-use App\Platform\Ai\AiServiceProvider;
 use App\Platform\Addons\AddonsServiceProvider;
+use App\Platform\Ai\AiServiceProvider;
 use App\Platform\Analytics\AnalyticsServiceProvider;
 use App\Platform\Audit\AuditServiceProvider;
 use App\Platform\Billing\BillingServiceProvider;
@@ -10,6 +10,7 @@ use App\Platform\Connections\ConnectionsServiceProvider;
 use App\Platform\Countries\CountriesServiceProvider;
 use App\Platform\DataExport\DataExportServiceProvider;
 use App\Platform\Identity\IdentityServiceProvider;
+use App\Platform\Install\InstallServiceProvider;
 use App\Platform\Localization\LocalizationServiceProvider;
 use App\Platform\Marketing\MarketingServiceProvider;
 use App\Platform\Meta\MetaServiceProvider;
@@ -32,6 +33,7 @@ use App\Providers\AppServiceProvider;
 
 return [
     AppServiceProvider::class,
+    InstallServiceProvider::class,
     TenancyServiceProvider::class,
     LocalizationServiceProvider::class,
     PartnersServiceProvider::class,

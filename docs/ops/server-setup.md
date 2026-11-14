@@ -12,6 +12,36 @@
 - [sites-domains.md](sites-domains.md): partner আর স্কুলের নিজের domain
 - [backups.md](backups.md): backup
 
+## ০. ইনস্টলার (নতুন কপি বসানো)
+
+নতুন কপিতে (`.env` নেই) অ্যাপ নিজে থেকেই ইনস্টলার মোডে চালু হয়: শুধু `/install` খোলে, ডাটাবেস বা Redis লাগে না।
+ইনস্টলের পর `storage/app/installed.lock` তৈরি হয়, আর ইনস্টলার স্থায়ীভাবে 404 দেখায়।
+
+**cPanel / shared hosting (SSH নেই):**
+1. `public/build` সহ release (vendor-সহ) আপলোড করুন। domain-এর document root `public/` ফোল্ডারে দিন।
+2. cPanel-এ খালি MySQL ডাটাবেস আর user বানান।
+3. ব্রাউজারে `https://আপনার-domain/install` খুলুন। File Manager-এ `storage/app/install-token.txt` খুলে টোকেন কপি করুন।
+4. ফর্ম পূরণ করুন (ডাটাবেস, "সাধারণ" মোড, ব্র্যান্ডের নাম/রং/logo, মালিকের অ্যাকাউন্ট), তারপর "এখন ইনস্টল করুন" চাপুন।
+5. শেষ পেজে দেখানো দুটো cron job (`schedule:run` আর `queue:work --stop-when-empty`) cPanel-এর "Cron Jobs"-এ যোগ করুন।
+
+**VPS বা নিজের কম্পিউটার (SSH আছে):**
+```bash
+php artisan app:install            # প্রতিটা মান জিজ্ঞেস করবে
+php artisan app:install -n --app-url=https://erp.example.com --db-database=erp --db-username=erp \
+  --db-password=... --services=redis --brand-name="One Solutions" --owner-name=... --owner-email=... --owner-password=...
+```
+নিজের কম্পিউটারে `--app-env=local --demo` দিলে ডেমো কোম্পানিও যোগ হয়।
+
+**যেটা আগে থেকেই হাতে বসানো (`.env` আছে):** ইনস্টলার এমনিতেই বন্ধ থাকে। lock ফাইল লিখে রাখতে চাইলে
+`php artisan app:install --mark-installed` চালান।
+
+**নিরাপত্তা:** টোকেন ছাড়া ইনস্টল হয় না। যে ডাটাবেসে আগে থেকেই user আছে, সেটা ইনস্টলার কখনো মোছে না বা বদলায় না।
+পাসওয়ার্ড কখনো পেজে ফিরিয়ে দেখায় না। Logo শুধু PNG/JPG/WebP (SVG না), সর্বোচ্চ 1 MB। মাঝপথে থেমে গেলে আবার চাপলে
+যেখানে থেমেছিল সেখান থেকে চলে। partner নিজের সার্ভারে বসালে তার নাম/রং/logo-ই house brand হয়।
+নতুন দেশ, সেক্টর বা partner-এর জন্য ইনস্টলারের কোড বদলাতে হয় না।
+
+---
+
 > কেন দরকার: `php artisan serve` একসাথে মাত্র **একটা** অনুরোধ সামলায়। একটা পাতা ৫–৬টা API ডাকলে সেগুলো
 > লাইনে দাঁড়িয়ে থাকে, তাই app ধীর লাগে। nginx বা Apache আর PHP-FPM অনেকগুলো অনুরোধ একসাথে চালায়।
 
