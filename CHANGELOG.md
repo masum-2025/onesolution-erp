@@ -12,7 +12,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
   as well as a domain's root, from the same zip: the zip's own `.htaccess`
   keeps code, `.env`, `storage` and `vendor` out of reach, the app learns its
   folder from the web server, and every API call, picture, service worker,
-  manifest and careers link carries it (SUBDIR-1).
+  manifest and careers link carries it (SUBDIR-1). A fresh copy in a folder
+  opens its installer there too.
 - The release zip leaves out developer tools' files (`.claude`, `.kilo`,
   `.vscode`, `.idea`, `CLAUDE.md`).
 

@@ -42,7 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function () use ($installing) {
             Route::middleware([])->group(__DIR__.'/../routes/install.php');
             if ($installing) {
-                Route::redirect('/', '/install');
+                // redirect()->to keeps the app's folder (SUBDIR-1); Route::redirect would send "/install" from the host's root.
+                Route::get('/', fn () => redirect()->to('install'));
             }
         },
     )
