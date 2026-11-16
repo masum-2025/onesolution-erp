@@ -3,7 +3,7 @@
     $logo = $brand['logo_url'] ?? null;
     // The same page in another language (a form shown again after sending links to its job page).
     $path = preg_replace('#/apply$#', '', '/'.ltrim(request()->path(), '/'));
-    $here = fn (string $lang) => $path.'?'.http_build_query(['lang' => $lang]);
+    $here = fn (string $lang) => \App\Platform\Support\AppPath::to($path).'?'.http_build_query(['lang' => $lang]);
 @endphp
 <!doctype html>
 <html lang="{{ $locale }}" dir="ltr">
@@ -86,7 +86,7 @@
 <body>
     <header class="top">
         <div class="wrap">
-            <a class="brand" href="/careers/{{ $slug }}?lang={{ $locale }}">
+            <a class="brand" href="{{ url("careers/{$slug}") }}?lang={{ $locale }}">
                 @if ($logo)<img src="{{ $logo }}" alt="">@endif
                 <span>{{ $company }}</span>
             </a>

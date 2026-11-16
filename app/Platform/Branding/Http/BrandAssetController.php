@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Platform\Branding\BrandResolver;
 use App\Platform\Partners\HostContext;
 use App\Platform\Partners\Models\PartnerBrand;
+use App\Platform\Support\AppPath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,13 +43,15 @@ class BrandAssetController extends Controller
     public function manifest(BrandResolver $brands, HostContext $host): JsonResponse
     {
         $brand = $brands->for($host->partner(), $host->client());
-        $icon = $brand['mark_url'] ?? $brand['favicon_url'];
+        $icon = AppPath::to($brand['mark_url'] ?? $brand['favicon_url']);
+        // In a folder of the host (SUBDIR-1) the installed app opens and stays there.
+        $home = AppPath::base().'/';
 
         return response()->json([
             'name' => $brand['name'],
             'short_name' => mb_substr($brand['name'], 0, 12),
-            'start_url' => '/',
-            'scope' => '/',
+            'start_url' => $home,
+            'scope' => $home,
             'display' => 'standalone',
             'theme_color' => $brand['primary_color'],
             'background_color' => '#FFFFFF',

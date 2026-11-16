@@ -34,10 +34,16 @@ final class ReleasePackager
         '#^storage/pail/#',
         '#^bootstrap/cache/(?!\.gitignore$)#',
         '#(^|/)\.phpunit\.(result\.)?cache#',
+        // Developer tools' notes and settings (SUBDIR-1).
+        '#^\.(claude|kilo|vscode|idea)(/|$)#',
+        '#^CLAUDE\.md$#',
     ];
 
-    /** Files a working copy must have, or it cannot run on a host without composer and node. */
-    private const REQUIRED = ['VERSION', 'artisan', 'vendor/autoload.php', 'public/index.php', 'public/build/manifest.json'];
+    /**
+     * Files a working copy must have, or it cannot run on a host without composer and node.
+     * .htaccess + bootstrap/subfolder.php let it run from a folder of a shared host (SUBDIR-1).
+     */
+    private const REQUIRED = ['VERSION', 'artisan', 'vendor/autoload.php', 'public/index.php', 'public/build/manifest.json', '.htaccess', 'bootstrap/subfolder.php'];
 
     public static function excluded(string $relative): bool
     {

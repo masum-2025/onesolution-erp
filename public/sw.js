@@ -19,6 +19,10 @@ const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const SHELL_CACHE = 'os-shell-v1';
 const ASSET_CACHE = `os-assets-${VERSION}`;
 const NEVER = [/^\/api\//, /^\/session\//, /^\/sanctum\//, /^\/payments\//, /^\/exports\//, /^\/internal\//];
+// The folder the app lives in (SUBDIR-1): "" at a domain's root, "/erp" in a folder. Paths below are inside it.
+const BASE = new URL(self.registration.scope).pathname.replace(/\/+$/, '');
+const SHELL = `${BASE}/`;
+const inApp = (pathname) => (BASE === '' ? pathname : pathname.startsWith(`${BASE}/`) ? pathname.slice(BASE.length) : null);
 
 self.addEventListener('install', (event) => {
     event.waitUntil(self.skipWaiting());
@@ -35,8 +39,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     const url = new URL(request.url);
+    const path = inApp(url.pathname);
 
-    if (request.method !== 'GET' || url.origin !== self.location.origin || NEVER.some((pattern) => pattern.test(url.pathname))) {
+    if (request.method !== 'GET' || url.origin !== self.location.origin || path === null || NEVER.some((pattern) => pattern.test(path))) {
         return;
     }
 
@@ -46,20 +51,20 @@ self.addEventListener('fetch', (event) => {
                 .then((response) => {
                     if (response.ok) {
                         const copy = response.clone();
-                        caches.open(SHELL_CACHE).then((cache) => cache.put('/', copy));
+                        caches.open(SHELL_CACHE).then((cache) => cache.put(SHELL, copy));
                     }
                     return response;
                 })
-                .catch(() => caches.open(SHELL_CACHE).then((cache) => cache.match('/')).then((cached) => cached ?? Response.error())),
+                .catch(() => caches.open(SHELL_CACHE).then((cache) => cache.match(SHELL)).then((cached) => cached ?? Response.error())),
         );
         return;
     }
 
-    if (url.pathname === '/build/version.json') {
+    if (path === '/build/version.json') {
         return;
     }
 
-    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/brand/')) {
+    if (path.startsWith('/build/') || path.startsWith('/fonts/') || path.startsWith('/brand/')) {
         event.respondWith(
             caches.open(ASSET_CACHE).then((cache) =>
                 cache.match(request).then(

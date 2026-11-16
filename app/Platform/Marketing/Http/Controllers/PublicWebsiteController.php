@@ -11,6 +11,7 @@ use App\Platform\Marketing\Services\MediaLibrary;
 use App\Platform\Marketing\Services\PublicWebsite;
 use App\Platform\Marketing\Services\Websites;
 use App\Platform\Partners\Models\PartnerBrand;
+use App\Platform\Support\AppPath;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -178,7 +179,8 @@ class PublicWebsiteController extends Controller
         $locale = in_array($lang, $snapshot['locales'], true) ? $lang : $snapshot['default_locale'];
         $page = $this->public->page($snapshot, trim((string) $request->query('page', ''), '/'));
         $signature = ['expires' => (string) $request->query('expires'), 'signature' => (string) $request->query('signature')];
-        $base = '/website-preview/'.$model->getKey();
+        // The preview opens on the app's host, in its folder when it has one (SUBDIR-1).
+        $base = AppPath::base().'/website-preview/'.$model->getKey();
         $html = view($page === null ? 'marketing.missing' : 'marketing.page', $this->public->view(
             $model, $snapshot, $page, $locale, $request->getSchemeAndHttpHost(), $base, $signature, ['base' => $base.'/assets', 'version' => 'p'.time()]
         ))->render();

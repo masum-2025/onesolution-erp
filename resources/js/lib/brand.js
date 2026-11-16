@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { appUrl } from './basePath';
 
 /**
  * Brand at runtime: colors, font, images and texts come from the server for
@@ -28,6 +29,7 @@ export const brand = reactive({
 });
 
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
+const IMAGES = ['logo_url', 'logo_dark_url', 'mark_url', 'favicon_url'];
 
 function channel(value) {
     const c = value / 255;
@@ -76,7 +78,9 @@ export function applyBrand(next) {
     if (!next) return;
     const color = COLOR.test(next.primary_color ?? '') ? next.primary_color : '#2B4C9B';
 
-    Object.assign(brand, next, { primary_color: color });
+    // Image paths ("/brand-assets/…") are the app's: in a folder of the host they start with it (SUBDIR-1).
+    const images = Object.fromEntries(IMAGES.filter((key) => key in next).map((key) => [key, appUrl(next[key])]));
+    Object.assign(brand, next, images, { primary_color: color });
     const root = document.documentElement.style;
     root.setProperty('--brand', color);
     root.setProperty('--brand-fg', readableOn(color));

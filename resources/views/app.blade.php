@@ -5,15 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <meta property="csp-nonce" nonce="{{ Vite::cspNonce() }}">
+    <meta name="app-base" content="{{ $base }}">
     <title>{{ $brand['name'] }}</title>
     <link rel="icon" href="{{ $favicon }}">
     @if ($brand['mark_url'])
-        <link rel="apple-touch-icon" href="{{ $brand['mark_url'] }}">
+        <link rel="apple-touch-icon" href="{{ \App\Platform\Support\AppPath::to($brand['mark_url']) }}">
     @endif
     <meta name="theme-color" content="{{ $brand['primary_color'] }}">
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="manifest" href="{{ $base }}/manifest.webmanifest">
     <style nonce="{{ Vite::cspNonce() }}">:root{--brand:{{ $brand['primary_color'] }}}</style>
     <script nonce="{{ Vite::cspNonce() }}">
+        // Built files loaded later come from the app's folder on this host (SUBDIR-1, vite.config.js).
+        window.__appAsset = function (file) { return @json($base) + '/build/' + file; };
         // Before first paint: theme and language from this browser's saved preferences.
         (function () {
             var d = document.documentElement, theme = 'system', locale = null, shell = null, vision = null, contrast = null, page = null;

@@ -6,6 +6,14 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- Runs from a folder of a shared host (`public_html/erp` -> `example.com/erp`)
+  as well as a domain's root, from the same zip: the zip's own `.htaccess`
+  keeps code, `.env`, `storage` and `vendor` out of reach, the app learns its
+  folder from the web server, and every API call, picture, service worker,
+  manifest and careers link carries it (SUBDIR-1).
+- The release zip leaves out developer tools' files (`.claude`, `.kilo`,
+  `.vscode`, `.idea`, `CLAUDE.md`).
+
 ## 0.9.0 - 2026-11-16
 
 - First numbered release: tenancy, rules, modules, partners and white-label,

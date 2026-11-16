@@ -8,6 +8,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import { api } from '@/lib/http';
+import { appUrl } from '@/lib/basePath';
 import { useResource } from '@/lib/useResource';
 import { contrastProblem, readableOn } from '@/lib/brand';
 import { currentOrganization, loadMe } from '@/lib/session';
@@ -141,7 +142,7 @@ async function removeLogo() {
                 <header class="border-b border-line px-5 py-3 text-[13px] font-medium text-fg-2">{{ t('brand.preview') }}</header>
                 <div class="space-y-4 p-5">
                     <div class="flex items-center gap-3">
-                        <img v-if="data.effective.logo_url" :src="data.effective.logo_url" alt="" class="h-9 max-w-[10rem] object-contain" />
+                        <img v-if="data.effective.logo_url" :src="appUrl(data.effective.logo_url)" alt="" class="h-9 max-w-[10rem] object-contain" />
                         <span v-else class="grid size-9 place-items-center rounded-lg text-[15px] font-bold" :style="{ background: color, color: readableOn(color) }">{{ (form.display_name || data.partner.name).slice(0, 1).toUpperCase() }}</span>
                         <span class="text-[15px] font-semibold text-fg">{{ form.display_name || data.partner.name }}</span>
                     </div>

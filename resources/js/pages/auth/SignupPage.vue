@@ -11,6 +11,7 @@ import BotCheck from '@/components/BotCheck.vue';
 import CodeEntry from '@/components/CodeEntry.vue';
 import PhoneInput from '@/components/PhoneInput.vue';
 import { api } from '@/lib/http';
+import { appUrl } from '@/lib/basePath';
 import { addressBody, passwordProblem, signup } from '@/lib/identity';
 import { loadMe } from '@/lib/session';
 import { resetCaches } from '@/lib/cache';
@@ -183,9 +184,9 @@ async function verify(code) {
                             <input v-model="form.terms" type="checkbox" class="mt-0.5 size-4 shrink-0 rounded accent-brand" :aria-invalid="!!errors.accept_terms || undefined" />
                             <span>
                                 {{ t('identity.signup.agree_before') }}
-                                <a href="/legal/terms" target="_blank" rel="noopener" class="font-medium text-brand-strong hover:underline">{{ t('identity.signup.terms') }}</a>
+                                <a :href="appUrl('/legal/terms')" target="_blank" rel="noopener" class="font-medium text-brand-strong hover:underline">{{ t('identity.signup.terms') }}</a>
                                 {{ t('identity.signup.agree_and') }}
-                                <a href="/legal/privacy" target="_blank" rel="noopener" class="font-medium text-brand-strong hover:underline">{{ t('identity.signup.privacy') }}</a>{{ t('identity.signup.agree_after') }}
+                                <a :href="appUrl('/legal/privacy')" target="_blank" rel="noopener" class="font-medium text-brand-strong hover:underline">{{ t('identity.signup.privacy') }}</a>{{ t('identity.signup.agree_after') }}
                             </span>
                         </label>
                         <p v-if="errors.accept_terms" class="text-[12.5px] text-bad" role="alert">{{ errors.accept_terms }}</p>

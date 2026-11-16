@@ -1,3 +1,4 @@
+import { appUrl } from './basePath';
 import { emit } from './events';
 import { i18n, t } from './i18n';
 import { askStepUp } from './stepUp';
@@ -29,7 +30,7 @@ function csrfToken() {
 }
 
 function buildUrl(path, query) {
-    const url = new URL(path, window.location.origin);
+    const url = new URL(appUrl(path), window.location.origin);
     Object.entries(query ?? {}).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value);
     });
@@ -96,7 +97,7 @@ export async function api(path, options = {}) {
         response = await send(path, options);
         // Expired CSRF token (e.g. tab left open): refresh it once and retry.
         if (response.status === 419) {
-            await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+            await fetch(appUrl('/sanctum/csrf-cookie'), { credentials: 'same-origin', headers: { Accept: 'application/json' } });
             response = await send(path, options);
         }
     } catch (error) {

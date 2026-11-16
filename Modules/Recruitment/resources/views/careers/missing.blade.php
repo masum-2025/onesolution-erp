@@ -17,7 +17,7 @@
     <main>
         <h1>{{ $ui('missing') }}</h1>
         <p>{{ $ui('missing_text') }}</p>
-        @if ($back)<p><a href="{{ $back }}?lang={{ $locale }}">{{ $ui('all_jobs') }}</a></p>@endif
+        @if ($back)<p><a href="{{ \App\Platform\Support\AppPath::to($back) }}?lang={{ $locale }}">{{ $ui('all_jobs') }}</a></p>@endif
     </main>
 </body>
 </html>

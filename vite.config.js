@@ -40,6 +40,14 @@ export default defineConfig({
     resolve: {
         alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) },
     },
+    // SUBDIR-1: files loaded later (lazy pages, their styles) are found from the folder the
+    // app runs in, read when the page opens (window.__appAsset in app.blade.php), not from
+    // a "/build/" fixed at build time; styles name their fonts and pictures relative to themselves.
+    experimental: {
+        renderBuiltUrl(filename, { hostType }) {
+            return hostType === 'js' ? { runtime: `window.__appAsset(${JSON.stringify(filename)})` } : { relative: true };
+        },
+    },
     build: {
         // Budget is checked by scripts/check-bundle-size.js after every build.
         chunkSizeWarningLimit: 250,

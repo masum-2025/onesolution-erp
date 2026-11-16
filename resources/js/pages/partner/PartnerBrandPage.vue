@@ -7,6 +7,7 @@ import AppField from '@/components/AppField.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import { api } from '@/lib/http';
+import { appUrl } from '@/lib/basePath';
 import { useResource } from '@/lib/useResource';
 import { applyBrand, contrastProblem, readableOn } from '@/lib/brand';
 import { toast } from '@/lib/toast';
@@ -278,7 +279,7 @@ async function togglePoweredBy(show) {
                     <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                         <li v-for="kind in KINDS" :key="kind" class="flex items-center gap-3 rounded-xl border border-line p-3">
                             <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg ring-1 ring-line" :class="kind === 'logo_dark' ? 'bg-[#16161b]' : 'bg-subtle'">
-                                <img v-if="data.resolved[IMAGE_URLS[kind]]" :src="data.resolved[IMAGE_URLS[kind]]" alt="" class="max-h-12 max-w-12 object-contain" />
+                                <img v-if="data.resolved[IMAGE_URLS[kind]]" :src="appUrl(data.resolved[IMAGE_URLS[kind]])" alt="" class="max-h-12 max-w-12 object-contain" />
                                 <ImagePlus v-else class="size-5 text-faint" aria-hidden="true" />
                             </span>
                             <span class="min-w-0 flex-1">
@@ -361,7 +362,7 @@ async function togglePoweredBy(show) {
                 <p class="border-b border-line px-4 py-2.5 text-[12px] font-medium tracking-wide text-muted uppercase">{{ t('partner.brand.preview') }}</p>
                 <div class="space-y-4 p-5">
                     <div class="flex items-center gap-2.5">
-                        <img v-if="data.resolved.mark_url" :src="data.resolved.mark_url" alt="" class="size-8 object-contain" />
+                        <img v-if="data.resolved.mark_url" :src="appUrl(data.resolved.mark_url)" alt="" class="size-8 object-contain" />
                         <span v-else class="grid size-8 place-items-center rounded-lg text-[14px] font-bold" :style="{ background: previewColor, color: readableOn(previewColor) }">
                             {{ (form.product_name || data.resolved.name || '?').charAt(0).toUpperCase() }}
                         </span>

@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import App from './App.vue';
 import { router } from './router';
 import { appVersion, watchVersion } from './lib/appVersion';
+import { appUrl } from './lib/basePath';
 import { applyBrand } from './lib/brand';
 import { applySignupOptions } from './lib/identity';
 import { initI18n } from './lib/i18n';
@@ -28,7 +29,8 @@ async function boot() {
     // The app itself opens without a connection (Phase 7-2); data offline is the encrypted store's.
     // The build id in its address gives each release its own cache and drops the old one.
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.register(`/sw.js?v=${appVersion.current}`).catch(() => null);
+        // Its scope is the app's own folder (SUBDIR-1): it never answers for other sites on the host.
+        navigator.serviceWorker.register(appUrl(`/sw.js?v=${appVersion.current}`), { scope: appUrl('/') }).catch(() => null);
     }
     // An open tab moves to a newer release by itself (lib/appVersion.js).
     watchVersion();

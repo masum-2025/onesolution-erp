@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { writePref } from './storage';
+import { appUrl } from './basePath';
 import { emit } from './events';
 
 /**
@@ -51,7 +52,7 @@ function fallbackOf(locale) {
 
 async function fetchTexts(path) {
     try {
-        const response = await fetch(`/api/i18n/${i18n.hash}/${path}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const response = await fetch(appUrl('/api/i18n/') + `${i18n.hash}/${path}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         return response.ok ? ((await response.json()).data ?? {}) : {};
     } catch {
         // Offline or a hiccup: the file texts still show.

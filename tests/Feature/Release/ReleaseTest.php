@@ -32,6 +32,8 @@ function preparedCopy(string $version = '1.2.3'): string
         'vendor/autoload.php' => '<?php',
         'public/index.php' => '<?php',
         'public/build/manifest.json' => '{}',
+        '.htaccess' => 'RewriteEngine On',
+        'bootstrap/subfolder.php' => '<?php',
         'app/Thing.php' => '<?php',
         '.env.example' => 'APP_KEY=',
         'storage/logs/.gitignore' => "*\n",
@@ -48,6 +50,9 @@ function preparedCopy(string $version = '1.2.3'): string
         '.git/HEAD' => '',
         'public/hot' => 'http://localhost:5173',
         'bootstrap/cache/config.php' => '<?php',
+        '.claude/settings.local.json' => '{}',
+        '.kilo/notes.md' => '',
+        'CLAUDE.md' => '',
     ];
     foreach ($files as $path => $content) {
         File::ensureDirectoryExists(dirname($dir.'/'.$path));
@@ -164,10 +169,10 @@ it('packs an installable zip without secrets, logs, install leftovers or develop
 
     $entries = zipEntries($result['zip']);
     expect(basename($result['zip']))->toBe('onesolution-erp-1.2.3.zip')
-        ->and($entries)->toContain('VERSION', 'app/Thing.php', 'vendor/autoload.php', 'public/build/manifest.json', '.env.example', 'storage/logs/.gitignore', 'release.json')
+        ->and($entries)->toContain('VERSION', 'app/Thing.php', 'vendor/autoload.php', 'public/build/manifest.json', '.env.example', 'storage/logs/.gitignore', 'release.json', '.htaccess', 'bootstrap/subfolder.php')
         ->and($entries)->not->toContain('.env', '.env.backup', 'storage/logs/laravel.log', 'storage/app/installed.lock',
             'storage/app/install-token.txt', 'storage/framework/sessions/abc', 'storage/oauth-private.key',
-            'node_modules/x/index.js', 'tests/Pest.php', '.git/HEAD', 'public/hot', 'bootstrap/cache/config.php');
+            'node_modules/x/index.js', 'tests/Pest.php', '.git/HEAD', 'public/hot', 'bootstrap/cache/config.php', '.claude/settings.local.json', '.kilo/notes.md', 'CLAUDE.md');
 
     $zip = new ZipArchive;
     $zip->open($result['zip']);

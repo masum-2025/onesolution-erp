@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { api } from '@/lib/http';
+import { appUrl } from '@/lib/basePath';
 import { useResource } from '@/lib/useResource';
 import { textIn } from '@/lib/texts';
 
@@ -41,7 +42,7 @@ export const websiteMedia = {
     update: (id, body) => api(`/api/partner/website/media/${id}`, { method: 'PATCH', body }),
     remove: (id) => api(`/api/partner/website/media/${id}`, { method: 'DELETE' }),
     // A picture's small copy for the console (the API serves it to the signed-in partner only).
-    thumb: (id) => `/api/partner/website/media/${id}/small`,
+    thumb: (id) => appUrl(`/api/partner/website/media/${id}/small`),
 };
 
 /** Opens a signed preview of the drafts in a new tab (opened at the click, so no popup blocker). */

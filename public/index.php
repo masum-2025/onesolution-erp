@@ -10,6 +10,9 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
     require $maintenance;
 }
 
+// A copy in a folder of a shared host, reached through its own .htaccess (SUBDIR-1)...
+$_SERVER = (require __DIR__.'/../bootstrap/subfolder.php')($_SERVER);
+
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';
 

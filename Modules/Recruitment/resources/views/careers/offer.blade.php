@@ -15,7 +15,7 @@
         <div class="card done">
             @if ($offer['status'] === 'open')
                 <p>{{ $ui('offer_question') }}</p>
-                <form method="post" action="/careers/{{ $slug }}/offer/{{ $token }}" class="choices">
+                <form method="post" action="{{ url("careers/{$slug}/offer/{$token}") }}" class="choices">
                     <input type="hidden" name="lang" value="{{ $locale }}">
                     <button class="btn" type="submit" name="answer" value="accept">{{ $ui('offer_accept') }}</button>
                     <button class="btn ghost" type="submit" name="answer" value="decline">{{ $ui('offer_decline') }}</button>

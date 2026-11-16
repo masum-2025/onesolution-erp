@@ -5,6 +5,7 @@ import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
 import { api } from '@/lib/http';
+import { appUrl } from '@/lib/basePath';
 import { formatDate } from '@/lib/format';
 import { loadMe } from '@/lib/session';
 import { i18n, t } from '@/lib/i18n';
@@ -30,7 +31,7 @@ const blockers = computed(() => props.account.deletion_blockers ?? []);
 async function download() {
     downloading.value = true;
     try {
-        const response = await fetch('/api/me/data', {
+        const response = await fetch(appUrl('/api/me/data'), {
             credentials: 'same-origin',
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-Locale': i18n.locale },
         });

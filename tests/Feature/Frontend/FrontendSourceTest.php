@@ -39,6 +39,19 @@ it('only touches browser storage through the preferences helper', function () {
     }
 });
 
+it('reaches the server through the app\'s folder, never a hard "/" address (SUBDIR-1)', function () {
+    // In a folder of the host (example.com/erp) "/api/..." would leave the app: fetch, links,
+    // pictures and page loads go through api() / appUrl() (lib/basePath.js) or the router.
+    $raw = '/\bfetch\(\s*[\'"`]\/|\b(?:href|src|action)="\/(?!\/)|location\.(?:assign|replace)\(\s*[\'"`]\/|location(?:\.href)?\s*=\s*[\'"`]\/|serviceWorker\.register\(\s*[\'"`]\//';
+    foreach (frontendFiles() as $file) {
+        expect($file->getContents())->not->toMatch($raw, $file->getRelativePathname());
+    }
+    // The page tells the app its folder; its own links carry it.
+    $shell = (string) file_get_contents(resource_path('views/app.blade.php'));
+    expect($shell)->toContain('<meta name="app-base" content="{{ $base }}">')
+        ->and($shell)->not->toMatch('/(?:href|src)="\/(?!\/)/');
+});
+
 it('reads typed numbers through the shared helpers, never through a module\'s own copy', function () {
     // One Bangla digit table and one reader for typed numbers (resources/js/lib/numbers.js);
     // modules import them (or @/ui), so a change there reaches every money and number field.

@@ -7,6 +7,7 @@ use App\Platform\Identity\Services\SignupGate;
 use App\Platform\Localization\LocalizationState;
 use App\Platform\Marketing\Services\Websites;
 use App\Platform\Partners\HostContext;
+use App\Platform\Support\AppPath;
 use App\Platform\Support\LocaleResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,9 @@ class AppShellController extends Controller
 
         return view('app', [
             'brand' => $brand,
-            'favicon' => $this->favicon($brand),
+            'favicon' => AppPath::to($this->favicon($brand)),
+            // The folder the app lives in on this host (SUBDIR-1), "" at the root.
+            'base' => AppPath::base(),
             'locales' => $state['locales'],
             'languages' => $state['languages'],
             'i18n' => $state['i18n'],

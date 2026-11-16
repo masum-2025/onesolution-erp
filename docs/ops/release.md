@@ -37,6 +37,7 @@
    - install token আর lock
    - session/cache
    - `node_modules`, `tests`, `.git`
+   - ডেভেলপার টুলের ফাইল: `.claude`, `.kilo`, `.vscode`, `.idea`, `CLAUDE.md`
 4. push হয় না। সব ঠিক থাকলে: `git push origin main vX.Y.Z`
 
 প্রথম release (`VERSION` এখন `0.9.0`, কিন্তু tag নেই): `php artisan release:make 0.9.0`। এটা নম্বর না বাড়িয়ে শুধু tag আর zip বানায়।
@@ -50,6 +51,28 @@ zip খুলে [server-setup.md](server-setup.md)-এর "০. ইনস্ট
 hosting-এ যা লাগে:
 - zip-এর `release.json`-এ লেখা PHP সংস্করণ
 - extension: `intl`, `sodium`, `zip`, `gd`, `bcmath`, `mbstring`, `pdo_mysql`
+
+### Shared hosting: ফোল্ডারে বসানো (SUBDIR-1)
+
+একই zip ডোমেইনের মূল ঠিকানায় চলে, যেকোনো ফোল্ডারেও চলে। আলাদা build লাগে না।
+
+1. zip খুলুন ফোল্ডারে, যেমন `public_html/erp/`। ঠিকানা হবে `https://example.com/erp/`।
+2. ব্রাউজারে `https://example.com/erp/install` খুলুন। "অ্যাপের ঠিকানা" ঘরে ফোল্ডারসহ ঠিকানা আগে থেকে বসানো থাকে (`https://example.com/erp`)। এটাই `APP_URL`।
+3. hosting-এ Apache-এর `mod_rewrite` আর `.htaccess` (AllowOverride) চালু থাকতে হবে। প্রায় সব cPanel hosting-এ থাকে।
+
+কীভাবে কাজ করে:
+- **ফাইল লুকানো:** zip-এর মূল `.htaccess` সব ঠিকানা `public/`-এ পাঠায়। তাই `.env`, `storage`, `vendor` আর কোড ব্রাউজার থেকে খোলা যায় না, অ্যাপের 404 আসে। dot-file (`.env`, `.git`) সরাসরি 403 পায়। `mod_rewrite` না থাকলে ফোল্ডারের কিছুই দেখানো হয় না।
+- **ফোল্ডার চেনা:** [bootstrap/subfolder.php](../../bootstrap/subfolder.php) ওয়েব সার্ভারের দেওয়া মান থেকে ফোল্ডার (`/erp`) চেনে। request-এর header থেকে কখনো নেয় না।
+- **লিংক:** পেজে `<meta name="app-base">` থাকে। ফ্রন্টএন্ড সব API, ছবি, service worker আর পেজ-লিংক এই ফোল্ডার দিয়ে বানায় ([basePath.js](../../resources/js/lib/basePath.js))। নতুন কোডে `fetch('/…')` বা `href="/…"` সরাসরি লিখলে `FrontendSourceTest` ফেল করে।
+
+একই ডোমেইনে আরেকটা অ্যাপ বা আরেকটা কপি থাকলে `.env`-এ দিন:
+```
+SESSION_PATH=/erp
+SESSION_COOKIE=erp_session
+```
+এতে দুই অ্যাপের লগইন কুকি মিশে যায় না।
+
+নিজের সার্ভারে (VPS) ফোল্ডারের দরকার নেই। site-এর root `public/`-এ রাখাই সবচেয়ে নিরাপদ, তখন মূল `.htaccess` পড়াই হয় না। Nginx `.htaccess` পড়ে না: সেখানে আলাদা (সাব)ডোমেইন `public/`-এ দিন। Nginx-এ ফোল্ডারে বসানো এখনো পরীক্ষা করা হয়নি।
 
 ## ৩. চালু সার্ভারে আপডেট
 

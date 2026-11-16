@@ -8,7 +8,7 @@
 @section('content')
     <section class="hero">
         <div class="wrap">
-            <p><a href="/careers/{{ $slug }}?lang={{ $locale }}">{{ $ui('all_jobs') }}</a></p>
+            <p><a href="{{ url("careers/{$slug}") }}?lang={{ $locale }}">{{ $ui('all_jobs') }}</a></p>
             <h1>{{ $job['title'] }}</h1>
             <p class="meta">
                 @if ($job['unit'] !== '')<span>{{ $job['unit'] }}</span>@endif
@@ -36,7 +36,7 @@
                     <p class="muted">{{ $ui('check_mail_text') }}</p>
                 </div>
             @else
-                <form method="post" action="{{ $job['path'] }}/apply" enctype="multipart/form-data" novalidate>
+                <form method="post" action="{{ \App\Platform\Support\AppPath::to($job['path']) }}/apply" enctype="multipart/form-data" novalidate>
                     @if (! empty($form['errors']['form']))
                         <p class="alert" role="alert">{{ $form['errors']['form'][0] }}</p>
                     @endif

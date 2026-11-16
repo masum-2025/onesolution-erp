@@ -1,0 +1,26 @@
+# SUBDIR-1: when the web points at this folder itself (shared hosting:
+# public_html/erp -> example.com/erp), only public/ is served. Code, settings
+# (.env), data (storage) and vendor are never reachable: every address is
+# sent into public/, where a missing file becomes the app's own 404.
+# A server whose site points at public/ never reads this file.
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Dot files and folders (.env, .git, ...) are refused outright; only .well-known (certificates) passes.
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    # "/erp/page/" -> "/erp/page", here: public/'s own rule would put "public" in the address.
+    RewriteCond %{REQUEST_URI} ^(.+)/$
+    RewriteRule ^(.+)/$ %1 [R=301,L]
+
+    # Everything else lives in public/.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing here may be served: the app needs it in a folder.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

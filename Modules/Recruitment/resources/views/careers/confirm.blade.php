@@ -10,7 +10,7 @@
         <div class="lift card done">
             @if ($state === 'ask')
                 <p>{{ $ui('confirm_text') }}</p>
-                <form method="post" action="/careers/{{ $slug }}/confirm/{{ $token }}">
+                <form method="post" action="{{ url("careers/{$slug}/confirm/{$token}") }}">
                     <input type="hidden" name="lang" value="{{ $locale }}">
                     <button class="btn" type="submit">{{ $ui('confirm_button') }}</button>
                 </form>
@@ -21,7 +21,7 @@
             @else
                 <p role="alert"><strong>{{ $ui('link_expired') }}</strong></p>
                 <p class="muted">{{ $ui('link_expired_text') }}</p>
-                <p><a class="btn" href="/careers/{{ $slug }}?lang={{ $locale }}">{{ $ui('all_jobs') }}</a></p>
+                <p><a class="btn" href="{{ url("careers/{$slug}") }}?lang={{ $locale }}">{{ $ui('all_jobs') }}</a></p>
             @endif
         </div>
     </main>

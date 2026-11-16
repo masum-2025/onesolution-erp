@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { appVersion, isMissingFile, reloadForMissingFile } from './lib/appVersion';
+import { appUrl, basePath } from './lib/basePath';
 import { loadNamespaces } from './lib/i18n';
 import { loadMe, session } from './lib/session';
 import { moduleOutsideRoutes, syncModuleRoutes } from './modules';
@@ -96,7 +97,8 @@ const routes = [
 export const navigation = reactive({ pending: false });
 
 export const router = createRouter({
-    history: createWebHistory(),
+    // The app may live in a folder of its host (SUBDIR-1): "/erp/login" is the route "/login".
+    history: createWebHistory(basePath() || undefined),
     routes,
     scrollBehavior: (to, from, saved) => {
         if (saved) return saved;
@@ -115,7 +117,7 @@ function homeFor(context) {
 router.beforeEach(async (to) => {
     // A newer release is out: this page change loads the app fresh (quietly, at the page asked for).
     if (appVersion.stale && router.currentRoute.value.matched.length && to.fullPath !== router.currentRoute.value.fullPath) {
-        globalThis.location.assign(to.fullPath);
+        globalThis.location.assign(appUrl(to.fullPath));
         return false;
     }
     navigation.pending = true;
@@ -183,5 +185,5 @@ router.afterEach(() => {
 router.onError((error, to) => {
     navigation.pending = false;
     // A page of an older build that is not on the server any more: load it fresh once.
-    if (to && isMissingFile(error)) reloadForMissingFile(to.fullPath);
+    if (to && isMissingFile(error)) reloadForMissingFile(appUrl(to.fullPath));
 });

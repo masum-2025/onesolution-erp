@@ -1,5 +1,6 @@
 /* global __BUILD_ID__ */
 import { readTabNote, writeTabNote } from './storage';
+import { appUrl } from './basePath';
 
 /**
  * Keeping open tabs on the release the server has. A tab keeps running the
@@ -16,7 +17,7 @@ const RELOADED_KEY = 'chunk-reload';
 
 export async function checkVersion() {
     try {
-        const response = await fetch('/build/version.json', { cache: 'no-store' });
+        const response = await fetch(appUrl('/build/version.json'), { cache: 'no-store' });
         if (!response.ok) return;
         const { build } = await response.json();
         if (build && build !== appVersion.current) appVersion.stale = true;
