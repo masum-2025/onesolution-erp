@@ -6,6 +6,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+## 0.10.0 - 2026-11-16
+
 - Runs from a folder of a shared host (`public_html/erp` -> `example.com/erp`)
   as well as a domain's root, from the same zip: the zip's own `.htaccess`
   keeps code, `.env`, `storage` and `vendor` out of reach, the app learns its
