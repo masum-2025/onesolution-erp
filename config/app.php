@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // The release number (VERSION file, docs/ops/release.md). Shown in health reports.
+    'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: null,
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

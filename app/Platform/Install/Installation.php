@@ -44,12 +44,62 @@ final class Installation
     }
 
     /**
-     * Marks the copy installed. Only the time is kept: no names, e-mails or secrets.
+     * Marks the copy installed. Only the time and the release number are kept:
+     * no names, e-mails or secrets.
      */
     public function lock(): void
     {
+        $this->writeLock(['installed_at' => gmdate('c'), 'version' => $this->codeVersion()]);
+    }
+
+    /**
+     * The release the database was last installed or upgraded to (null: before versions existed).
+     */
+    public function installedVersion(): ?string
+    {
+        $data = $this->lockData();
+
+        return isset($data['version']) && is_string($data['version']) ? $data['version'] : null;
+    }
+
+    /**
+     * Records that the database now matches this release (app:upgrade).
+     */
+    public function recordVersion(string $version): void
+    {
+        $data = $this->lockData() + ['installed_at' => gmdate('c')];
+        $this->writeLock(['version' => $version, 'upgraded_at' => gmdate('c')] + $data);
+    }
+
+    /**
+     * The release of the code on disk (VERSION file), or null.
+     */
+    public function codeVersion(): ?string
+    {
+        $file = $this->path('VERSION');
+        $value = is_file($file) ? trim((string) file_get_contents($file)) : '';
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function lockData(): array
+    {
+        $file = $this->path(self::LOCK);
+        $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        return is_array($data) ? $data : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function writeLock(array $data): void
+    {
         $this->ensureDirectory(dirname($this->path(self::LOCK)));
-        file_put_contents($this->path(self::LOCK), json_encode(['installed_at' => gmdate('c')], JSON_PRETTY_PRINT)."\n");
+        file_put_contents($this->path(self::LOCK), json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
     }
 
     /**

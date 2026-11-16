@@ -6424,3 +6424,20 @@ made, as ordinary company data that stays editable. Data only: no code knows the
   `pathologist@`, `pharmacist@`, `billing@demo.test`. It only adds: run twice, nothing changes.
 - After deploy: `packaging:sync`, `rules:sync`, `access:sync`. A new health sector or country = one more data entry
   and its translations.
+
+## Releases and upgrades (RELEASE-1)
+
+- The release number lives in `VERSION` (MAJOR.MINOR.PATCH); `config('app.version')` and the
+  health report show it. Notes go under `## Unreleased` in `CHANGELOG.md`.
+- `php artisan release:make patch|minor|major|X.Y.Z` (developer machine, clean tree): bumps
+  `VERSION`, stamps the changelog, commits, tags `vX.Y.Z`, builds a clean copy of the tag
+  (`composer install --no-dev`, `npm run build`) and writes `onesolution-erp-X.Y.Z.zip` +
+  `.sha256` + `.json` to `../releases`. The zip never holds `.env`, logs, the install
+  token/lock, caches, `node_modules`, `tests` or `.git` (`ReleasePackager::EXCLUDE`). Not pushed.
+- `php artisan app:upgrade` (server, terminal or one-off cron only): refuses a downgrade, does
+  nothing when the version is unchanged (`--force` to rerun), runs `backup:run` first (fails
+  safe), then maintenance mode, migrations and syncs (`UpgradeSteps`), back online, records the
+  version in `storage/app/installed.lock` and audits `app.upgraded`. A failed step keeps the
+  site in maintenance mode and audits `app.upgrade_failed`.
+- Step-by-step guide (Bangla): `docs/ops/release.md`. Nothing changes per country, sector or
+  partner: one zip for all; brands and rules are data.

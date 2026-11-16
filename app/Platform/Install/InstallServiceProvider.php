@@ -3,6 +3,8 @@
 namespace App\Platform\Install;
 
 use App\Platform\Install\Console\InstallCommand;
+use App\Platform\Release\Console\AppUpgrade;
+use App\Platform\Release\Console\ReleaseMake;
 use Illuminate\Support\ServiceProvider;
 
 class InstallServiceProvider extends ServiceProvider
@@ -15,7 +17,8 @@ class InstallServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class]);
+            // Install, upgrade and release belong together: the life of a copy of the app.
+            $this->commands([InstallCommand::class, AppUpgrade::class, ReleaseMake::class]);
         }
     }
 }

@@ -54,7 +54,7 @@ class HealthReport
 
         $worst = array_reduce($checks, fn (string $worst, array $check) => self::RANK[$check['status']] > self::RANK[$worst] ? $check['status'] : $worst, 'ok');
 
-        return ['status' => $worst, 'checked_at' => now('UTC')->toIso8601String(), 'checks' => $checks];
+        return ['status' => $worst, 'version' => config('app.version'), 'checked_at' => now('UTC')->toIso8601String(), 'checks' => $checks];
     }
 
     /**

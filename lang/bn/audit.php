@@ -97,6 +97,8 @@ return [
         'audit_export_requested' => 'অডিট লগ এক্সপোর্টের অনুরোধ',
         'audit_export_downloaded' => 'অডিট লগ এক্সপোর্ট ডাউনলোড করা হয়েছে',
         'tenant_database_placed' => 'তথ্য রাখার জায়গা ঠিক করা হয়েছে',
+        'app_upgraded' => 'অ্যাপ নতুন সংস্করণে আপডেট হয়েছে',
+        'app_upgrade_failed' => 'অ্যাপ আপডেট একটা ধাপে থেমে গেছে',
         'tenant_database_move_started' => 'তথ্য নতুন জায়গায় সরানো শুরু হয়েছে',
         'tenant_database_moved' => 'তথ্য নতুন জায়গায় সরানো হয়েছে',
         'tenant_database_move_failed' => 'তথ্য সরানো থামানো হয়েছে; কিছুই বদলায়নি',
