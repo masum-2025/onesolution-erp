@@ -1,0 +1,170 @@
+{
+    "conflict": "Someone changed this a moment ago. It is fresh now; make your change again.",
+    "actions": {
+        "edit": "Change",
+        "remove": "Delete",
+        "close": "Close",
+        "cancel": "Cancel",
+        "save": "Save"
+    },
+    "fields": {
+        "title": "Title",
+        "name": "Name",
+        "year": "Year",
+        "starts_on": "From",
+        "ends_on": "To",
+        "all_day": "All day",
+        "starts_at": "Starts at",
+        "ends_at": "Ends at",
+        "place": "Place",
+        "kind": "Kind",
+        "audience": "Who it is for",
+        "classes": "Classes",
+        "description": "Details",
+        "show_on_website": "Show on the website",
+        "what": "What"
+    },
+    "kinds": {
+        "event": "Event",
+        "meeting": "Meeting",
+        "academic": "Academic",
+        "sports": "Sports",
+        "cultural": "Cultural",
+        "religious": "Religious",
+        "other": "Other"
+    },
+    "audiences": {
+        "everyone": "Everyone",
+        "staff": "Staff only",
+        "families": "Students and guardians"
+    },
+    "sources": {
+        "school_holiday": "Holiday",
+        "staff_holiday": "Staff day off",
+        "exam": "Exam"
+    },
+    "filters": {
+        "event": "Events",
+        "school_holiday": "Holidays",
+        "staff_holiday": "Staff days off",
+        "exam": "Exams"
+    },
+    "item": {
+        "days": "{from} to {to}",
+        "at_for": "{at}, {minutes} minutes",
+        "on_website": "on the website",
+        "only_classes": "Only {classes}"
+    },
+    "month": {
+        "title": "Calendar",
+        "text": "Events, holidays and exam days in one place. Pick a day to see what is on.",
+        "holidays": "Holidays",
+        "new_event": "New event",
+        "previous": "Previous month",
+        "next": "Next month",
+        "today": "Today",
+        "view": "Show as",
+        "view_month": "Month",
+        "view_list": "List",
+        "show": "Show",
+        "n_items": "{n} on this day",
+        "more": "+{n} more",
+        "pick_day": "Pick a day to see what is on.",
+        "nothing_on": "Nothing on this day.",
+        "add_on_day": "Add an event on this day",
+        "empty_title": "Nothing this month",
+        "empty_text": "Add an event with \"New event\", or holidays from \"Holidays\".",
+        "empty_read": "Nothing is planned this month yet."
+    },
+    "event": {
+        "new_title": "New event",
+        "edit_title": "Change the event",
+        "dialog_text": "Families see it in the portal when it is for them.",
+        "saved": "Event saved.",
+        "removed": "Event deleted.",
+        "remove_title": "Delete this event?",
+        "remove_text": "\"{title}\" is taken off the calendar for everyone.",
+        "one_day_hint": "Leave empty for one day.",
+        "audience_hint_everyone": "Staff, students and guardians see it.",
+        "audience_hint_staff": "Only staff see it (never families or the website).",
+        "audience_hint_families": "Students and guardians see it in the portal; staff see it too.",
+        "classes_hint": "Pick classes to show it only to their families. None picked: every class.",
+        "website_hint": "The website's calendar shows it when that block takes its days from the Calendar.",
+        "picture_add": "Add a picture",
+        "picture_change": "Change the picture",
+        "picture_remove": "Remove the picture",
+        "picture_too_big": "The picture is too big. Keep it under {max} MB."
+    },
+    "holidays": {
+        "title": "Holidays",
+        "text": "Students' holidays and staff days off of the year. Attendance sheets and the exam routine follow them.",
+        "add": "Add a holiday",
+        "add_text": "One day or several. It goes to students' holidays, staff days off, or both.",
+        "added": "Holiday added.",
+        "removed": "Holiday removed.",
+        "remove_title": "Remove this holiday?",
+        "remove_text_school": "\"{name}\" is removed from students' holidays. Attendance on that day is taken again.",
+        "remove_text_staff": "\"{name}\" is removed from staff days off.",
+        "read_only": "You can see the holidays. Adding them needs Student attendance or Attendance managing too.",
+        "for": "For",
+        "into_school": "Students",
+        "into_staff": "Staff",
+        "classes_hint": "Students' holiday for some classes only. None picked: every class.",
+        "public_title": "Public holidays of {year}",
+        "public_text": "Tick the days to add. Days that follow the moon are estimates: check the government's notice and change the day before adding.",
+        "moon": "Moon: check the day",
+        "in_school": "Students have it",
+        "in_staff": "Staff have it",
+        "source": "Source: {source}",
+        "import": "Add {n} days",
+        "this_year": "Holidays of {year}",
+        "empty_title": "No holidays this year yet",
+        "empty_text": "Add them by hand, or tick the public holidays above.",
+        "empty_read": "No holidays are kept for this year yet."
+    },
+    "portal": {
+        "title": "Calendar",
+        "text": "{name}'s events, holidays and exam days.",
+        "no_student": "No student here",
+        "coming": "This month",
+        "nothing_title": "Nothing coming this month",
+        "nothing_text": "Events, holidays and exams will show here."
+    },
+    "guide": {
+        "month": {
+            "title": "How to use the calendar",
+            "steps": {
+                "1": "Move between months with the arrows; \"Today\" comes back.",
+                "2": "Pick a day to see its events, holidays and exams.",
+                "3": "Press \"New event\" to add one; say who it is for and, if you like, the classes.",
+                "4": "Use the coloured buttons to hide or show holidays, exams or staff days off."
+            },
+            "tips": {
+                "1": "Turn on \"Show on the website\" to list an event on the school's website.",
+                "2": "\"List\" shows the month as a list you can print or download."
+            },
+            "settings": "The Bangla and Hijri dates and the week's first day are set in the settings."
+        },
+        "holidays": {
+            "title": "How to keep the holidays",
+            "steps": {
+                "1": "Pick the year.",
+                "2": "Tick the public holidays to add; change the day of a moon holiday if the government notice says so.",
+                "3": "Choose students, staff or both, and press \"Add\".",
+                "4": "For a school vacation, press \"Add a holiday\" and give its first and last day."
+            },
+            "mistakes": {
+                "1": "A day already added is skipped, so pressing \"Add\" twice is safe."
+            },
+            "settings": "Whether the website lists the holidays is set in the settings."
+        },
+        "portal": {
+            "title": "What you see here",
+            "steps": {
+                "1": "The month shows the class's events, holidays and exam days.",
+                "2": "Pick a day to see what is on.",
+                "3": "\"This month\" lists what is still coming."
+            }
+        }
+    }
+}

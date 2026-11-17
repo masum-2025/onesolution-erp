@@ -119,11 +119,15 @@ export const BLOCKS = {
         icon: 'calendar',
         fields: [
             title,
+            // EDU-10: written here, or the coming days of the Calendar module.
+            { key: 'source', kind: 'choice', options: ['manual', 'calendar'], default: 'manual' },
+            { key: 'count', label: 'calendar_count', kind: 'number', min: 1, max: 30, default: 8, when: (data) => data.source === 'calendar' },
             {
                 key: 'items',
                 label: 'events',
                 kind: 'items',
                 max: 60,
+                when: (data) => data.source !== 'calendar',
                 fields: [
                     { key: 'from', kind: 'date', required: true },
                     { key: 'to', kind: 'date' },
