@@ -43,6 +43,8 @@ const REVIEWED_PUBLIC_ROUTES = [
     'GET files/lesson-plans/{organization}/{syllabus}',
     // A calendar event's picture (EDU-10a): signed, an hour, given only after calendar.view or the portal student's own class.
     'GET files/calendar/{organization}/{event}',
+    // An asset's bill or photo (EDU-15a): signed, ten minutes, given only after fixed_assets.view.
+    'GET files/fixed-assets/{organization}/{asset}',
     // A homework or answer file (EDU-5a): signed, ten minutes, given only after the person's access was checked.
     'GET files/homework/{organization}/{file}',
     // An online exam question's picture (EDU-13a): signed, short-lived, given only after access was checked.

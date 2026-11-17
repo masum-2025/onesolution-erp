@@ -25,13 +25,13 @@ use Database\Seeders\DemoHealthSeeder;
 return [
     [
         'key' => 'general',
-        'modules' => ['hrm', 'attendance', 'accounting', 'crm'],
+        'modules' => ['hrm', 'attendance', 'accounting', 'crm', 'fixed_assets'],
         'rules' => [],
         'role_templates' => ['administrator', 'manager', 'staff', 'sales_person', 'sales_manager'],
     ],
     [
         'key' => 'school',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             // School days start early and buses run late: a short grace period.
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
@@ -46,7 +46,7 @@ return [
     // (Education > presets); the school chart of accounts fits them (fees, salaries).
     [
         'key' => 'college',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'hrm.probation_days', 'value' => 180],
             ['key' => 'accounting.chart_template', 'value' => 'school'],
@@ -58,7 +58,7 @@ return [
     ],
     [
         'key' => 'university',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             // Each lecturer takes their own class's attendance.
             ['key' => 'student_attendance.by_period', 'value' => true],
@@ -76,7 +76,7 @@ return [
     ],
     [
         'key' => 'madrasa',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
             ['key' => 'accounting.chart_template', 'value' => 'school'],
@@ -91,7 +91,7 @@ return [
     ],
     [
         'key' => 'coaching',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'school'],
             ['key' => 'education.teacher_scope', 'value' => 'all'],
@@ -101,7 +101,7 @@ return [
     ],
     [
         'key' => 'factory',
-        'modules' => ['hrm', 'attendance', 'payroll', 'inventory', 'crm', 'factory_erp', 'accounting'],
+        'modules' => ['hrm', 'attendance', 'payroll', 'inventory', 'crm', 'factory_erp', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'attendance.late_grace_minutes', 'value' => 5],
             ['key' => 'accounting.chart_template', 'value' => 'factory'],
@@ -110,7 +110,7 @@ return [
     ],
     [
         'key' => 'retail',
-        'modules' => ['inventory', 'pos', 'crm', 'accounting', 'hrm'],
+        'modules' => ['inventory', 'pos', 'crm', 'accounting', 'hrm', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],
         ],
@@ -118,7 +118,7 @@ return [
     ],
     [
         'key' => 'pharmacy',
-        'modules' => ['inventory', 'pos', 'pharmacy', 'crm', 'accounting'],
+        'modules' => ['inventory', 'pos', 'pharmacy', 'crm', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'pharmacy'],
         ],
@@ -126,7 +126,7 @@ return [
     ],
     [
         'key' => 'diagnostic',
-        'modules' => ['patients', 'patient_billing', 'diagnostics', 'accounting', 'hrm', 'attendance'],
+        'modules' => ['patients', 'patient_billing', 'diagnostics', 'accounting', 'hrm', 'attendance', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'diagnostic'],
         ],
@@ -135,7 +135,7 @@ return [
     ],
     [
         'key' => 'hospital',
-        'modules' => ['patients', 'patient_billing', 'diagnostics', 'outpatient', 'inpatient', 'inventory', 'pos', 'pharmacy', 'accounting', 'hrm', 'attendance', 'payroll'],
+        'modules' => ['patients', 'patient_billing', 'diagnostics', 'outpatient', 'inpatient', 'inventory', 'pos', 'pharmacy', 'accounting', 'hrm', 'attendance', 'payroll', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'hospital'],
             // Doctors see the patients they care for; the desk and the admins see all.

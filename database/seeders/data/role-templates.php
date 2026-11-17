@@ -28,6 +28,8 @@ return [
             'security.mfa_reset',
             // Letters: design, issue, salary in letters (not covered by *.manage).
             'letters.*',
+            // Fixed assets (EDU-15): hand over, depreciate, ask and approve disposals (never one's own).
+            'fixed_assets.assign', 'fixed_assets.depreciate', 'fixed_assets.dispose', 'fixed_assets.approve',
         ],
     ],
     [
@@ -43,12 +45,12 @@ return [
     [
         'key' => 'accountant',
         'sector' => null,
-        'permissions' => ['accounting.view', 'accounting.post', 'accounting.manage', 'accounting.sell', 'accounting.buy', 'accounting.tax', 'accounting.reconcile', 'payroll.view', 'payroll.run', 'payroll.export', 'custom_reports.view', 'education_fees.view', 'education_fees.bill', 'education_fees.collect', 'expenses.pay', 'expenses.claim'],
+        'permissions' => ['accounting.view', 'accounting.post', 'accounting.manage', 'accounting.sell', 'accounting.buy', 'accounting.tax', 'accounting.reconcile', 'payroll.view', 'payroll.run', 'payroll.export', 'custom_reports.view', 'education_fees.view', 'education_fees.bill', 'education_fees.collect', 'expenses.pay', 'expenses.claim', 'fixed_assets.view', 'fixed_assets.depreciate', 'fixed_assets.dispose'],
     ],
     [
         'key' => 'finance_approver',
         'sector' => null,
-        'permissions' => ['accounting.view', 'accounting.approve', 'accounting.close', 'payroll.view', 'payroll.approve', 'inventory.view', 'inventory.approve', 'rules.approve', 'custom_reports.view', 'education_fees.view', 'education_fees.approve', 'education_fees.void', 'expenses.pay'],
+        'permissions' => ['accounting.view', 'accounting.approve', 'accounting.close', 'payroll.view', 'payroll.approve', 'inventory.view', 'inventory.approve', 'rules.approve', 'custom_reports.view', 'education_fees.view', 'education_fees.approve', 'education_fees.void', 'expenses.pay', 'fixed_assets.view', 'fixed_assets.approve'],
     ],
     [
         'key' => 'hr_officer',
@@ -59,7 +61,7 @@ return [
         'key' => 'store_keeper',
         'sector' => null,
         // In a factory the store keeper also gives materials to orders on the floor (nothing where Factory ERP is off).
-        'permissions' => ['inventory.view', 'inventory.manage', 'factory_erp.view', 'factory_erp.issue'],
+        'permissions' => ['inventory.view', 'inventory.manage', 'factory_erp.view', 'factory_erp.issue', 'fixed_assets.view', 'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.dispose'],
     ],
     // ── Factory ──────────────────────────────────────────────────────────
     [
@@ -165,6 +167,7 @@ return [
             'education_exams.manage', 'education_exams.moderate', 'education_exams.publish', 'education_exams.correct',
             'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results', 'student_attendance.take', 'student_attendance.manage',
             'online_exam.manage', 'online_exam.mark', 'lesson_plans.manage', 'calendar.manage', 'calendar.holidays', 'library.manage', 'library.desk', 'library.waive',
+            'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.approve',
             'edu_website.manage', 'edu_website.publish', 'edu_website.enquiries',
             'expenses.approve', 'expenses.manage', 'expenses.claim',
             'recruitment.manage', 'recruitment.interview', 'recruitment.hire',
@@ -181,7 +184,7 @@ return [
     [
         'key' => 'office_staff',
         'sector' => 'school',
-        'permissions' => ['*.view', 'crm.manage', 'inventory.manage', 'accounting.post', 'accounting.sell', 'education.admit', 'education.edit_students', 'education.promote', 'education.issue_documents', 'course_registration.register', 'education_fees.bill', 'education_fees.concede', 'education_fees.collect', 'library.desk', 'library.manage', 'leave.request', 'edu_website.manage', 'edu_website.enquiries', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
+        'permissions' => ['*.view', 'crm.manage', 'inventory.manage', 'accounting.post', 'accounting.sell', 'education.admit', 'education.edit_students', 'education.promote', 'education.issue_documents', 'course_registration.register', 'education_fees.bill', 'education_fees.concede', 'education_fees.collect', 'library.desk', 'library.manage', 'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.dispose', 'leave.request', 'edu_website.manage', 'edu_website.enquiries', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
     ],
 
     // ── University ───────────────────────────────────────────────────────
@@ -195,6 +198,7 @@ return [
             'education_fees.configure', 'education_fees.bill', 'education_fees.concede',
             'education_exams.manage', 'education_exams.publish', 'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results',
             'online_exam.manage', 'online_exam.mark', 'lesson_plans.manage', 'calendar.manage', 'calendar.holidays', 'library.manage', 'library.desk', 'library.waive',
+            'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.approve',
             'student_attendance.take', 'student_attendance.manage',
         ],
     ],

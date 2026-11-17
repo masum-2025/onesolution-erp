@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/fixed-assets",
+    "description": "Fixed assets for any sector: register with QR tags, hand-over and return, moves between branches, maintenance, monthly depreciation, disposal with approval, postings to Accounting.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\FixedAssets\\": "app/"
+        }
+    }
+}

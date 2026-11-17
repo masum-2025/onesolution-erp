@@ -1,0 +1,11 @@
+{
+    "name": "FixedAssets",
+    "alias": "fixed_assets",
+    "description": "Fixed assets for any sector: register with QR tags, hand-over and return, moves between branches, maintenance, monthly depreciation, disposal with approval, postings to Accounting.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FixedAssets\\Providers\\FixedAssetsServiceProvider"
+    ],
+    "files": []
+}

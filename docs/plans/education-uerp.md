@@ -106,7 +106,7 @@ screens session.
 | EDU-12 | Syllabus and lesson plan (`lesson_plan`) | academic.md, lessonplan.md |
 | EDU-13a/b | Online exam (`online_exam`). 13a backend + 13b screens **done** 2026-11-14 (own module; question bank, timed tests in the portal, auto-marking, short answers by a teacher, marks to an exam part via Exams' `MarkEntry`; shared Education's `PortalStudents`) | onlineexam.md |
 | EDU-14 | Scholarships (in `education_fees`) | accounting.md |
-| EDU-15 | Fixed assets (`fixed_assets`, every sector) | inventory.md |
+| EDU-15a/b | Fixed assets (`fixed_assets`, every sector). 15a backend **done** 2026-11-18 (own module; register with QR tags, hand-over/return offline too, moves, repairs, monthly depreciation, disposal by two people, postings via Accounting's Ledger, student portal); 15b screens next | inventory.md |
 | EDU-16 | Education reports page, merit list, recognition (awards) | other.md |
 
 ## The steps
