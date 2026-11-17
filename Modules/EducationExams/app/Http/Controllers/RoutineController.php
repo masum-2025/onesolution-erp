@@ -57,6 +57,8 @@ class RoutineController extends Controller
             'papers' => $papers->map(fn (Paper $paper) => [
                 ...$paper->only(['id', 'level_id', 'subject_id', 'kind', 'starts_at', 'minutes', 'version']),
                 'sits_on' => $paper->sits_on?->toDateString(),
+                // A warning, not a block: the day is a holiday for this class.
+                'holiday' => $this->routine->holidayOn($company, $found, $paper),
                 'rooms' => collect($rooms[$paper->getKey()] ?? [])->map(fn (PaperRoom $room) => [
                     ...$room->only(['id', 'section_id', 'room_id', 'room_name']), 'invigilator_ids' => $invigilators[$room->getKey()] ?? [],
                 ])->values(),

@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
 use Modules\Attendance\Services\TodayCounts as StaffCounts;
+use Modules\Calendar\Directory\PublicCalendar;
 use Modules\EduWebsite\Models\Block;
 use Modules\EduWebsite\Models\Media;
 use Modules\EduWebsite\Models\Notice;
@@ -140,6 +141,7 @@ class PublicSite
                 'enquiry' => ['levels' => ($block['data']['ask_level'] ?? true) ? app(Enquiries::class)->levels($company) : [], 'token' => app(Enquiries::class)->token($site)],
                 'attendance' => $this->attendance($company, (bool) ($block['data']['students'] ?? true), (bool) ($block['data']['staff'] ?? false)),
                 'jobs' => $this->jobs($company, (int) ($block['data']['count'] ?? 5)),
+                'calendar' => ($block['data']['source'] ?? 'manual') === 'calendar' ? ['items' => $this->calendar($company, (int) ($block['data']['count'] ?? 8))] : null,
                 default => ['media' => $media],
             },
         ])->all();
@@ -266,6 +268,16 @@ class PublicSite
      *
      * @return array{url: string|null, jobs: list<array{id: string, title: array<string, string>, closes_on: string|null, url: string}>}
      */
+    /**
+     * The coming days of the Calendar module (EDU-10), through its public service; empty when it is off.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function calendar(Organization $company, int $count): array
+    {
+        return class_exists(PublicCalendar::class) ? app(PublicCalendar::class)->upcoming($company, $count) : [];
+    }
+
     private function jobs(Organization $company, int $count): array
     {
         return class_exists(JobBoard::class) ? app(JobBoard::class)->forCompany($company, $count) : ['url' => null, 'jobs' => []];

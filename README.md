@@ -5082,6 +5082,44 @@ How to test: `npx vitest run tests/js/library.test.js` and
 - Later (EDU-8b and after): the screens and the portal page; holds (reserve a book that is out);
   desk cash posted to Accounting; printing card and spine labels.
 
+## Calendar module (EDU-10a backend)
+
+Module `calendar` (`Modules/Calendar`, any sector, requires nothing). Menu group "Notices" in the
+Education menu where the sector fits; elsewhere its own entry. It owns only its **events**
+(`calendar_events`). Holidays stay with their modules and are read and added through new public
+services: students' holidays `Modules\StudentAttendance\Directory\SchoolHolidays`, staff days off
+`Modules\Attendance\Directory\StaffHolidays`; exam days come from
+`Modules\EducationExams\Directory\ExamDates`. Each source shows only while its module is on.
+
+- **Who**: `calendar.view` sees the calendar (holidays and exam days also need that module's view
+  permission); `calendar.manage` writes events; `calendar.holidays` adds, removes and imports
+  holidays, together with `student_attendance.manage` (students) or `attendance.manage` (staff).
+- **Events**: title and description per language, place, from and to days, optional local times
+  (no start time: all day), kind (event, meeting, academic, sports, cultural, religious, other),
+  for everyone, staff or families (optionally some classes), a private picture (signed link), "show
+  on the website". From a campus an event is the campus's. `op_id` and `base_version`. Deleting is
+  audited.
+- **One list** (`agenda?from&to`, at most 400 days): events, students' holidays, staff days off and
+  exam days (staff also see draft exams), sorted by day. The exam routine marks a paper whose day is
+  a holiday for its class (`holiday` on each paper; a warning, not a block).
+- **Public holidays**: data files `database/data/public-holidays/{COUNTRY}-{YEAR}.php` (BD 2026 and
+  2027 so far; moon days marked as estimates to check against the government's notice). Listed with
+  whether students' and staff holidays have each day; imported with days moved as needed, into
+  students' and/or staff holidays; a day already there is skipped. Audited.
+- **Portal** (`GET /api/portal/calendar`, `?record=` a guardian's linked child): events for everyone
+  or families of the child's campus and class, the class's holidays and its exam days (not drafts).
+- **Website**: EduWebsite's existing "calendar" block can take `source: calendar` (and `count`):
+  coming events marked for the website and, by rule, the whole institution's holidays, through
+  `Modules\Calendar\Directory\PublicCalendar`.
+
+Rules: `extra_dates` (bangla; madrasa sector: bangla and hijri), `website_holidays` (on),
+`max_picture_kb` (2048). The week starts by the existing `regional.week_start`. Tests:
+`tests/Feature/Calendar`.
+
+**Future expansion**: a new country is a data file of its public holidays, no code. Left for
+later: the screens (EDU-10b, with Bangla and Hijri dates), an iCal link, fee due dates, reminders
+through Notices.
+
 ## Syllabus and lesson plans module (EDU-12a backend)
 
 Module `lesson_plans` (`Modules/LessonPlans`, requires Education; school, college, university,
