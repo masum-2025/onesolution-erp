@@ -5082,6 +5082,55 @@ How to test: `npx vitest run tests/js/library.test.js` and
 - Later (EDU-8b and after): the screens and the portal page; holds (reserve a book that is out);
   desk cash posted to Accounting; printing card and spine labels.
 
+## Syllabus and lesson plans module (EDU-12a backend)
+
+Module `lesson_plans` (`Modules/LessonPlans`, requires Education; school, college, university,
+madrasa, coaching). Menu group "Classes and routine". Reads sessions, classes, sections, subjects,
+subject teachers and students through Education's `AcademicDirectory` and `PortalStudents`. When
+Class lectures is on, a taught topic links to a lecture or homework through the lectures module's
+new public service `Modules\EducationLectures\Directory\Classwork` (read only).
+
+- **Who**: `lesson_plans.view` reads syllabi, plans and progress (a teacher: the sections Education
+  lets them see and those they teach). `lesson_plans.plan` sets days and ticks topics for a subject
+  one teaches in that section, and writes that subject's syllabus for the class while rule
+  `teacher_edits_syllabus` is on. `lesson_plans.manage` does all of it for every class and subject.
+- **Syllabus** (`lesson_plan_syllabi`, `lesson_plan_lessons`, `lesson_plan_topics`): one per
+  session, class and subject (the subject must be in the class's curriculum), lessons and topics in
+  order (many titles at once), periods per topic, an optional PDF or picture (by content, private,
+  ten-minute signed link). It can be started as a copy of another syllabus (last session's).
+  Anything taught in a section is never deleted. Creating, deleting and file changes are audited.
+- **Plan per section** (`lesson_plan_progress`): sections of one class keep their own planned days
+  and taught day (who taught, a note, a linked lecture or homework). The row is made on the first
+  change (`base_version` 0); `op_id` makes a resent tick count once; a stale version is a 409. The
+  day taught cannot be after today (Bangla digits accepted). Event `lesson_plans.topic_covered`
+  (ids only, no mail). Offline ticks: sync kind `lesson_plans.topics_done`.
+- **Progress**: per section and subject: topics, taught, due by today, behind (not taught
+  `behind_days` after the planned end), percentages, teachers, last taught day. The bell shows the
+  plans that are behind (a teacher: only their own).
+- **Portal** (`GET /api/portal/lesson-plans`, `?record=` a guardian's linked child): topics taught
+  in the last seven days and each subject's syllabus with taught ticks; no planned days, notes or
+  other sections. Only while rule `share_with_families` is on (403 `not_shared` otherwise).
+
+| Method | Path (`/api/organizations/{org}/lesson-plans/…`) | What |
+|---|---|---|
+| GET | setup | what the person may do, rules, sessions, classes with subjects, sections they see |
+| GET, POST | syllabi | list (session, class, subject); start (`copy_from_id` optional) |
+| GET, PATCH, DELETE | syllabi/{id} | with lessons and topics; note (`base_version`); delete if nothing taught |
+| POST, DELETE | syllabi/{id}/file | keep or remove the file |
+| POST | syllabi/{id}/lessons, lessons/{id}/topics | add many (`titles[]`, topics `periods`) |
+| PATCH, DELETE | lessons/{id}, topics/{id} | change (`base_version`; a topic can move lesson); delete if not taught |
+| GET | plan?section_id&subject_id, plan/links | a section's plan with summary; lectures and homework to link |
+| PUT | plan/topics/{id}/dates | planned start and end (`section_id`, `base_version`) |
+| POST, DELETE | plan/topics/{id}/done | taught (day, note, `lecture_id`/`homework_id`, `op_id`); undo |
+| GET | progress | per section and subject (`session_id`, `level_id`, `subject_id`, `behind=1`) |
+
+Rules: `behind_days` (3), `share_with_families` (on), `teacher_edits_syllabus` (on),
+`max_file_kb` (10240). Tests: `tests/Feature/LessonPlans`.
+
+**Future expansion**: a new sector or country needs no code change (words come from
+`sector_labels`, numbers from the rules). Left for later: the screens (EDU-12b), spreading planned
+days over the routine's periods and holidays (Timetable), a CSV import of a syllabus.
+
 ## Notices module (EDU-2a backend)
 
 Module `notices` (`Modules/Notices`, no requirements, every sector). In Education's menu group

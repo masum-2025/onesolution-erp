@@ -1,0 +1,11 @@
+{
+    "name": "LessonPlans",
+    "alias": "lesson_plans",
+    "description": "Syllabus and lesson plan: lessons and topics per class and subject, planned and taught dates per section, progress and what families see.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\LessonPlans\\Providers\\LessonPlansServiceProvider"
+    ],
+    "files": []
+}

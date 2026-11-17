@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/lesson-plans",
+    "description": "Syllabus and lesson plan: lessons and topics per class and subject, planned and taught dates per section, progress and what families see.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\LessonPlans\\": "app/"
+        }
+    }
+}

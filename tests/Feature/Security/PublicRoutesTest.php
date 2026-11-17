@@ -39,6 +39,8 @@ const REVIEWED_PUBLIC_ROUTES = [
     'GET files/education/{organization}/admission-files/{file}',
     // A library book cover or an e-book (EDU-8a): signed, sixty minutes, given only after library.view or the portal student's own class.
     'GET files/library/{organization}/{kind}/{id}',
+    // A syllabus file (EDU-12a): signed, ten minutes, given only after lesson_plans.view.
+    'GET files/lesson-plans/{organization}/{syllabus}',
     // Letter images: signed links only (Letters' Templates::assetLink).
     'GET files/letters/{organization}/assets/{asset}',
     // The QR check of an issued document (Education): throttled per address, one answer for every code that does
