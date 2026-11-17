@@ -120,6 +120,10 @@ return [
         ],
     ],
     // Other modules listen to these; payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'stock', 'label' => 'inventory::module.menu_reports', 'route' => '/inventory/reports', 'permission' => 'inventory.view'],
+    ],
     'events' => ['inventory.stock.low', 'inventory.moved'],
     // Where stock goes in the books (Accounting maps each to an account).
     'ledger_accounts' => [

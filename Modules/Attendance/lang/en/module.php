@@ -14,4 +14,6 @@ return [
     'menu_locations' => 'Workplaces',
     'check_in' => 'Check in',
     'portal_days' => 'My attendance',
+    'report_yearly' => 'Staff yearly attendance',
+    'report_yearly_text' => 'Each teacher\'s and employee\'s twelve months: days at work, late, absent and on leave.',
 ];

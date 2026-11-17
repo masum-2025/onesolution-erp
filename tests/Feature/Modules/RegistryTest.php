@@ -22,7 +22,7 @@ function manifest(string $key, array $overrides = []): array
 
 it('loads every installed module from its manifest', function () {
     expect(app(ModuleRegistry::class)->keys())->toEqualCanonicalizing([
-        'hrm', 'attendance', 'payroll', 'accounting', 'inventory', 'pos', 'crm', 'factory_erp', 'education', 'course_registration', 'education_fees', 'education_exams', 'education_lectures', 'timetable', 'notices', 'teacher_feedback', 'online_exam', 'library', 'lesson_plans', 'calendar', 'fixed_assets',
+        'hrm', 'attendance', 'payroll', 'accounting', 'inventory', 'pos', 'crm', 'factory_erp', 'education', 'course_registration', 'education_fees', 'education_exams', 'education_lectures', 'timetable', 'notices', 'teacher_feedback', 'online_exam', 'library', 'lesson_plans', 'calendar', 'fixed_assets', 'recognition',
         'offline_mode', 'multi_currency', 'multi_language', 'api_integration', 'external_integrations',
         'document_ai', 'ai_assistant', 'energy_monitoring', 'carbon_management', 'advanced_audit', 'custom_reports', 'client_portal', 'online_payments',
         'fleet', 'student_attendance', 'zkteco', 'leave', 'edu_website', 'expenses', 'recruitment', 'appraisals', 'business_network', 'compliance', 'projects', 'letters', 'online_orders', 'social_commerce', 'pharmacy', 'patients', 'patient_billing', 'diagnostics', 'outpatient', 'inpatient',
@@ -114,6 +114,12 @@ it('rejects invalid manifests', function (array $manifests, string $problem) {
     'ledger account of another module' => [[manifest('alpha', ['ledger_accounts' => ['beta.cash' => ['label' => 'x', 'type' => 'asset']]])], 'ledger account [beta.cash]'],
     'ledger account of an unknown type' => [[manifest('alpha', ['ledger_accounts' => ['alpha.cash' => ['label' => 'x', 'type' => 'money']]])], 'ledger account [alpha.cash]'],
     'ledger accounts as a list' => [[manifest('alpha', ['ledger_accounts' => [['label' => 'x', 'type' => 'asset']]])], 'keyed by posting key'],
+    // EDU-16: a report is read with a permission of the module itself.
+    'report without permission' => [[manifest('alpha', ['permissions' => ['alpha.view'], 'reports' => [['key' => 'r', 'label' => 'x', 'route' => '/r']]])], 'report permission'],
+    'report with another module\'s permission' => [[manifest('alpha', ['permissions' => ['alpha.view'], 'reports' => [['key' => 'r', 'label' => 'x', 'route' => '/r', 'permission' => 'beta.view']]])], 'report permission [beta.view]'],
+    'report without route' => [[manifest('alpha', ['permissions' => ['alpha.view'], 'reports' => [['key' => 'r', 'label' => 'x', 'permission' => 'alpha.view']]])], 'report is missing route'],
+    'report with a relative route' => [[manifest('alpha', ['permissions' => ['alpha.view'], 'reports' => [['key' => 'r', 'label' => 'x', 'route' => 'r', 'permission' => 'alpha.view']]])], 'must start with /'],
+    'reports keyed' => [[manifest('alpha', ['permissions' => ['alpha.view'], 'reports' => ['r' => ['key' => 'r', 'label' => 'x', 'route' => '/r', 'permission' => 'alpha.view']]])], 'reports must be a list'],
 ]);
 
 it('reads sections, sub-pages and quick actions from a manifest', function () {

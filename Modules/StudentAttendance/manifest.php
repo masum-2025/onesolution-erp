@@ -153,6 +153,11 @@ return [
     // Teachers take attendance on a phone without a network; it is sent when back online.
     'sync_records' => [AttendanceSync::class],
     // Payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'register', 'label' => 'student_attendance::module.menu_register', 'route' => '/student-attendance/register', 'permission' => 'student_attendance.view'],
+        ['key' => 'yearly', 'label' => 'student_attendance::module.report_yearly', 'description' => 'student_attendance::module.report_yearly_text', 'route' => '/student-attendance/register?view=year', 'permission' => 'student_attendance.view'],
+    ],
     'events' => ['student_attendance.sheet_saved'],
     // To families (wording in student_attendance::notifications); the link opens the portal.
     'notifications' => [

@@ -11,6 +11,8 @@ export function educationApi(organizationId) {
     return {
         setup: () => api(`${base}/setup`),
         overview: (query = {}) => api(`${base}/overview`, { query }),
+        // EDU-16: students on the roll per section by gender.
+        studentCounts: (query = {}) => api(`${base}/reports/student-counts`, { query }),
         setupSteps: () => api(`${base}/setup-steps`),
         applyPreset: (key) => api(`${base}/presets/${key}/apply`, { method: 'POST', body: {} }),
 

@@ -1,0 +1,11 @@
+{
+    "name": "Recognition",
+    "alias": "recognition",
+    "description": "Awards and recognition for students and staff: award types, awards with approval above a set amount, a wall of fame on the website with consent, and each person's own awards in the portal.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Recognition\\Providers\\RecognitionServiceProvider"
+    ],
+    "files": []
+}

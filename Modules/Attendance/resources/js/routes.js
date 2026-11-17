@@ -8,6 +8,7 @@ export default [
     { path: 'attendance', name: 'attendance', component: () => import('./pages/TodayPage.vue'), meta },
     { path: 'attendance/me', name: 'attendance-me', component: () => import('./pages/MyAttendancePage.vue'), meta },
     { path: 'attendance/month', name: 'attendance-month', component: () => import('./pages/MonthPage.vue'), meta },
+    { path: 'attendance/yearly', name: 'attendance-yearly', component: () => import('./pages/YearPage.vue'), meta },
     { path: 'attendance/corrections', name: 'attendance-corrections', component: () => import('./pages/CorrectionsPage.vue'), meta },
     { path: 'attendance/shifts', name: 'attendance-shifts', component: () => import('./pages/ShiftsPage.vue'), meta },
     { path: 'attendance/holidays', name: 'attendance-holidays', component: () => import('./pages/HolidaysPage.vue'), meta },

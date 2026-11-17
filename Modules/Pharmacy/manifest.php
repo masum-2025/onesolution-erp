@@ -68,6 +68,10 @@ return [
         ],
     ],
     // Payloads carry ids, numbers and amounts only (never a patient's name).
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'pharmacy', 'label' => 'pharmacy::module.menu_reports', 'route' => '/pharmacy/reports', 'permission' => 'pharmacy.approve'],
+    ],
     'events' => ['pharmacy.sale_made', 'pharmacy.controlled_dispensed'],
     'is_core' => false,
     'requires_consent' => false,

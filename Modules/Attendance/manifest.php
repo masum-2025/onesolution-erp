@@ -225,6 +225,7 @@ return [
                 ['key' => 'today', 'label' => 'attendance::module.menu_today', 'route' => '/attendance', 'permission' => 'attendance.view'],
                 ['key' => 'me', 'label' => 'attendance::module.menu_me', 'route' => '/attendance/me', 'permission' => 'attendance.punch'],
                 ['key' => 'month', 'label' => 'attendance::module.menu_month', 'route' => '/attendance/month', 'permission' => 'attendance.view'],
+                ['key' => 'yearly', 'label' => 'attendance::module.report_yearly', 'route' => '/attendance/yearly', 'permission' => 'attendance.view'],
                 ['key' => 'corrections', 'label' => 'attendance::module.menu_corrections', 'route' => '/attendance/corrections', 'permission' => 'attendance.view'],
             ],
         ],
@@ -232,6 +233,11 @@ return [
     // The header "New" menu: checking in from anywhere.
     'quick_actions' => [
         ['key' => 'check_in', 'label' => 'attendance::module.check_in', 'route' => '/attendance/me', 'permission' => 'attendance.punch', 'icon' => 'clock'],
+    ],
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'month', 'label' => 'attendance::module.menu_month', 'route' => '/attendance/month', 'permission' => 'attendance.view'],
+        ['key' => 'yearly', 'label' => 'attendance::module.report_yearly', 'description' => 'attendance::module.report_yearly_text', 'route' => '/attendance/yearly', 'permission' => 'attendance.view'],
     ],
     'events' => [],
     'is_core' => false,

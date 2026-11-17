@@ -1188,6 +1188,14 @@
                 "1": "Do not close a round to stop one family: decide on that application instead."
             },
             "settings": "Online admission, the SMS code and applications per phone are in the Education settings."
+        },
+        "student_counts": {
+            "title": "How to count students",
+            "steps": {
+                "1": "Choose the session at the top.",
+                "2": "Each class shows its sections, then the class total; boxes on top show the whole count.",
+                "3": "Use Export or Print for the office file or the board meeting."
+            }
         }
     },
     "round_statuses": {
@@ -1268,5 +1276,17 @@
             "saved": "Round saved as a draft.",
             "updated": "Round saved."
         }
+    },
+    "counts": {
+        "title": "Students by class and gender",
+        "text": "How many students each class and section has in the session, by gender.",
+        "class": "Class",
+        "section": "Section",
+        "total": "Total",
+        "seats": "Seats",
+        "class_total": "{name} in all",
+        "not_given": "Not given",
+        "empty_title": "No sections in this session",
+        "empty_text": "Choose another session, or add sections and students first."
     }
 }

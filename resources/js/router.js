@@ -82,6 +82,8 @@ const routes = [
             // A group's or company's own wording (LANG-1, multi_language).
             { path: 'languages', name: 'languages', component: () => import('./pages/languages/LanguagesPage.vue'), meta: { context: 'organization', ns: ['languages'] } },
             { path: 'approvals', name: 'approvals', component: () => import('./pages/rules/ApprovalsPage.vue'), meta: { context: 'organization', ns: ['rules'] } },
+            // Every report the person may open, from each module that is on (EDU-16).
+            { path: 'reports', name: 'reports', component: () => import('./pages/reports/ReportsPage.vue'), meta: { context: 'organization', ns: ['reports'] } },
             {
                 path: 'apps/:module/:item',
                 name: 'module-app',

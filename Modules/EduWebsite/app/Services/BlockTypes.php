@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class BlockTypes
 {
-    public const TYPES = ['hero', 'slider', 'text', 'notices', 'admission', 'enquiry', 'programs', 'people', 'message', 'calendar', 'gallery', 'stats', 'downloads', 'contact', 'attendance', 'jobs'];
+    public const TYPES = ['hero', 'slider', 'text', 'notices', 'admission', 'enquiry', 'programs', 'people', 'message', 'calendar', 'gallery', 'stats', 'downloads', 'contact', 'attendance', 'jobs', 'awards'];
 
     /** Validation rules for a block's data. */
     public static function rules(string $type, string $main = 'en'): array
@@ -64,6 +64,8 @@ final class BlockTypes
             'attendance' => [...$title, 'students' => ['boolean'], 'staff' => ['boolean']],
             // The jobs open on the company's careers page (Recruitment), newest first.
             'jobs' => [...$title, 'count' => ['required', 'integer', 'min:1', 'max:20']],
+            // EDU-16: the wall of fame, the newest awards Recognition put on the website (with consent).
+            'awards' => [...$title, 'count' => ['required', 'integer', 'min:1', 'max:30']],
             default => [],
         };
     }

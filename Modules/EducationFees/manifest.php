@@ -280,6 +280,11 @@ return [
         'education_fees.dues_reminder' => ['channels' => ['mail', 'sms'], 'placeholders' => ['product', 'organization', 'student', 'amount', 'bills', 'due', 'link'], 'audience' => 'person', 'path' => '/portal'],
         'education_fees.payment_received' => ['channels' => ['mail', 'sms'], 'placeholders' => ['product', 'organization', 'student', 'amount', 'number', 'link'], 'audience' => 'person', 'path' => '/portal'],
     ],
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'dues', 'label' => 'education_fees::module.menu_dues', 'route' => '/fees/dues', 'permission' => 'education_fees.view'],
+        ['key' => 'takings', 'label' => 'education_fees::module.menu_takings', 'route' => '/fees/takings', 'permission' => 'education_fees.view'],
+    ],
     'events' => ['education_fees.bill_issued', 'education_fees.bill_cancelled', 'education_fees.fee_paid', 'education_fees.receipt_voided'],
     'is_core' => false,
     'requires_consent' => false,

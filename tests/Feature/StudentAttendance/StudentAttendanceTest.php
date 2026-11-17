@@ -196,6 +196,28 @@ it('shows a section\'s month as a register, also as CSV', function () {
     ($this->as)()->getJson(($this->sta)("register?section_id={$this->section}&month=2026-13"))->assertUnprocessable()->assertJsonValidationErrors('month');
 });
 
+it('shows a section\'s year month by month (EDU-16), from the month asked', function () {
+    ($this->sheet)('2026-03-09', ['marks' => [($this->mark)($this->karim, 'absent')]])->assertCreated();
+    ($this->sheet)('2026-03-10', ['marks' => [($this->mark)($this->karim, 'late')]])->assertCreated();
+    ($this->sheet)('2026-02-10', ['marks' => [($this->mark)($this->karim, 'leave')]])->assertCreated();
+
+    $year = ($this->as)()->getJson(($this->sta)("register/yearly?section_id={$this->section}&from=2026-01"))->assertOk()->json('data');
+    expect($year['months'])->toHaveCount(12)->and($year['from'])->toBe('2026-01')->and($year['to'])->toBe('2026-12')
+        ->and($year['school_days'])->toMatchArray(['2026-02' => 1, '2026-03' => 2, '2026-04' => 0]);
+    $karim = collect($year['students'])->firstWhere('id', $this->karim['id']);
+    expect($karim['months']['2026-03'])->toBe(['present' => 1, 'absent' => 1, 'late' => 1, 'leave' => 0, 'days' => 2])
+        ->and($karim['months']['2026-02'])->toMatchArray(['leave' => 1, 'days' => 1])
+        ->and($karim['totals'])->toMatchArray(['absent' => 1, 'late' => 1, 'leave' => 1, 'days' => 3]);
+    // A session that starts in March asks from March: February is outside.
+    expect(($this->as)()->getJson(($this->sta)("register/yearly?section_id={$this->section}&from=2026-03"))->json('data.school_days'))->not->toHaveKey('2026-02');
+
+    $outsider = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view'], 'No attendance')), $this->w->c1);
+    ($this->as)($outsider)->getJson(($this->sta)("register/yearly?section_id={$this->section}"))->assertForbidden();
+    ($this->as)(orgToken(createMember($this->w->c2), $this->w->c2))->getJson(($this->sta)("register/yearly?section_id={$this->section}", $this->w->c2))->assertNotFound();
+    toggles()->disable($this->w->g1, 'student_attendance', 'Test', confirm: true);
+    ($this->as)()->getJson(($this->sta)("register/yearly?section_id={$this->section}"))->assertForbidden();
+});
+
 it('gives report cards the days attended in the session, nothing with the module off', function () {
     ($this->sheet)('2026-03-09', ['marks' => [($this->mark)($this->karim, 'absent')]])->assertCreated();
     ($this->sheet)('2026-03-10', ['marks' => [($this->mark)($this->karim, 'leave')]])->assertCreated();

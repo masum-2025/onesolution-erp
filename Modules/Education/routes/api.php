@@ -9,6 +9,7 @@ use Modules\Education\Http\Controllers\EnrollmentController;
 use Modules\Education\Http\Controllers\FieldController;
 use Modules\Education\Http\Controllers\OverviewController;
 use Modules\Education\Http\Controllers\PromotionController;
+use Modules\Education\Http\Controllers\ReportController;
 use Modules\Education\Http\Controllers\SetupController;
 use Modules\Education\Http\Controllers\SetupStepsController;
 use Modules\Education\Http\Controllers\StructureController;
@@ -28,6 +29,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:education'])
     ->group(function () {
         Route::get('setup', [SetupController::class, 'show']);
         Route::get('overview', OverviewController::class);
+        // Students on the roll per section by gender (EDU-16).
+        Route::get('reports/student-counts', [ReportController::class, 'counts']);
         Route::get('setup-steps', SetupStepsController::class);
         Route::get('structure/{kind}', [StructureController::class, 'index']);
         Route::get('fields', [FieldController::class, 'index']);

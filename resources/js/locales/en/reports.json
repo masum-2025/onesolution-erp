@@ -1,0 +1,20 @@
+{
+    "title": "Reports",
+    "text": "Every report you may open here, from each part of the system that is switched on.",
+    "search": "Search a report",
+    "recent": "Opened lately",
+    "empty_title": "No reports for you here",
+    "empty_text": "Reports show once a part with reports is switched on and you have the right to see it. Ask your administrator.",
+    "no_match_title": "No report with that name",
+    "no_match_text": "Try another word, for example \"attendance\" or \"fees\".",
+    "guide": {
+        "hub": {
+            "title": "How to find a report",
+            "steps": {
+                "1": "Each box is one part of the system (Accounting, Exams, Attendance…) with its reports.",
+                "2": "Type a word in the search to find a report quickly.",
+                "3": "Press a report to open it; the ones you opened last stay on top."
+            }
+        }
+    }
+}

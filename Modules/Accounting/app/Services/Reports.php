@@ -110,6 +110,79 @@ class Reports
     }
 
     /**
+     * The day book (EDU-16, UERP's "daily statement"): every posted line on
+     * the money accounts (cash, bank, wallet; one kind when asked) in the
+     * range, in order, as money in and out with one running balance that
+     * starts from what those accounts held the day before. Read from the
+     * books only, so fees, sales, payroll and expenses all show once,
+     * however they were taken. A move between two money accounts shows on
+     * both (out of one, into the other).
+     *
+     * @return array<string, mixed>
+     */
+    public function dayBook(Organization $company, string $from, string $to, ?string $moneyKind): array
+    {
+        $accounts = $this->books->query(Account::class, $company)->where('is_group', false)
+            ->when($moneyKind !== null, fn ($query) => $query->where('money_kind', $moneyKind), fn ($query) => $query->whereIn('money_kind', Account::MONEY_KINDS))
+            ->orderBy('code')->get()->keyBy(fn (Account $account) => (string) $account->getKey());
+        $ids = $accounts->keys()->all();
+        $before = CarbonImmutable::parse($from, 'UTC')->subDay()->toDateString();
+        $opening = 0;
+        foreach ($ids === [] ? [] : $this->totals($company, null, $before, null, $ids) as $sum) {
+            $opening += $sum['debit'] - $sum['credit'];
+        }
+
+        $lines = $this->postedLines($company, $from, $to, null, withClosing: true)->whereIn('acc_journal_lines.account_id', $ids === [] ? ['-'] : $ids);
+        if ((clone $lines)->count() > self::MAX_LEDGER_LINES) {
+            throw AccountingException::rangeTooLarge(self::MAX_LEDGER_LINES);
+        }
+
+        $balance = $opening;
+        $rows = [];
+        $in = 0;
+        $out = 0;
+        $byAccount = [];
+        foreach ($lines->orderBy('acc_journals.entry_date')->orderBy('acc_journals.posted_at')->orderBy('acc_journals.id')->orderBy('acc_journal_lines.line_no')
+            ->select(['acc_journal_lines.*', 'acc_journals.entry_date', 'acc_journals.number', 'acc_journals.narration', 'acc_journals.source_type'])->get() as $line) {
+            $balance += $line->debit_minor - $line->credit_minor;
+            $in += $line->debit_minor;
+            $out += $line->credit_minor;
+            $account = $accounts[(string) $line->account_id];
+            $byAccount[$account->getKey()] ??= [...$this->accountRow($account), 'money_kind' => $account->money_kind, 'in_minor' => 0, 'out_minor' => 0];
+            $byAccount[$account->getKey()]['in_minor'] += $line->debit_minor;
+            $byAccount[$account->getKey()]['out_minor'] += $line->credit_minor;
+            $rows[] = [
+                'journal_id' => $line->journal_id,
+                'number' => $line->number,
+                'entry_date' => CarbonImmutable::parse($line->entry_date)->toDateString(),
+                'narration' => $line->narration,
+                'memo' => $line->memo,
+                'source_type' => $line->source_type,
+                'account_id' => $account->getKey(),
+                'account_code' => $account->code,
+                'account_name' => $account->name,
+                'money_kind' => $account->money_kind,
+                'in_minor' => $line->debit_minor,
+                'out_minor' => $line->credit_minor,
+                'balance_minor' => $balance,
+            ];
+        }
+
+        return [
+            'from' => $from,
+            'to' => $to,
+            'money_kind' => $moneyKind,
+            'currency' => $this->books->currency($company),
+            'opening_minor' => $opening,
+            'in_minor' => $in,
+            'out_minor' => $out,
+            'closing_minor' => $balance,
+            'accounts' => array_values($byAccount),
+            'rows' => $rows,
+        ];
+    }
+
+    /**
      * @param  list<string>|null  $costCentres
      * @return array<string, mixed>
      */

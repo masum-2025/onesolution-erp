@@ -168,6 +168,7 @@ class Sites
             'contact' => ['show_map' => true],
             'attendance' => ['students' => true, 'staff' => true],
             'jobs' => ['count' => 5],
+            'awards' => ['count' => 6],
             'programs' => ['source' => 'education'],
             'enquiry' => ['ask_level' => true],
             'calendar' => ['items' => []],

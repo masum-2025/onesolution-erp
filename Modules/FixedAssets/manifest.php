@@ -95,6 +95,11 @@ return [
         ['key' => 'asset', 'label' => 'fixed_assets::module.new_asset', 'route' => '/fixed-assets?new=1', 'permission' => 'fixed_assets.manage', 'icon' => 'package'],
     ],
     // Payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'assets', 'label' => 'fixed_assets::module.menu_reports', 'route' => '/fixed-assets/reports', 'permission' => 'fixed_assets.view'],
+        ['key' => 'depreciation', 'label' => 'fixed_assets::module.menu_depreciation', 'route' => '/fixed-assets/depreciation', 'permission' => 'fixed_assets.view'],
+    ],
     'events' => ['fixed_assets.acquired', 'fixed_assets.assigned', 'fixed_assets.returned', 'fixed_assets.moved', 'fixed_assets.depreciation_posted', 'fixed_assets.disposed'],
     // A student (and a guardian, for the child) sees what is lent to them.
     'portal_pages' => [

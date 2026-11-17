@@ -104,6 +104,64 @@ class LedgerController extends Controller
     }
 
     /**
+     * A section's year (EDU-16, UERP's yearly attendance): twelve months from
+     * ?from (YYYY-MM; January of this year when not given, so a session that
+     * starts in July asks from July), the school days of each month (days a
+     * sheet was taken) and each student's totals per month and for the year.
+     */
+    public function yearly(Request $request, string $organization): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        Gate::authorize('student_attendance.view', $unit);
+        $query = $request->validate([
+            'section_id' => ['required', 'string', 'size:26'],
+            'from' => ['nullable', 'string'],
+        ]);
+        $section = $this->sheets->section($company, $unit, $query['section_id']);
+        $visible = $this->sheets->visibleSections($company, $unit, $request->user());
+        if ($visible !== null && ! in_array($section['id'], $visible, true)) {
+            throw StudentAttendanceException::notFound('section');
+        }
+        [$from] = $this->month($query['from'] ?? $this->register->today($company)->format('Y').'-01');
+        $to = $from->addMonths(11)->endOfMonth()->startOfDay();
+        $months = [];
+        for ($month = $from; $month->lessThanOrEqualTo($to); $month = $month->addMonth()) {
+            $months[] = $month->format('Y-m');
+        }
+
+        $sheets = $this->register->query(Sheet::class, $company)->where('section_id', $section['id'])
+            ->whereDate('taken_on', '>=', $from->toDateString())->whereDate('taken_on', '<=', $to->toDateString())->get(['id', 'taken_on']);
+        $dates = $sheets->map(fn (Sheet $sheet) => $sheet->taken_on->toDateString())->unique()->values();
+        $schoolDays = array_fill_keys($months, 0);
+        foreach ($dates as $date) {
+            $schoolDays[substr($date, 0, 7)]++;
+        }
+        $students = $this->sheets->roster($company, $section, $this->markedStudents($company, $sheets->pluck('id')->all()));
+        $days = $this->ledger->days($company, $students->pluck('id')->all(), $from, $to);
+        $only = $dates->all();
+        $rows = $students->map(function (array $student) use ($company, $days, $only, $months) {
+            $mine = collect($days[$student['id']] ?? [])->only($only);
+
+            return [
+                ...$student,
+                'months' => (object) collect($months)->mapWithKeys(fn (string $month) => [
+                    $month => $this->ledger->totals($company, $mine->filter(fn ($day, string $date) => str_starts_with($date, $month))->all()),
+                ])->all(),
+                'totals' => $this->ledger->totals($company, $mine->all()),
+            ];
+        })->values();
+
+        return response()->json(['data' => [
+            'section' => ['id' => $section['id'], 'name' => $section['name'], 'level_id' => $section['level_id']],
+            'from' => $from->format('Y-m'),
+            'to' => $to->format('Y-m'),
+            'months' => $months,
+            'school_days' => (object) $schoolDays,
+            'students' => $rows,
+        ]]);
+    }
+
+    /**
      * Students with a mark on these sheets (some may have left the section since).
      *
      * @param  list<string>  $sheetIds

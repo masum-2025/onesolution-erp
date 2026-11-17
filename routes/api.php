@@ -33,6 +33,7 @@ use App\Platform\Marketing\Http\Controllers\WebsiteController;
 use App\Platform\Marketing\Http\Controllers\WebsiteLeadController;
 use App\Platform\Marketing\Http\Controllers\WebsiteMediaController;
 use App\Platform\Modules\Http\Controllers\MenuController;
+use App\Platform\Modules\Http\Controllers\ReportsController;
 use App\Platform\Modules\Http\Controllers\ModuleConsentController;
 use App\Platform\Modules\Http\Controllers\ModuleController;
 use App\Platform\Modules\Http\Controllers\ModulePurgeController;
@@ -339,6 +340,8 @@ Route::middleware(['auth:sanctum', 'org'])->group(function () {
 
     // Module system (Phase 2)
     Route::get('menu', MenuController::class);
+    // Every report this person may open here, from each module's manifest (EDU-16).
+    Route::get('reports', ReportsController::class);
     // The header bell: counts of work waiting for this person here.
     Route::get('attention', AttentionController::class);
     // Every module's dashboard and settings page (UI-1b), and the overview of all of them.

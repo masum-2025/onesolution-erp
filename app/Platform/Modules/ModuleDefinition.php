@@ -69,6 +69,8 @@ final readonly class ModuleDefinition
         public bool $sellable = true,
         // Menu groups it declares (EDU-0): other modules' menu entries and children join them with 'group' => '{module}.{name}'.
         public array $menuGroups = [],
+        // Its reports (EDU-16), listed together on the reports page: [{key, label, route, permission, description?, sectors?, sector_labels?}].
+        public array $reports = [],
     ) {}
 
     /**
@@ -105,6 +107,7 @@ final readonly class ModuleDefinition
             connectionKinds: array_values($manifest['connection_kinds'] ?? []),
             sellable: ! ($manifest['is_core'] ?? false) && (bool) ($manifest['addon']['sellable'] ?? true),
             menuGroups: array_values($manifest['menu_groups'] ?? []),
+            reports: array_values($manifest['reports'] ?? []),
         );
     }
 

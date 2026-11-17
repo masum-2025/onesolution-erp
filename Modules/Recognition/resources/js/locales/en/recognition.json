@@ -1,0 +1,168 @@
+{
+    "conflict": "Someone changed this while you were working. It has been reloaded; make your change again.",
+    "actions": { "cancel": "Cancel", "save": "Save", "edit": "Change" },
+    "status": { "approved": "Given", "pending": "Waiting for approval", "rejected": "Refused", "cancelled": "Cancelled" },
+    "recipient": { "student": "Student", "employee": "Staff", "other": "Someone else" },
+    "fields": {
+        "name": "Name",
+        "recipient": "Given to",
+        "title": "Award",
+        "type": "Kind of award",
+        "awarded_on": "Day",
+        "reason": "Why",
+        "gift": "Gift",
+        "gift_hint": "A medal, a book set, a crest…",
+        "cash": "Cash",
+        "status": "State",
+        "code": "Code",
+        "code_hint": "Short, in English letters or numbers, for example BEST_STUDENT.",
+        "type_name": "Name of the kind",
+        "type_text": "A line about it",
+        "consent_note": "How they agreed"
+    },
+    "awards": {
+        "title": "Awards given",
+        "text": "Awards to students, staff and guests. A cash award above the set amount waits until someone else approves it.",
+        "tab": "Show",
+        "tab_list": "Awards",
+        "tab_report": "Report",
+        "show": "Which awards",
+        "show_all": "All",
+        "show_pending": "Waiting",
+        "show_approved": "Given",
+        "show_cancelled": "Cancelled",
+        "search": "Search a name",
+        "all_types": "Every kind",
+        "gift": "Gift: {gift}",
+        "cash": "Cash: {amount}",
+        "note_was": "Note: {note}",
+        "on_web": "On the website",
+        "consent_portal": "Agreed in the portal",
+        "consent_staff": "Agreement recorded",
+        "empty_title": "No awards yet",
+        "empty_text": "Press \"Give an award\" to honour a student, a teacher or a team.",
+        "empty_text_reader": "Awards given here will show in this list."
+    },
+    "give": {
+        "title": "Give an award",
+        "text": "Choose one person or several (a team). Each gets the same award.",
+        "edit_title": "Change the award",
+        "edit_text": "The words, day and kind can change. To change the person or the cash, cancel it and give it again.",
+        "to_whom": "To whom",
+        "find_student": "Find the student",
+        "find_employee": "Find the staff member",
+        "find_hint": "Type 2 letters of the name or the ID",
+        "nobody": "Nobody found. Check the spelling, or choose \"Someone else\".",
+        "name_hint": "A guest, a former student or a team name.",
+        "add": "Add",
+        "remove": "Take {name} off",
+        "team": "{n} people will each get this award.",
+        "for": "Given to {name}",
+        "pick_someone": "Choose at least one person.",
+        "no_type": "No kind",
+        "cash_hint": "A cash award above the set amount waits until someone else approves it.",
+        "cash_fixed": "Cash {amount} cannot change.",
+        "give": "Give the award",
+        "given": "Award given to {n}.",
+        "given_waiting": "Award saved for {n}; it waits for approval.",
+        "changed": "Award changed."
+    },
+    "decide": {
+        "approve": "Approve",
+        "reject": "Refuse",
+        "cancel": "Cancel the award",
+        "approve_title": "Approve the cash award to {name}?",
+        "approve_text": "The award is given and its cash can be paid.",
+        "reject_title": "Refuse the cash award to {name}?",
+        "reject_text": "Say why, so the person who gave it knows.",
+        "cancel_title": "Cancel the award to {name}?",
+        "cancel_text": "The award stays in the list as cancelled, with your reason, and leaves the website.",
+        "note": "Note",
+        "reason": "Why",
+        "note_needed": "Write a few words about why.",
+        "done_approve": "Award approved.",
+        "done_reject": "Award refused.",
+        "done_cancel": "Award cancelled."
+    },
+    "web": {
+        "title": "On the website",
+        "text": "The website's \"Our pride\" block shows the name, the award and the day. Never the reason or the cash.",
+        "switch": "Show on the website",
+        "show": "Show on website",
+        "hide": "Take off website",
+        "has_consent_portal": "The person (or guardian) agreed in the portal.",
+        "has_consent_staff": "Their agreement was recorded by the office.",
+        "consent_hint": "They have not agreed in the portal. Write how they agreed, for example \"signed form, 12 May\".",
+        "shown": "Now on the website.",
+        "hidden": "Taken off the website."
+    },
+    "report": {
+        "title": "Award report",
+        "text": "Awards given in a time: by kind, by month, students and staff, and the cash given.",
+        "from": "From",
+        "to": "To",
+        "awards": "Awards given",
+        "cash": "Cash given",
+        "to_student": "To students",
+        "to_employee": "To staff",
+        "to_other": "To others",
+        "by_type": "By kind",
+        "by_month": "By month",
+        "count": "Awards",
+        "no_type": "No kind",
+        "empty_title": "No awards in this time",
+        "empty_text": "Choose other days, or give an award first."
+    },
+    "types": {
+        "title": "Kinds of award",
+        "text": "The awards your institution gives again and again. Each award can name one.",
+        "new": "New kind",
+        "edit_title": "Change the kind",
+        "dialog_text": "Give it a short code and a name people know.",
+        "add_usual": "Add the usual ones",
+        "usual_added": "{n} kinds added.",
+        "usual_none": "You already have all the usual kinds.",
+        "in_use": "In use",
+        "off": "Not in use",
+        "saved": "Kind saved.",
+        "empty_title": "No kinds yet",
+        "empty_text": "Press \"Add the usual ones\" for best student, full attendance, teacher of the month and more."
+    },
+    "portal": {
+        "title": "My awards",
+        "text": "Awards given to {name}.",
+        "text_own": "Awards given to you.",
+        "nobody": "Nothing to show here",
+        "none_title": "No awards yet",
+        "none_text": "Awards given will show here.",
+        "on_website": "On the website",
+        "consent": "May show on the school's website",
+        "agreed": "Thank you. It may now show on the website.",
+        "withdrawn": "It will not show on the website."
+    },
+    "guide": {
+        "awards": {
+            "title": "How to give awards",
+            "steps": {
+                "1": "Press \"Give an award\", choose the student, staff member or type a name; add more people for a team.",
+                "2": "Write the award, the day and, if any, the gift or cash. Cash above the set amount waits for someone else to approve.",
+                "3": "Press \"Show on website\" for the wall of fame; if they have not agreed in the portal, write how they agreed.",
+                "4": "Open \"Report\" to see the year's awards by kind and month."
+            }
+        },
+        "types": {
+            "title": "How to keep kinds of award",
+            "steps": {
+                "1": "Press \"Add the usual ones\", or \"New kind\" for your own.",
+                "2": "Switch a kind off when it is no longer given; old awards keep it."
+            }
+        },
+        "portal": {
+            "title": "About my awards",
+            "steps": {
+                "1": "Here are the awards given to you (or your child).",
+                "2": "Switch on \"May show on the school's website\" to allow the name on the website; switch it off to take it back."
+            }
+        }
+    }
+}

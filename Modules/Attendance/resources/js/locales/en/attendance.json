@@ -349,6 +349,22 @@
                 "2": "Days late or absent are marked.",
                 "3": "If something is wrong, ask to fix it from \"My attendance\" in the office app."
             }
+        },
+        "yearly": {
+            "title": "How to read the staff year",
+            "steps": {
+                "1": "Choose the month the year starts from (January for most).",
+                "2": "Each row is a person; each month shows the days at work and, in red, the days absent.",
+                "3": "Use Export or Print for the file; the totals on the right are for the whole year."
+            }
         }
+    },
+    "yearly": {
+        "title": "Staff yearly attendance",
+        "text": "Each employee at {unit}: days at work month by month, and the year's late, absent and leave days.",
+        "from": "From month",
+        "from_hint": "January, or the month your year starts.",
+        "caption": "Staff attendance from {from} to {to}",
+        "legend": "Each month: days at work (late and half days count), and in red ·the days absent. Months still to come are empty."
     }
 }

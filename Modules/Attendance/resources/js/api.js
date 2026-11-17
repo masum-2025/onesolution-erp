@@ -17,6 +17,8 @@ export function attendanceApi(organizationId) {
         askMine: (body) => api(`${base}/me/corrections`, { method: 'POST', body }),
 
         days: (query) => api(`${base}/days`, { query }),
+        // EDU-16: each employee's twelve months from a month (YYYY-MM), a page of people at a time.
+        yearly: (query) => api(`${base}/yearly`, { query }),
         punches: (query) => api(`${base}/punches`, { query }),
         writePunch: (body) => api(`${base}/punches`, { method: 'POST', body }),
         voidPunch: (id, reason) => api(`${base}/punches/${id}/void`, { method: 'POST', body: { reason } }),
