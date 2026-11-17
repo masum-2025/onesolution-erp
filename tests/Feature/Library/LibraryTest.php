@@ -267,6 +267,9 @@ it('refuses without permission, with the module off, and across companies and pa
     $viewer = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['library.view'], 'Reader'));
     $viewerToken = orgToken($viewer, $this->w->c1);
     ($this->as)($viewerToken)->getJson(($this->lib)('books'))->assertOk();
+    // The screens hide the buttons a reader may not use (the server still checks each step).
+    expect(($this->as)($viewerToken)->getJson(($this->lib)('setup'))->assertOk()->json('data.can'))->toBe(['desk' => false, 'manage' => false, 'waive' => false]);
+    expect(($this->as)()->getJson(($this->lib)('setup'))->json('data.can.manage'))->toBeTrue();
     ($this->as)($viewerToken)->postJson(($this->lib)('books'), ['title' => ['en' => 'X']])->assertForbidden();
     ($this->as)($viewerToken)->postJson(($this->lib)('desk/issue'), ['copy' => '000001', 'member' => 'L00001'])->assertForbidden();
     $nobody = staffWithRoles($this->w->c1, makeRole($this->w->c1, ['education.view'], 'Clerk'));

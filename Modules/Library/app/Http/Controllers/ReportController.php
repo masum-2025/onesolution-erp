@@ -50,6 +50,8 @@ class ReportController extends Controller
         $academic = $education ? app(AcademicDirectory::class) : null;
 
         return response()->json(['data' => [
+            // Which buttons to show; the server checks each step again.
+            'can' => collect(['desk', 'manage', 'waive'])->mapWithKeys(fn (string $ability) => [$ability => Gate::allows("library.{$ability}", $unit)])->all(),
             'modules' => ['education' => $education, 'hrm' => $this->people->hrmOn($company), 'education_fees' => $this->people->feesOn($company)],
             'currency' => $this->place->currency($company),
             'today' => $this->place->localNow($company)->toDateString(),

@@ -99,7 +99,7 @@ screens session.
 | EDU-5a/b | Homework and live classes (in `education_lectures`) | academic.md |
 | ~~EDU-6~~ | Student ID cards: **already built** (Education documents: designs, QR check, `education.id_card_valid_months`). Any gap goes to EDU-0b | — |
 | EDU-7a/b | Student transport (`student_transport`) | library.md |
-| EDU-8a/b | Library (`library`). 8a backend **done** 2026-11-17 (any sector; numbered copies with own register numbers and barcodes, students/staff/other members, desk by scan and offline, fines on the fee bill through Fees' new `FeeCharges`, e-books now as the owner asked, late reminders) | library.md |
+| EDU-8a/b | Library (`library`). 8a backend and 8b screens **done** 2026-11-17 (any sector; numbered copies with own register numbers and barcodes, students/staff/other members, desk by scan and offline, fines on the fee bill through Fees' new `FeeCharges`, e-books now as the owner asked, late reminders) | library.md |
 | EDU-9 | Hostel (`hostel`) | library.md |
 | EDU-10 | Calendar: events and holidays (`calendar`) | communication.md |
 | EDU-11 | Complaints and front desk (`front_desk`) | communication.md |
@@ -242,10 +242,10 @@ screens session.
   EPUB per class, signed links, portal) and accepted the defaults: a "LIBRARY" fee head made by
   itself (frequency other) and "other" members. Fines are settled once: billed, paid at the desk or
   waived.
-- **EDU-8b (screens)**: desk screen (scan card then book, phone camera, offline queue), books with
+- **EDU-8b (screens) done** 2026-11-17: desk screen (scan card then book, phone camera, offline queue), books with
   copies and covers, members (add a class at once), books out, fines (take, waive, bill), e-books,
   report, portal page `/portal/library/{record}`, the "How to" guides, menu. Leftovers: holds,
-  desk cash to Accounting, printing cards and spine labels.
+  desk cash to Accounting, printing cards and spine labels. The phone camera reads barcodes where the browser can (Chrome on Android); elsewhere the number is typed or a scanner is used. Permissions-Policy now allows the camera for the app's own pages (`camera=(self)`).
 
 ### EDU-9 Hostel (`hostel`)
 - **Take from UERP**: hostels, rooms and seats, and a cost for each seat billed with fees.

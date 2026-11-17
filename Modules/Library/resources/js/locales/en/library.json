@@ -1,0 +1,438 @@
+{
+    "conflict": "Someone changed this meanwhile. The list is refreshed; try again.",
+    "check_form": "Check the marked fields and try again.",
+    "actions": {
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "remove": "Remove",
+        "save": "Save",
+        "label": "Actions"
+    },
+    "scan": {
+        "go": "Go",
+        "camera": "Scan with the camera",
+        "camera_stop": "Stop the camera",
+        "camera_hint": "Hold the barcode inside the picture. It is read by itself.",
+        "camera_denied": "The camera could not start. Allow the camera for this site, or type the number."
+    },
+    "desk": {
+        "title": "Issue and return",
+        "text": "Scan or type a member's card, then each book. Works on a phone, with a barcode scanner, and without a network when Offline mode is on.",
+        "no_access": "You can look at the library, but issuing and taking back books needs the desk permission. Ask your administrator.",
+        "mode_issue": "Lend books",
+        "mode_return": "Take books back",
+        "scan_card": "Scan or type the member's card number",
+        "scan_book": "Now scan or type each book's number",
+        "scan_book_back": "Scan or type the number of the book coming back",
+        "member_found": "{name} is ready. Scan the books.",
+        "member_stopped": "This membership is stopped or has expired. Renew it on the member's page before lending.",
+        "scan_card_first": "That is a book ({title}). Scan the member's card first.",
+        "offline_card": "No network: card {code} is taken as typed. It is checked when the scans are sent.",
+        "card_no": "Card {code}",
+        "has_books": "{n} book(s) now",
+        "late_books": "{n} late",
+        "fines_due": "{amount} owed",
+        "next_person": "Next person",
+        "issued": "Book issued.",
+        "kept": "Saved on this phone. It is sent when the network is back.",
+        "kept_line": "Book {code}: saved on this phone, waiting to send",
+        "offline_off": "No network. Turn on Offline mode to keep scans on this phone, or try again when the network is back.",
+        "returned": "Book taken back. Put it on the shelf.",
+        "returned_fine": "Book taken back. A fine of {amount} was charged.",
+        "came_damaged": "The book came back damaged",
+        "damage_charge": "Charge for the damage",
+        "damage_hint": "Leave empty for no charge.",
+        "books_with_member": "Books with this member",
+        "due_on": "Due {date}",
+        "days_late": "{n} day(s) late",
+        "just_done": "Done just now"
+    },
+    "fields": {
+        "title": "Title",
+        "authors": "Writer(s)",
+        "subject": "Subject",
+        "subject_hint": "For example: Science, Novel, Islamic studies.",
+        "subject_pick": "Subject",
+        "shelf": "Shelf",
+        "shelf_hint": "Where it stands, for example A-3.",
+        "publisher": "Publisher",
+        "edition": "Edition",
+        "isbn": "ISBN",
+        "language": "Language",
+        "price": "Price",
+        "price_hint": "Used when a book is lost and the rule charges its price.",
+        "any": "Any",
+        "pick": "Choose",
+        "name": "Name",
+        "phone": "Mobile",
+        "phone_hint": "Late reminders go here by SMS.",
+        "email": "Email",
+        "card_no": "Card number",
+        "card_hint": "Leave empty and the library gives the next number.",
+        "card_n": "Card {card}",
+        "expires_on": "Membership ends",
+        "expires_hint": "Leave empty for no end date.",
+        "session": "Session",
+        "class": "Class"
+    },
+    "languages": {
+        "bn": "Bangla",
+        "en": "English",
+        "ar": "Arabic",
+        "ur": "Urdu",
+        "hi": "Hindi"
+    },
+    "copy_status": {
+        "available": "On the shelf",
+        "on_loan": "Out on loan",
+        "damaged": "Damaged",
+        "lost": "Lost",
+        "withdrawn": "Withdrawn"
+    },
+    "books": {
+        "title": "Books",
+        "text": "Every book with its numbered copies. Search by title, writer, ISBN, or a copy's number or barcode.",
+        "new": "New book",
+        "edit_title": "Change the book",
+        "dialog_text": "Write the title in each language you use. Each copy gets its own number to scan.",
+        "search": "Title, writer, ISBN or copy number",
+        "show": "Show",
+        "show_active": "Books in use",
+        "show_inactive": "Inactive books",
+        "empty_title": "No books yet",
+        "empty_text": "Books appear here once the librarian adds them.",
+        "empty_text_manage": "Add your first book with its copies. Each copy gets a number you can print as a barcode.",
+        "none_found": "No book matches this search",
+        "in_n": "{n} on the shelf",
+        "out_n": "{n} out",
+        "inactive": "Inactive",
+        "shelf_n": "Shelf {shelf}",
+        "copies_total": "Copies",
+        "copies_in": "On the shelf",
+        "copies_out": "Out",
+        "first_copies": "Copies",
+        "active_switch": "This book is in use",
+        "added": "The book is added.",
+        "saved": "The book is saved.",
+        "not_found": "This book was not found",
+        "remove_title": "Remove this book?",
+        "remove_text": "\"{title}\" and its copies will be removed. A book that was ever lent is kept; mark it inactive instead.",
+        "removed": "The book is removed.",
+        "cover_set": "Choose a cover picture",
+        "cover_remove": "Remove the cover",
+        "cover_remove_text": "The cover picture will be removed.",
+        "cover_saved": "The cover is saved.",
+        "cover_removed": "The cover is removed.",
+        "cover_too_big": "The picture is too large. Choose one up to {max} KB."
+    },
+    "copies": {
+        "title": "Copies ({n})",
+        "add": "Add copies",
+        "auto": "Give new numbers",
+        "own": "Use our register's numbers",
+        "how_many": "How many copies",
+        "how_many_hint": "Up to 200 at a time. Each gets the next number.",
+        "numbers": "Register numbers",
+        "numbers_hint": "One number on each line.",
+        "number": "Number",
+        "barcode": "Barcode",
+        "barcode_hint": "The printed barcode on the book, if it has one. Scanning it finds this copy.",
+        "state": "State",
+        "acquired": "Bought on",
+        "note": "Note",
+        "edit_title": "Copy {number}",
+        "on_loan_hint": "This copy is out. Its state changes when it comes back at the desk.",
+        "empty_title": "No copies yet",
+        "empty_text": "Add copies so the book can be lent.",
+        "added": "The copies are added.",
+        "saved": "The copy is saved.",
+        "remove_title": "Remove this copy?",
+        "remove_text": "Copy {number} will be removed. A copy that was ever lent is kept; mark it withdrawn instead.",
+        "removed": "The copy is removed."
+    },
+    "member_types": {
+        "student": "Students",
+        "staff": "Staff",
+        "other": "Other people"
+    },
+    "members": {
+        "title": "Members",
+        "text": "Students, staff and other people who borrow books, each with a card number.",
+        "new": "Add members",
+        "dialog_text": "Add a whole class at once, the staff, or one other person.",
+        "type": "Who",
+        "all": "Everyone",
+        "search": "Name or card number",
+        "empty_title": "No members yet",
+        "empty_text": "Add a class of students, the staff, or other people so they can borrow books.",
+        "none_found": "Nobody matches this search",
+        "detail": "Class or post",
+        "books_now": "Books now",
+        "state": "State",
+        "active": "Active",
+        "stopped": "Stopped",
+        "until": "Until {date}",
+        "pick_class": "Choose the class to see its students.",
+        "nobody": "Nobody was found here.",
+        "pick_all": "Pick everyone new ({n} of {of})",
+        "already": "Member · card {card}",
+        "add_one": "Add member",
+        "add_n": "Add {n} member(s)",
+        "added": "The members are added.",
+        "edit_title": "Change the membership",
+        "active_switch": "Membership is active",
+        "saved": "The membership is saved.",
+        "not_found": "This member was not found",
+        "books": "Books",
+        "no_books": "No books borrowed yet",
+        "no_fines": "No fines",
+        "remove_title": "Remove this member?",
+        "remove_text": "{name} will no longer be a member. A member with loans or fines is kept; stop the membership instead.",
+        "removed": "The member is removed."
+    },
+    "loan_states": {
+        "out": "Out",
+        "late": "Late",
+        "returned": "Returned",
+        "lost": "Lost"
+    },
+    "loans": {
+        "title": "Books out",
+        "text": "Who has which book and until when. Late books come first so you can remind them.",
+        "tabs": {
+            "open": "Out now",
+            "overdue": "Late",
+            "returned": "Returned",
+            "lost": "Lost"
+        },
+        "empty": {
+            "open": "No book is out now",
+            "overdue": "No late books. Well done!",
+            "returned": "No returns yet",
+            "lost": "No lost books"
+        },
+        "line": "Taken {issued} · due {due}",
+        "back_on": "back {date}",
+        "issued_on": "Taken on",
+        "due_on": "Due on",
+        "returned_on": "Returned on",
+        "days_late": "Days late",
+        "renew": "More days",
+        "renewed": "More days given. Now due {date}.",
+        "mark_lost": "Lost",
+        "lost_title": "Mark this book as lost?",
+        "lost_text": "\"{title}\" will be marked lost. If the rule says so, its price is charged to the member.",
+        "marked_lost": "The book is marked lost."
+    },
+    "fine_kinds": {
+        "late": "Late return",
+        "lost": "Lost book",
+        "damaged": "Damaged book"
+    },
+    "fine_status": {
+        "due": "Due",
+        "billed": "On the fee bill",
+        "paid": "Paid",
+        "waived": "Waived"
+    },
+    "methods": {
+        "cash": "Cash",
+        "bank": "Bank",
+        "mobile": "Mobile money"
+    },
+    "fines": {
+        "title": "Fines",
+        "text": "Fines for late, lost and damaged books. Take one at the desk, put it on the student's fee bill, or waive it with a reason.",
+        "empty": {
+            "due": "No fines are due",
+            "billed": "No fines on fee bills",
+            "paid": "No fines paid yet",
+            "waived": "No fines waived"
+        },
+        "kind": "For",
+        "amount": "Amount",
+        "state": "State",
+        "charged_on": "Charged on",
+        "bill_no": "Bill {number}",
+        "collect": "Take payment",
+        "collect_title": "Take {amount}",
+        "collected": "{amount} taken.",
+        "method": "Paid by",
+        "bill": "Add to fee bill",
+        "bill_title": "Add this fine to the fee bill?",
+        "bill_text": "{amount} will be added to the student's next fee bill and paid with the fees.",
+        "billed": "The fine is on the fee bill.",
+        "waive": "Waive",
+        "waive_title": "Waive {amount}?",
+        "waive_text": "The member will not pay this fine. Write why; it is kept in the record.",
+        "reason": "Reason",
+        "reason_short": "Write a reason of at least 3 letters.",
+        "waived": "The fine is waived."
+    },
+    "ebooks": {
+        "title": "E-books",
+        "text": "PDF and EPUB books by class and subject. A class's e-books show in its students' portal.",
+        "new": "Add e-book",
+        "edit_title": "Change the e-book",
+        "dialog_text": "Choose the file and the class whose students may read it.",
+        "search": "Title or writer",
+        "every_class": "Every class",
+        "staff_only": "Staff only",
+        "class_hint": "Students of this class read it in their portal.",
+        "file": "File (PDF or EPUB)",
+        "new_file": "New file (PDF or EPUB)",
+        "file_hint": "Up to {max} KB.",
+        "file_too_big": "The file is too large. Choose one up to {max} KB.",
+        "cover": "Cover picture",
+        "kind": "Type",
+        "size_mb": "{n} MB",
+        "read": "Read",
+        "active_switch": "Show this e-book",
+        "empty_title": "No e-books yet",
+        "empty_text": "Add PDF or EPUB books for each class.",
+        "added": "The e-book is added.",
+        "saved": "The e-book is saved.",
+        "remove_title": "Remove this e-book?",
+        "remove_text": "\"{title}\" and its file will be removed.",
+        "removed": "The e-book is removed."
+    },
+    "reports": {
+        "title": "Library report",
+        "text": "The library at a glance.",
+        "period": "Loans from {from} to {to}",
+        "from": "From",
+        "to": "To",
+        "show": "Show",
+        "titles": "Books",
+        "members": "Members",
+        "open_loans": "Out now",
+        "overdue": "Late",
+        "issued_in_period": "Lent in this period",
+        "popular": "Most borrowed books",
+        "no_loans": "No books were lent in this period",
+        "times": "Times lent",
+        "times_n": "{n} time(s)",
+        "stock": "Copies",
+        "no_copies": "No copies yet",
+        "no_fines": "No fines yet"
+    },
+    "portal": {
+        "title": "Library",
+        "text": "Books and e-books of {name}",
+        "no_student": "No student was found",
+        "no_card": "Not a library member yet. Ask the librarian for a card.",
+        "have_now": "Books to return",
+        "none_now": "No books to return",
+        "late": "{n} day(s) late, please return it",
+        "fines": "Fines",
+        "fine_status": {
+            "due": "Pay at the library",
+            "billed": "On the fee bill"
+        },
+        "read_before": "Read before",
+        "ebooks": "E-books for the class",
+        "no_ebooks": "No e-books for this class yet"
+    },
+    "guide": {
+        "desk": {
+            "title": "How to lend and take back books",
+            "steps": {
+                "1": "Choose \"Lend books\" at the top.",
+                "2": "Scan the member's card with a barcode scanner or the phone camera, or type the card number and press Go.",
+                "3": "Check the name, the books they have and any late books or fines.",
+                "4": "Scan each book. The due date shows at once.",
+                "5": "Press \"Next person\" for the next member.",
+                "6": "To take books back, choose \"Take books back\" and scan each book. Tick \"damaged\" first if it is."
+            },
+            "tips": {
+                "1": "A late book's fine is worked out by itself from the rule and shows after the scan.",
+                "2": "No network? Turn on Offline mode. Scans are kept on the phone and sent later."
+            },
+            "mistakes": {
+                "1": "Scanning a book before the card: scan the card first."
+            },
+            "settings": "Loan days, the book limit and the fine per day are in the library settings."
+        },
+        "books": {
+            "title": "How to add books",
+            "steps": {
+                "1": "Press \"New book\".",
+                "2": "Write the title in Bangla and English, and the writer.",
+                "3": "Give the shelf and the price (the price is used if the book is lost).",
+                "4": "Say how many copies, or write your register's numbers one per line.",
+                "5": "Save. Open the book to add a cover or more copies."
+            },
+            "tips": {
+                "1": "Search finds a book by a copy's number or barcode too."
+            }
+        },
+        "book": {
+            "title": "How to look after a book's copies",
+            "steps": {
+                "1": "Each copy has its own number. Press the pencil to add its printed barcode.",
+                "2": "Mark a copy damaged, lost or withdrawn when it is.",
+                "3": "Press \"Add copies\" when new copies arrive."
+            }
+        },
+        "members": {
+            "title": "How to add members",
+            "steps": {
+                "1": "Press \"Add members\".",
+                "2": "For students: choose the session and the class. Everyone new is ticked.",
+                "3": "For staff: everyone at this branch is listed.",
+                "4": "For others: write the name and mobile number.",
+                "5": "Press Add. Each member gets a card number."
+            }
+        },
+        "member": {
+            "title": "A member's page",
+            "steps": {
+                "1": "See the books they have, when each is due, and their fines.",
+                "2": "Press Edit to change the card number, stop the membership or set an end date."
+            }
+        },
+        "loans": {
+            "title": "How to chase books",
+            "steps": {
+                "1": "Open \"Late\" to see who must return books.",
+                "2": "Press \"More days\" to give more time (not for late books).",
+                "3": "Press \"Lost\" when a book will not come back."
+            },
+            "tips": {
+                "1": "Late reminders go out by SMS or email by themselves when the rule is on."
+            }
+        },
+        "fines": {
+            "title": "How to settle fines",
+            "steps": {
+                "1": "Open \"Due\".",
+                "2": "Press \"Take payment\" when the member pays at the desk, and choose how.",
+                "3": "Or press \"Add to fee bill\" for a student; it is paid with the fees.",
+                "4": "Or press \"Waive\" and write why."
+            }
+        },
+        "ebooks": {
+            "title": "How to add e-books",
+            "steps": {
+                "1": "Press \"Add e-book\".",
+                "2": "Write the title and choose the class and subject.",
+                "3": "Choose the PDF or EPUB file, and a cover if you have one.",
+                "4": "Save. The class's students see it in their portal."
+            }
+        },
+        "reports": {
+            "title": "How to read the report",
+            "steps": {
+                "1": "Choose the dates and press Show.",
+                "2": "See the most borrowed books, copies by state and fines."
+            }
+        },
+        "portal": {
+            "title": "Your library",
+            "steps": {
+                "1": "See which books to return and by when.",
+                "2": "Press Read to open an e-book of your class."
+            }
+        }
+    }
+}
