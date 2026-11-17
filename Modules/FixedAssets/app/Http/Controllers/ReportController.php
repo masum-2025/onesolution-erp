@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Http\Controllers\Api\Concerns\FindsVisibleOrganizations;
+use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -49,6 +50,9 @@ class ReportController extends Controller
             'categories' => $this->place->query(Category::class, $company)->where('is_active', true)->orderBy('code')->get()
                 ->map(fn (Category $category) => $this->presenter->category($category))->values(),
             'holder_types' => $this->holders->types($company),
+            // Where assets can be kept or moved from here: this unit and the units below it.
+            'units' => Organization::query()->subtreeOf($unit)->orderBy('depth')->get()
+                ->map(fn (Organization $item) => ['id' => $item->getKey(), 'name' => $item->displayName(), 'depth' => $item->depth])->values(),
             'rules' => [
                 'capitalisation_threshold' => (int) $this->rules->get('fixed_assets.capitalisation_threshold', $context),
                 'start_month' => $this->rules->get('fixed_assets.start_month', $context),

@@ -30,6 +30,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:fixed_assets'])
         Route::get('assets/{asset}', [AssetController::class, 'show']);
         Route::get('assets/{asset}/document', [AssetController::class, 'documentLink']);
         Route::get('handovers', [HandoverController::class, 'index']);
+        Route::get('holders', [HandoverController::class, 'holders']);
         Route::get('depreciation', [DepreciationController::class, 'index']);
         Route::get('depreciation/preview', [DepreciationController::class, 'preview']);
         Route::get('disposals', [DisposalController::class, 'index']);

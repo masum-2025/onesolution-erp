@@ -81,6 +81,8 @@ it('adds the usual categories once and registers assets with running tags, Bangl
     expect(($this->as)()->getJson(($this->fa)('assets?q=sn-55'))->json('meta.total'))->toBe(1);
     expect(($this->as)()->getJson(($this->fa)('assets/lookup?tag=asset:fa-00001'))->assertOk()->json('data.id'))->toBe($laptop['id']);
     expect(($this->as)()->getJson(($this->fa)('assets/labels?ids[]='.$laptop['id']))->assertOk()->json('data.0'))->toMatchArray(['tag_no' => 'FA-00001', 'qr' => 'asset:FA-00001']);
+    expect(($this->as)()->getJson(($this->fa)('assets/labels?ids[]='.$laptop['id']))->json('data.0.qr_image'))->toStartWith('data:image/svg+xml;base64,');
+    expect(($this->as)()->getJson(($this->fa)('setup'))->assertOk()->json('data.units'))->toHaveCount(3);
     expect(AuditLog::query()->where('action', 'fixed_assets.asset_added')->count())->toBe(5)
         ->and(AuditLog::query()->where('action', 'fixed_assets.asset_changed')->count())->toBe(1);
 
@@ -161,6 +163,7 @@ it('posts each month once, in order, catching up missed months and old assets, i
 it('hands assets to people and takes them back, moves them between branches and keeps repairs', function () {
     $laptop = ($this->asset)()->assertCreated()->json('data');
     $nasima = hireVia($this, $this->token, $this->w->c1, ['full_name' => 'Nasima Begum', 'joined_on' => '2026-01-01'])->assertCreated()->json('data.id');
+    expect(($this->as)()->getJson(($this->fa)('holders?type=employee&q=nasi'))->assertOk()->json('data.*.name'))->toBe(['Nasima Begum']);
 
     ($this->as)()->postJson(($this->fa)("assets/{$laptop['id']}/assign"), ['holder_type' => 'student', 'holder_id' => (string) Str::ulid()])
         ->assertStatus(422)->assertJsonPath('code', 'holder_not_here');

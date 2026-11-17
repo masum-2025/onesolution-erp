@@ -56,6 +56,29 @@ class Holders
         return ['holder_type' => $type, 'holder_id' => $id, 'holder_name' => $found];
     }
 
+    /**
+     * People of a type at these units whose name or code has the typed text (a picker), at most 20.
+     *
+     * @param  list<string>  $unitIds
+     * @return list<array{id: string, name: string, code: ?string}>
+     */
+    public function search(Organization $company, string $type, string $term, array $unitIds): array
+    {
+        $term = trim($term);
+        if (mb_strlen($term) < 2 || ! in_array($type, $this->types($company), true) || $type === 'other') {
+            return [];
+        }
+        if ($type === 'student') {
+            return array_map(fn (array $student) => ['id' => (string) $student['id'], 'name' => (string) $student['name'], 'code' => $student['code'] ?? null],
+                app(AcademicDirectory::class)->search($company, $term, $unitIds));
+        }
+        $needle = mb_strtolower($term);
+        $found = array_filter(app(EmployeeDirectory::class)->inUnits($company, $unitIds),
+            fn ($employee) => str_contains(mb_strtolower($employee->name), $needle) || str_contains(mb_strtolower($employee->code), $needle));
+
+        return array_values(array_map(fn ($employee) => ['id' => $employee->id, 'name' => $employee->name, 'code' => $employee->code], array_slice($found, 0, 20)));
+    }
+
     /** The holder ids a login is in this company: an employee and/or a student. @return list<array{0: string, 1: string}> */
     public function forUser(Organization $company, User $user): array
     {

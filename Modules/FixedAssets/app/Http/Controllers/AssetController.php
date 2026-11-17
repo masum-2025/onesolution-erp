@@ -98,6 +98,10 @@ class AssetController extends Controller
     {
         [$unit, $company] = $this->workplace($organization);
         Gate::authorize('fixed_assets.view', $unit);
+        // ids[]=… or one comma-separated ids=a,b,c (what a printed link carries).
+        if (is_string($request->query('ids'))) {
+            $request->merge(['ids' => array_values(array_filter(explode(',', $request->query('ids'))))]);
+        }
         $ids = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:200'], 'ids.*' => ['string', 'size:26']])['ids'];
         $assets = $this->register->visible($company, $unit)->whereKey($ids)->orderBy('tag_no')->get();
 

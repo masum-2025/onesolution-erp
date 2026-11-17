@@ -3,6 +3,10 @@
 namespace Modules\FixedAssets\Http;
 
 use App\Platform\Tenancy\Models\Organization;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Support\Collection;
 use Modules\FixedAssets\Models\Asset;
 use Modules\FixedAssets\Models\Assignment;
@@ -99,12 +103,15 @@ class FixedAssetsPresenter
         ];
     }
 
-    /** A company's own label: what the QR on a printed tag opens. @return array<string, mixed> */
+    /** A printed tag: its QR holds "asset:{tag}" (read back by the register's scan). @return array<string, mixed> */
     public function label(Organization $company, Asset $asset): array
     {
+        $qr = 'asset:'.$asset->tag_no;
+        $svg = (new Writer(new ImageRenderer(new RendererStyle(160, 0), new SvgImageBackEnd)))->writeString($qr);
+
         return [
             'id' => $asset->getKey(), 'tag_no' => $asset->tag_no, 'name' => $asset->texts('name'), 'serial_no' => $asset->serial_no,
-            'company' => $company->displayName(), 'qr' => 'asset:'.$asset->tag_no,
+            'company' => $company->displayName(), 'qr' => $qr, 'qr_image' => 'data:image/svg+xml;base64,'.base64_encode($svg),
         ];
     }
 }

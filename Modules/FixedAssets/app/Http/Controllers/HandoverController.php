@@ -3,6 +3,7 @@
 namespace Modules\FixedAssets\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Support\Digits;
 use App\Platform\Support\Http\PerPage;
 use App\Platform\Tenancy\Http\Controllers\Api\Concerns\FindsVisibleOrganizations;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,7 @@ use Modules\FixedAssets\Http\Requests\ReturnRequest;
 use Modules\FixedAssets\Models\Asset;
 use Modules\FixedAssets\Models\Assignment;
 use Modules\FixedAssets\Services\Handovers;
+use Modules\FixedAssets\Services\Holders;
 use Modules\FixedAssets\Services\Place;
 use Modules\FixedAssets\Services\Register;
 
@@ -29,7 +31,7 @@ class HandoverController extends Controller
 {
     use FindsVisibleOrganizations, InAssets;
 
-    public function __construct(private Place $place, private Register $register, private Handovers $handovers, private FixedAssetsPresenter $presenter) {}
+    public function __construct(private Place $place, private Register $register, private Handovers $handovers, private Holders $holders, private FixedAssetsPresenter $presenter) {}
 
     public function index(Request $request, string $organization): JsonResponse
     {
@@ -51,6 +53,16 @@ class HandoverController extends Controller
             ])->values(),
             'meta' => $this->meta($page),
         ]);
+    }
+
+    /** People to hand an asset to: employees or students of this unit and below, by name or code. */
+    public function holders(Request $request, string $organization): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        Gate::authorize('fixed_assets.assign', $unit);
+        $data = $request->validate(['type' => ['required', 'in:employee,student'], 'q' => ['required', 'string', 'max:60']]);
+
+        return response()->json(['data' => $this->holders->search($company, $data['type'], Digits::latin($data['q']), $this->place->subtreeIds($unit))]);
     }
 
     public function assign(AssignRequest $request, string $organization, string $asset): JsonResponse

@@ -1,0 +1,424 @@
+{
+    "conflict": "Someone changed this meanwhile. The page is refreshed; try again.",
+    "actions": {
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "remove": "Remove",
+        "save": "Save"
+    },
+    "status": {
+        "in_use": "In use",
+        "in_store": "In store",
+        "under_repair": "Under repair",
+        "disposed": "Sold or written off"
+    },
+    "condition": {
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+    },
+    "paid_by": {
+        "none": "Already in the books",
+        "cash": "Cash",
+        "bank": "Bank",
+        "payable": "On credit (owed to the seller)"
+    },
+    "method": {
+        "straight_line": "Straight line (the same each month)",
+        "reducing_balance": "Reducing balance (a share of what is left)"
+    },
+    "holder": {
+        "employee": "Staff",
+        "student": "Student",
+        "other": "Someone else"
+    },
+    "repair_kind": {
+        "repair": "Repair",
+        "service": "Service",
+        "inspection": "Inspection"
+    },
+    "disposal_kind": {
+        "sale": "Sold",
+        "scrap": "Scrapped",
+        "donation": "Donated",
+        "lost": "Lost or stolen"
+    },
+    "disposal_status": {
+        "pending": "Waiting for approval",
+        "approved": "Done",
+        "rejected": "Refused"
+    },
+    "cost_key": {
+        "furniture": "Furniture and fixtures",
+        "equipment": "Equipment, machines and computers",
+        "vehicles": "Vehicles",
+        "buildings": "Buildings"
+    },
+    "fields": {
+        "name": "Name",
+        "category": "Category",
+        "choose": "Choose…",
+        "unit": "Branch",
+        "unit_hint": "Where it is kept. Empty: the one open now.",
+        "this_unit": "The one open now",
+        "location": "Room or place",
+        "location_hint": "For example: Room 201, Science lab, Store",
+        "where": "Where",
+        "tag": "Tag number",
+        "tag_hint": "Empty: the next number ({prefix}00001…). Or type the number already stuck on it.",
+        "serial": "Serial number",
+        "supplier": "Bought from",
+        "acquired_on": "Bought on",
+        "warranty_until": "Warranty until",
+        "cost": "Cost",
+        "paid_by": "Paid by",
+        "paid_by_hint": "Cash, bank or on credit is put in the books. \"Already in the books\" for things bought before.",
+        "residual": "Value left at the end",
+        "residual_hint": "What it will still be worth when its life ends. Empty: from the category.",
+        "condition": "Condition",
+        "method": "How it loses value",
+        "life_months": "Life in months",
+        "life_hint": "For example 36 for 3 years.",
+        "rate": "Yearly rate (%)",
+        "opening": "Value already lost",
+        "opening_to": "Up to the month",
+        "opening_to_hint": "The last month that amount covers. Depreciation goes on from the month after.",
+        "note": "Note",
+        "accumulated": "Value lost so far",
+        "book_value": "Worth now",
+        "status": "State",
+        "holder": "With",
+        "holder_type": "Who",
+        "holder_name": "Person's name",
+        "holder_name_hint": "Someone outside the staff and students, for example a guest or a contractor.",
+        "assigned_on": "Given on",
+        "due_on": "Bring back by",
+        "due_on_hint": "Empty: no return date.",
+        "moved_on": "Moved on",
+        "kind": "What was done",
+        "done_on": "Done on",
+        "description": "What was done",
+        "vendor": "Done by",
+        "repair_cost": "Cost",
+        "next_due_on": "Next one due",
+        "disposal_kind": "What happens to it",
+        "disposed_on": "Date",
+        "proceeds": "Money received",
+        "received_in": "Received in",
+        "reason": "Why",
+        "code": "Code",
+        "code_hint": "Short and unique, for example COMP.",
+        "cost_key": "Account in the books",
+        "cost_key_hint": "Where its cost goes when Accounting is on.",
+        "residual_percent": "Value left at the end (%)",
+        "residual_percent_hint": "Of the cost; 0 for most things.",
+        "month": "Month"
+    },
+    "scan": {
+        "label": "Scan or type a tag",
+        "go": "Open",
+        "camera": "Scan the QR with the camera",
+        "camera_stop": "Stop the camera",
+        "camera_hint": "Hold the QR tag inside the picture. It is read by itself.",
+        "camera_denied": "The camera could not start. Allow the camera for this site, or type the tag."
+    },
+    "register": {
+        "title": "Asset register",
+        "text": "Everything the company keeps: where it is, who has it and what it is worth now.",
+        "search": "Name, tag, serial or room",
+        "all_categories": "All categories",
+        "all_kept": "All kept (not sold)",
+        "no_categories": "Add asset categories first (furniture, computers, vehicles…). One tap adds the usual ones.",
+        "set_categories": "Set up categories",
+        "empty_title": "No assets yet",
+        "empty_text": "Assets show here once someone registers them.",
+        "empty_text_manage": "Register the first asset: name, category, cost and the day it was bought.",
+        "none_found": "Nothing matches",
+        "pick": "Pick for printing tags",
+        "pick_one": "Pick {tag}",
+        "print_tags": "Print {n} tag(s)",
+        "of_cost": "of {amount}"
+    },
+    "assets": {
+        "new": "New asset",
+        "edit_title": "Change {tag}",
+        "dialog_text": "How it loses value comes from its category; change it only if this one is different.",
+        "added": "Registered as {tag}.",
+        "saved": "Saved.",
+        "below_threshold": "Under {amount}: this is an expense, not an asset, and will be refused.",
+        "terms": "How it loses value",
+        "terms_line": "Straight line over {months} months",
+        "terms_falling": "Reducing balance at {percent}% a year",
+        "own_terms": "This one is different from its category",
+        "old_title": "Bought before using this register",
+        "is_old": "It has already lost some value"
+    },
+    "asset": {
+        "back": "All assets",
+        "not_found": "This asset is not here",
+        "print_tag": "Print tag",
+        "in_books": "In the books",
+        "where_who": "Where and with whom",
+        "nobody": "Nobody (in its place)",
+        "value": "Value",
+        "posted_to": "Depreciation posted to",
+        "not_yet": "Not yet",
+        "worn": "{percent}% of its value lost",
+        "open_document": "Open the bill or photo",
+        "add_document": "Add a bill or photo",
+        "replace_document": "Replace the bill or photo",
+        "document_saved": "File kept.",
+        "remove_title": "Remove this asset?",
+        "remove_text": "{tag} was entered by mistake and will be removed with its history. This cannot be undone.",
+        "removed": "Asset removed.",
+        "history": "History",
+        "tab_handovers": "Hand-overs",
+        "tab_moves": "Moves",
+        "tab_repairs": "Repairs",
+        "tab_depreciation": "Depreciation",
+        "tab_disposals": "Sell or write off",
+        "still_out": "still out",
+        "none_yet": "Nothing yet.",
+        "lost_so_far": "{amount} lost so far"
+    },
+    "handover": {
+        "title": "Hand over {tag}",
+        "text": "Who takes it, by when it should come back and the condition it leaves in.",
+        "to_whom": "To whom",
+        "find_employee": "Find a staff member",
+        "find_student": "Find a student",
+        "find_hint": "Type at least 2 letters of the name or the ID",
+        "nobody": "Nobody found. Check the spelling or the ID.",
+        "pick_person": "Pick the person from the list.",
+        "give": "Hand over",
+        "given": "Handed to {name}.",
+        "kept": "Saved on this phone. It is sent when the network is back.",
+        "offline_off": "No network. Turn on Offline mode to keep hand-overs on this phone, or try again when the network is back.",
+        "take_back": "Take back",
+        "back_title": "Take it back?",
+        "back_text": "{name} gives it back now, in the condition it was handed over in. Change the condition later if needed.",
+        "taken_back": "Taken back."
+    },
+    "handovers": {
+        "title": "Who holds what",
+        "text": "Everything with people now, oldest first. Late ones are marked red.",
+        "show": "Show",
+        "all": "All",
+        "late": "Only late",
+        "since": "since {date}",
+        "due": "back by {date}",
+        "was_due": "was due {date}",
+        "empty_title": "Nothing is with anyone",
+        "none_late": "Nothing is late",
+        "empty_text": "Hand an asset over from its page."
+    },
+    "move": {
+        "button": "Move",
+        "title": "Move {tag}",
+        "text": "To another branch and/or room. The move is kept in its history.",
+        "save": "Move",
+        "done": "Moved."
+    },
+    "repair": {
+        "button": "Repair or service",
+        "title": "Repair or service of {tag}",
+        "text": "What was done, by whom, what it cost and when the next is due.",
+        "away": "It is away for repair now",
+        "done": "Written down."
+    },
+    "dispose": {
+        "button": "Sell or write off",
+        "title": "Sell or write off {tag}",
+        "text_approval": "Someone else approves it before it leaves the register.",
+        "text_now": "It leaves the register at once.",
+        "ask": "Ask for approval",
+        "now": "Sell or write off now",
+        "asked": "Sent for approval.",
+        "done": "Done. It has left the register.",
+        "book_value": "Worth now {amount}",
+        "gain": "gain {amount}",
+        "loss": "loss {amount}"
+    },
+    "disposals": {
+        "title": "Sell or write off",
+        "text": "Requests to sell, scrap, donate or write off assets. Someone other than the person who asked approves.",
+        "show": "Show",
+        "show_pending": "Waiting",
+        "show_approved": "Done",
+        "show_rejected": "Refused",
+        "show_all": "All",
+        "none_waiting": "Nothing is waiting",
+        "empty_title": "Nothing here",
+        "empty_text": "Ask from an asset's page with \"Sell or write off\".",
+        "received": "Received {amount}",
+        "gain_or_loss": "Gain or loss",
+        "note_was": "Note: {note}",
+        "approve": "Approve",
+        "reject": "Refuse",
+        "approve_title": "Approve for {tag}?",
+        "approve_text": "The asset leaves the register and the gain or loss goes to the books. This cannot be undone.",
+        "reject_title": "Refuse for {tag}?",
+        "reject_text": "The asset stays. Say why, so the person who asked knows.",
+        "note": "Note",
+        "note_needed": "Write why (at least 3 letters).",
+        "approved": "Approved.",
+        "rejected": "Refused."
+    },
+    "depreciation": {
+        "title": "Depreciation",
+        "text": "Each month, what the assets lose in value. Look first, then post once; months go in order.",
+        "post": "Post this month",
+        "post_title": "Post {month}?",
+        "post_text": "{n} asset(s) lose {amount}. It is posted once and cannot be changed.",
+        "posted": "Posted.",
+        "posted_books": "Posted, and put in the books.",
+        "already": "This month is posted already.",
+        "nothing_title": "Nothing to post",
+        "nothing_text": "No asset loses value in this month (none yet, or all posted).",
+        "months": "Months",
+        "loses": "Loses",
+        "total": "Total",
+        "assets": "Assets",
+        "posted_months": "Months posted",
+        "posted_on": "Posted on",
+        "n_assets": "{n} asset(s)",
+        "in_books": "In the books",
+        "not_in_books": "Not in the books",
+        "none_title": "No month posted yet",
+        "none_text": "Post the first finished month above."
+    },
+    "reports": {
+        "title": "Asset report",
+        "text": "Assets kept here and below, by category.",
+        "assets": "Assets",
+        "book_value": "Worth now",
+        "handed_over": "With people",
+        "late_returns": "Late back",
+        "pending_disposals": "Waiting to sell or write off",
+        "warranty_ending": "Warranty ends in 30 days",
+        "by_category": "By category",
+        "count": "Count",
+        "total": "Total",
+        "empty_title": "No assets yet",
+        "empty_text": "Register assets to see them here."
+    },
+    "categories": {
+        "title": "Asset categories",
+        "text": "Kinds of asset and how each loses value. Assets already registered keep their own terms.",
+        "new": "New category",
+        "edit": "Change category",
+        "dialog_text": "Lives and rates are a matter for your accountant; the usual ones are only a start.",
+        "add_usual": "Add the usual ones",
+        "usual_added": "{n} category(ies) added.",
+        "usual_none": "The usual ones are all here already.",
+        "saved": "Saved.",
+        "active": "In use (off: hidden for new assets)",
+        "off": "Off",
+        "empty_title": "No categories yet",
+        "empty_text": "Press \"Add the usual ones\" for furniture, computers, machinery, vehicles and buildings."
+    },
+    "labels": {
+        "title": "Asset tags",
+        "text": "Print on sticker paper and stick each on its asset. Scan the QR to open it.",
+        "back": "Back",
+        "print": "Print",
+        "none": "No tags to print"
+    },
+    "portal": {
+        "title": "Things lent to me",
+        "text": "What the school lent to {name} and when to bring it back.",
+        "no_student": "No student here",
+        "none_title": "Nothing is lent now",
+        "none_text": "Things lent (a laptop, an instrument) show here.",
+        "since": "since {date}",
+        "back_by": "back by {date}"
+    },
+    "guide": {
+        "register": {
+            "title": "How to keep the asset register",
+            "steps": {
+                "1": "First time: open \"Asset categories\" and press \"Add the usual ones\".",
+                "2": "Press \"New asset\". Type the name, pick the category, the cost and the day it was bought.",
+                "3": "Choose how it was paid. Cash, bank or credit goes to the books; \"Already in the books\" for older things.",
+                "4": "Tick assets and press \"Print tags\" to print QR tags, then stick each on its asset.",
+                "5": "Later, scan a tag with the camera or a scanner to open the asset at once."
+            },
+            "tips": {
+                "1": "Cheap things under the lowest cost (a rule) are expenses, not assets.",
+                "2": "An old asset? Tick \"It has already lost some value\" and give the amount and the month."
+            },
+            "mistakes": {
+                "1": "Moving an asset by editing it: use \"Move\" on its page so the move is kept."
+            },
+            "settings": "The lowest cost, the tag prefix and when depreciation starts are in the fixed asset settings."
+        },
+        "asset": {
+            "title": "How to look after one asset",
+            "steps": {
+                "1": "\"Hand over\" gives it to a staff member, a student or someone else, with a date to bring it back.",
+                "2": "\"Take back\" when it returns.",
+                "3": "\"Move\" to another branch or room; \"Repair or service\" to write down work done.",
+                "4": "\"Sell or write off\" when it leaves; someone else approves."
+            },
+            "tips": {
+                "1": "Keep the bill or a photo with \"Add a bill or photo\"."
+            }
+        },
+        "handovers": {
+            "title": "How to follow who holds what",
+            "steps": {
+                "1": "Every open hand-over is listed, oldest first.",
+                "2": "Choose \"Only late\" to see what should have come back.",
+                "3": "Press \"Take back\" when a thing returns."
+            }
+        },
+        "depreciation": {
+            "title": "How to post depreciation",
+            "steps": {
+                "1": "Pick the month that just ended.",
+                "2": "Check what each asset loses.",
+                "3": "Press \"Post this month\" and confirm. It goes to the books when Accounting is on."
+            },
+            "tips": {
+                "1": "Turn on \"Post depreciation by itself\" in the settings to post on the 1st of each month."
+            },
+            "mistakes": {
+                "1": "Skipping months: an asset catches up, but an earlier month cannot be posted after a later one."
+            },
+            "settings": "The method, the start month and posting by itself are in the fixed asset settings."
+        },
+        "disposals": {
+            "title": "How to sell or write off",
+            "steps": {
+                "1": "On the asset's page press \"Sell or write off\", give the money received and why.",
+                "2": "Someone else opens this page and approves or refuses with a note.",
+                "3": "On approval the asset leaves the register; the gain or loss goes to the books."
+            }
+        },
+        "reports": {
+            "title": "How to read the asset report",
+            "steps": {
+                "1": "Tiles show the counts; tap one to open its list.",
+                "2": "The table shows cost, value lost and worth now for each category."
+            }
+        },
+        "categories": {
+            "title": "How to set asset categories",
+            "steps": {
+                "1": "Press \"Add the usual ones\" to start.",
+                "2": "Change the life in months or the yearly rate as your accountant says.",
+                "3": "Pick the account each category's cost goes to."
+            },
+            "tips": {
+                "1": "Changing a category only changes assets registered after."
+            }
+        },
+        "portal": {
+            "title": "What is this page?",
+            "steps": {
+                "1": "It lists what the school lent and the date to bring it back.",
+                "2": "Ask the office if something here is not with you."
+            }
+        }
+    }
+}
