@@ -24,9 +24,9 @@ const gpa5 = [
 describe('exam screens', () => {
     it('registers its screens behind the module, fixed paths before an exam id', () => {
         const routes = moduleRoutes.filter((route) => route.meta.module === 'education_exams');
-        expect(routes.map((route) => route.name)).toEqual(['exams-list', 'exams-my-sheets', 'exams-grading', 'exams-sheet', 'exams-combinations', 'exams-combination', 'exams-corrections', 'exams-students', 'exams-transcript', 'exams-report-cards', 'exams-exam', 'exams-portal', 'exams-portal-card']);
+        expect(routes.map((route) => route.name)).toEqual(['exams-list', 'exams-my-sheets', 'exams-grading', 'exams-sheet', 'exams-combinations', 'exams-combination', 'exams-corrections', 'exams-students', 'exams-transcript', 'exams-report-cards', 'exams-invigilation', 'exams-routine', 'exams-attendance', 'exams-admit-cards', 'exams-exam', 'exams-portal', 'exams-portal-admit-cards', 'exams-portal-card']);
         expect(routes.find((route) => route.name === 'exams-exam').path).toBe('exams/:id');
-        expect(routes.filter((route) => route.meta.portal).map((route) => route.name)).toEqual(['exams-portal', 'exams-portal-card']);
+        expect(routes.filter((route) => route.meta.portal).map((route) => route.name)).toEqual(['exams-portal', 'exams-portal-admit-cards', 'exams-portal-card']);
         expect(routes.every((route) => route.meta.ns.includes('education_exams'))).toBe(true);
     });
 
@@ -35,7 +35,7 @@ describe('exam screens', () => {
         const known = new Set(keys(en));
         const dir = join(__dirname, '../../Modules/EducationExams/resources/js');
         const files = ['pages', 'components'].flatMap((sub) => readdirSync(join(dir, sub)).map((name) => join(dir, sub, name))).concat([join(dir, 'labels.js')]);
-        const used = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/'education_exams\.([a-z_.]+)'/g)].map((match) => match[1]));
+        const used = files.flatMap((file) => [...readFileSync(file, 'utf8').replace(/enqueueOffline\('[^']+'/g, '').matchAll(/'education_exams\.([a-z_.]+)'/g)].map((match) => match[1]));
         expect(used.filter((key) => !known.has(key))).toEqual([]);
     });
 

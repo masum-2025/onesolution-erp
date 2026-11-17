@@ -55,7 +55,7 @@ class MemberController extends Controller
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
             ->when(isset($filters['active']), fn ($query) => $query->where('is_active', (bool) $filters['active']))
             ->when($term !== '', fn ($query) => $query->where(fn ($match) => $match->where('card_no', app(Catalogue::class)->code($term))
-                ->orWhere(fn ($other) => $other->where('type', 'other')->whereRaw('lower(name) like ?', [Catalogue::like($term)]))
+                ->orWhere(fn ($other) => $other->where('type', 'other')->whereLike('name', Catalogue::like($term)))
                 ->when($people !== [], fn ($or) => $or->orWhereIn('person_id', $people))))
             ->orderByDesc('card_seq')
             ->paginate(PerPage::from($request, 30));
@@ -72,8 +72,10 @@ class MemberController extends Controller
         [$unit, $company] = $this->workplace($organization);
         Gate::authorize('library.view', $unit);
         $found = $this->record(Member::class, $company, $member);
-        $loans = $this->place->query(Loan::class, $company)->where('member_id', $found->getKey())
-            ->orderByRaw("case when status = 'open' then 0 else 1 end")->orderByDesc('issued_on')->limit(50)->get();
+        // Open loans first, then the latest others (50 in all).
+        $open = $this->place->query(Loan::class, $company)->where('member_id', $found->getKey())->where('status', 'open')->orderByDesc('issued_on')->limit(50)->get();
+        $loans = $open->concat($open->count() >= 50 ? [] : $this->place->query(Loan::class, $company)->where('member_id', $found->getKey())
+            ->where('status', '!=', 'open')->orderByDesc('issued_on')->limit(50 - $open->count())->get());
         $fines = $this->place->query(Fine::class, $company)->where('member_id', $found->getKey())->orderByDesc('created_at')->limit(50)->get();
 
         return response()->json(['data' => [
@@ -179,6 +181,6 @@ class MemberController extends Controller
     private function openLoans(Organization $company, array $memberIds): array
     {
         return $memberIds === [] ? [] : $this->place->query(Loan::class, $company)->whereIn('member_id', $memberIds)->where('status', 'open')
-            ->selectRaw('member_id, count(*) as total')->groupBy('member_id')->pluck('total', 'member_id')->map(fn ($total) => (int) $total)->all();
+            ->pluck('member_id')->countBy()->all();
     }
 }

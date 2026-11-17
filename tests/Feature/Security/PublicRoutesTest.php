@@ -41,6 +41,12 @@ const REVIEWED_PUBLIC_ROUTES = [
     'GET files/library/{organization}/{kind}/{id}',
     // A syllabus file (EDU-12a): signed, ten minutes, given only after lesson_plans.view.
     'GET files/lesson-plans/{organization}/{syllabus}',
+    // A homework or answer file (EDU-5a): signed, ten minutes, given only after the person's access was checked.
+    'GET files/homework/{organization}/{file}',
+    // An online exam question's picture (EDU-13a): signed, short-lived, given only after access was checked.
+    'GET files/online-exam/{organization}/{question}',
+    // The web installer (SUBDIR-1): a 404 once installed (EnsureInstallPending), throttled 30 a minute.
+    'GET install', 'POST install',
     // Letter images: signed links only (Letters' Templates::assetLink).
     'GET files/letters/{organization}/assets/{asset}',
     // The QR check of an issued document (Education): throttled per address, one answer for every code that does
