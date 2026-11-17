@@ -73,13 +73,17 @@ class ReportController extends Controller
         $to = $filters['to'] ?? $today->toDateString();
         $units = $this->place->subtreeIds($unit);
 
-        $stock = $this->place->query(Copy::class, $company)->whereIn('unit_id', $units)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')->map(fn ($n) => (int) $n);
+        // Counted here, not in SQL (no vendor SQL; a library's rows are few enough).
+        $stock = $this->place->query(Copy::class, $company)->whereIn('unit_id', $units)->pluck('status')->countBy();
         $loans = $this->place->query(Loan::class, $company)->whereIn('unit_id', $units);
-        $popular = (clone $loans)->whereBetween('issued_on', [$from, $to])->selectRaw('book_id, count(*) as total')->groupBy('book_id')
-            ->orderByDesc('total')->orderBy('book_id')->limit(self::TOP)->get();
+        $popular = (clone $loans)->whereBetween('issued_on', [$from, $to])->pluck('book_id')->countBy()
+            ->map(fn (int $total, string $bookId) => (object) ['book_id' => $bookId, 'total' => $total])
+            ->sort(fn (object $a, object $b) => [$b->total, $a->book_id] <=> [$a->total, $b->book_id])->take(self::TOP)->values();
         $books = $this->place->query(Book::class, $company)->whereKey($popular->pluck('book_id'))->get()->keyBy('id');
-        $fines = $this->place->query(Fine::class, $company)->whereIn('unit_id', $units)->selectRaw('status, currency, sum(amount_minor) as amount, count(*) as total')
-            ->groupBy('status', 'currency')->get();
+        $fines = $this->place->query(Fine::class, $company)->whereIn('unit_id', $units)->get(['status', 'currency', 'amount_minor'])
+            ->groupBy(fn ($fine) => $fine->status.'|'.$fine->currency)
+            ->map(fn ($rows) => (object) ['status' => $rows->first()->status, 'currency' => $rows->first()->currency, 'amount' => $rows->sum('amount_minor'), 'total' => $rows->count()])
+            ->values();
 
         return response()->json(['data' => [
             'from' => $from, 'to' => $to,

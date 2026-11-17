@@ -152,7 +152,7 @@ describe('education screens', () => {
     });
 
     it('follows the application decisions the server allows', () => {
-        expect(ADMISSION_NEXT.applied).toEqual(['test', 'offered', 'rejected', 'withdrawn']);
+        expect(ADMISSION_NEXT.applied).toEqual(['test', 'waiting', 'offered', 'rejected', 'withdrawn']);
         expect(ADMISSION_NEXT.offered).not.toContain('test');
         expect(ADMISSION_NEXT.admitted).toBeUndefined();
         expect(canAdmit('offered')).toBe(true);

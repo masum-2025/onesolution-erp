@@ -162,13 +162,13 @@ class BookController extends Controller
             return [];
         }
         $rows = $this->place->query(Copy::class, $company)->whereIn('book_id', $bookIds)->whereIn('unit_id', $this->place->subtreeIds($unit))
-            ->selectRaw('book_id, status, count(*) as total')->groupBy('book_id', 'status')->get();
+            ->get(['book_id', 'status']);
         $counts = [];
         foreach ($rows as $row) {
             $counts[$row->book_id] ??= ['total' => 0, 'available' => 0, 'on_loan' => 0];
-            $counts[$row->book_id]['total'] += (int) $row->total;
+            $counts[$row->book_id]['total']++;
             if (in_array($row->status, ['available', 'on_loan'], true)) {
-                $counts[$row->book_id][$row->status] += (int) $row->total;
+                $counts[$row->book_id][$row->status]++;
             }
         }
 
