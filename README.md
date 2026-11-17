@@ -4998,6 +4998,75 @@ English. The shared `ListPager` (`@/ui`) came out of this step.
 - Later: importing questions from a sheet; part marks for multiple answers (a rule); corporate
   training would put its learners behind a contract instead of Education's students.
 
+## Library module (EDU-8a backend)
+
+Module `library` (`Modules/Library`, any sector, requires nothing). Menu group "Library" in the
+Education menu where the sector fits; elsewhere its own entry. Students come from Education
+(`AcademicDirectory`, `PortalStudents`), staff from HRM (`EmployeeDirectory`), each only while that
+module is on. A student's fine goes on a fee bill through Student fees' new public service
+`Modules\EducationFees\Directory\FeeCharges` (a one-off charge under a head made by itself, no
+discounts, idempotent by key).
+
+- **Who**: `library.view` reads everything; `library.desk` lends, takes back, renews, writes off
+  as lost and takes fines in cash; `library.manage` keeps books, copies, members and e-books;
+  `library.waive` lets a fine go (reason required, audited).
+- **Books and copies** (`library_books`, `library_copies`): title per language, authors, ISBN,
+  publisher, edition, language, subject, shelf, price (minor units + the company's currency), a
+  private cover (JPG/PNG/WebP by content, `image_max_kb`, signed link). Each copy has the next
+  accession number of the company (`000001`…) or the library's own register number, an optional
+  printed barcode (Bangla digits read as 0-9), a unit and a state (available, on_loan, lost,
+  damaged, withdrawn). Search uses a lower-case `search_text` column (any database). A book or copy
+  that was ever lent is kept: mark it inactive or withdrawn.
+- **Members** (`library_members`): student, staff (by id, many at once; the class "candidates"
+  list marks who is already in) or other (name, phone with Bangla digits, mail). Card numbers
+  `L00001`… or a printed one. A member with loans or fines is stopped, never removed.
+- **Desk** (`library_loans`): scan the card and the copy. Refused: a copy not on the shelf, a
+  stopped or expired member, more books than `max_books_per_member` / `max_books_staff`, a late
+  book while `block_when_overdue`. Due = today + `loan_days` / `loan_days_staff` (or a date asked
+  for, up to a year). Renew while not late, up to `max_renewals`. Return (good or damaged with a
+  charge) and lost close the loan.
+- **Fines** (`library_fines`): late = days × `fine_per_day`, at most `fine_cap`; lost = the book's
+  price (`lost_book_charge`); damaged = what the desk enters. The amount never changes; it is
+  settled once: billed (a student, fees on, `bill_fines_to_fees`, head `fee_head_code`), paid at
+  the desk (cash, bank, mobile), or waived. `…/fines/{id}/bill` retries billing later.
+- **E-books** (`library_ebooks`): PDF or EPUB by content (`ebook_max_kb`), for everyone or one
+  class and subject; opened by a 60-minute signed link (`/files/library/…`).
+- **Offline**: sync kind `library.desk` (issue, return) carries only the scanned codes; it is
+  applied on the day it was made (never in the future), with every check again. The op id counts
+  once.
+- **Reminders**: `library:overdue-reminders` (daily 04:00) mails, and SMS where the partner has
+  SMS, the member and a student's guardians the day after the due date and weekly after
+  (`overdue_reminders`, off by default).
+
+| Method | Path (`/api/organizations/{id}/library/…`) | What |
+|---|---|---|
+| GET | setup, reports/summary, my | modules, rules, classes; stock, popular, owed; one's own loans |
+| GET/POST/PATCH/DELETE | books[/{id}] | books (first copies on create; `base_version`) |
+| POST, PATCH/DELETE | books/{id}/copies, copies/{id} | add copies; change or remove one |
+| POST/DELETE | books/{id}/cover | cover picture |
+| GET/POST/PATCH/DELETE | members[/{id}], members/candidates | members; who could join |
+| GET, POST | desk/lookup?code=, desk/issue, desk/return | scan; lend (`op_id`); take back |
+| POST | loans/{id}/renew, loans/{id}/lost | `base_version` |
+| GET | loans?status=open,overdue,returned,lost; fines?status= | lists |
+| POST | fines/{id}/collect, /waive, /bill | settle a fine |
+| GET/POST/PATCH/DELETE | ebooks[/{id}], ebooks/{id}/file, /cover, /link | e-books |
+
+Portal (`/api/portal/library`, `?record=` a guardian's linked child): the student's loans, due and
+billed fines and the e-books of their class; `ebooks/{id}/link`.
+
+Rules: `loan_days` (14), `loan_days_staff` (30), `max_books_per_member` (3), `max_books_staff`
+(5), `max_renewals` (1), `block_when_overdue` (on), `fine_per_day` (none), `fine_cap` (none),
+`lost_book_charge` (price), `bill_fines_to_fees` (on), `fee_head_code` (LIBRARY),
+`overdue_reminders` (off), `image_max_kb` (1024), `ebook_max_kb` (20480).
+
+### Future expansion (library)
+
+- A new sector (an office or a factory library) turns the module on; members are staff and others.
+  A new country or partner changes only rules (fine amounts in its currency) and wording. No code
+  change.
+- Later (EDU-8b and after): the screens and the portal page; holds (reserve a book that is out);
+  desk cash posted to Accounting; printing card and spine labels.
+
 ## Notices module (EDU-2a backend)
 
 Module `notices` (`Modules/Notices`, no requirements, every sector). In Education's menu group

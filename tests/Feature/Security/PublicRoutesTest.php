@@ -37,6 +37,8 @@ const REVIEWED_PUBLIC_ROUTES = [
     'GET files/education/{organization}/assets/{asset}', 'GET files/education/{organization}/documents/{document}/photo',
     // A photo or paper sent with an online application (EDU-3a): signed, ten minutes, given only with education.admit.
     'GET files/education/{organization}/admission-files/{file}',
+    // A library book cover or an e-book (EDU-8a): signed, sixty minutes, given only after library.view or the portal student's own class.
+    'GET files/library/{organization}/{kind}/{id}',
     // Letter images: signed links only (Letters' Templates::assetLink).
     'GET files/letters/{organization}/assets/{asset}',
     // The QR check of an issued document (Education): throttled per address, one answer for every code that does

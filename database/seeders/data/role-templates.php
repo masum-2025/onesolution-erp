@@ -164,7 +164,7 @@ return [
             'education_fees.configure', 'education_fees.approve',
             'education_exams.manage', 'education_exams.moderate', 'education_exams.publish', 'education_exams.correct',
             'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results', 'student_attendance.take', 'student_attendance.manage',
-            'online_exam.manage', 'online_exam.mark',
+            'online_exam.manage', 'online_exam.mark', 'library.manage', 'library.desk', 'library.waive',
             'edu_website.manage', 'edu_website.publish', 'edu_website.enquiries',
             'expenses.approve', 'expenses.manage', 'expenses.claim',
             'recruitment.manage', 'recruitment.interview', 'recruitment.hire',
@@ -181,7 +181,7 @@ return [
     [
         'key' => 'office_staff',
         'sector' => 'school',
-        'permissions' => ['*.view', 'crm.manage', 'inventory.manage', 'accounting.post', 'accounting.sell', 'education.admit', 'education.edit_students', 'education.promote', 'education.issue_documents', 'course_registration.register', 'education_fees.bill', 'education_fees.concede', 'education_fees.collect', 'leave.request', 'edu_website.manage', 'edu_website.enquiries', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
+        'permissions' => ['*.view', 'crm.manage', 'inventory.manage', 'accounting.post', 'accounting.sell', 'education.admit', 'education.edit_students', 'education.promote', 'education.issue_documents', 'course_registration.register', 'education_fees.bill', 'education_fees.concede', 'education_fees.collect', 'library.desk', 'library.manage', 'leave.request', 'edu_website.manage', 'edu_website.enquiries', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
     ],
 
     // ── University ───────────────────────────────────────────────────────
@@ -194,7 +194,7 @@ return [
             'course_registration.manage', 'course_registration.register', 'course_registration.approve', 'course_registration.record_outcome',
             'education_fees.configure', 'education_fees.bill', 'education_fees.concede',
             'education_exams.manage', 'education_exams.publish', 'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results',
-            'online_exam.manage', 'online_exam.mark',
+            'online_exam.manage', 'online_exam.mark', 'library.manage', 'library.desk', 'library.waive',
             'student_attendance.take', 'student_attendance.manage',
         ],
     ],
