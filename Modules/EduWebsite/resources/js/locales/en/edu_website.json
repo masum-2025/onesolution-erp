@@ -215,6 +215,8 @@
         "source": "Where the list comes from",
         "source_education": "Classes in Education",
         "source_manual": "Written here",
+        "source_calendar": "From the Calendar",
+        "calendar_count": "How many coming days",
         "programs_list": "Programs",
         "people_list": "People",
         "name": "Name",

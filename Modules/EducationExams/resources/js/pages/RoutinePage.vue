@@ -146,6 +146,9 @@ const dialogSections = computed(() => (data.value?.sections ?? []).filter((secti
                                 <p class="text-[13.5px] font-medium text-fg">{{ weekday(entry.paper.sits_on) }}</p>
                                 <p class="text-[12.5px] text-muted">{{ dateText(entry.paper.sits_on) }}</p>
                                 <p class="tabular text-[12.5px] text-muted">{{ timeText(entry.paper) }}</p>
+                                <p v-if="entry.paper.holiday" class="mt-1 inline-flex rounded-md bg-warn-soft px-1.5 py-0.5 text-[11.5px] font-medium text-warn ring-1 ring-inset ring-warn/25">
+                                    {{ t('education_exams.routine.on_holiday', { name: textIn(entry.paper.holiday) }) }}
+                                </p>
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="text-[14px] font-medium text-fg">{{ subjectName(subject(entry.paper)) }}</p>

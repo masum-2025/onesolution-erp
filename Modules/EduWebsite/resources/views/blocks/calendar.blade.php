@@ -1,6 +1,7 @@
 @php
-    // Events by month, in date order; past ones quieter.
-    $months = collect($data['items'] ?? [])->sortBy('from')->groupBy(fn ($item) => substr($item['from'], 0, 7));
+    // Events by month, in date order; past ones quieter. From the Calendar module (EDU-10) when the block takes its days from there.
+    $months = collect(($data['source'] ?? 'manual') === 'calendar' ? ($extra['items'] ?? []) : ($data['items'] ?? []))
+        ->sortBy('from')->groupBy(fn ($item) => substr($item['from'], 0, 7));
 @endphp
 @include('edu_website::blocks.title', ['eyebrow' => 'calendar'])
 @if ($months->isEmpty())

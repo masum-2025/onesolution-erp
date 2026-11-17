@@ -646,6 +646,7 @@
     "routine": {
         "title": "Exam routine",
         "title_of": "Routine of {name}",
+        "on_holiday": "Holiday: {name}",
         "text": "When and where each paper sits, and who watches.",
         "views": "Show the routine",
         "by_class": "By class",

@@ -5116,9 +5116,20 @@ Rules: `extra_dates` (bangla; madrasa sector: bangla and hijri), `website_holida
 `max_picture_kb` (2048). The week starts by the existing `regional.week_start`. Tests:
 `tests/Feature/Calendar`.
 
+**Screens (EDU-10b)** (`Modules/Calendar/resources/js`, each a lazy chunk, bn and en, a "How to?"
+guide on each): Calendar (`/calendar`: a month grid from the week's first day, or a list; each day
+with the Bangla date (Bangladesh's revised calendar, worked out in `lib.js`) and/or the Hijri date
+(the browser's Umm al-Qura) by rule; each kind a colour, kinds hidden or shown (remembered);
+a picked day's items; new and changed events in a dialog with classes, website switch and a
+picture; `?new=1` opens it), Holidays (`/calendar/holidays`: the year's students' and staff
+holidays with remove, "Add a holiday", and the country's public list to tick, move moon days and
+import into students, staff or both) and the portal page (the class's month and what is coming).
+The exam routine shows "Holiday: …" on a paper sat on a holiday. EduWebsite's calendar block has
+"Where the list comes from: written here / from the Calendar" and how many coming days. Tests:
+`tests/js/calendar.test.js`.
+
 **Future expansion**: a new country is a data file of its public holidays, no code. Left for
-later: the screens (EDU-10b, with Bangla and Hijri dates), an iCal link, fee due dates, reminders
-through Notices.
+later: an iCal link, fee due dates, reminders through Notices.
 
 ## Syllabus and lesson plans module (EDU-12a backend)
 
