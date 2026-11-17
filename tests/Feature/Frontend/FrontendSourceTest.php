@@ -120,6 +120,8 @@ const PAGES_WITHOUT_GUIDE = [
     'Modules/Diagnostics/resources/js/pages/LabelsPage.vue', 'Modules/Diagnostics/resources/js/pages/ReportPage.vue',
     'Modules/Outpatient/resources/js/pages/PrescriptionPage.vue', 'Modules/Outpatient/resources/js/pages/SlipPage.vue',
     'Modules/Inpatient/resources/js/pages/DischargePaperPage.vue',
+    // Asset QR tags (EDU-15b): a sticker sheet to print.
+    'Modules/FixedAssets/resources/js/pages/LabelsPage.vue',
 ];
 
 it('gives every framed page a "How to" guide, except the reviewed printed papers', function () {

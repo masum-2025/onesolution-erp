@@ -5236,10 +5236,23 @@ existing books get them with `php artisan accounting:map-postings`. Rules: `depr
 `document_max_kb` (2048). **The lives, rates and threshold are placeholders** until the business or
 its auditor confirms them; set per country at platform level. Tests: `tests/Feature/FixedAssets`.
 
+**Screens (EDU-15b)** (`Modules/FixedAssets/resources/js`, each a lazy chunk, bn and en, a "How to?"
+guide on each but the tag sheet): Register (`/fixed-assets`: search, category and state filters,
+scan or type a tag (phone camera reads the QR where the browser can), tick rows to print tags,
+`?new=1` opens the new-asset dialog), an asset's page (where and with whom, value with a bar of
+value lost, bill or photo, hand over / take back (offline too), move, repair, sell or write off,
+history tabs), Who holds what (late first filter, take back), Depreciation (pick a finished month,
+preview per asset, post with confirmation, months posted), Sell or write off (waiting / done /
+refused, approve or refuse with a note), Asset report (tiles and by category), Asset categories
+(settings: "Add the usual ones", life or rate, account), the tag sheet (`/fixed-assets/labels?ids=`,
+50 × 30 mm QR stickers from the server's SVG) and the portal page "Things lent to me". Backend
+additions for the screens: `GET …/holders?type=&q=` (people to hand to), units in `setup`, the
+labels' `qr_image`. Tests: `tests/js/fixed_assets.test.js`.
+
 **Future expansion**: a new sector, country or partner needs no code change (lives, rates,
-threshold and categories are rules per country; words are data). Left for later: the screens
-(EDU-15b), receiving an asset from an Inventory receipt, linking a Fleet vehicle, a CSV import,
-revaluation and impairment, depreciation per branch cost centre.
+threshold and categories are rules per country; words are data). Left for later: receiving an
+asset from an Inventory receipt, linking a Fleet vehicle, a CSV import, revaluation and
+impairment, depreciation per branch cost centre, a staff "My assets" page (the API `…/my` exists).
 
 ## Notices module (EDU-2a backend)
 
