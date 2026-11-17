@@ -5190,6 +5190,57 @@ print; a row opens its plan) and the portal page "What was taught". Tests: `test
 `sector_labels`, numbers from the rules). Left for later: spreading planned days over the
 routine's periods and holidays (Timetable), a CSV import of a syllabus.
 
+## Fixed assets module (EDU-15a backend)
+
+Module `fixed_assets` (`Modules/FixedAssets`, **every sector**, every plan, requires nothing; in the
+starter plan and every sector package). Menu group "Front desk" in the Education menu where the
+sector fits; elsewhere its own entry. With Accounting on and set up, money goes to the books
+through its `Ledger`; with HRM on, employees can hold assets; with Education on, students can (and
+see them in the portal). Each only while that module is on.
+
+- **Who**: `fixed_assets.view` (register, history, report), `.manage` (categories, assets, moves,
+  repairs), `.assign` (hand over and take back), `.depreciate` (post a month, at the company),
+  `.dispose` (ask to sell or write off), `.approve` (decide someone else's request; maker-checker).
+  A branch sees only what is kept at it and below.
+- **Categories**: code, name per language, straight line (life in months) or reducing balance
+  (yearly rate in basis points), residual %, and the account key of its cost (furniture,
+  equipment, vehicles, buildings). "Add the usual ones" from the rule `default_categories`.
+- **Register**: running tag per company (`tag_prefix` + 5 digits) or a typed one, serial, unit and
+  room, supplier, bought on, warranty, cost (integer minor units, the company's currency), residual,
+  how it depreciates (copied from the category at registration), paid by cash, bank, on credit
+  (posted: cost against cash, bank or payable) or "none" (already in the books). Cheaper than
+  `capitalisation_threshold` is refused (an expense). An old asset brings the value already lost
+  and the month it covers. Money facts are fixed once anything is in the books. A private bill or
+  photo (signed link, 10 minutes). QR labels (`asset:{tag}`; drawn in the browser) and a lookup by
+  scan. Bangla digits accepted. Audited.
+- **Who holds what**: one holder at a time (employee, student or a typed name), due date, condition
+  out and back; open hand-overs, late first; offline sync kind `fixed_assets.handover` (tag + person,
+  op id once). Moves to a unit inside the address's unit and/or a room (audited across units).
+  Repairs and services with cost and next due date, "under repair" status.
+- **Depreciation** (`Depreciation::monthAmount`): straight line spreads what is left over the life
+  still left (the last month takes the remainder, exact to the unit); reducing balance takes
+  book value × rate / 12, never below the residual. A month is posted once per company, in order
+  (`period_closed` for an earlier one, `future_period` before the month ends); missed months are
+  caught up. One journal: depreciation expense against accumulated depreciation. Preview first.
+  `fixed-assets:depreciate` posts last month on the 1st where `auto_depreciate` is on.
+- **Disposal**: sale, scrap, donation or lost; one asks, another approves (`disposal_needs_approval`,
+  on); book value then, gain or loss, posted: accumulated depreciation and money received against
+  the cost, the difference to gain or loss. An asset with someone must come back first.
+- **Portal** (`GET /api/portal/fixed-assets`, `?record=` a guardian's linked child): what is lent
+  to the student, no money (rule `portal_shows_lent`). Staff: `GET …/fixed-assets/my`.
+
+Accounting: posting keys `fixed_assets.*` in the general chart (new account 1240 Buildings);
+existing books get them with `php artisan accounting:map-postings`. Rules: `depreciation_method`,
+`capitalisation_threshold` (5,000.00), `start_month` (acquired), `auto_depreciate` (off),
+`default_categories`, `tag_prefix` (FA-), `disposal_needs_approval`, `portal_shows_lent`,
+`document_max_kb` (2048). **The lives, rates and threshold are placeholders** until the business or
+its auditor confirms them; set per country at platform level. Tests: `tests/Feature/FixedAssets`.
+
+**Future expansion**: a new sector, country or partner needs no code change (lives, rates,
+threshold and categories are rules per country; words are data). Left for later: the screens
+(EDU-15b), receiving an asset from an Inventory receipt, linking a Fleet vehicle, a CSV import,
+revaluation and impairment, depreciation per branch cost centre.
+
 ## Notices module (EDU-2a backend)
 
 Module `notices` (`Modules/Notices`, no requirements, every sector). In Education's menu group

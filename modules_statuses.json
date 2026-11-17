@@ -31,6 +31,7 @@
     "Calendar": true,
     "Calendar": true,
     "Library": true,
+    "FixedAssets": true,
     "Notices": true,
     "TeacherFeedback": true,
     "Fleet": true,
