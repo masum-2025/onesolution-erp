@@ -213,6 +213,10 @@ return [
         ['key' => 'book', 'label' => 'library::module.new_book', 'route' => '/library/books?new=1', 'permission' => 'library.manage', 'icon' => 'library'],
     ],
     // Payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'library', 'label' => 'library::module.menu_reports', 'route' => '/library/reports', 'permission' => 'library.view'],
+    ],
     'events' => ['library.loan_issued', 'library.loan_returned', 'library.fine_charged'],
     'notifications' => [
         'library.overdue' => [

@@ -62,6 +62,8 @@ return [
     'eyebrow_jobs' => 'Careers',
     'no_jobs' => 'No jobs are open right now.',
     'all_jobs' => 'All jobs',
+    'eyebrow_awards' => 'Recognition',
+    'no_awards' => 'No awards to show yet.',
     'apply' => 'Apply',
     'apply_by' => 'Apply by :date',
     'no_events' => 'The calendar will be here soon.',

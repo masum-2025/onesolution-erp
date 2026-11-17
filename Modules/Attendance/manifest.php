@@ -233,6 +233,11 @@ return [
     'quick_actions' => [
         ['key' => 'check_in', 'label' => 'attendance::module.check_in', 'route' => '/attendance/me', 'permission' => 'attendance.punch', 'icon' => 'clock'],
     ],
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'month', 'label' => 'attendance::module.menu_month', 'route' => '/attendance/month', 'permission' => 'attendance.view'],
+        ['key' => 'yearly', 'label' => 'attendance::module.report_yearly', 'description' => 'attendance::module.report_yearly_text', 'route' => '/attendance/yearly', 'permission' => 'attendance.view'],
+    ],
     'events' => [],
     'is_core' => false,
     'requires_consent' => false,

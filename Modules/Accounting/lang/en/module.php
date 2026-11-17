@@ -24,4 +24,8 @@ return [
     'menu_payments' => 'Money paid',
     'new_invoice' => 'New invoice',
     'menu_tax_codes' => 'Tax codes',
+    'report_day_book' => 'Day book (cash and bank)',
+    'report_day_book_text' => 'Every taka in and out of cash, bank and wallet accounts, day by day, with the running balance.',
+    'report_financial' => 'Financial reports',
+    'report_financial_text' => 'Trial balance, profit and loss, balance sheet, ledgers, dues and VAT.',
 ];

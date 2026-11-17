@@ -147,3 +147,28 @@ it('lists an account\'s entries with the balance before, after each line and at 
         ->assertUnprocessable()->assertJsonValidationErrors('account_id');
     $this->asToken($this->w->viewerToken)->getJson("/api/organizations/{$this->w->c1->id}/accounting/reports/cash-flow")->assertNotFound();
 });
+
+it('lists every line on the money accounts as a day book with one running balance (EDU-16)', function () {
+    postReportEntries($this);
+    trustedOrgRule($this->w->c1, 'accounting.allow_backdated_entries_days', 366);
+    // Cash to the bank: out of one money account, into the other.
+    journalVia($this, $this->w->token, $this->w->c1, [['1120', 30000, 0], ['1110', 0, 30000]], ['submit' => true, 'entry_date' => '2026-10-15'])->assertCreated();
+    $book = fn (string $query) => $this->asToken($this->w->viewerToken)->getJson("/api/organizations/{$this->w->c1->id}/accounting/reports/day-book?{$query}");
+
+    $all = $book('from=2026-09-01&to=2026-10-31')->assertOk()->json('data');
+    expect($all['opening_minor'])->toBe(-5000)
+        ->and($all['rows'])->toHaveCount(5)
+        ->and($all['in_minor'])->toBe(630000)->and($all['out_minor'])->toBe(50000)
+        ->and($all['closing_minor'])->toBe(575000)
+        ->and($all['rows'][0])->toMatchArray(['entry_date' => '2026-09-20', 'in_minor' => 100000, 'out_minor' => 0, 'balance_minor' => 95000, 'money_kind' => 'cash'])
+        ->and(collect($all['accounts'])->pluck('in_minor', 'code')->all())->toBe(['1110' => 600000, '1120' => 30000]);
+    // One kind only: the bank.
+    $bank = $book('from=2026-09-01&to=2026-10-31&money_kind=bank')->json('data');
+    expect($bank['rows'])->toHaveCount(1)->and($bank['closing_minor'])->toBe(30000)->and($bank['opening_minor'])->toBe(0);
+
+    $book('from=2026-09-01&to=2026-10-31&money_kind=card')->assertUnprocessable()->assertJsonValidationErrors('money_kind');
+    $book('from=2026-09-01')->assertUnprocessable()->assertJsonValidationErrors('to');
+    $book("from=2026-09-01&to=2026-10-31&cost_centre_id={$this->w->b1->id}")->assertUnprocessable()->assertJsonValidationErrors('cost_centre_id');
+    $outsider = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['hrm.view'], 'Clerk')), $this->w->c1);
+    $this->asToken($outsider)->getJson("/api/organizations/{$this->w->c1->id}/accounting/reports/day-book?from=2026-09-01&to=2026-10-31")->assertForbidden();
+});

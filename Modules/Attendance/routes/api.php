@@ -21,6 +21,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:attendance'])
         Route::get('holidays', [ScheduleController::class, 'holidays']);
         Route::get('rosters', [ScheduleController::class, 'rosters']);
         Route::get('days', [AttendanceController::class, 'days']);
+        // Staff year, month by month (EDU-16).
+        Route::get('yearly', [AttendanceController::class, 'yearly'])->middleware('throttle:tenancy-sensitive');
         Route::get('punches', [AttendanceController::class, 'punches']);
         Route::get('corrections', [AttendanceController::class, 'corrections']);
         Route::get('locations', [WorkplaceController::class, 'locations']);

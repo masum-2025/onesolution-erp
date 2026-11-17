@@ -373,6 +373,11 @@ return [
         ['key' => 'journal', 'label' => 'accounting::module.new_journal', 'route' => '/accounting/journals/new', 'permission' => 'accounting.post', 'icon' => 'file-plus'],
     ],
     // Other modules listen to these; payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'day_book', 'label' => 'accounting::module.report_day_book', 'description' => 'accounting::module.report_day_book_text', 'route' => '/accounting/reports?report=day-book', 'permission' => 'accounting.view'],
+        ['key' => 'financial', 'label' => 'accounting::module.report_financial', 'description' => 'accounting::module.report_financial_text', 'route' => '/accounting/reports', 'permission' => 'accounting.view'],
+    ],
     'events' => ['accounting.journal.posted'],
     // Accounts Accounting itself posts to (year-end closing and opening balances, ACC-4b).
     'ledger_accounts' => [

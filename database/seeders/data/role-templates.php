@@ -30,6 +30,8 @@ return [
             'letters.*',
             // Fixed assets (EDU-15): hand over, depreciate, ask and approve disposals (never one's own).
             'fixed_assets.assign', 'fixed_assets.depreciate', 'fixed_assets.dispose', 'fixed_assets.approve',
+            // Recognition (EDU-16): approve someone else's cash award (not covered by *.manage).
+            'recognition.approve',
         ],
     ],
     [
@@ -168,6 +170,7 @@ return [
             'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results', 'student_attendance.take', 'student_attendance.manage',
             'online_exam.manage', 'online_exam.mark', 'lesson_plans.manage', 'calendar.manage', 'calendar.holidays', 'library.manage', 'library.desk', 'library.waive',
             'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.approve',
+            'recognition.manage', 'recognition.approve',
             'edu_website.manage', 'edu_website.publish', 'edu_website.enquiries',
             'expenses.approve', 'expenses.manage', 'expenses.claim',
             'recruitment.manage', 'recruitment.interview', 'recruitment.hire',
@@ -199,6 +202,7 @@ return [
             'education_exams.manage', 'education_exams.publish', 'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results',
             'online_exam.manage', 'online_exam.mark', 'lesson_plans.manage', 'calendar.manage', 'calendar.holidays', 'library.manage', 'library.desk', 'library.waive',
             'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.approve',
+            'recognition.manage', 'recognition.approve',
             'student_attendance.take', 'student_attendance.manage',
         ],
     ],

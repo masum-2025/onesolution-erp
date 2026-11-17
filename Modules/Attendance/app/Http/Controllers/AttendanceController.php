@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Modules\Attendance\Enums\DayStatus;
 use Modules\Attendance\Exceptions\AttendanceException;
 use Modules\Attendance\Http\AttendancePresenter;
 use Modules\Attendance\Http\Controllers\Concerns\FindsWorkplace;
@@ -69,6 +70,63 @@ class AttendanceController extends Controller
         return response()->json([
             'data' => $days->map(fn ($day) => $this->presenter->day($day, $byId[$day->employee_id] ?? null))->values(),
             'meta' => ['page' => $page, 'per_page' => self::PAGE, 'employees' => count($employees)],
+        ]);
+    }
+
+    /**
+     * Staff year (EDU-16, UERP's teacher and employee yearly attendance):
+     * twelve months from ?from (YYYY-MM; January of this year when not
+     * given), each employee's days per month by state and for the year,
+     * a page of employees at a time. Months still to come stop at today.
+     */
+    public function yearly(Request $request, string $organization): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        Gate::authorize('attendance.view', $unit);
+        $data = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m'],
+            'employee_id' => ['nullable', 'string', 'max:26'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $today = $this->workplace->today($company);
+        $from = CarbonImmutable::parse(($data['from'] ?? $today->format('Y').'-01').'-01', 'UTC');
+        $employees = isset($data['employee_id'])
+            ? [$this->employeeIn($unit, $company, $data['employee_id'])]
+            : $this->directory->inUnits($company, $this->workplace->subtreeIds($unit));
+        $page = (int) ($data['page'] ?? 1);
+        $slice = array_slice($employees, ($page - 1) * self::PAGE, self::PAGE);
+
+        $months = [];
+        $counts = [];
+        $blank = fn () => ['attended' => 0, ...array_fill_keys(array_map(fn (DayStatus $status) => $status->value, DayStatus::cases()), 0)];
+        for ($month = $from, $i = 0; $i < 12; $month = $month->addMonth(), $i++) {
+            $key = $month->format('Y-m');
+            $months[] = $key;
+            $end = $month->endOfMonth()->startOfDay();
+            if ($slice === [] || $month->greaterThan($today)) {
+                continue;
+            }
+            foreach ($this->days->computeRange($company, $slice, $month, $end->lessThan($today) ? $end : $today) as $day) {
+                $counts[$day->employee_id][$key] ??= $blank();
+                $counts[$day->employee_id][$key][$day->status->value]++;
+                $counts[$day->employee_id][$key]['attended'] += $day->status->attended() ? 1 : 0;
+            }
+        }
+
+        return response()->json([
+            'data' => array_map(function ($employee) use ($counts, $months, $blank) {
+                $byMonth = [];
+                $year = $blank();
+                foreach ($months as $month) {
+                    $byMonth[$month] = $counts[$employee->id][$month] ?? $blank();
+                    foreach ($byMonth[$month] as $state => $count) {
+                        $year[$state] += $count;
+                    }
+                }
+
+                return ['employee' => ['id' => $employee->id, 'code' => $employee->code, 'name' => $employee->name], 'months' => $byMonth, 'totals' => $year];
+            }, $slice),
+            'meta' => ['from' => $months[0], 'to' => $months[11], 'months' => $months, 'page' => $page, 'per_page' => self::PAGE, 'employees' => count($employees)],
         ]);
     }
 

@@ -35,6 +35,7 @@ return [
     'group_feedback' => 'শিক্ষক মূল্যায়ন',
     'group_website' => 'ওয়েবসাইট',
     'group_reports' => 'রিপোর্ট',
+    'menu_reports' => 'সব রিপোর্ট',
     'group_settings' => 'সেটিংস',
     // প্রতিটি ধরনের প্রতিষ্ঠানের menu-র শব্দ (manifest-এর "sector_labels")।
     'sector' => [
@@ -44,4 +45,6 @@ return [
         'university' => ['menu_top' => 'শিক্ষার্থী ও সেমিস্টার', 'menu_sections' => 'সেমিস্টার ও সেকশন', 'menu_admissions' => 'ভর্তি (আবেদন)', 'group_classes' => 'কোর্স ও রুটিন'],
         'coaching' => ['menu_top' => 'শিক্ষার্থী ও ব্যাচ', 'menu_sections' => 'কোর্স ও ব্যাচ', 'group_classes' => 'ব্যাচ ও রুটিন'],
     ],
+    'report_student_counts' => 'শ্রেণি ও লিঙ্গ অনুযায়ী ছাত্রসংখ্যা',
+    'report_student_counts_text' => 'একটি সেশনে প্রতিটি শ্রেণি ও শাখায় কতজন ছাত্র-ছাত্রী আছে।',
 ];

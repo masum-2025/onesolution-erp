@@ -31,7 +31,7 @@ return [
     ],
     [
         'key' => 'school',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             // School days start early and buses run late: a short grace period.
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
@@ -46,7 +46,7 @@ return [
     // (Education > presets); the school chart of accounts fits them (fees, salaries).
     [
         'key' => 'college',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'hrm.probation_days', 'value' => 180],
             ['key' => 'accounting.chart_template', 'value' => 'school'],
@@ -58,7 +58,7 @@ return [
     ],
     [
         'key' => 'university',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             // Each lecturer takes their own class's attendance.
             ['key' => 'student_attendance.by_period', 'value' => true],
@@ -76,7 +76,7 @@ return [
     ],
     [
         'key' => 'madrasa',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
             ['key' => 'accounting.chart_template', 'value' => 'school'],
@@ -91,7 +91,7 @@ return [
     ],
     [
         'key' => 'coaching',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'accounting', 'fixed_assets'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'hrm', 'attendance', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'school'],
             ['key' => 'education.teacher_scope', 'value' => 'all'],

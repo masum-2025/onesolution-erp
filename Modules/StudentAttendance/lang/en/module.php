@@ -12,4 +12,6 @@ return [
     'take' => 'Take attendance',
     'student_tab' => 'Attendance',
     'portal_page' => 'Attendance',
+    'report_yearly' => 'Yearly attendance',
+    'report_yearly_text' => 'A section\'s twelve months: school days and each student\'s present, absent, late and leave days.',
 ];

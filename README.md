@@ -5254,6 +5254,68 @@ threshold and categories are rules per country; words are data). Left for later:
 asset from an Inventory receipt, linking a Fleet vehicle, a CSV import, revaluation and
 impairment, depreciation per branch cost centre, a staff "My assets" page (the API `…/my` exists).
 
+## Reports page and recognition (EDU-16a backend)
+
+**One list of reports (platform).** A module declares its reports in its manifest
+(`'reports' => [{key, label, route, permission, description?, sectors?, sector_labels?}]`; the
+permission must be the module's own, checked by `ModuleRegistry`). `GET /api/reports` answers the
+reports of the enabled modules the person may open here, grouped by module, the sector's own words
+used (`PageAccess::allows`, the menu's check). It is only a signpost: each report's route checks the
+module and the permission again. Listed today: Accounting (day book, financial reports),
+Education (students by class and gender), Exams (results and merit list), Fees (who owes,
+takings), Student attendance (monthly register, yearly), Attendance (monthly, staff yearly),
+Library, Fixed assets (report, depreciation), Inventory, POS, Pharmacy, Recognition.
+
+**New reports (UERP's missing ones), each in its own module:**
+- **Day book** (`GET …/accounting/reports/day-book?from=&to=&money_kind=`, `accounting.view`):
+  every posted line on the money accounts (cash, bank, wallet, or one kind) in order, money in and
+  out with one running balance from the day before. Read from the books only, so fees, sales,
+  payroll and expenses all show once. At most 5,000 lines (narrow the range).
+- **Students by class and gender** (`GET …/education/reports/student-counts?session_id=`,
+  `education.view`): each section's students on the roll per gender key ("not_given" when none),
+  class and unit totals; a teacher sees only their sections. Counted in PHP.
+- **Yearly student attendance** (`GET …/student-attendance/register/yearly?section_id=&from=YYYY-MM`):
+  twelve months from `from` (January by default, so a July session asks from July), school days
+  per month, each student's totals per month and for the year.
+- **Staff yearly attendance** (`GET …/attendance/yearly?from=YYYY-MM&employee_id=&page=`,
+  `attendance.view`): each employee's days per month by state (present, late, half day, absent,
+  leave …) and `attended`, 50 employees a page; months to come stop at today.
+- **Merit rank** already exists (EDU-4): `ExamMath::ranks` gives positions in the section and the
+  class, worked out in PHP (no vendor SQL). It is listed as "Results and merit list".
+
+**Recognition** (module `recognition`, `Modules/Recognition`, **every sector**, every plan,
+requires nothing; in the starter plan and the education sector packages). In Education's
+"Students" menu group where the sector fits; elsewhere its own entry.
+- **Who**: `recognition.view` (awards, report), `.manage` (kinds, give, change, cancel, website),
+  `.approve` (decide someone else's cash award). A branch sees what was given at it and below.
+- **Kinds of award**: code, name and line per language; "Add the usual ones" (best student, full
+  attendance, best result, sports, culture, conduct, teacher and employee of the month). Switched
+  off, never deleted.
+- **Awards**: to a student (Education on), an employee (HRM on) or a typed name, one or a team
+  (up to 100, one row each with a shared `batch_id`); the person must be kept at the unit or below.
+  Title per language, reason, day (not in the future), gift, cash as integer minor units in the
+  company's currency. Cash above `recognition.approval_amount` (0 = any cash) waits for a second
+  person; the giver can never approve it. Approval raises `recognition.award_approved` (ids only).
+  Cash and the people never change: cancel (kept, with the reason) and give again. `op_id` makes a
+  repeated send return the same rows. Audited (ids only, no names in the log).
+- **Wall of fame**: Edu website block `awards` (newest first, name, award, kind, day; no reason
+  or cash) through `Modules\Recognition\Directory\WallOfFame`. An award shows only when approved,
+  chosen for the website and, by `recognition.web_needs_consent` (on), agreed to: by the person or
+  guardian in the portal, or recorded by staff with how they agreed ("signed form, 12 May").
+  Taking consent back takes it off the website at once.
+- **Portal** (`GET /api/portal/awards`, `?record=` a guardian's linked child;
+  `POST /api/portal/awards/{award}/consent`): a student's, the child's or an employee's own approved
+  awards, no cash or office notes (rule `portal_shows_awards`).
+- **Report** (`GET …/recognition/awards/report?from=&to=`): approved awards by kind, by kind of
+  person and by month, with the cash given (this year by default).
+
+Tests: `tests/Feature/Recognition`, `tests/Feature/Modules/ReportsPageTest.php`.
+
+**Future expansion**: a new sector, country or partner needs no code change (kinds are data,
+the approval amount and consent are rules per level). Left for later: paying cash awards through
+Payroll (a listener on `recognition.award_approved`), an award certificate in Education's document
+designer, students by transport and hostel (when those modules exist), CSV of the new reports.
+
 ## Notices module (EDU-2a backend)
 
 Module `notices` (`Modules/Notices`, no requirements, every sector). In Education's menu group

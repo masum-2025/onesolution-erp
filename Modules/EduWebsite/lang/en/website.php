@@ -43,6 +43,7 @@ return [
         'contact' => 'Contact',
         'attendance' => 'Today at school',
         'jobs' => 'Join our team',
+        'awards' => 'Our pride',
     ],
     'validation' => [
         'too_big' => 'The file is too big. At most :mb MB.',

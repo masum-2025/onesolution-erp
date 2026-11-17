@@ -226,6 +226,9 @@ return [
                 ['key' => 'promotions', 'label' => 'education::module.menu_promotions', 'sectors' => $withoutCoaching, 'route' => '/education/promotions', 'permission' => 'education.promote', 'group' => 'education.students'],
                 ['key' => 'documents', 'label' => 'education::module.menu_documents', 'sectors' => $withoutCoaching, 'route' => '/education/documents', 'permission' => 'education.issue_documents', 'group' => 'education.students'],
                 ['key' => 'sections', 'label' => 'education::module.menu_sections', 'sector_labels' => $sectorWords('menu_sections', ['school', 'madrasa', 'college', 'university', 'coaching']), 'route' => '/education/sections', 'permission' => 'education.view', 'group' => 'education.classes'],
+                // EDU-16: the one reports page (every module's reports), and the students-by-class count.
+                ['key' => 'reports', 'label' => 'education::module.menu_reports', 'route' => '/reports', 'permission' => 'education.view', 'group' => 'education.reports'],
+                ['key' => 'student_counts', 'label' => 'education::module.report_student_counts', 'route' => '/education/reports/student-counts', 'permission' => 'education.view', 'group' => 'education.reports'],
             ],
         ],
     ],
@@ -259,6 +262,10 @@ return [
         ['key' => 'student', 'label' => 'education::module.new_student', 'route' => '/education/students?new=1', 'permission' => 'education.admit', 'icon' => 'user-plus'],
     ],
     // Other modules (fees, attendance, exams) listen to these; payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'student_counts', 'label' => 'education::module.report_student_counts', 'description' => 'education::module.report_student_counts_text', 'route' => '/education/reports/student-counts', 'permission' => 'education.view'],
+    ],
     'events' => ['education.student_admitted', 'education.student_left', 'education.enrollment_changed', 'education.document_issued', 'education.document_revoked', 'education.admission_decided'],
     // EDU-3a: SMS to online applicants (wording in education::notifications). The code is never editable.
     'notifications' => [

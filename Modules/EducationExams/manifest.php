@@ -240,6 +240,10 @@ return [
         ],
     ],
     // Results (EXM-2) and course registration outcomes listen to these; payloads carry ids only.
+    // Its reports on the one reports page (EDU-16).
+    'reports' => [
+        ['key' => 'results', 'label' => 'education_exams::module.report_results', 'description' => 'education_exams::module.report_results_text', 'route' => '/exams', 'permission' => 'education_exams.view'],
+    ],
     'events' => ['education_exams.result_published', 'education_exams.marks_corrected'],
     // To families (wording in education_exams::notifications); the link opens the portal.
     'notifications' => [

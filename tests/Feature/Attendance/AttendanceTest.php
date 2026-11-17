@@ -190,3 +190,30 @@ it('shows a portal employee their own days only', function () {
     $this->asToken($portal)->getJson(($this->api)('days?from=2026-10-13&to=2026-10-13'))->assertForbidden();
     expect($this->asToken($this->hr)->getJson('/api/portal/attendance/days')->json('data'))->toBe([]);
 });
+
+it('shows each employee\'s year month by month (EDU-16), the same days as the day list', function () {
+    ($this->punch)($this->rahima, '2026-10-13T09:20')->assertCreated();
+    ($this->punch)($this->rahima, '2026-10-13T17:00')->assertCreated();
+    ($this->punch)($this->rahima, '2026-10-14T13:30')->assertCreated();
+
+    $year = $this->asToken($this->hr)->getJson(($this->api)('yearly?from=2026-01'))->assertOk()->json();
+    expect($year['meta'])->toMatchArray(['from' => '2026-01', 'to' => '2026-12', 'employees' => 2])->and($year['meta']['months'])->toHaveCount(12);
+    $rahima = collect($year['data'])->firstWhere('employee.id', $this->rahima['id']);
+    // October counts the same states as the day list up to today; months to come are empty.
+    $october = ($this->days)('2026-10-01', '2026-10-15', $this->rahima)->countBy('status')->all();
+    foreach ($october as $status => $count) {
+        expect($rahima['months']['2026-10'][$status])->toBe($count);
+    }
+    expect($rahima['months']['2026-10']['attended'])->toBe(2)
+        ->and(array_sum($rahima['months']['2026-11']))->toBe(0)
+        ->and($rahima['totals']['attended'])->toBe(2);
+    expect($this->asToken($this->hr)->getJson(($this->api)("yearly?employee_id={$this->karim['id']}"))->assertOk()->json('meta.employees'))->toBe(1);
+    $this->asToken($this->hr)->getJson(($this->api)('yearly?from=2026-13'))->assertUnprocessable()->assertJsonValidationErrors('from');
+
+    $this->asToken($this->worker)->getJson(($this->api)('yearly'))->assertForbidden();
+    $sister = orgToken(createMember($this->w->c2), $this->w->c2);
+    $this->asToken($sister)->getJson(($this->api)("yearly?employee_id={$this->rahima['id']}", $this->w->c2))->assertNotFound();
+    expect($this->asToken($sister)->getJson(($this->api)('yearly', $this->w->c2))->assertOk()->json('meta.employees'))->toBe(0);
+    toggles()->disable($this->w->g1, 'attendance', 'Test', confirm: true);
+    $this->asToken($this->hr)->getJson(($this->api)('yearly'))->assertForbidden();
+});

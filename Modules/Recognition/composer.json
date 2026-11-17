@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/recognition",
+    "description": "Awards and recognition for students and staff.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Recognition\\": "app/"
+        }
+    }
+}

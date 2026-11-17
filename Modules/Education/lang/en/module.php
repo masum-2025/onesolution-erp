@@ -35,6 +35,7 @@ return [
     'group_feedback' => 'Teacher feedback',
     'group_website' => 'Website',
     'group_reports' => 'Reports',
+    'menu_reports' => 'All reports',
     'group_settings' => 'Settings',
     // Menu words of each kind of institution (manifest "sector_labels").
     'sector' => [
@@ -44,4 +45,6 @@ return [
         'university' => ['menu_top' => 'Students and semesters', 'menu_sections' => 'Semesters and sections', 'menu_admissions' => 'Admissions (applications)', 'group_classes' => 'Courses and routine'],
         'coaching' => ['menu_top' => 'Students and batches', 'menu_sections' => 'Courses and batches', 'group_classes' => 'Batches and routine'],
     ],
+    'report_student_counts' => 'Students by class and gender',
+    'report_student_counts_text' => 'How many students each class and section has, boys and girls, for a session.',
 ];

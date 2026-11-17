@@ -286,6 +286,23 @@ final class ModuleRegistry
             self::validateSectorFit($manifest, $action, 'quick action');
         }
 
+        // A report is read with a permission of the module itself (EDU-16).
+        if (isset($manifest['reports']) && ! array_is_list($manifest['reports'])) {
+            throw InvalidModuleManifest::because($key, 'reports must be a list');
+        }
+        foreach ($manifest['reports'] ?? [] as $report) {
+            foreach (['key', 'label', 'route'] as $field) {
+                if (! is_string($report[$field] ?? null) || $report[$field] === '') {
+                    throw InvalidModuleManifest::because($key, "report is missing {$field}");
+                }
+            }
+            if (! str_starts_with($report['route'], '/')) {
+                throw InvalidModuleManifest::because($key, "report [{$report['key']}] route must start with /");
+            }
+            self::validatePermission($manifest, $report['permission'] ?? null, 'report', required: true);
+            self::validateSectorFit($manifest, $report, 'report');
+        }
+
         foreach ($manifest['attention'] ?? [] as $class) {
             if (! is_string($class) || $class === '') {
                 throw InvalidModuleManifest::because($key, 'attention entries must be class names');

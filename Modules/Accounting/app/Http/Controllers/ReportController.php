@@ -41,6 +41,7 @@ class ReportController extends Controller
             'balance-sheet' => $this->reports->balanceSheet($company, $asOf, $costCentres),
             'aging' => $receivables->aging($company, $data['side'], $asOf),
             'vat' => app(TaxReport::class)->vat($company, $data['from'], $data['to']),
+            'day-book' => $this->reports->dayBook($company, $data['from'], $data['to'], $data['money_kind'] ?? null),
             'statement' => $receivables->statement($company, $this->partyIn($company, $data['party_id']), $data['side'], $data['from'], $data['to']),
             default => throw AccountingException::unknownStep(),
         }]);

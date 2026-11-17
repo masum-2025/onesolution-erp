@@ -24,6 +24,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:education', 'module:student_at
         Route::get('students/{student}', [LedgerController::class, 'student']);
         // The month's register, also as CSV.
         Route::get('register', [LedgerController::class, 'register'])->middleware('throttle:student-attendance-exports');
+        // A section's year, month by month (EDU-16).
+        Route::get('register/yearly', [LedgerController::class, 'yearly'])->middleware('throttle:student-attendance-exports');
 
         Route::middleware('throttle:student-attendance-writes')->group(function () {
             Route::put('sheets/{section}/{date}', [SheetController::class, 'save']);
