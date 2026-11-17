@@ -39,8 +39,10 @@ final class BlockTypes
             // A word from the head (principal, chairman): their picture, name, role and message.
             'message' => [...$title, 'image_media_id' => ['nullable', 'string', 'size:26'], 'name' => ['nullable', 'string', 'max:100'],
                 ...self::text($main, 'role', 100, false), ...self::text($main, 'body', 3000, true)],
-            // The academic calendar: dated events (a day, or from and to), written by hand.
-            'calendar' => [...$title, 'items' => ['present', 'array', 'max:60'], 'items.*.from' => ['required', 'date_format:Y-m-d'],
+            // The academic calendar: dated events (a day, or from and to), written by hand,
+            // or (EDU-10) the coming days of the Calendar module (events marked for the website, holidays by its rule).
+            'calendar' => [...$title, 'source' => ['sometimes', 'in:manual,calendar'], 'count' => ['sometimes', 'integer', 'min:1', 'max:30'],
+                'items' => ['present', 'array', 'max:60'], 'items.*.from' => ['required', 'date_format:Y-m-d'],
                 'items.*.to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:items.*.from'], ...self::text($main, 'items.*.label', 120, true)],
             // Slides of pictures with a title, a line and a button; turning by themselves or not.
             'slider' => ['slides' => ['required', 'array', 'min:1', 'max:8'], 'slides.*.image_media_id' => ['required', 'string', 'size:26'],

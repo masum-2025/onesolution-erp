@@ -31,7 +31,7 @@ return [
     ],
     [
         'key' => 'school',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting'],
         'rules' => [
             // School days start early and buses run late: a short grace period.
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
@@ -46,7 +46,7 @@ return [
     // (Education > presets); the school chart of accounts fits them (fees, salaries).
     [
         'key' => 'college',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting'],
         'rules' => [
             ['key' => 'hrm.probation_days', 'value' => 180],
             ['key' => 'accounting.chart_template', 'value' => 'school'],
@@ -58,7 +58,7 @@ return [
     ],
     [
         'key' => 'university',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting'],
         'rules' => [
             // Each lecturer takes their own class's attendance.
             ['key' => 'student_attendance.by_period', 'value' => true],
@@ -76,11 +76,13 @@ return [
     ],
     [
         'key' => 'madrasa',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting'],
         'rules' => [
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
             ['key' => 'accounting.chart_template', 'value' => 'school'],
             ['key' => 'teacher_feedback.who_rates', 'value' => 'guardians'],
+            // The Hijri date beside the Bangla date in the calendar (EDU-10).
+            ['key' => 'calendar.extra_dates', 'value' => ['bangla', 'hijri']],
             // The madrasa look, with the head's message on the home page.
             ['key' => 'edu_website.default_template', 'value' => 'madrasa'],
             ['key' => 'edu_website.starter_blocks', 'value' => ['hero', 'message', 'notices', 'contact']],
@@ -89,7 +91,7 @@ return [
     ],
     [
         'key' => 'coaching',
-        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'student_attendance', 'hrm', 'attendance', 'accounting'],
+        'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'student_attendance', 'hrm', 'attendance', 'accounting'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'school'],
             ['key' => 'education.teacher_scope', 'value' => 'all'],

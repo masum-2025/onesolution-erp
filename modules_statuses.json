@@ -28,6 +28,8 @@
     "Timetable": true,
     "OnlineExam": true,
     "LessonPlans": true,
+    "Calendar": true,
+    "Calendar": true,
     "Library": true,
     "Notices": true,
     "TeacherFeedback": true,

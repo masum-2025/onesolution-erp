@@ -1,0 +1,11 @@
+{
+    "name": "Calendar",
+    "alias": "calendar",
+    "description": "One calendar of events, holidays and exam days, in the app, the portal and on the website.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Calendar\\Providers\\CalendarServiceProvider"
+    ],
+    "files": []
+}

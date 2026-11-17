@@ -15,6 +15,7 @@ use Modules\EducationExams\Models\Exam;
 use Modules\EducationExams\Models\Invigilator;
 use Modules\EducationExams\Models\Paper;
 use Modules\EducationExams\Models\PaperRoom;
+use Modules\StudentAttendance\Directory\SchoolHolidays;
 use Modules\Timetable\Directory\RoomDirectory;
 
 /**
@@ -40,6 +41,21 @@ class ExamRoutine
         private ModuleResolver $modules,
         private AuditLogger $audit,
     ) {}
+
+    /**
+     * The holiday a paper's day falls on for its class at the exam's campus
+     * (EDU-10: read from Student attendance's holidays when it is on), else null.
+     *
+     * @return array<string, string>|null
+     */
+    public function holidayOn(Organization $company, Exam $exam, Paper $paper): ?array
+    {
+        if ($paper->sits_on === null || ! class_exists(SchoolHolidays::class) || ! $this->modules->isEnabled('student_attendance', $company)) {
+            return null;
+        }
+
+        return app(SchoolHolidays::class)->on($company, $exam->unit_id, $paper->level_id, $paper->sits_on);
+    }
 
     /** Whether Timetable's rooms can be picked here. */
     public function roomsFromTimetable(Organization $company): bool

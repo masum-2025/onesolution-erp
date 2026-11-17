@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/calendar",
+    "description": "One calendar of events, holidays and exam days, in the app, the portal and on the website.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Calendar\\": "app/"
+        }
+    }
+}
