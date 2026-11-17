@@ -31,7 +31,8 @@ class SecurityHeaders
         if (! $response->headers->has('X-Frame-Options')) {
             $response->headers->set('X-Frame-Options', 'DENY');
         }
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        // The camera only for the app's own pages (a phone scans library barcodes); never for embedded frames.
+        $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
 
         return $response;
     }

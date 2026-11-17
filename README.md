@@ -5059,6 +5059,21 @@ Rules: `loan_days` (14), `loan_days_staff` (30), `max_books_per_member` (3), `ma
 `lost_book_charge` (price), `bill_fines_to_fees` (on), `fee_head_code` (LIBRARY),
 `overdue_reminders` (off), `image_max_kb` (1024), `ebook_max_kb` (20480).
 
+### Screens (EDU-8b)
+
+`Modules/Library/resources/js`: the desk at `/library` (scan the card, then each book; a USB
+scanner, typing, or the phone camera where the browser reads barcodes; without a network and with
+Offline mode on, scans are kept as `library.desk` records with codes only), books and one book
+with its copies and cover, members (a whole class at once) and one member, books out, fines
+(take, add to the fee bill, waive), e-books, the report, and the portal page
+`/portal/library/{record}`. `setup` tells the screens what the person may do (`can.desk`,
+`can.manage`, `can.waive`); the server checks every step again. Every page has a "How to" guide
+in Bangla and English. The platform's Permissions-Policy allows the camera for the app's own
+pages only (`camera=(self)`).
+
+How to test: `npx vitest run tests/js/library.test.js` and
+`php vendor/bin/pest tests/Feature/Library`.
+
 ### Future expansion (library)
 
 - A new sector (an office or a factory library) turns the module on; members are staff and others.
