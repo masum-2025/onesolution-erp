@@ -1,3 +1,5 @@
+import { localeTag } from '@/lib/format';
+
 /** The states in the order one tap moves through them. */
 export const STATUSES = ['present', 'absent', 'late', 'leave'];
 
@@ -57,4 +59,18 @@ export function weekdayKey(date) {
 /** Whether a holiday covers a day for a class. */
 export function holidayOn(holidays, date, levelId = null) {
     return holidays.find((holiday) => holiday.starts_on <= date && date <= holiday.ends_on && (!holiday.level_ids || (levelId && holiday.level_ids.includes(levelId)))) ?? null;
+}
+
+/** "2026-03" as the reader says it ("March 2026", short: "Mar"), in the screen's language. */
+export function monthLabel(key, short = false) {
+    const [year, month] = String(key || '').split('-').map(Number);
+    if (!year || !month) return key ?? '';
+    const options = short ? { month: 'short', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' };
+    return new Intl.DateTimeFormat(localeTag(), options).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+/** Days present (late counted as the rule said) out of school days, as a whole percent; null with no school days. */
+export function attendedPercent(totals) {
+    if (!totals?.days) return null;
+    return Math.round((totals.present / totals.days) * 100);
 }

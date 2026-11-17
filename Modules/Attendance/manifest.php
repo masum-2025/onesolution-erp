@@ -225,6 +225,7 @@ return [
                 ['key' => 'today', 'label' => 'attendance::module.menu_today', 'route' => '/attendance', 'permission' => 'attendance.view'],
                 ['key' => 'me', 'label' => 'attendance::module.menu_me', 'route' => '/attendance/me', 'permission' => 'attendance.punch'],
                 ['key' => 'month', 'label' => 'attendance::module.menu_month', 'route' => '/attendance/month', 'permission' => 'attendance.view'],
+                ['key' => 'yearly', 'label' => 'attendance::module.report_yearly', 'route' => '/attendance/yearly', 'permission' => 'attendance.view'],
                 ['key' => 'corrections', 'label' => 'attendance::module.menu_corrections', 'route' => '/attendance/corrections', 'permission' => 'attendance.view'],
             ],
         ],

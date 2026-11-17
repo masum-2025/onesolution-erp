@@ -99,7 +99,8 @@
         "student": "Student",
         "days": "Days",
         "not_taken": "Not taken",
-        "legend": "P present · A absent · L late · LV leave · a dot: no attendance that day. School days are the days attendance was taken."
+        "legend": "P present · A absent · L late · LV leave · a dot: no attendance that day. School days are the days attendance was taken.",
+        "roll": "Roll"
     },
     "periods": {
         "title": "Periods",
@@ -211,7 +212,8 @@
                 "1": "Choose a section at the top.",
                 "2": "Use \"Month before\" or \"Month after\" to change the month.",
                 "3": "Each cell shows the day's mark (P, A, L, LV), and the right side shows each student's totals.",
-                "4": "Press \"Print\" for paper or \"Download CSV\" for Excel."
+                "4": "Press \"Print\" for paper or \"Download CSV\" for Excel.",
+                "5": "Press \"Year\" for twelve months at once: each student's days present out of school days, month by month."
             },
             "tips": {
                 "1": "Only days when attendance was taken count as school days."
@@ -265,5 +267,18 @@
                 "1": "If a day looks wrong, tell the school office."
             }
         }
+    },
+    "yearly": {
+        "title": "Yearly attendance",
+        "text": "A section's twelve months: school days in each month and each student's days present out of them.",
+        "tab": "Show",
+        "tab_month": "Month",
+        "tab_year": "Year",
+        "from": "From month",
+        "from_hint": "January, or the month your session starts.",
+        "caption": "Attendance of {section}, {from} to {to}",
+        "legend": "Each month: days present / school days. The number under a month is its school days. % = present out of all school days.",
+        "empty_title": "No attendance in these months",
+        "empty_text": "Choose another section or month, or take attendance first."
     }
 }

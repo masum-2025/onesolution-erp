@@ -34,12 +34,15 @@ const tabs = computed(() => [
     { key: 'ledger', label: t('accounting.reports.tabs.ledger') },
     { key: 'aging', label: t('accounting.aging.tab') },
     { key: 'vat', label: t('accounting.tax.report.tab') },
+    // EDU-16: every taka in and out of cash, bank and wallet, with one running balance.
+    { key: 'day-book', label: t('accounting.reports.tabs.day_book') },
 ]);
 const tab = ref(tabs.value.some((item) => item.key === route.query.report) ? route.query.report : 'trial-balance');
-const ranged = computed(() => ['profit-loss', 'ledger', 'vat'].includes(tab.value));
+const ranged = computed(() => ['profit-loss', 'ledger', 'vat', 'day-book'].includes(tab.value));
 
 const today = todayIn(session.me?.context?.settings?.timezone);
-const filters = reactive({ as_of: today, from: monthOf(today).from, to: today, cost_centre_id: '', account_id: route.query.account_id ?? '', side: 'sales' });
+// The day book opens on today (a cashier's day); the other ranges on the month so far.
+const filters = reactive({ as_of: today, from: tab.value === 'day-book' ? today : monthOf(today).from, to: today, cost_centre_id: '', account_id: route.query.account_id ?? '', side: 'sales', money_kind: '' });
 const units = ref([]);
 const accounts = ref([]);
 
@@ -72,7 +75,9 @@ async function show() {
     const query = ranged.value ? { from: filters.from, to: filters.to } : { as_of: filters.as_of };
     if (tab.value === 'ledger') query.account_id = filters.account_id;
     if (tab.value === 'aging') query.side = filters.side;
-    else if (filters.cost_centre_id && tab.value !== 'vat') query.cost_centre_id = filters.cost_centre_id;
+    else if (tab.value === 'day-book') {
+        if (filters.money_kind) query.money_kind = filters.money_kind;
+    } else if (filters.cost_centre_id && tab.value !== 'vat') query.cost_centre_id = filters.cost_centre_id;
 
     loading.value = true;
     error.value = null;
@@ -148,6 +153,24 @@ function reportSheet(kind, data) {
             ],
         };
     }
+    if (kind === 'day-book') {
+        return {
+            columns: [
+                { key: 'entry_date', label: t('accounting.reports.date'), type: 'date' },
+                { key: 'number', label: t('accounting.export.number') },
+                { key: 'account_name', label: t('accounting.reports.account_col') },
+                { key: 'narration', label: t('accounting.reports.narration'), value: (row) => [row.narration, row.memo].filter(Boolean).join(' · ') },
+                money('in_minor', t('accounting.reports.money_in')),
+                money('out_minor', t('accounting.reports.money_out')),
+                money('balance_minor', t('accounting.reports.balance')),
+            ],
+            rows: [
+                { narration: t('accounting.reports.opening'), balance_minor: data.opening_minor },
+                ...data.rows,
+                { narration: t('accounting.reports.closing'), in_minor: data.in_minor, out_minor: data.out_minor, balance_minor: data.closing_minor },
+            ],
+        };
+    }
     return {
         columns: [
             { key: 'entry_date', label: t('accounting.reports.date'), type: 'date' },
@@ -194,6 +217,12 @@ const exported = computed(() => (report.value ? { module: 'accounting', page: `a
                     <select :id="id" v-model="filters.side" class="field-input">
                         <option value="sales">{{ t('accounting.aging.sales') }}</option>
                         <option value="purchases">{{ t('accounting.aging.purchases') }}</option>
+                    </select>
+                </AppField>
+                <AppField v-else-if="tab === 'day-book'" v-slot="{ id }" :label="t('accounting.reports.money_kind')">
+                    <select :id="id" v-model="filters.money_kind" class="field-input">
+                        <option value="">{{ t('accounting.reports.all_money') }}</option>
+                        <option v-for="kind in ['cash', 'bank', 'wallet']" :key="kind" :value="kind">{{ t(`accounting.reports.money_kinds.${kind}`) }}</option>
                     </select>
                 </AppField>
                 <AppField v-else-if="tab !== 'vat'" v-slot="{ id }" :label="t('accounting.reports.cost_centre')">
@@ -397,6 +426,54 @@ const exported = computed(() => (report.value ? { module: 'accounting', page: `a
                         </tr>
                     </tfoot>
                 </table>
+
+                <!-- Day book (EDU-16): money accounts only, one running balance -->
+                <template v-else-if="report && tab === 'day-book'">
+                    <div v-if="report.accounts.length" class="flex flex-wrap gap-2 border-b border-line px-5 py-3 text-[12.5px]">
+                        <span v-for="account in report.accounts" :key="account.account_id" class="rounded-full bg-subtle px-2.5 py-1">
+                            {{ account.name }}: <span class="text-ok tabular">+{{ money(account.in_minor) }}</span> <span class="text-bad tabular">−{{ money(account.out_minor) }}</span>
+                        </span>
+                    </div>
+                    <table class="w-full min-w-[44rem] text-[13.5px]">
+                        <thead class="border-b border-line text-[12px] text-muted">
+                            <tr>
+                                <th class="px-5 py-2.5 text-start font-medium">{{ t('accounting.reports.date') }}</th>
+                                <th class="px-3 py-2.5 text-start font-medium">{{ t('accounting.reports.narration') }}</th>
+                                <th class="px-3 py-2.5 text-start font-medium">{{ t('accounting.reports.account_col') }}</th>
+                                <th class="px-3 py-2.5 text-end font-medium">{{ t('accounting.reports.money_in') }}</th>
+                                <th class="px-3 py-2.5 text-end font-medium">{{ t('accounting.reports.money_out') }}</th>
+                                <th class="px-5 py-2.5 text-end font-medium">{{ t('accounting.reports.balance') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            <tr class="bg-subtle/50">
+                                <td class="px-5 py-2 font-medium" colspan="5">{{ t('accounting.reports.opening') }}</td>
+                                <td class="tabular px-5 py-2 text-end font-medium">{{ money(report.opening_minor) }}</td>
+                            </tr>
+                            <tr v-if="!report.rows.length"><td colspan="6" class="px-5 py-6 text-center text-muted">{{ t('accounting.reports.no_money_moved') }}</td></tr>
+                            <tr v-for="(row, index) in report.rows" :key="`${row.journal_id}-${index}`">
+                                <td class="whitespace-nowrap px-5 py-2">{{ formatDate(row.entry_date) }}</td>
+                                <td class="px-3 py-2">
+                                    <RouterLink class="font-medium text-brand-strong hover:underline" :to="{ name: 'accounting-journal', params: { id: row.journal_id } }">{{ row.number }}</RouterLink>
+                                    {{ row.narration }}
+                                    <span v-if="row.memo" class="block text-[12px] text-muted">{{ row.memo }}</span>
+                                </td>
+                                <td class="px-3 py-2 text-fg-2">{{ row.account_name }}</td>
+                                <td class="tabular px-3 py-2 text-end text-ok">{{ row.in_minor ? money(row.in_minor) : '' }}</td>
+                                <td class="tabular px-3 py-2 text-end text-bad">{{ row.out_minor ? money(row.out_minor) : '' }}</td>
+                                <td class="tabular px-5 py-2 text-end">{{ money(row.balance_minor) }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="border-t border-line font-semibold">
+                            <tr>
+                                <td class="px-5 py-2.5" colspan="3">{{ t('accounting.reports.closing') }}</td>
+                                <td class="tabular px-3 py-2.5 text-end text-ok">{{ money(report.in_minor) }}</td>
+                                <td class="tabular px-3 py-2.5 text-end text-bad">{{ money(report.out_minor) }}</td>
+                                <td class="tabular px-5 py-2.5 text-end">{{ money(report.closing_minor) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </template>
             </section>
         </BooksGate>
     </PageFrame>

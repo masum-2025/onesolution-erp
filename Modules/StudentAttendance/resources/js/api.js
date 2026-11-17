@@ -17,6 +17,8 @@ export function attendanceApi(organizationId) {
         student: (id, month) => api(`${base}/students/${id}`, { query: { month } }),
         register: (sectionId, month) => api(`${base}/register`, { query: { section_id: sectionId, month } }),
         registerCsvUrl: (sectionId, month) => `${base}/register?${new URLSearchParams({ section_id: sectionId, month, format: 'csv' })}`,
+        // EDU-16: a section's twelve months from a month (YYYY-MM).
+        yearly: (sectionId, from) => api(`${base}/register/yearly`, { query: { section_id: sectionId, from } }),
         periods: () => api(`${base}/periods`),
         addPeriod: (body) => api(`${base}/periods`, { method: 'POST', body }),
         changePeriod: (id, body) => api(`${base}/periods/${id}`, { method: 'PATCH', body }),

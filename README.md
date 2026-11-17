@@ -5311,6 +5311,24 @@ requires nothing; in the starter plan and the education sector packages). In Edu
 
 Tests: `tests/Feature/Recognition`, `tests/Feature/Modules/ReportsPageTest.php`.
 
+**Screens (EDU-16b)** (each a lazy chunk, bn and en, a "How to?" guide on each):
+- **Reports** (`/reports`, core page; in Education's "Reports" menu group as "All reports"): a
+  box per module with its reports and their lines, a search, the last four opened on top (this
+  browser only, `lib/reports.js`).
+- **Day book**: a tab of Accounting's reports (`/accounting/reports?report=day-book`), today by
+  default, cash / bank / wallet filter, per-account in and out, money in green and out in red.
+- **Students by class and gender** (`/education/reports/student-counts`): session picker,
+  totals on top, sections and class totals in teaching order, Export / Print.
+- **Yearly attendance**: "Year" on the student register (`/student-attendance/register?view=year`,
+  present / school days per month, %, from any month) and the staff year (`/attendance/yearly`,
+  days at work and absences per month, paged), both with Export / Print.
+- **Awards** (`/recognition`; `?new=1` gives, `?view=report` the report): filters (state, kind,
+  name), give to one or a team (find students or staff, or type names), change words, cancel with
+  a reason, approve or refuse someone else's cash award, website on/off with the consent note;
+  the report with a date range. **Kinds of award** (`/recognition/types`, "Add the usual ones").
+  **My awards** in the portal (`/portal/awards/:record?`) with the "may show on the website"
+  switch. The website editor has the "Our pride" block. Tests: `tests/js/recognition.test.js`.
+
 **Future expansion**: a new sector, country or partner needs no code change (kinds are data,
 the approval amount and consent are rules per level). Left for later: paying cash awards through
 Payroll (a listener on `recognition.award_approved`), an award certificate in Education's document

@@ -183,6 +183,8 @@ export const BLOCKS = {
     },
     // The jobs open on the careers page (Recruitment).
     jobs: { icon: 'briefcase', fields: [title, { key: 'count', label: 'jobs_count', kind: 'number', min: 1, max: 20, default: 5 }] },
+    // EDU-16: the wall of fame, the newest awards put on the website (Recognition), each agreed to.
+    awards: { icon: 'award', fields: [title, { key: 'count', label: 'awards_count', kind: 'number', min: 1, max: 30, default: 6 }] },
 };
 
 export const BLOCK_TYPES = Object.keys(BLOCKS);
