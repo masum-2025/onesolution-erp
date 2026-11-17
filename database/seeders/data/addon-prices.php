@@ -56,6 +56,7 @@ $prices = [
     'education_lectures' => [50000, 30000, 500, 300],
     'timetable' => [50000, 30000, 500, 300],
     'online_exam' => [50000, 30000, 500, 300],
+    'library' => [40000, 25000, 400, 250],
     'notices' => [40000, 25000, 400, 250],
     'student_attendance' => [50000, 30000, 500, 300],
     'teacher_feedback' => [50000, 30000, 500, 300],

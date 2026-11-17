@@ -27,6 +27,7 @@
     "EducationLectures": true,
     "Timetable": true,
     "OnlineExam": true,
+    "Library": true,
     "Notices": true,
     "TeacherFeedback": true,
     "Fleet": true,

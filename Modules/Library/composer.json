@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/library",
+    "description": "Library: books with numbered copies, members (students, staff, others), issue and return by scan, fines, e-books and reports.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Library\\": "app/"
+        }
+    }
+}

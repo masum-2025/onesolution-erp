@@ -256,6 +256,48 @@ class Billing
         });
     }
 
+    /**
+     * A one-off charge another module raises for a student (a library fine):
+     * one line under the head with that code (made, frequency "other", the
+     * first time), no discounts, issued at once and due today. The same key
+     * twice gives back the bill already made, so a retry never bills twice.
+     *
+     * @param  array<string, string>  $headName  The head's name per language, when it has to be made.
+     */
+    public function billCharge(Organization $company, string $studentId, string $headCode, array $headName, int $amountMinor, string $key, string $source): ?Bill
+    {
+        $student = $this->academic->student($company, $studentId);
+        $enrollment = $student === null ? null : $this->academic->enrollment($company, $studentId);
+        if ($enrollment === null || $amountMinor <= 0) {
+            return null;
+        }
+        $today = $this->today($company);
+
+        return $this->office->transaction($company, function () use ($company, $student, $enrollment, $headCode, $headName, $amountMinor, $key, $source, $today) {
+            $existing = $this->office->query(Bill::class, $company)->where('active_key', $student['id'].':'.$key)->first();
+            if ($existing !== null) {
+                return $existing;
+            }
+            $head = $this->office->query(FeeHead::class, $company)->where('code', $headCode)->first();
+            if ($head === null) {
+                $head = new FeeHead;
+                $head->fill(['organization_id' => $company->getKey(), 'code' => $headCode, 'frequency' => 'other', 'income_key' => 'education_fees.other_income', 'sibling_discount' => false, 'late_fine' => false, 'is_active' => true, 'sort_order' => 900, 'version' => 1]);
+                $head->putTexts('name', $headName);
+                $head->save();
+                $this->audit->record('education_fees.head_created', $head, new: $head->only(['code', 'frequency']), organizationId: $company->getKey());
+            }
+            $context = new BillingContext(structures: [], concessions: [], places: [], taxRates: $this->taxRates($company, collect([$head])), month: null);
+            $bill = $this->billFor($company, null, $student, $enrollment, collect([$head]), $key, $today, $today, $source, null, $context, [$head->getKey() => $amountMinor]);
+            if ($bill === null) {
+                return null;
+            }
+            $this->issue($company, $bill);
+            $this->audit->record('education_fees.bill_issued', $bill, new: $bill->only(['number', 'student_id', 'total_minor', 'source']), organizationId: $company->getKey());
+
+            return $bill;
+        });
+    }
+
     /** @return Collection<int, BillLine> */
     public function lines(Organization $company, Bill $bill): Collection
     {
