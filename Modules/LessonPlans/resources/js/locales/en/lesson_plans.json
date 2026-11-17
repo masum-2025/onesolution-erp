@@ -1,0 +1,240 @@
+{
+    "conflict": "Someone changed this a moment ago. It is fresh now; make your change again.",
+    "offline": {
+        "off": "No network. Turn on Offline mode to tick topics without a network, or try again when you are online.",
+        "kept": "Kept on this phone. It will be sent when the network is back."
+    },
+    "actions": {
+        "cancel": "Cancel",
+        "add": "Add",
+        "save": "Save",
+        "more": "More",
+        "edit": "Change",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Delete",
+        "open": "Open"
+    },
+    "fields": {
+        "section": "Section",
+        "subject": "Subject",
+        "class": "Class",
+        "session": "Session",
+        "lesson": "Lesson",
+        "topic": "Topic",
+        "lessons": "Lessons",
+        "topics": "Topics",
+        "title": "Title",
+        "note": "Note",
+        "periods": "Periods",
+        "periods_hint": "About how many class periods each topic takes.",
+        "planned_start": "Planned from",
+        "planned_end": "Planned to",
+        "done_on": "Day taught",
+        "link": "Lecture or homework",
+        "state": "State",
+        "number": "No.",
+        "teachers": "Teachers"
+    },
+    "states": {
+        "done": "Taught",
+        "behind": "Behind",
+        "due": "Due now",
+        "planned": "Planned",
+        "none": "Not planned",
+        "waiting": "Waiting to send"
+    },
+    "plan": {
+        "title": "Lesson plan",
+        "text": "Tick each topic when you teach it. Set the days you plan to teach it, so the head sees who is behind.",
+        "open_syllabus": "Syllabus",
+        "no_sections_title": "No sections to show",
+        "no_sections_text": "There are no sections in the open session that you teach or may see. Ask the head to add you as a subject teacher.",
+        "read_only": "read only",
+        "read_only_text": "You can see this plan. Only its subject teacher (or who manages lesson plans) can change it.",
+        "no_syllabus_title": "This subject has no syllabus yet",
+        "no_syllabus_text": "Write the lessons and topics of this subject first. Then plan and tick them here.",
+        "no_topics_title": "No topics yet",
+        "no_topics_text": "Add topics to the lessons in the syllabus. Then tick them here.",
+        "teachers": "Taught by {names}",
+        "topics_n": "{n} topics",
+        "done_n": "{n} taught",
+        "behind_n": "{n} behind",
+        "lesson_done": "{done} of {of} taught",
+        "lesson_empty": "No topics in this lesson yet.",
+        "taught_on": "Taught on {day}",
+        "tick_today": "Mark \"{topic}\" taught today",
+        "planned": "Planned {range}",
+        "range": "{from} to {to}",
+        "periods_n": "{n} periods",
+        "lecture_link": "Lecture: {title}",
+        "homework_link": "Homework: {title}",
+        "ticked": "\"{topic}\" marked as taught.",
+        "undone": "The tick is taken back.",
+        "dates_saved": "Planned days saved.",
+        "set_dates": "Set planned days",
+        "done_details": "Taught, with day and note",
+        "change_done": "Change day, note or link",
+        "undo": "Take the tick back",
+        "dates_title": "Planned days",
+        "end_hint": "Leave empty for a single day.",
+        "end_before_start": "The last day cannot be before the first day.",
+        "clear_dates": "Remove the plan",
+        "done_title": "Taught",
+        "not_future": "The day taught cannot be after today.",
+        "link_hint": "Families see its title next to the topic.",
+        "no_link": "No link",
+        "lectures": "Lectures",
+        "homework": "Homework",
+        "note_hint": "For colleagues only. Families never see it.",
+        "mark_done": "Mark taught"
+    },
+    "syllabus": {
+        "title": "Syllabus",
+        "text": "Lessons and topics of each subject for a class in {session}. Every section of the class follows it.",
+        "text_plain": "Lessons and topics of each subject for a class. Every section of the class follows it.",
+        "no_classes_title": "No classes with subjects yet",
+        "no_classes_text": "Open a session and give each class its subjects in Education (Curriculum) first.",
+        "none_title": "No syllabus for this subject yet",
+        "none_text": "Start it empty and add the lessons, or start from another syllabus (for example last year's).",
+        "none_read_only": "Its subject teacher or who manages lesson plans writes it.",
+        "copy_from": "Start from",
+        "copy_hint": "Its lessons and topics are copied. Days and ticks are not.",
+        "start_empty": "Empty",
+        "topics_n": "{n} topics",
+        "start": "Start the syllabus",
+        "start_copy": "Start with a copy",
+        "started": "Syllabus started. Now add its lessons.",
+        "copied": "Syllabus started with a copy of the lessons and topics.",
+        "counts": "{lessons} lessons, {topics} topics",
+        "add_lessons": "Add lessons",
+        "add_topics": "Add topics",
+        "add_lessons_title": "Add lessons",
+        "add_topics_title": "Add topics to \"{lesson}\"",
+        "add_text": "Write one per line, up to {max} at a time. You can paste the contents page of the book.",
+        "one_per_line": "One per line. Numbers and bullets at the start are dropped.",
+        "lessons_example": "Numbers\nFractions\nGeometry",
+        "topics_example": "Place value\nPrime numbers",
+        "too_many": "Only the first {max} lines are added. Add the rest next time.",
+        "will_add": "{n} will be added.",
+        "added": "{n} added.",
+        "saved": "Saved.",
+        "edit_lesson": "Change the lesson",
+        "edit_topic": "Change the topic",
+        "lesson_empty": "No topics in this lesson yet. Use \"Add topics\".",
+        "no_lessons_title": "No lessons yet",
+        "no_lessons_text": "Add the lessons (chapters) of this subject. You can paste them all at once.",
+        "remove_lesson_title": "Delete this lesson?",
+        "remove_lesson_text": "\"{title}\" and its topics are deleted, with their planned days in every section. A lesson already taught cannot be deleted.",
+        "remove_topic_title": "Delete this topic?",
+        "remove_topic_text": "\"{title}\" is deleted, with its planned days in every section. A topic already taught cannot be deleted.",
+        "remove_all": "Delete this syllabus",
+        "remove_all_title": "Delete the whole syllabus?",
+        "remove_all_text": "Every lesson, topic and planned day of this subject for the class is deleted. A syllabus with something taught cannot be deleted.",
+        "removed": "Deleted.",
+        "note_hint": "For example: the book and its edition.",
+        "file_add": "Add the syllabus file",
+        "file_change": "Change the file",
+        "file_remove": "Remove the file",
+        "file_saved": "File saved.",
+        "file_removed": "File removed.",
+        "file_too_big": "The file is too big. Keep it under {max} MB.",
+        "file_remove_title": "Remove the syllabus file?",
+        "file_remove_text": "The file is deleted. The lessons and topics stay."
+    },
+    "progress": {
+        "title": "Syllabus progress",
+        "text": "How far each section has gone in each subject of {session}, as on {today}.",
+        "text_plain": "How far each section has gone in each subject.",
+        "open_session": "The open session",
+        "all_classes": "All classes",
+        "only_behind": "Only behind",
+        "tiles": {
+            "rows": "Class subjects",
+            "done": "Taught overall",
+            "behind_rows": "Behind",
+            "without_syllabus": "Without a syllabus"
+        },
+        "how_far": "How far",
+        "last_taught": "Last taught",
+        "no_syllabus": "No syllabus",
+        "no_topics": "No topics",
+        "done": "Taught",
+        "done_percent": "Taught %",
+        "due_percent": "Should be %",
+        "behind": "Topics behind",
+        "bar_label": "{done}% taught, {due}% should be by today",
+        "bar_text": "{done}% taught · should be {due}%",
+        "empty_title": "Nothing to show",
+        "empty_text": "No sections with subjects in this session, or none you may see.",
+        "none_behind_title": "Nothing is behind",
+        "none_behind_text": "Every planned topic is taught on time. Good work."
+    },
+    "portal": {
+        "title": "What was taught",
+        "text": "{name}, {section}: what was taught this week and how far each subject has gone.",
+        "no_student": "No student here",
+        "not_shared_title": "Not shown here",
+        "this_week": "This week",
+        "this_week_none": "Nothing was marked as taught in the last seven days.",
+        "subjects": "Subjects",
+        "empty_title": "No syllabus to show yet",
+        "empty_text": "When teachers write the syllabus, it will show here.",
+        "done_of": "{done} of {of} topics",
+        "not_yet": "Not yet"
+    },
+    "guide": {
+        "plan": {
+            "title": "How to keep the lesson plan",
+            "steps": {
+                "1": "Choose the section and the subject. The page remembers them next time.",
+                "2": "Open the menu (…) of a topic and set the days you plan to teach it.",
+                "3": "When you teach a topic, tap its circle. It is marked as taught today.",
+                "4": "To pick another day, add a note or link a lecture, use \"Taught, with day and note\"."
+            },
+            "tips": {
+                "1": "Without a network the tick stays on your phone and is sent later (Offline mode must be on).",
+                "2": "A topic past its planned days turns red; the head sees it too."
+            },
+            "mistakes": {
+                "1": "Ticked by mistake? Use \"Take the tick back\" in its menu."
+            },
+            "settings": "When a topic counts as behind is set in the module's settings."
+        },
+        "syllabus": {
+            "title": "How to write a syllabus",
+            "steps": {
+                "1": "Choose the class and the subject.",
+                "2": "Start the syllabus, empty or from last year's.",
+                "3": "Press \"Add lessons\" and write one lesson per line.",
+                "4": "On each lesson press \"Add topics\" and write its topics, one per line."
+            },
+            "tips": {
+                "1": "Keep the printed syllabus as a PDF or a photo with \"Add the syllabus file\".",
+                "2": "Use \"Move up\" and \"Move down\" in the menu to change the order."
+            },
+            "mistakes": {
+                "1": "A topic already taught in a section cannot be deleted. Change its title instead."
+            },
+            "settings": "Whether teachers may write the syllabus, and the largest file, are set in the module's settings."
+        },
+        "progress": {
+            "title": "How to read the progress",
+            "steps": {
+                "1": "Each row is one subject in one section.",
+                "2": "The green bar is what was taught; the thin line is where it should be today.",
+                "3": "Red rows have topics behind. Turn on \"Only behind\" to see just those.",
+                "4": "Open a row to see its lesson plan."
+            },
+            "settings": "How many days late a topic counts as behind is set in the module's settings."
+        },
+        "portal": {
+            "title": "What you see here",
+            "steps": {
+                "1": "\"This week\" lists the topics taught in the last seven days.",
+                "2": "Each subject shows how much of the syllabus is taught.",
+                "3": "Open a lesson to see its topics with a tick for each one taught."
+            }
+        }
+    }
+}

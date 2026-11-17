@@ -5127,9 +5127,19 @@ new public service `Modules\EducationLectures\Directory\Classwork` (read only).
 Rules: `behind_days` (3), `share_with_families` (on), `teacher_edits_syllabus` (on),
 `max_file_kb` (10240). Tests: `tests/Feature/LessonPlans`.
 
+**Screens (EDU-12b)** (`Modules/LessonPlans/resources/js`, each a lazy chunk, bn and en, a
+"How to?" guide on each): Lesson plan (`/lesson-plans`: section and subject remembered, a phone
+checklist per lesson, one tap marks a topic taught today and is kept on the phone without a network
+when Offline mode is on, a menu for planned days, the day, a note, a lecture or homework link and
+taking a tick back; behind topics in red), Syllabus (`/lesson-plans/syllabus`: class and subject,
+start empty or as a copy, add many lessons or topics by pasting one per line, change, reorder,
+delete with confirmation, the file and a note), Syllabus progress (`/lesson-plans/progress`:
+session, class, "only behind" (the bell opens it), tiles, a bar of taught against due, export and
+print; a row opens its plan) and the portal page "What was taught". Tests: `tests/js/lesson_plans.test.js`.
+
 **Future expansion**: a new sector or country needs no code change (words come from
-`sector_labels`, numbers from the rules). Left for later: the screens (EDU-12b), spreading planned
-days over the routine's periods and holidays (Timetable), a CSV import of a syllabus.
+`sector_labels`, numbers from the rules). Left for later: spreading planned days over the
+routine's periods and holidays (Timetable), a CSV import of a syllabus.
 
 ## Notices module (EDU-2a backend)
 
