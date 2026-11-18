@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { BadgePercent, Ban, Check, Inbox, Undo2, X } from 'lucide-vue-next';
+import { BadgePercent, Ban, Check, GraduationCap, Inbox, Undo2, Wallet, X } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import ErrorState from '@/components/ErrorState.vue';
@@ -12,11 +12,11 @@ import { t } from '@/lib/i18n';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
 import { percentText } from '../lib';
-import { day } from '../labels';
+import { day, schemeAmount } from '../labels';
 import ReasonDialog from '../components/ReasonDialog.vue';
 
 /**
- * What waits for a second person: discounts (education_fees.approve),
+ * What waits for a second person: discounts, scholarships and stipends (education_fees.approve),
  * receipt voids and refunds (education_fees.void). Never one's own request
  * or a receipt one took: the server refuses it, the screen says so first.
  */
@@ -27,8 +27,12 @@ const me = computed(() => session.me?.user?.id);
 const discounts = useResource(() => api.concessions({ status: 'pending' }));
 const voids = useResource(() => api.voids('pending'));
 const refunds = useResource(() => api.refunds({ status: 'pending' }));
+const awards = useResource(() => api.awards({ status: 'pending' }));
+const stipends = useResource(() => api.stipends({ status: 'pending' }));
 const groups = computed(() => [
     { key: 'discounts', icon: BadgePercent, resource: discounts, can: setup.can('approve') },
+    { key: 'awards', icon: GraduationCap, resource: awards, can: setup.can('approve') },
+    { key: 'stipends', icon: Wallet, resource: stipends, can: setup.can('approve') },
     { key: 'voids', icon: Ban, resource: voids, can: setup.can('void') },
     { key: 'refunds', icon: Undo2, resource: refunds, can: setup.can('void') },
 ]);
@@ -38,11 +42,13 @@ function title(key, row) {
         const off = row.mode === 'percent' ? t('education_fees.discount.off_percent', { percent: percentText(row.percent_bp) }) : t('education_fees.discount.off_fixed', { amount: setup.money(row.amount_minor) });
         return `${row.student?.name ?? '—'} · ${off} ${row.head_id ? t('education_fees.discount.on_head', { head: setup.headName(row.head_id) }) : t('education_fees.discount.on_all')}`;
     }
+    if (key === 'awards') return `${row.student?.name ?? '—'} · ${row.scholarship?.name ?? ''} · ${schemeAmount(row.scholarship, setup.money, setup.headName)}`;
+    if (key === 'stipends') return `${row.student?.name ?? '—'} · ${t('education_fees.stipends.short')} ${setup.money(row.amount_minor)} · ${t(`education_fees.methods.${row.method}`)}`;
     if (key === 'voids') return `${row.student?.name ?? '—'} · ${row.receipt?.number ?? ''} · ${setup.money(row.receipt?.amount_minor)}`;
     return `${row.student?.name ?? '—'} · ${setup.money(row.amount_minor)} · ${t(`education_fees.methods.${row.method}`)}`;
 }
 function subtitle(key, row, people) {
-    const parts = [row.reason, t('education_fees.approvals.asked_by', { name: people[row.requested_by] ?? '—' })];
+    const parts = [row.reason ?? row.note, t('education_fees.approvals.asked_by', { name: people[row.requested_by] ?? '—' })];
     if (key === 'voids' && row.receipt) parts.push(t('education_fees.approvals.taken_by', { name: people[row.receipt.collected_by] ?? t('education_fees.receipt.online') }), day(row.receipt.received_on));
     return parts.filter(Boolean).join(' · ');
 }
@@ -57,6 +63,8 @@ async function decide(key, row, approve, note = null) {
     try {
         const body = { base_version: row.version, ...(note ? { note } : {}) };
         if (key === 'discounts') await api.decideConcession(row.id, approve, body);
+        else if (key === 'awards') await api.decideAward(row.id, approve, body);
+        else if (key === 'stipends') await api.decideStipend(row.id, approve, body);
         else if (key === 'voids') await api.decideVoid(row.id, approve, body);
         else await api.decideRefund(row.id, approve, body);
         toast.success(t(approve ? 'education_fees.approvals.approved' : 'education_fees.approvals.rejected'));

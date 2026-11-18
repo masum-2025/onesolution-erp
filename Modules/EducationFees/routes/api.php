@@ -39,6 +39,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:education', 'module:education_
         Route::get('donors/{donor}', [ScholarshipController::class, 'showDonor']);
         Route::get('scholarships', [ScholarshipController::class, 'index']);
         Route::get('scholarships/{scholarship}', [ScholarshipController::class, 'show']);
+        Route::get('scholarships/{scholarship}/candidates', [ScholarshipController::class, 'candidates']);
         Route::get('scholarship-awards', [ScholarshipController::class, 'awards']);
         Route::get('stipends', [ScholarshipController::class, 'stipends']);
         Route::get('scholarship-report', [ScholarshipController::class, 'report']);

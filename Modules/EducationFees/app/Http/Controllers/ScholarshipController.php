@@ -217,6 +217,36 @@ class ScholarshipController extends Controller
         return response()->json(['data' => array_map(fn (ScholarshipAward $award) => $this->presenter->award($award->fresh() ?? $award, $students[$award->student_id]), $awards)], 201);
     }
 
+    /**
+     * Students to choose from: a session's sections at the scheme's unit and
+     * below, and the students of a class or section, each marked when already
+     * on the scheme (pending or running).
+     */
+    public function candidates(Request $request, string $organization, string $scholarship): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        Gate::authorize('education_fees.scholarships', $unit);
+        $found = $this->recordIn(Scholarship::class, $unit, $company, $scholarship, 'scholarship');
+        $filters = $request->validate([
+            'session_id' => ['required', 'string', 'size:26'],
+            'level_id' => ['nullable', 'string', 'size:26'],
+            'section_id' => ['nullable', 'string', 'size:26'],
+        ]);
+        $units = $this->office->subtreeIds(Organization::query()->findOrFail($found->unit_id));
+        $directory = app(AcademicDirectory::class);
+        $rows = ($filters['level_id'] ?? null) === null && ($filters['section_id'] ?? null) === null ? []
+            : $directory->enrolledStudents($company, $filters['session_id'], $units, $filters['level_id'] ?? null, $filters['section_id'] ?? null);
+        $taken = $this->office->query(ScholarshipAward::class, $company)->where('scholarship_id', $found->getKey())->whereIn('status', ['pending', 'active'])->pluck('student_id')->flip();
+
+        return response()->json([
+            'data' => array_map(fn (array $row) => [
+                ...array_intersect_key($row['student'], array_flip(['id', 'code', 'name', 'name_local', 'unit_id'])),
+                'level_id' => $row['enrollment']['level_id'], 'section_id' => $row['enrollment']['section_id'], 'on_scheme' => isset($taken[$row['student']['id']]),
+            ], $rows),
+            'sections' => array_map(fn (array $section) => array_intersect_key($section, array_flip(['id', 'level_id', 'name', 'students'])), $directory->sessionSections($company, $filters['session_id'], $units)),
+        ]);
+    }
+
     /** Pay the open bills of every student on a fund scheme now. */
     public function payBills(Request $request, string $organization, string $scholarship): JsonResponse
     {

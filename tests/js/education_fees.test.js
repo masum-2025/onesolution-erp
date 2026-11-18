@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { billKind, billState, normalizeAmountText, parseAmount, parsePercent, percentText, plan, requestTone } from '../../Modules/EducationFees/resources/js/lib.js';
+import { billKind, billState, choosableIds, moveDirection, normalizeAmountText, parseAmount, parsePercent, percentText, plan, requestTone, seatsLeft } from '../../Modules/EducationFees/resources/js/lib.js';
 import { moduleRoutes } from './support/moduleRoutes.js';
 import en from '../../Modules/EducationFees/resources/js/locales/en/education_fees.json';
 import bn from '../../Modules/EducationFees/resources/js/locales/bn/education_fees.json';
@@ -13,7 +13,7 @@ const bill = (id, due, balance, extra = {}) => ({ id, number: `FEE-${id}`, due_d
 describe('fee screens', () => {
     it('registers its screens behind the module', () => {
         const routes = moduleRoutes.filter((route) => route.meta.module === 'education_fees');
-        expect(routes.map((route) => route.name)).toEqual(['fees-counter', 'fees-student', 'fees-receipt', 'fees-takings', 'fees-approvals', 'fees-runs', 'fees-run', 'fees-bills', 'fees-bill', 'fees-dues', 'fees-heads', 'fees-structures', 'fees-books', 'fees-portal', 'fees-portal-receipt']);
+        expect(routes.map((route) => route.name)).toEqual(['fees-counter', 'fees-student', 'fees-receipt', 'fees-takings', 'fees-approvals', 'fees-runs', 'fees-run', 'fees-bills', 'fees-bill', 'fees-dues', 'fees-heads', 'fees-structures', 'fees-books', 'fees-scholarships', 'fees-scholarship', 'fees-donors', 'fees-donor', 'fees-scholarship-report', 'fees-portal', 'fees-portal-receipt']);
         expect(routes.filter((route) => route.meta.portal).map((route) => route.name)).toEqual(['fees-portal', 'fees-portal-receipt']);
         expect(routes.every((route) => route.meta.ns.includes('education_fees'))).toBe(true);
     });
@@ -63,5 +63,16 @@ describe('fee screens', () => {
         expect(parsePercent('101')).toBeNull();
         expect(parsePercent('0')).toBeNull();
         expect(parsePercent('1.234')).toBeNull();
+    });
+
+    it('reads scholarship funds, seats and students that can still be chosen', () => {
+        expect(['gift', 'reversal'].map(moveDirection)).toEqual(['in', 'in']);
+        expect(['bill_paid', 'stipend'].map(moveDirection)).toEqual(['out', 'out']);
+        expect(seatsLeft({ seats: null })).toBeNull();
+        expect(seatsLeft({ seats: 5, awarded: 2, waiting: 1 })).toBe(2);
+        expect(seatsLeft({ seats: 2, awarded: 3 })).toBe(0);
+        expect(choosableIds([{ id: 'a', on_scheme: true }, { id: 'b', on_scheme: false }, { id: 'c' }])).toEqual(['b', 'c']);
+        expect(requestTone('paid')).toBe('ok');
+        expect(requestTone('closed')).toBe('outline');
     });
 });

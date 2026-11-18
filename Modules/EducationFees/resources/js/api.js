@@ -52,6 +52,27 @@ export function feesApi(organizationId) {
         structures: (query) => api(`${base}/structures`, { query }),
         createStructure: (body) => api(`${base}/structures`, { method: 'POST', body }),
         updateStructure: (id, body) => api(`${base}/structures/${id}`, { method: 'PATCH', body }),
+        // Scholarships (EDU-14): donors and their funds, schemes, students chosen, stipends, the donor report.
+        donors: (query) => api(`${base}/donors`, { query }),
+        donor: (id) => api(`${base}/donors/${id}`),
+        createDonor: (body) => api(`${base}/donors`, { method: 'POST', body }),
+        updateDonor: (id, body) => api(`${base}/donors/${id}`, { method: 'PATCH', body }),
+        gift: (id, body) => api(`${base}/donors/${id}/gifts`, { method: 'POST', body }),
+        scholarships: (query) => api(`${base}/scholarships`, { query }),
+        scholarship: (id) => api(`${base}/scholarships/${id}`),
+        candidates: (id, query) => api(`${base}/scholarships/${id}/candidates`, { query }),
+        createScholarship: (body) => api(`${base}/scholarships`, { method: 'POST', body }),
+        updateScholarship: (id, body) => api(`${base}/scholarships/${id}`, { method: 'PATCH', body }),
+        award: (id, body) => api(`${base}/scholarships/${id}/awards`, { method: 'POST', body }),
+        payBills: (id) => api(`${base}/scholarships/${id}/pay-bills`, { method: 'POST', body: {} }),
+        awards: (query) => api(`${base}/scholarship-awards`, { query }),
+        decideAward: (id, approve, body) => api(`${base}/scholarship-awards/${id}/${approve ? 'approve' : 'reject'}`, { method: 'POST', body }),
+        endAward: (id, body) => api(`${base}/scholarship-awards/${id}/end`, { method: 'POST', body }),
+        stipends: (query) => api(`${base}/stipends`, { query }),
+        requestStipend: (body) => api(`${base}/stipends`, { method: 'POST', body }),
+        decideStipend: (id, approve, body) => api(`${base}/stipends/${id}/${approve ? 'approve' : 'reject'}`, { method: 'POST', body }),
+        scholarshipReport: (query) => api(`${base}/scholarship-report`, { query }),
+
         structureStatus: (id, status, version) => api(`${base}/structures/${id}/${status === 'active' ? 'activate' : 'archive'}`, { method: 'POST', body: { base_version: version } }),
     };
 }

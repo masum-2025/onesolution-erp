@@ -13,6 +13,8 @@ use Modules\EducationFees\Models\Posting;
 use Modules\EducationFees\Models\Receipt;
 use Modules\EducationFees\Models\ReceiptVoid;
 use Modules\EducationFees\Models\Refund;
+use Modules\EducationFees\Models\ScholarshipAward;
+use Modules\EducationFees\Models\Stipend;
 use Modules\EducationFees\Services\FeeOffice;
 
 /**
@@ -32,7 +34,9 @@ final class FeeWidgets implements AttentionProvider, DashboardWidget
         $office = app(FeeOffice::class);
         $count = $office->query(Concession::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->count()
             + $office->query(ReceiptVoid::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->count()
-            + $office->query(Refund::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->count();
+            + $office->query(Refund::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->count()
+            + $office->query(ScholarshipAward::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->count()
+            + $office->query(Stipend::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->count();
 
         return WidgetData::stat($count, hint: __('education_fees::dashboard.waiting_hint'));
     }
@@ -52,6 +56,10 @@ final class FeeWidgets implements AttentionProvider, DashboardWidget
             $discounts = $office->query(Concession::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')
                 ->where(fn ($query) => $query->whereNull('requested_by')->orWhere('requested_by', '!=', $me))->count();
             $items[] = $discounts === 0 ? null : new AttentionItem('education_fees.discounts_waiting', __('education_fees::dashboard.attention_discounts'), $discounts, '/fees/approvals', 'warn');
+            $notMine = fn ($query) => $query->whereNull('requested_by')->orWhere('requested_by', '!=', $me);
+            $scholarships = $office->query(ScholarshipAward::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->where($notMine)->count()
+                + $office->query(Stipend::class, $company)->whereIn('unit_id', $units)->where('status', 'pending')->where($notMine)->count();
+            $items[] = $scholarships === 0 ? null : new AttentionItem('education_fees.scholarships_waiting', __('education_fees::dashboard.attention_scholarships'), $scholarships, '/fees/approvals', 'warn');
         }
         if (Gate::allows('education_fees.void', $unit)) {
             $mine = $office->query(Receipt::class, $company)->where('collected_by', $me)->pluck('id');

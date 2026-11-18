@@ -268,6 +268,8 @@ return [
                 ['key' => 'takings', 'label' => 'education_fees::module.menu_takings', 'route' => '/fees/takings', 'permission' => 'education_fees.view'],
                 ['key' => 'approvals', 'label' => 'education_fees::module.menu_approvals', 'route' => '/fees/approvals', 'permission' => 'education_fees.view'],
                 ['key' => 'runs', 'label' => 'education_fees::module.menu_runs', 'route' => '/fees/runs', 'permission' => 'education_fees.view'],
+                ['key' => 'scholarships', 'label' => 'education_fees::module.menu_scholarships', 'route' => '/fees/scholarships', 'permission' => 'education_fees.view'],
+                ['key' => 'donors', 'label' => 'education_fees::module.menu_donors', 'route' => '/fees/donors', 'permission' => 'education_fees.view'],
             ],
         ],
     ],
@@ -309,6 +311,7 @@ return [
     'reports' => [
         ['key' => 'dues', 'label' => 'education_fees::module.menu_dues', 'route' => '/fees/dues', 'permission' => 'education_fees.view'],
         ['key' => 'takings', 'label' => 'education_fees::module.menu_takings', 'route' => '/fees/takings', 'permission' => 'education_fees.view'],
+        ['key' => 'scholarships', 'label' => 'education_fees::module.menu_scholarship_report', 'route' => '/fees/scholarship-report', 'permission' => 'education_fees.view'],
     ],
     'events' => ['education_fees.bill_issued', 'education_fees.bill_cancelled', 'education_fees.fee_paid', 'education_fees.receipt_voided'],
     'is_core' => false,

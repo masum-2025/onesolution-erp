@@ -219,6 +219,26 @@ it('shows a family their child\'s scholarships, the donor only when they agreed,
     expect(($this->as)()->getJson(($this->fees)('scholarship-report?from=2026-09-01'))->json('data.0'))->toMatchArray(['given_minor' => 0, 'balance_minor' => 200000]);
 });
 
+it('lists a class to choose from, marks who is on the scheme, and rings the bell for approvers', function () {
+    $scheme = ($this->scheme)(['pays_as' => 'discount', 'mode' => 'percent', 'percent_bp' => 1000])->json('data');
+    $candidates = fn (array $query) => ($this->as)()->getJson(($this->fees)("scholarships/{$scheme['id']}/candidates?".http_build_query($query)));
+
+    // Without a class: only the sections to pick from.
+    $first = $candidates(['session_id' => $this->school->session['id']])->assertOk()->json();
+    expect($first['data'])->toBe([])->and(collect($first['sections'])->pluck('id'))->toContain($this->school->section['id']);
+    ($this->as)()->getJson(($this->fees)("scholarships/{$scheme['id']}/candidates"))->assertUnprocessable()->assertJsonValidationErrors(['session_id']);
+
+    $listed = fn () => collect($candidates(['session_id' => $this->school->session['id'], 'level_id' => $this->school->class6['id']])->assertOk()->json('data'))->firstWhere('id', $this->rahim['id']);
+    expect($listed())->toMatchArray(['name' => 'Rahim', 'on_scheme' => false]);
+    ($this->choose)($scheme)->assertCreated();
+    expect($listed()['on_scheme'])->toBeTrue();
+
+    // The bell: a scholarship chosen by the owner rings for the checker, not the owner; the setup says who may keep scholarships.
+    $bell = fn (string $token) => collect($this->asToken($token)->getJson('/api/attention')->assertOk()->json('data'))->firstWhere('key', 'education_fees.scholarships_waiting');
+    expect($bell($this->checker)['count'] ?? null)->toBe(1)->and($bell($this->token))->toBeNull();
+    expect(($this->as)()->getJson(($this->fees)('setup'))->json('data.can.scholarships'))->toBeTrue();
+});
+
 it('keeps scholarships to the people allowed, inside their institution, and answers 403 while fees are off', function () {
     $donor = ($this->donor)();
     $scheme = ($this->scheme)(['pays_as' => 'fund', 'donor_id' => $donor['id'], 'mode' => 'fixed', 'amount_minor' => 1000])->json('data');
@@ -231,6 +251,7 @@ it('keeps scholarships to the people allowed, inside their institution, and answ
     ($this->as)($viewer)->postJson(($this->fees)('donors'), ['kind' => 'person', 'name' => 'X'])->assertForbidden();
     ($this->as)($viewer)->postJson(($this->fees)("donors/{$donor['id']}/gifts"), ['amount_minor' => 100, 'method' => 'cash', 'moved_on' => '2026-08-05'])->assertForbidden();
     ($this->as)($viewer)->postJson(($this->fees)("scholarship-awards/{$award['id']}/approve"), ['base_version' => 1])->assertForbidden();
+    ($this->as)($viewer)->getJson(($this->fees)("scholarships/{$scheme['id']}/candidates?session_id={$this->school->session['id']}"))->assertForbidden();
 
     // Another institution and another partner's client see nothing of it.
     foreach ([$this->w->c2, $this->w->c4] as $other) {

@@ -6,7 +6,8 @@
         "cash": "Cash",
         "bank": "Bank",
         "mobile": "Mobile money",
-        "online": "Online"
+        "online": "Online",
+        "fund": "Scholarship fund"
     },
     "bill_kinds": {
         "monthly": "{month}",
@@ -27,7 +28,8 @@
         "active": "Active",
         "approved": "Approved",
         "rejected": "Refused",
-        "ended": "Ended"
+        "ended": "Ended",
+        "paid": "Paid"
     },
     "counter": {
         "title": "Fee counter",
@@ -167,7 +169,7 @@
     },
     "approvals": {
         "title": "Approvals",
-        "text": "Discounts, receipt voids and refunds waiting for someone other than who asked.",
+        "text": "Discounts, scholarships, stipends, receipt voids and refunds waiting for someone other than who asked.",
         "discounts": "Discounts",
         "voids": "Receipt voids",
         "refunds": "Refunds",
@@ -181,7 +183,9 @@
         "asked_by": "Asked by {name}",
         "taken_by": "taken by {name}",
         "own": "You asked or took the money: someone else decides.",
-        "cannot": "You may see these, not decide them."
+        "cannot": "You may see these, not decide them.",
+        "awards": "Scholarships",
+        "stipends": "Stipends"
     },
     "frequencies": {
         "monthly": "Every month",
@@ -400,7 +404,10 @@
         "pay_off": "Online payment is not available for this bill. Pay at the institution's counter.",
         "receipt": "Receipt",
         "back": "Fees",
-        "view": "Open"
+        "view": "Open",
+        "scholarship_discount": "taken off the bills",
+        "scholarship_fund": "paid from a scholarship fund",
+        "given_by": "given by {name}"
     },
     "student_tab": {
         "title": "Fees",
@@ -637,6 +644,255 @@
             "mistakes": {
                 "1": "If there is no pay button, pay at the institution's counter."
             }
+        },
+        "scholarships": {
+            "title": "How to give scholarships",
+            "steps": {
+                "1": "Press \"New scholarship\" and give it a name.",
+                "2": "Choose who pays: the institution (a discount) or a donor's fund.",
+                "3": "Type the percent or the amount on each bill, and the fee it is on.",
+                "4": "Save, then press \"Choose students\" on the scholarship."
+            },
+            "tips": {
+                "1": "Add the donor first on the donors page if a donor pays.",
+                "2": "Seats limit how many students can be on it at once."
+            },
+            "settings": "Whether a second person approves each student, and whether new bills are paid from the fund at once, are in the fee settings."
+        },
+        "scholarship": {
+            "title": "How to manage a scholarship",
+            "steps": {
+                "1": "Press \"Choose students\", pick the class and tick the students.",
+                "2": "Someone else approves them on the approvals page (when the setting asks for it).",
+                "3": "For a donor's fund, new bills are paid from the fund. Press \"Pay due bills\" for bills made earlier.",
+                "4": "To stop it for a student, press \"End\" and write why."
+            },
+            "tips": {
+                "1": "\"Stipend\" asks to pay a student cash from the fund; someone else approves it.",
+                "2": "\"Close\" stops new students; students on it keep it."
+            },
+            "settings": "Approval and paying at once are in the fee settings."
+        },
+        "donors": {
+            "title": "How to keep donors",
+            "steps": {
+                "1": "Press \"Add donor\" and type the name and phone.",
+                "2": "Turn on \"Families may see the donor's name\" only when the donor agreed.",
+                "3": "When money comes, press \"Record a gift\" and type the amount and how it came.",
+                "4": "Open a donor to see their statement and print it for them."
+            },
+            "tips": {
+                "1": "The balance is what is left to pay bills and stipends."
+            },
+            "settings": "The account the fund goes to is in the fee books settings."
+        },
+        "donor": {
+            "title": "How to read a donor's statement",
+            "steps": {
+                "1": "Each line is a gift in, or a bill or stipend paid out.",
+                "2": "The last column is what the fund held after that line.",
+                "3": "Press the receipt number to open the receipt.",
+                "4": "Use Print or Export to give the statement to the donor."
+            },
+            "tips": {
+                "1": "\"Back from a cancelled receipt\" is money returned when a scholarship receipt was voided."
+            },
+            "settings": "The fund's account is in the fee books settings."
+        },
+        "scholarship_report": {
+            "title": "How to read the donor report",
+            "steps": {
+                "1": "Choose the days (or leave them empty for all time).",
+                "2": "Read what each donor gave and what was spent on bills and stipends.",
+                "3": "The balance column is what each fund holds today.",
+                "4": "Print or export it for the managing committee."
+            },
+            "tips": {
+                "1": "Open a donor's name to see every line."
+            },
+            "settings": "Scholarship settings are in the fee settings."
         }
+    },
+    "scholarships": {
+        "title": "Scholarships",
+        "text": "Scholarships the institution gives (a discount) or a donor pays (from their fund), and the students on each.",
+        "add": "New scholarship",
+        "tabs": {
+            "open": "Open",
+            "closed": "Closed",
+            "all": "All"
+        },
+        "statuses": {
+            "open": "Open",
+            "closed": "Closed"
+        },
+        "empty": "No scholarships yet",
+        "empty_text": "Add a scholarship, then choose its students.",
+        "add_title": "New scholarship",
+        "edit_title": "Change scholarship",
+        "dialog_text": "Say who pays and how much it gives on each bill.",
+        "name": "Name",
+        "name_hint": "For example: Merit scholarship",
+        "pays_as": "Who pays",
+        "pays_as_kinds": {
+            "discount": "The institution (discount)",
+            "fund": "A donor's fund"
+        },
+        "pays_as_help": {
+            "discount": "Each chosen student gets this off their bills; the institution bears it.",
+            "fund": "Each bill of a chosen student is paid its share from the donor's fund, as far as the fund holds."
+        },
+        "donor": "Donor",
+        "choose_donor": "Choose the donor",
+        "no_donors": "Add the donor first on the donors page.",
+        "fixed_per_bill": "Fixed amount per bill",
+        "amount_per_bill": "Amount on each bill",
+        "seats": "Seats",
+        "seats_help": "Empty: no limit.",
+        "seats_invalid": "Type a whole number above 0, or leave it empty.",
+        "criteria": "Who can get it",
+        "criteria_help": "For example: GPA 5 in the last exam, or a family that cannot pay. Students are still chosen by hand.",
+        "saved": "Scholarship stored.",
+        "percent_of": "{percent}% of",
+        "fixed_of": "{amount} of",
+        "every_head": "every fee",
+        "gives": "Gives",
+        "students": "Students",
+        "waiting": "Waiting",
+        "waiting_count": "{count} waiting for approval",
+        "students_count": "{count} students",
+        "not_found": "This scholarship does not exist here.",
+        "back": "Scholarships",
+        "choose": "Choose students",
+        "choose_title": "Choose students for {name}",
+        "choose_text": "Pick a class (and a section), then tick the students.",
+        "session": "Session",
+        "class": "Class",
+        "choose_class": "Choose a class",
+        "section": "Section",
+        "all_sections": "All sections",
+        "search": "Find by name or ID",
+        "tick_all": "Tick all",
+        "untick_all": "Untick all",
+        "pick_class_first": "Choose a class to see its students.",
+        "no_students": "No students found.",
+        "already_on": "already on this scholarship",
+        "ticked": "{count} ticked",
+        "seats_left": "{count} seats left",
+        "why": "Why (optional)",
+        "choose_save": "Choose {count}",
+        "chosen": "{count} students now get the scholarship.",
+        "chosen_waiting": "{count} students chosen. Someone else must approve them on the approvals page.",
+        "pay": "Pay due bills",
+        "pay_title": "Pay due bills from the fund?",
+        "pay_text": "Each student's open bills get their share from the fund, oldest first. The fund holds {amount}.",
+        "paid": "{amount} paid from the fund.",
+        "paid_none": "Nothing to pay: the bills already have their share, or the fund is empty.",
+        "close": "Close",
+        "close_title": "Close this scholarship?",
+        "close_text": "No new students can be chosen. Students already on it keep it until it ends.",
+        "reopen": "Open again",
+        "status_open": "Scholarship opened again.",
+        "status_closed": "Scholarship closed.",
+        "fund_holds": "Fund holds",
+        "runs": "Runs",
+        "no_end": "no end",
+        "no_awards": "No students yet",
+        "no_awards_text": "Choose the students who get this scholarship.",
+        "withdraw": "Withdraw",
+        "end": "End",
+        "end_title": "End the scholarship of {name}?",
+        "end_reason": "Why (kept with the record)",
+        "ended": "Scholarship ended. Bills from tomorrow are full."
+    },
+    "donors": {
+        "title": "Scholarship donors",
+        "text": "People and organizations that fund scholarships, and what each fund holds now.",
+        "add": "Add donor",
+        "tabs": {
+            "active": "Active",
+            "archived": "Archived"
+        },
+        "add_title": "Add donor",
+        "edit_title": "Change donor",
+        "dialog_text": "A donor is a record only: they do not log in.",
+        "kind": "Donor is",
+        "kinds": {
+            "person": "A person",
+            "organization": "An organization"
+        },
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "note": "Note",
+        "show_name": "Families may see the donor's name",
+        "show_name_help": "Turn on only when the donor agreed. Off: families see the scholarship, not who gave it.",
+        "saved": "Donor saved.",
+        "named": "Name shown",
+        "balance": "Balance",
+        "total_held": "All funds hold",
+        "empty": "No donors yet",
+        "empty_text": "Add a donor, then record what they give.",
+        "gift": "Record a gift",
+        "gift_title": "Gift from {name}",
+        "gift_text": "Money the donor gave into their scholarship fund.",
+        "gift_save": "Save gift",
+        "gift_saved": "Gift saved. The fund now holds {balance}.",
+        "amount": "Amount",
+        "received_on": "Received on",
+        "method": "Received by",
+        "reference": "Reference (cheque, transaction no.)",
+        "not_found": "This donor does not exist here.",
+        "back": "Donors",
+        "archive": "Archive",
+        "archive_title": "Archive this donor?",
+        "archive_text": "No new gifts can be recorded. The statement and what the fund holds stay.",
+        "restore": "Make active",
+        "status_active": "Donor is active again.",
+        "status_archived": "Donor archived.",
+        "given": "Given",
+        "spent": "Spent",
+        "statement": "Statement",
+        "statement_of": "Statement of {name}",
+        "no_moves": "Nothing yet",
+        "no_moves_text": "Gifts and what the fund pays appear here.",
+        "date": "Date",
+        "what": "What",
+        "in": "In",
+        "out": "Out",
+        "moves": {
+            "gift": "Gift",
+            "bill_paid": "Bill paid",
+            "stipend": "Stipend",
+            "reversal": "Back from a cancelled receipt"
+        },
+        "schemes": "Scholarships",
+        "no_schemes": "No scholarship uses this fund yet."
+    },
+    "stipends": {
+        "title": "Stipend for {name}",
+        "text": "Cash paid to the student from the donor's fund. It is paid only when someone else approves it.",
+        "amount": "Amount",
+        "fund_holds": "The fund holds {amount}.",
+        "too_much": "More than the fund holds.",
+        "paid_on": "Paid on",
+        "ask": "Ask for approval",
+        "ask_short": "Stipend",
+        "short": "Stipend",
+        "asked": "Stipend asked. Someone else approves it on the approvals page."
+    },
+    "report": {
+        "title": "Donor and scholarship report",
+        "text": "For each donor: what was given, spent on bills and stipends, and what the fund holds.",
+        "from": "From",
+        "to": "To",
+        "bad_period": "\"To\" is before \"From\".",
+        "balance_note": "The balance is always today's.",
+        "all_time": "All time",
+        "bills": "Bills paid",
+        "stipends": "Stipends",
+        "total": "Total",
+        "empty_text": "Add donors on the donors page."
     }
 }

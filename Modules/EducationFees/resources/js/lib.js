@@ -72,7 +72,23 @@ export function billState(bill) {
 
 /** Status of a request (discount, void, refund) -> badge tone. */
 export function requestTone(status) {
-    return { pending: 'warn', active: 'ok', approved: 'ok', rejected: 'bad', ended: 'outline' }[status] ?? 'neutral';
+    return { pending: 'warn', active: 'ok', approved: 'ok', paid: 'ok', rejected: 'bad', ended: 'outline', open: 'ok', closed: 'outline', archived: 'outline' }[status] ?? 'neutral';
+}
+
+/** A fund line comes in (gift, money back from a void) or goes out (bills, stipends). */
+export function moveDirection(kind) {
+    return kind === 'gift' || kind === 'reversal' ? 'in' : 'out';
+}
+
+/** Students that can still be chosen for a scheme (not on it already), by id. */
+export function choosableIds(candidates) {
+    return (candidates ?? []).filter((student) => !student.on_scheme).map((student) => student.id);
+}
+
+/** Seats left on a scheme (null: no limit). */
+export function seatsLeft(scheme) {
+    if (scheme?.seats == null) return null;
+    return Math.max(0, scheme.seats - (scheme.awarded ?? 0) - (scheme.waiting ?? 0));
 }
 
 /** A percent in basis points as text: 1500 -> "15", 1250 -> "12.5". */

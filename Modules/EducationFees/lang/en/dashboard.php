@@ -9,6 +9,7 @@ return [
     'waiting' => 'Fee approvals waiting',
     'waiting_hint' => 'Discounts, receipt voids and refunds for someone else to decide.',
     'attention_discounts' => 'Fee discounts to approve',
+    'attention_scholarships' => 'Scholarships and stipends to approve',
     'attention_voids' => 'Receipt voids and refunds to decide',
     'attention_postings' => 'Fee entries the books refused',
 ];
