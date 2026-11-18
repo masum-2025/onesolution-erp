@@ -6,7 +6,10 @@ use App\Platform\Install\Installer;
 use App\Platform\Install\InstallException;
 use App\Platform\Install\InstallSettings;
 use Dotenv\Dotenv;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\File;
+use Modules\EduWebsite\Http\Middleware\ServeSiteByHost;
+use Modules\EduWebsite\Providers\EduWebsiteServiceProvider;
 
 /*
  * The installer (web /install and `app:install`): open only on a fresh copy,
@@ -148,4 +151,23 @@ it('keeps the logo safe: images only', function () {
 
     expect($rules['logo'])->toContain('mimes:png,jpg,jpeg,webp')
         ->and(implode(',', $rules['logo']))->not->toContain('svg');
+});
+
+it('asks nothing of a database before install, even on a real domain (school sites stay out)', function () {
+    // A fresh copy on seaviewapparels.com (not localhost) looked the host up as a school's own
+    // domain before the installer, in a database that does not exist yet: 500.
+    $kernel = app(Kernel::class);
+    $without = array_values(array_diff($kernel->getGlobalMiddleware(), [ServeSiteByHost::class]));
+    $boot = function () use ($kernel, $without) {
+        $kernel->setGlobalMiddleware($without);
+        (new EduWebsiteServiceProvider(app()))->boot();
+
+        return in_array(ServeSiteByHost::class, $kernel->getGlobalMiddleware(), true);
+    };
+
+    freshCopy();
+    expect($boot())->toBeFalse();
+
+    app()->instance(Installation::class, Installation::at(base_path()));
+    expect($boot())->toBeTrue();
 });

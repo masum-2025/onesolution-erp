@@ -2,6 +2,7 @@
 
 namespace Modules\EduWebsite\Providers;
 
+use App\Platform\Install\Installation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Http\Kernel;
@@ -74,7 +75,11 @@ class EduWebsiteServiceProvider extends ServiceProvider
 
         // "{slug}.{sites domain}" is answered before anything else of the app runs (even before
         // ResolveHost, which refuses hosts that are not the platform's or a partner's).
-        $this->app->make(Kernel::class)->prependMiddleware(ServeSiteByHost::class);
+        // Not on a copy still being installed: there is no database yet to know a school's
+        // own domain, and on a real domain (not localhost) the lookup broke the installer.
+        if (! $this->app->make(Installation::class)->pending()) {
+            $this->app->make(Kernel::class)->prependMiddleware(ServeSiteByHost::class);
+        }
 
         // Enquiries past their keeping time go every night.
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
