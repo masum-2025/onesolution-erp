@@ -6,6 +6,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+## 1.0.0 - 2026-11-18
+
 - Initial release 1.0.0: the base for every later update (`app:upgrade`).
 - The company website comes first: on an install with one address only
   (localhost, a domain, a subdomain or a folder of a shared host) the
