@@ -125,6 +125,38 @@ class FeeException extends TenancyException
         return new self('advance_used', 409);
     }
 
+    /** A scheme paid from a fund names its donor. */
+    public static function fundNeedsDonor(): self
+    {
+        return new self('fund_needs_donor', 422, extra: ['field' => 'donor_id']);
+    }
+
+    /** Only a fund scheme pays bills and stipends. */
+    public static function notAFund(): self
+    {
+        return new self('not_a_fund', 422);
+    }
+
+    public static function endsBeforeStart(): self
+    {
+        return new self('ends_before_start', 422, extra: ['field' => 'ends_on']);
+    }
+
+    public static function seatsFull(int $left): self
+    {
+        return new self('seats_full', 422, ['left' => (string) $left], ['field' => 'student_ids', 'left' => $left]);
+    }
+
+    public static function alreadyAwarded(string $student): self
+    {
+        return new self('already_awarded', 422, ['student' => $student], ['field' => 'student_ids']);
+    }
+
+    public static function fundTooSmall(int $available): self
+    {
+        return new self('fund_too_small', 422, ['available' => (string) $available], ['field' => 'amount_minor', 'available_minor' => $available]);
+    }
+
     public static function advanceTooSmall(int $available): self
     {
         return new self('advance_too_small', 422, ['available' => (string) $available], ['field' => 'amount_minor', 'available_minor' => $available]);

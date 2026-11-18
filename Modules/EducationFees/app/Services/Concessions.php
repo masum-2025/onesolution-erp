@@ -43,6 +43,30 @@ class Concessions
         });
     }
 
+    /**
+     * An approved scholarship award becomes an active concession at once (its
+     * own approval already happened there, by Scholarships).
+     *
+     * @param  array<string, mixed>  $data  as give(), plus requested_by
+     */
+    public function grant(Organization $company, array $data, ?User $decider): Concession
+    {
+        return $this->office->transaction($company, function () use ($company, $data, $decider) {
+            $concession = new Concession;
+            $concession->fill([
+                'organization_id' => $company->getKey(), 'unit_id' => $data['unit_id'], 'student_id' => $data['student_id'], 'head_id' => $data['head_id'] ?? null,
+                'mode' => $data['mode'], 'percent_bp' => $data['mode'] === 'percent' ? (int) $data['percent_bp'] : null,
+                'amount_minor' => $data['mode'] === 'fixed' ? (int) $data['amount_minor'] : null, 'reason' => mb_substr($data['reason'], 0, 300),
+                'starts_on' => $data['starts_on'], 'ends_on' => $data['ends_on'] ?? null, 'status' => 'active',
+                'requested_by' => $data['requested_by'] ?? null, 'decided_by' => $decider?->getKey(), 'decided_at' => now(), 'version' => 1,
+            ]);
+            $concession->save();
+            $this->audit->record('education_fees.concession_given', $concession, new: $this->audited($concession), reason: $concession->reason, actor: $decider, organizationId: $company->getKey());
+
+            return $concession;
+        });
+    }
+
     /** Another person approves (active) or rejects a pending concession. */
     public function decide(Organization $company, Concession $concession, bool $approve, ?string $note, int $baseVersion, User $actor): Concession
     {

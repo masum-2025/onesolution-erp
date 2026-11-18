@@ -187,7 +187,7 @@ return [
     [
         'key' => 'office_staff',
         'sector' => 'school',
-        'permissions' => ['*.view', 'crm.manage', 'inventory.manage', 'accounting.post', 'accounting.sell', 'education.admit', 'education.edit_students', 'education.promote', 'education.issue_documents', 'course_registration.register', 'education_fees.bill', 'education_fees.concede', 'education_fees.collect', 'library.desk', 'library.manage', 'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.dispose', 'leave.request', 'edu_website.manage', 'edu_website.enquiries', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
+        'permissions' => ['*.view', 'crm.manage', 'inventory.manage', 'accounting.post', 'accounting.sell', 'education.admit', 'education.edit_students', 'education.promote', 'education.issue_documents', 'course_registration.register', 'education_fees.bill', 'education_fees.concede', 'education_fees.scholarships', 'education_fees.collect', 'library.desk', 'library.manage', 'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.dispose', 'leave.request', 'edu_website.manage', 'edu_website.enquiries', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
     ],
 
     // ── University ───────────────────────────────────────────────────────
@@ -198,7 +198,7 @@ return [
             '*.view', '!recruitment.view', '!appraisals.view', '!letters.view', 'appraisals.self', 'members.manage', 'education.manage', 'education.admit', 'education.edit_students',
             'education.view_sensitive', 'education.promote', 'education.issue_documents', 'crm.manage',
             'course_registration.manage', 'course_registration.register', 'course_registration.approve', 'course_registration.record_outcome',
-            'education_fees.configure', 'education_fees.bill', 'education_fees.concede',
+            'education_fees.configure', 'education_fees.bill', 'education_fees.concede', 'education_fees.scholarships',
             'education_exams.manage', 'education_exams.publish', 'education_lectures.manage', 'teacher_feedback.manage', 'teacher_feedback.view_results',
             'online_exam.manage', 'online_exam.mark', 'lesson_plans.manage', 'calendar.manage', 'calendar.holidays', 'library.manage', 'library.desk', 'library.waive',
             'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.approve',

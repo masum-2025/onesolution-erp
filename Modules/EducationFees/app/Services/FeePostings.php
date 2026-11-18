@@ -16,6 +16,7 @@ use Modules\EducationFees\Models\Bill;
 use Modules\EducationFees\Models\BillLine;
 use Modules\EducationFees\Models\FeeHead;
 use Modules\EducationFees\Models\Fine;
+use Modules\EducationFees\Models\FundMove;
 use Modules\EducationFees\Models\Posting;
 use Modules\EducationFees\Models\Receipt;
 use Modules\EducationFees\Models\ReceiptVoid;
@@ -38,6 +39,8 @@ use Modules\EducationFees\Models\Refund;
  * - void:    the receipt's entry undone (what it still paid)
  * - cancel:  the bill's entry and fines undone; what was paid on it Dr receivable / Cr advance
  * - refund:  Dr advance / Cr cash|bank|mobile
+ * - fund:    a scholarship gift Dr cash|bank|mobile / Cr fund; a stipend the other way
+ *            (a bill the fund pays is a receipt of method "fund": Dr fund / Cr receivable)
  */
 class FeePostings
 {
@@ -95,7 +98,24 @@ class FeePostings
             'void' => $this->voidEntry($company, $this->office->query(ReceiptVoid::class, $company)->findOrFail($row->source_id)),
             'advance' => $this->advanceEntry($company, $this->office->query(Advance::class, $company)->findOrFail($row->source_id)),
             'refund' => $this->refundEntry($company, $this->office->query(Refund::class, $company)->findOrFail($row->source_id)),
+            'fund' => $this->fundEntry($company, $this->office->query(FundMove::class, $company)->findOrFail($row->source_id)),
         };
+    }
+
+    /** A gift into a scholarship fund or a stipend out of it (bills it pays post as receipts of method "fund"). */
+    private function fundEntry(Organization $company, FundMove $move): ?LedgerEntry
+    {
+        $money = self::KEY.$move->method;
+        $amount = abs($move->amount_minor);
+        $lines = match ($move->kind) {
+            'gift' => [LedgerLine::debit($money, $amount), LedgerLine::credit(self::KEY.'fund', $amount)],
+            'stipend' => [LedgerLine::debit(self::KEY.'fund', $amount), LedgerLine::credit($money, $amount)],
+            default => [],
+        };
+
+        return $this->make($company,
+            "fee-fund-{$move->getKey()}", $move->moved_on->toDateString(), $move->kind === 'gift' ? 'Scholarship fund gift' : 'Scholarship stipend paid',
+            'fund_'.$move->kind, $move->getKey(), $move->currency, $lines);
     }
 
     /** A bill issued (or, cancelled, undone with its fines; what was paid on it goes to the advance). */

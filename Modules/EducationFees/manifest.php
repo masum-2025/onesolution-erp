@@ -22,7 +22,7 @@ return [
     'plans' => ['*'],
     'permissions' => [
         'education_fees.view', 'education_fees.configure', 'education_fees.bill', 'education_fees.concede',
-        'education_fees.approve', 'education_fees.collect', 'education_fees.void',
+        'education_fees.approve', 'education_fees.collect', 'education_fees.void', 'education_fees.scholarships',
     ],
     'rules' => [
         [
@@ -183,6 +183,29 @@ return [
             'sort_order' => 120,
         ],
         [
+            'key' => 'education_fees.scholarship_needs_approval',
+            'type' => 'boolean',
+            // A student chosen for a scholarship waits for someone other than who chose them.
+            'default' => true,
+            'label' => 'education_fees::rules.scholarship_needs_approval.label',
+            'description' => 'education_fees::rules.scholarship_needs_approval.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company'],
+            'sensitive' => true,
+            'category' => 'collection',
+            'sort_order' => 125,
+        ],
+        [
+            'key' => 'education_fees.scholarship_pays_on_issue',
+            'type' => 'boolean',
+            // A new bill of a student on a fund scholarship is paid its share from the donor's fund at once.
+            'default' => true,
+            'label' => 'education_fees::rules.scholarship_pays_on_issue.label',
+            'description' => 'education_fees::rules.scholarship_pays_on_issue.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'collection',
+            'sort_order' => 126,
+        ],
+        [
             'key' => 'education_fees.apply_advance_automatically',
             'type' => 'boolean',
             // A new bill is met from the student's advance as soon as it is issued.
@@ -265,6 +288,8 @@ return [
         'education_fees.bank' => ['label' => 'education_fees::fees.posting_keys.bank', 'type' => 'asset'],
         'education_fees.mobile' => ['label' => 'education_fees::fees.posting_keys.mobile', 'type' => 'asset'],
         'education_fees.online' => ['label' => 'education_fees::fees.posting_keys.online', 'type' => 'asset'],
+        // Donors' scholarship money held until it pays bills or stipends.
+        'education_fees.fund' => ['label' => 'education_fees::fees.posting_keys.fund', 'type' => 'liability'],
     ],
     // Families pay a bill online from the portal (online_payments, the institution's merchant account).
     'payment_collectables' => [FeeBillCollectable::class],
