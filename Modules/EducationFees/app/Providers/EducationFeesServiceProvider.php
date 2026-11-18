@@ -15,10 +15,14 @@ use Modules\EducationFees\Console\ApplyLateFines;
 use Modules\EducationFees\Console\BillMonthAutomatically;
 use Modules\EducationFees\Console\PostPendingFees;
 use Modules\EducationFees\Console\SendFeeReminders;
+use Modules\EducationFees\Events\BillIssued;
 use Modules\EducationFees\Events\FeePaid;
+use Modules\EducationFees\Events\ReceiptVoided;
 use Modules\EducationFees\Export\EducationFeesExporter;
 use Modules\EducationFees\Listeners\BillCredits;
 use Modules\EducationFees\Listeners\BillOnAdmission;
+use Modules\EducationFees\Listeners\PayFromScholarship;
+use Modules\EducationFees\Listeners\ReturnVoidedToFund;
 use Modules\EducationFees\Listeners\TellPaymentReceived;
 use Modules\EducationFees\Setup\FeeSetupSteps;
 
@@ -46,6 +50,9 @@ class EducationFeesServiceProvider extends ServiceProvider
 
         Event::listen(StudentAdmitted::class, BillOnAdmission::class);
         Event::listen(FeePaid::class, TellPaymentReceived::class);
+        // Scholarship funds pay new bills and take back what a voided receipt returns.
+        Event::listen(BillIssued::class, PayFromScholarship::class);
+        Event::listen(ReceiptVoided::class, ReturnVoidedToFund::class);
         // Per-credit fees follow approved course registrations (when that module is installed).
         if (class_exists(RegistrationApproved::class)) {
             Event::listen(RegistrationApproved::class, BillCredits::class);

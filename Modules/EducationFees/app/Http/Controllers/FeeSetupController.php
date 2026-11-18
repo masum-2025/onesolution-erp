@@ -31,7 +31,7 @@ class FeeSetupController extends Controller
 {
     use FindsFeeUnit;
 
-    private const CAN = ['configure', 'bill', 'concede', 'approve', 'collect', 'void'];
+    private const CAN = ['configure', 'bill', 'concede', 'approve', 'collect', 'void', 'scholarships'];
 
     public function __construct(private FeeOffice $office, private FeeSetup $setup, private FeePresenter $presenter) {}
 

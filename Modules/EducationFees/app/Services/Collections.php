@@ -56,10 +56,12 @@ class Collections
         }
         $unit = Organization::query()->find($data['unit_id']) ?? $company;
         $methods = (array) $this->rules->get('education_fees.payment_methods', $this->contexts->forOrganization($unit));
-        if ($data['method'] !== 'online' && ! in_array($data['method'], $methods, true)) {
+        // online: from the portal; fund: a donor's scholarship fund (Scholarships only, never the counter).
+        if (! in_array($data['method'], ['online', 'fund'], true) && ! in_array($data['method'], $methods, true)) {
             throw FeeException::methodNotAllowed($data['method']);
         }
-        $partial = (bool) $this->rules->get('education_fees.allow_partial_payment', $this->contexts->forOrganization($unit));
+        // A scholarship pays its share of a bill, so a part payment is always right for it.
+        $partial = $data['method'] === 'fund' || (bool) $this->rules->get('education_fees.allow_partial_payment', $this->contexts->forOrganization($unit));
 
         $receipt = $this->office->transaction($company, function () use ($company, $data, $actor, $paymentId, $partial) {
             $bills = $this->office->query(Bill::class, $company)->where('student_id', $data['student_id'])->where('status', 'open')

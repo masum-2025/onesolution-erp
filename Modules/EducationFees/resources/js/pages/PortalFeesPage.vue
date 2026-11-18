@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { ChevronRight, CircleCheck, CreditCard, FileText, ReceiptText, SearchX } from 'lucide-vue-next';
+import { ChevronRight, CircleCheck, CreditCard, FileText, GraduationCap, ReceiptText, SearchX } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -14,7 +14,7 @@ import { textIn } from '@/lib/texts';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { portalFeesApi } from '../api';
-import { billState, newOpId } from '../lib';
+import { billState, newOpId, percentText } from '../lib';
 import { billTitle, day } from '../labels';
 
 /**
@@ -78,6 +78,22 @@ async function pay(bill) {
                     <dd class="tabular text-[17px] font-semibold text-fg sm:text-[22px]">{{ money(data.advance_minor) }}</dd>
                 </div>
             </dl>
+
+            <!-- The child's scholarships (the donor named only when they agreed). -->
+            <section v-if="data.scholarships?.length" class="card mb-5 border-ok/40 bg-ok-soft/40">
+                <ul class="divide-y divide-line">
+                    <li v-for="(scholarship, index) in data.scholarships" :key="index" class="flex items-start gap-3 px-5 py-3">
+                        <GraduationCap class="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" />
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-[14px] font-semibold text-fg">{{ scholarship.name }}</span>
+                            <span class="block text-[12.5px] text-muted">
+                                {{ scholarship.mode === 'percent' ? t('education_fees.scholarships.percent_of', { percent: percentText(scholarship.percent_bp) }) : t('education_fees.scholarships.fixed_of', { amount: money(scholarship.amount_minor) }) }}
+                                · {{ t(`education_fees.portal.scholarship_${scholarship.pays_as}`) }}<template v-if="scholarship.donor"> · {{ t('education_fees.portal.given_by', { name: scholarship.donor }) }}</template>
+                            </span>
+                        </span>
+                    </li>
+                </ul>
+            </section>
 
             <!-- Bills: unpaid first, each with its pay button. -->
             <section class="card mb-5">

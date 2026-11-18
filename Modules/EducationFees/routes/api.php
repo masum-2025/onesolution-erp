@@ -6,6 +6,7 @@ use Modules\EducationFees\Http\Controllers\CollectionController;
 use Modules\EducationFees\Http\Controllers\ConcessionController;
 use Modules\EducationFees\Http\Controllers\FeeSetupController;
 use Modules\EducationFees\Http\Controllers\PortalFeesController;
+use Modules\EducationFees\Http\Controllers\ScholarshipController;
 
 /*
 | Student fees API (loaded by EducationFeesServiceProvider under /api, group
@@ -34,6 +35,14 @@ Route::middleware(['auth:sanctum', 'org', 'module:education', 'module:education_
         Route::get('students', [CollectionController::class, 'findStudents']);
         Route::get('dues', [BillingController::class, 'dues']);
         Route::get('postings', [BillingController::class, 'postings']);
+        Route::get('donors', [ScholarshipController::class, 'donors']);
+        Route::get('donors/{donor}', [ScholarshipController::class, 'showDonor']);
+        Route::get('scholarships', [ScholarshipController::class, 'index']);
+        Route::get('scholarships/{scholarship}', [ScholarshipController::class, 'show']);
+        Route::get('scholarships/{scholarship}/candidates', [ScholarshipController::class, 'candidates']);
+        Route::get('scholarship-awards', [ScholarshipController::class, 'awards']);
+        Route::get('stipends', [ScholarshipController::class, 'stipends']);
+        Route::get('scholarship-report', [ScholarshipController::class, 'report']);
 
         // The counter: many parents at the start of a month, its own larger limit per person.
         Route::middleware('throttle:education-fees-counter')->post('receipts', [CollectionController::class, 'collect']);
@@ -66,6 +75,20 @@ Route::middleware(['auth:sanctum', 'org', 'module:education', 'module:education_
             Route::post('refunds', [CollectionController::class, 'requestRefund']);
             Route::post('refunds/{refund}/approve', [CollectionController::class, 'approveRefund']);
             Route::post('refunds/{refund}/reject', [CollectionController::class, 'rejectRefund']);
+
+            Route::post('donors', [ScholarshipController::class, 'storeDonor']);
+            Route::patch('donors/{donor}', [ScholarshipController::class, 'updateDonor']);
+            Route::post('donors/{donor}/gifts', [ScholarshipController::class, 'gift']);
+            Route::post('scholarships', [ScholarshipController::class, 'store']);
+            Route::patch('scholarships/{scholarship}', [ScholarshipController::class, 'update']);
+            Route::post('scholarships/{scholarship}/awards', [ScholarshipController::class, 'award']);
+            Route::post('scholarships/{scholarship}/pay-bills', [ScholarshipController::class, 'payBills']);
+            Route::post('scholarship-awards/{award}/approve', [ScholarshipController::class, 'approveAward']);
+            Route::post('scholarship-awards/{award}/reject', [ScholarshipController::class, 'rejectAward']);
+            Route::post('scholarship-awards/{award}/end', [ScholarshipController::class, 'endAward']);
+            Route::post('stipends', [ScholarshipController::class, 'requestStipend']);
+            Route::post('stipends/{stipend}/approve', [ScholarshipController::class, 'approveStipend']);
+            Route::post('stipends/{stipend}/reject', [ScholarshipController::class, 'rejectStipend']);
         });
     });
 

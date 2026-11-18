@@ -41,6 +41,7 @@ return [
         ['code' => '2140', 'name' => ['en' => 'Accrued expenses', 'bn' => 'বকেয়া খরচ'], 'parent' => '2100'],
         ['code' => '2150', 'name' => ['en' => 'Received in advance', 'bn' => 'অগ্রিম প্রাপ্তি'], 'parent' => '2100'],
         ['code' => '2160', 'name' => ['en' => 'Provident fund payable', 'bn' => 'প্রদেয় ভবিষ্য তহবিল'], 'parent' => '2100'],
+        ['code' => '2170', 'name' => ['en' => 'Scholarship funds held', 'bn' => 'বৃত্তি তহবিল (দাতার জমা)'], 'parent' => '2100'],
         ['code' => '2200', 'name' => ['en' => 'Long-term liabilities', 'bn' => 'দীর্ঘমেয়াদি দায়'], 'parent' => '2000', 'group' => true],
         ['code' => '2210', 'name' => ['en' => 'Loans', 'bn' => 'ঋণ'], 'parent' => '2200'],
 
@@ -145,6 +146,7 @@ return [
         'education_fees.bank' => '1120',
         'education_fees.mobile' => '1130',
         'education_fees.online' => '1130',
+        'education_fees.fund' => '2170',
         'patient_billing.cash' => '1110',
         'patient_billing.card' => '1120',
         'patient_billing.mobile' => '1130',

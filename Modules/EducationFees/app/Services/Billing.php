@@ -21,6 +21,7 @@ use Modules\EducationFees\Models\BillLine;
 use Modules\EducationFees\Models\Concession;
 use Modules\EducationFees\Models\FeeHead;
 use Modules\EducationFees\Models\FeeRun;
+use Modules\EducationFees\Models\Receipt;
 
 /**
  * Billing students.
@@ -184,9 +185,21 @@ class Billing
             }
             $old = $bill->status;
             $freed = 0;
-            foreach ($this->allocations->standing($company, billId: $bill->getKey()) as $row) {
+            $standing = $this->allocations->standing($company, billId: $bill->getKey());
+            // What a scholarship fund paid goes back to the fund, never to the family's advance.
+            $fundReceipts = $this->office->query(Receipt::class, $company)->whereKey($standing->pluck('allocation.receipt_id')->filter()->unique())->where('method', 'fund')->pluck('id')->flip();
+            $toFund = [];
+            foreach ($standing as $row) {
                 $this->allocations->undo($company, $bill, $row['allocation'], $row['standing'], $actor->getKey());
-                $freed += $row['standing'];
+                if (isset($fundReceipts[$row['allocation']->receipt_id])) {
+                    $toFund[$row['allocation']->receipt_id] = ($toFund[$row['allocation']->receipt_id] ?? 0) + $row['standing'];
+                } else {
+                    $freed += $row['standing'];
+                }
+            }
+            if ($toFund !== []) {
+                // Resolved here (not in the constructor): Scholarships itself uses the collections that use billing's neighbours.
+                app(Scholarships::class)->billCancelled($company, $bill, $toFund, $actor);
             }
             if ($freed > 0) {
                 $this->allocations->moveAdvance($company, $bill->unit_id, $bill->student_id, 'bill_cancelled', $freed, ['bill_id' => $bill->getKey()], $reason, $actor->getKey());

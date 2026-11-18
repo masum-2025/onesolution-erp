@@ -9,4 +9,5 @@ return [
     'approve' => 'Approve discounts and waive late fines',
     'collect' => 'Take fee payments and give receipts',
     'void' => 'Approve cancelling a receipt',
+    'scholarships' => 'Keep donors, gifts, scholarships and stipend requests',
 ];

@@ -15,9 +15,12 @@ use Modules\EducationFees\Exceptions\FeeException;
 use Modules\EducationFees\Models\Advance;
 use Modules\EducationFees\Models\Bill;
 use Modules\EducationFees\Models\BillLine;
+use Modules\EducationFees\Models\Donor;
 use Modules\EducationFees\Models\FeeHead;
 use Modules\EducationFees\Models\Fine;
 use Modules\EducationFees\Models\Receipt;
+use Modules\EducationFees\Models\Scholarship;
+use Modules\EducationFees\Models\ScholarshipAward;
 use Modules\EducationFees\Payments\FeeBillCollectable;
 use Modules\EducationFees\Services\Allocations;
 use Modules\EducationFees\Services\FeeOffice;
@@ -65,7 +68,33 @@ class PortalFeesController extends Controller
                 'id' => $receipt->getKey(), 'number' => $receipt->number, 'received_on' => $receipt->received_on->toDateString(),
                 'method' => $receipt->method, 'amount_minor' => $receipt->amount_minor, 'status' => $receipt->status,
             ])->values(),
+            'scholarships' => $this->scholarships($company, $student['id']),
         ]]);
+    }
+
+    /**
+     * The child's running scholarships: name, kind and amount; the donor named
+     * only when they agreed to it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function scholarships(Organization $company, string $studentId): array
+    {
+        $awards = $this->office->query(ScholarshipAward::class, $company)->where('student_id', $studentId)->where('status', 'active')->get();
+        if ($awards->isEmpty()) {
+            return [];
+        }
+        $schemes = $this->office->query(Scholarship::class, $company)->whereKey($awards->pluck('scholarship_id')->unique())->get()->keyBy('id');
+        $donors = $this->office->query(Donor::class, $company)->whereKey($schemes->pluck('donor_id')->filter()->unique())->where('show_name', true)->pluck('name', 'id');
+
+        return $awards->filter(fn (ScholarshipAward $award) => isset($schemes[$award->scholarship_id]))->map(function (ScholarshipAward $award) use ($schemes, $donors) {
+            $scheme = $schemes[$award->scholarship_id];
+
+            return [
+                'name' => $scheme->name, 'pays_as' => $scheme->pays_as, 'mode' => $scheme->mode, 'percent_bp' => $scheme->percent_bp, 'amount_minor' => $scheme->amount_minor,
+                'donor' => $donors[$scheme->donor_id] ?? null, 'starts_on' => $award->starts_on->toDateString(), 'ends_on' => $award->ends_on?->toDateString(),
+            ];
+        })->values()->all();
     }
 
     /** One bill: what each head costs, its discount, late fines, what paid it. */

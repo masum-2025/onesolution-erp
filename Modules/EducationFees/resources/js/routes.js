@@ -18,6 +18,11 @@ export default [
     { path: 'fees/heads', name: 'fees-heads', component: () => import('./pages/HeadsPage.vue'), meta },
     { path: 'fees/structures', name: 'fees-structures', component: () => import('./pages/StructuresPage.vue'), meta },
     { path: 'fees/books', name: 'fees-books', component: () => import('./pages/BooksPage.vue'), meta },
+    { path: 'fees/scholarships', name: 'fees-scholarships', component: () => import('./pages/ScholarshipsPage.vue'), meta },
+    { path: 'fees/scholarships/:id', name: 'fees-scholarship', component: () => import('./pages/ScholarshipPage.vue'), meta },
+    { path: 'fees/donors', name: 'fees-donors', component: () => import('./pages/DonorsPage.vue'), meta },
+    { path: 'fees/donors/:id', name: 'fees-donor', component: () => import('./pages/DonorPage.vue'), meta },
+    { path: 'fees/scholarship-report', name: 'fees-scholarship-report', component: () => import('./pages/ScholarshipReportPage.vue'), meta },
     // A family's fees in the client's portal (B2B2C): portal members may open these.
     { path: 'portal/fees/:record', name: 'fees-portal', component: () => import('./pages/PortalFeesPage.vue'), meta: { ...meta, portal: true } },
     { path: 'portal/fees/:record/receipts/:id', name: 'fees-portal-receipt', component: () => import('./pages/PortalReceiptPage.vue'), meta: { ...meta, portal: true } },

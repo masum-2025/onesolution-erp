@@ -57,6 +57,14 @@ return [
         'label' => 'Voids and refunds need a second person',
         'description' => 'On: voiding a receipt or paying an advance back waits for someone other than who took the money or asked.',
     ],
+    'scholarship_needs_approval' => [
+        'label' => 'Scholarships need a second person',
+        'description' => 'On: a student chosen for a scholarship starts only when someone other than who chose them approves it on the approvals page.',
+    ],
+    'scholarship_pays_on_issue' => [
+        'label' => 'Pay new bills from scholarship funds',
+        'description' => 'On: a new bill of a student on a donor\'s fund scholarship is paid its share from the fund at once (as far as the fund holds). Off: the office presses "Pay due bills".',
+    ],
     'apply_advance_automatically' => [
         'label' => 'Use advances on new bills',
         'description' => 'On: a new bill is met from the student\'s advance as soon as it is issued.',
