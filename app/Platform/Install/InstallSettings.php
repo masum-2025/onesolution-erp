@@ -111,6 +111,9 @@ final class InstallSettings
             'APP_URL' => $v['app_url'],
             // RELEASE-2: a guest opening the address sees the company website first ("/site").
             'MARKETING_HOME_REDIRECT' => $v['website_first'] ? 'true' : 'false',
+            // The site lives inside the app ("/site") until its own domain is set; never a developer's host.
+            'MARKETING_HOSTS' => '',
+            'MARKETING_URL' => '',
             'APP_LOCALE' => $v['locale'],
             'PLATFORM_DEFAULT_LOCALE' => $v['locale'],
             'LOG_LEVEL' => $local ? 'debug' : 'warning',

@@ -171,3 +171,14 @@ it('asks nothing of a database before install, even on a real domain (school sit
     app()->instance(Installation::class, Installation::at(base_path()));
     expect($boot())->toBeTrue();
 });
+
+it('puts the company website first inside the app, never on a developer\'s host (RELEASE-2)', function () {
+    $env = InstallSettings::from(installForm())->environment();
+    expect($env['MARKETING_HOME_REDIRECT'])->toBe('true')
+        ->and($env['MARKETING_HOSTS'])->toBe('')
+        ->and($env['MARKETING_URL'])->toBe('');
+
+    expect(InstallSettings::from(installForm(['website_first' => '0']))->environment()['MARKETING_HOME_REDIRECT'])->toBe('false');
+    // The demos may be chosen on a live server too (demo accounts are read-only there).
+    expect(InstallSettings::from(installForm(['app_env' => 'production', 'demo' => '1']))->get('demo'))->toBeTrue();
+});
