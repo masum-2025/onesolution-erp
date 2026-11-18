@@ -80,7 +80,7 @@ class DemoStockSeeder extends Seeder
             return;
         }
         $partner = Partner::query()->where('is_house', true)->first();
-        $group = $partner === null ? null : Organization::query()->where('partner_id', $partner->id)->where('type', OrganizationType::Group)->orderBy('created_at')->first();
+        $group = DemoHierarchySeeder::group($partner);
         if ($group === null) {
             $this->command?->warn('Demo shop skipped: run the demo hierarchy first.');
 

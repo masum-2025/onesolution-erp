@@ -22,8 +22,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Modules\Accounting\Services\ChartOfAccounts;
 use Modules\Diagnostics\Services\Tests;
-use Modules\Inpatient\Services\Admissions;
 use Modules\Inpatient\Models\Bed;
+use Modules\Inpatient\Services\Admissions;
 use Modules\Inpatient\Services\Beds;
 use Modules\Inpatient\Services\InpatientStore;
 use Modules\Inpatient\Services\Wards;
@@ -64,7 +64,7 @@ class DemoHealthSeeder extends Seeder
             return;
         }
         $partner = Partner::query()->where('is_house', true)->first();
-        $group = $partner === null ? null : Organization::query()->where('partner_id', $partner->id)->where('type', OrganizationType::Group)->orderBy('created_at')->first();
+        $group = DemoHierarchySeeder::group($partner);
         if ($group === null) {
             $this->command?->warn('Demo hospital skipped: run the demo hierarchy first.');
 

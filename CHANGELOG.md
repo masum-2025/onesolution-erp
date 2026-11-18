@@ -6,6 +6,10 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- `demo:prepare` works on a platform that already has clients: the demo
+  seeders find their own "Demo Group" and never touch (or skip because of) a
+  real client of the house partner.
+
 ## 1.0.1 - 2026-11-18
 
 - A fresh install no longer sends "/" to the developer's local website host

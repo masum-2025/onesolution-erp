@@ -8,6 +8,7 @@ use App\Platform\Tenancy\Actions\CreateOrganization;
 use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\OrganizationType;
+use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -19,18 +20,31 @@ use Illuminate\Support\Str;
  */
 class DemoHierarchySeeder extends Seeder
 {
+    public const GROUP = 'Demo Group';
+
+    /**
+     * The house partner's demo group, found by its name: never a real client's group, so the
+     * demos can be added to a platform that already has clients (RELEASE-2).
+     */
+    public static function group(?Partner $partner): ?Organization
+    {
+        return $partner === null ? null : Organization::query()->where('partner_id', $partner->id)
+            ->where('type', OrganizationType::Group)->orderBy('created_at')->get()
+            ->first(fn (Organization $group) => $group->displayName('en') === self::GROUP);
+    }
+
     public function run(CreateOrganization $create, AddMember $addMember): void
     {
         $partner = Partner::query()->where('is_house', true)->firstOrFail();
 
-        if ($partner->organizations()->exists()) {
-            $this->command?->warn('Demo hierarchy skipped: the house partner already has organizations.');
+        if (self::group($partner) !== null) {
+            $this->command?->warn('Demo hierarchy skipped: the demo group is there already.');
 
             return;
         }
 
         $group = $create->handle(OrganizationType::Group, [
-            'name' => ['en' => 'Demo Group', 'bn' => 'ডেমো গ্রুপ'],
+            'name' => ['en' => self::GROUP, 'bn' => 'ডেমো গ্রুপ'],
             'country_code' => 'BD',
             'default_locale' => 'bn',
             'timezone' => 'Asia/Dhaka',

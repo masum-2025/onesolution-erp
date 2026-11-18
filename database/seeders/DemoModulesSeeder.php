@@ -18,8 +18,9 @@ class DemoModulesSeeder extends Seeder
     {
         $partner = Partner::query()->where('is_house', true)->firstOrFail();
 
-        $group = Organization::query()->where('partner_id', $partner->id)->where('type', OrganizationType::Group)->first();
-        $company = Organization::query()->where('partner_id', $partner->id)->where('type', OrganizationType::Company)->first();
+        // Only the demo group and its school, never a real client of the platform.
+        $group = DemoHierarchySeeder::group($partner);
+        $company = $group === null ? null : Organization::query()->where('parent_id', $group->id)->where('type', OrganizationType::Company)->orderBy('created_at')->first();
 
         if ($group === null || $company === null) {
             return;

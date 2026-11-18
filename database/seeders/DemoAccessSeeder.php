@@ -26,8 +26,10 @@ class DemoAccessSeeder extends Seeder
     public function run(ContextResolver $contexts, RoleService $roles, AddMember $addMember): void
     {
         $partner = Partner::query()->where('is_house', true)->firstOrFail();
-        $company = Organization::query()->where('partner_id', $partner->id)->where('type', OrganizationType::Company)->first();
-        $branch = Organization::query()->where('partner_id', $partner->id)->where('type', OrganizationType::Branch)->first();
+        // Only the demo group's school and its campus, never a real client of the platform.
+        $group = DemoHierarchySeeder::group($partner);
+        $company = $group === null ? null : Organization::query()->where('parent_id', $group->id)->where('type', OrganizationType::Company)->orderBy('created_at')->first();
+        $branch = $company === null ? null : Organization::query()->where('parent_id', $company->id)->where('type', OrganizationType::Branch)->orderBy('created_at')->first();
         $owner = User::query()->where('email', 'school.owner@demo.test')->first();
 
         if ($company === null || $branch === null || $owner === null || User::query()->where('email', 'teacher@demo.test')->exists()) {

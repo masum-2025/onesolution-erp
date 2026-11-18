@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Services\Demos;
+use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Partner;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoStockSeeder;
@@ -54,4 +55,19 @@ it('keeps the known passwords on a developer\'s own copy when asked', function (
 
     $shopOwner = User::query()->where('email', 'shop.owner@demo.test')->first();
     expect($shopOwner->is_demo)->toBeTrue()->and(Hash::check(DemoStockSeeder::PASSWORD, $shopOwner->password))->toBeTrue();
+});
+
+it('adds the demos next to the platform\'s real clients and never touches them', function () {
+    $house = Partner::query()->where('is_house', true)->firstOrFail();
+    $real = createChild(createGroup($house, 'Real Group'), OrganizationType::Company, 'Real Ltd', ['sector_key' => 'general']);
+    $before = $real->fresh()->only(['sector_key', 'plan_key', 'parent_id']);
+    $realGroup = $real->parent()->first()->only(['plan_key']);
+
+    $demos = app(Demos::class)->prepare($this->owner);
+
+    expect($demos->pluck('product')->all())->toContain('school', 'hospital', 'retail')
+        ->and($demos->pluck('organization_id'))->not->toContain($real->id)
+        ->and($real->fresh()->only(['sector_key', 'plan_key', 'parent_id']))->toBe($before)
+        ->and($real->parent()->first()->only(['plan_key']))->toBe($realGroup)
+        ->and($real->memberships()->count())->toBe(0);
 });
