@@ -16,6 +16,15 @@ return [
         'push_hint' => 'push করা হয়নি। সব ঠিক থাকলে: git push origin main :tag',
     ],
 
+    'sql' => [
+        'mysql_only' => 'install.sql শুধু MySQL ডাটাবেস থেকে বানানো যায়। .env-এ MySQL দিয়ে আবার চালান।',
+        'step_tables' => 'একটা অস্থায়ী ডাটাবেসে সব টেবিল বানানো হচ্ছে…',
+        'step_data' => 'মূল তথ্য (নিয়ম, অনুমতি, প্ল্যান, দেশ) যোগ হচ্ছে…',
+        'step_dump' => 'SQL ফাইল লেখা হচ্ছে…',
+        'dump_failed' => 'mysqldump চলেনি: :error। --mysqldump= দিয়ে বা .env-এ MYSQLDUMP দিয়ে এর ঠিকানা দিন।',
+        'done' => 'লেখা হয়েছে: :file (:size MB)। phpMyAdmin দিয়ে একটা খালি ডাটাবেসে import করুন, তারপর /install খুলুন।',
+        'skipped' => 'এই রিলিজে install.sql নেই: :error',
+    ],
     'upgrade' => [
         'not_installed' => 'এই কপি এখনো install হয়নি। আগে install করুন: browser-এ /install খুলুন বা php artisan app:install চালান।',
         'no_version_file' => 'VERSION ফাইল নেই। পুরো release zip আবার আপলোড করুন; তাতে ফাইলটা আছে।',

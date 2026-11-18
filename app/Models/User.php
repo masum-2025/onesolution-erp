@@ -36,6 +36,8 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            // A read-only demo account (RELEASE-2); never fillable.
+            'is_demo' => 'boolean',
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'marketing_consent_at' => 'datetime',

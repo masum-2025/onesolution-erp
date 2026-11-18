@@ -23,7 +23,8 @@ class ReleaseMake extends Command
     protected $signature = 'release:make
         {version : patch, minor, major or an exact number such as 1.4.0}
         {--out= : Folder for the zip (default: a "releases" folder next to the project)}
-        {--keep-build : Keep the unpacked build folder}';
+        {--keep-build : Keep the unpacked build folder}
+        {--no-sql : Leave database/install.sql out (it needs MySQL and mysqldump)}';
 
     protected $description = 'Number, tag and package an installable release zip';
 
@@ -111,6 +112,13 @@ class ReleaseMake extends Command
             $this->line(__('release.make.step_assets'));
             $this->shell('npm run build', base_path());
             File::copyDirectory(public_path('build'), $work.'/public/build');
+
+            // RELEASE-2: the tables and base data as one SQL file, for hosts that cannot migrate.
+            if (! $this->option('no-sql')) {
+                if ($this->call('release:sql', ['--out' => $work.'/database/install.sql']) !== self::SUCCESS) {
+                    $this->warn(__('release.sql.skipped', ['error' => 'release:sql']));
+                }
+            }
 
             $this->line(__('release.make.step_zip'));
 

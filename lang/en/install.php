@@ -64,7 +64,8 @@ return [
         'owner_email' => 'Your e-mail (login)',
         'owner_password' => 'Password',
         'owner_password_confirmation' => 'Password again',
-        'demo' => 'Add demo companies to try things out',
+        'demo' => 'Add the product demos (a demo school, hospital and shop)',
+        'website_first' => 'Show the company website first on the address',
     ],
 
     'options' => [
@@ -86,7 +87,8 @@ return [
         'logo' => 'PNG, JPG or WebP, up to 1 MB. Choose the file again if the page shows an error.',
         'owner' => 'This account runs the platform: partners, plans and clients. Keep the password safe.',
         'owner_password' => 'At least 12 characters.',
-        'demo' => 'Only on a local computer. Never on a live server.',
+        'demo' => 'Visitors open them from the website\'s "See the demo" links. Demo accounts can look but never change anything.',
+        'website_first' => 'Visitors see the website at "/"; the sign-in page stays at /login. Works on a domain, a subdomain or a folder.',
         'wait' => 'Installing takes a few minutes. Do not close the page.',
     ],
 

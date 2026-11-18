@@ -6,6 +6,27 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- Initial release 1.0.0: the base for every later update (`app:upgrade`).
+- The company website comes first: on an install with one address only
+  (localhost, a domain, a subdomain or a folder of a shared host) the
+  platform's website is served inside the app at `/site`, and a guest opening
+  `/` sees it; sign-in stays at `/login`. A choice in the installer
+  ("show the company website first", on by default).
+- Product demos at `/demo/{product}` (school, hospital, shop): a product whose
+  demo company has a website opens that website first (the demo school's
+  site at `/s/demo-school`, with a "this is a demo" bar), others open the
+  demo software. Demo accounts are read-only (every write refused), have no
+  known password on a live server, enter by a form button limited per
+  address and audited, and only on the platform's own address. The
+  installer's "demo data" choice now works on a live server too, and
+  `php artisan demo:prepare` adds the demos later. New website modules give
+  their demo sites through the `DemoWebsite` contract, no change here.
+- `database/install.sql` in the release zip (`release:sql`): every table and
+  the base data, no people, for shared hosts whose web requests stop before
+  the migrations finish. Import it, then open `/install`.
+- The installer no longer fails with a 500 on a real domain before install
+  (a school-site lookup ran before the database existed).
+
 ## 0.10.0 - 2026-11-16
 
 - Runs from a folder of a shared host (`public_html/erp` -> `example.com/erp`)

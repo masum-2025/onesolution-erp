@@ -35,7 +35,7 @@ class PublicWebsiteController extends Controller
     public function __construct(private PublicWebsite $public, private Websites $websites, private MediaLibrary $media, private Leads $leads) {}
 
     /** The site on its own host. */
-    public function serve(Request $request, Site $site, string $path): Response
+    public function serve(Request $request, Site $site, string $path, string $base = ''): Response
     {
         if ($limited = $this->limited($request)) {
             return $limited;
@@ -52,7 +52,7 @@ class PublicWebsiteController extends Controller
             return $this->unavailable();
         }
         $snapshot = $site->published;
-        $origin = $this->websites->address($site) ?? $request->getSchemeAndHttpHost();
+        $origin = $this->origin($request, $site, $base);
 
         if ($path === 'robots.txt') {
             return response("User-agent: *\nAllow: /\nSitemap: {$origin}/sitemap.xml\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
@@ -67,7 +67,7 @@ class PublicWebsiteController extends Controller
             $redirect = Redirect::query()->where('site_id', $site->getKey())->where('from_path', '/'.$slug)->first();
             if ($redirect !== null) {
                 $redirect->increment('hits');
-                $prefix = $locale === $snapshot['default_locale'] ? '' : '/'.$locale;
+                $prefix = $base.($locale === $snapshot['default_locale'] ? '' : '/'.$locale);
 
                 return redirect()->to(str_starts_with($redirect->to_path, '/') ? $prefix.$redirect->to_path : $redirect->to_path, 301);
             }
@@ -80,7 +80,7 @@ class PublicWebsiteController extends Controller
             $choices = $this->public->lookChoices($request->query());
             [$snapshot, $page] = $this->public->withLook($snapshot, $page, $choices);
             $html = view('marketing.page', $this->public->view(
-                $site, $snapshot, $page, $locale, $origin, '', null, ['base' => '/assets', 'version' => (string) $site->cache_version], ['token' => $token, 'choices' => $choices]
+                $site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => (string) $site->cache_version], ['token' => $token, 'choices' => $choices]
             ))->render();
 
             return $this->guarded(response($html, 200), ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex, nofollow', 'Referrer-Policy' => 'no-referrer']);
@@ -92,7 +92,7 @@ class PublicWebsiteController extends Controller
         $cached = $page === null ? null : Cache::get($key);
         if ($cached === null) {
             $html = view($page === null ? 'marketing.missing' : 'marketing.page', $this->public->view(
-                $site, $snapshot, $page, $locale, $origin, '', null, ['base' => '/assets', 'version' => (string) $site->cache_version]
+                $site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => (string) $site->cache_version]
             ))->render();
             if ($page === null) {
                 return $this->guarded(response($html, 404), ['Cache-Control' => 'no-store']);
@@ -109,7 +109,7 @@ class PublicWebsiteController extends Controller
      * the page again (never kept): a thank-you, or their answers with what to fix. A bot's post
      * (the hidden field filled) is thanked and dropped; a stale or forged stamp asks to send again.
      */
-    public function contact(Request $request, Site $site): Response
+    public function contact(Request $request, Site $site, string $base = ''): Response
     {
         if ($limited = $this->limited($request)) {
             return $limited;
@@ -152,13 +152,19 @@ class PublicWebsiteController extends Controller
             }
         }
 
-        $origin = $this->websites->address($site) ?? $request->getSchemeAndHttpHost();
+        $origin = $this->origin($request, $site, $base);
         $html = view('marketing.page', [
-            ...$this->public->view($site, $snapshot, $page, $locale, $origin, '', null, ['base' => '/assets', 'version' => (string) $site->cache_version]),
+            ...$this->public->view($site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => (string) $site->cache_version]),
             'form' => $form,
         ])->render();
 
         return $this->guarded(response($html, $status), ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex']);
+    }
+
+    /** The site's own address, or inside the app ("/site", RELEASE-2) the app's host and that path. */
+    private function origin(Request $request, Site $site, string $base): string
+    {
+        return $base !== '' ? $request->getSchemeAndHttpHost().$base : ($this->websites->address($site) ?? $request->getSchemeAndHttpHost());
     }
 
     /** The drafts, behind a signed link from the console (an hour). */

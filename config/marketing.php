@@ -22,6 +22,10 @@ return [
     // (it has the sign-in link); signed-in people and every other path open the app.
     'home_redirect' => (bool) env('MARKETING_HOME_REDIRECT', false),
 
+    // RELEASE-2: the platform's own site is also answered inside the app's address at "/site"
+    // (folder kept), so a copy with one address only (shared host, folder, localhost) has it too.
+    'on_app_host' => (bool) env('MARKETING_ON_APP_HOST', true),
+
     // Rendered pages are kept this long (each publish starts afresh).
     'cache_seconds' => (int) env('MARKETING_CACHE_SECONDS', 300),
 

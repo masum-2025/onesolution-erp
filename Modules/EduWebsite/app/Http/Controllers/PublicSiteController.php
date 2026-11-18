@@ -3,6 +3,7 @@
 namespace Modules\EduWebsite\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Demo\Services\Demos;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Sites\SiteResolver;
 use App\Platform\Tenancy\Models\Organization;
@@ -115,6 +116,10 @@ class PublicSiteController extends Controller
         }
         if ($check === 'bad') {
             return $again(['form' => [$ui('enquiry_expired')]], 422);
+        }
+        // RELEASE-2: a demo school's form is shown, never kept.
+        if (app(Demos::class)->forOrganization($company) !== null) {
+            return $again(['form' => [__('demo.read_only', [], $locale)]], 403);
         }
         $validator = Validator::make($old, [
             'student_name' => ['required', 'string', 'max:100'],

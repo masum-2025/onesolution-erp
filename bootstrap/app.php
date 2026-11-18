@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ApplyRequestLocale;
 use App\Http\Middleware\SecurityHeaders;
+use App\Platform\Demo\Http\Middleware\DemoReadOnly;
 use App\Platform\Identity\Http\Middleware\RequireRecentTwoFactor;
 use App\Platform\Identity\Http\Middleware\TrackUserSession;
 use App\Platform\Install\Installation;
@@ -77,6 +78,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Browser sessions a person ended elsewhere stop at once; live ones are listed on My account.
         $middleware->appendToGroup('web', TrackUserSession::class);
         $middleware->appendToGroup('api', TrackUserSession::class);
+        // A demo account (RELEASE-2) reads and never writes, whatever a screen offers.
+        $middleware->appendToGroup('web', DemoReadOnly::class);
+        $middleware->appendToGroup('api', DemoReadOnly::class);
         // Before authentication, so an ended session is signed out before it is trusted.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, TrackUserSession::class);
         $middleware->redirectGuestsTo('/login');

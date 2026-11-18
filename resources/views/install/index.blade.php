@@ -180,6 +180,11 @@
                 @include('install.field', ['f' => $field('owner_password_confirmation', 'password', ['required' => true, 'autocomplete' => 'new-password'])])
             </div>
             <div class="check-row" style="margin-block-start:12px">
+                <input type="hidden" name="website_first" value="0">
+                <input type="checkbox" id="website_first" name="website_first" value="1" @checked($values['website_first'] ?? true)>
+                <label for="website_first">{{ __('install.fields.website_first') }}<br><small class="hint">{{ __('install.hints.website_first') }}</small></label>
+            </div>
+            <div class="check-row" style="margin-block-start:12px">
                 <input type="checkbox" id="demo" name="demo" value="1" @checked($values['demo'] ?? false)>
                 <label for="demo">{{ __('install.fields.demo') }}<br><small class="hint">{{ __('install.hints.demo') }}</small></label>
             </div>

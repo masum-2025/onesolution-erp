@@ -2,6 +2,8 @@
 
 namespace Modules\EduWebsite\Providers;
 
+use App\Platform\Demo\Contracts\DemoWebsite;
+use App\Platform\Demo\Events\DemoPrepared;
 use App\Platform\Install\Installation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
@@ -12,9 +14,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\EduWebsite\Console\PruneEnquiries;
+use Modules\EduWebsite\Demo\SchoolDemoWebsite;
 use Modules\EduWebsite\Export\WebsiteExporter;
 use Modules\EduWebsite\Http\Middleware\ServeSiteByHost;
 use Modules\EduWebsite\Listeners\PublishSentNotice;
+use Modules\EduWebsite\Listeners\StartDemoWebsite;
 use Modules\Notices\Events\NoticeSent;
 
 /**
@@ -45,6 +49,8 @@ class EduWebsiteServiceProvider extends ServiceProvider
     {
         // The client's data export includes the website (ExportsModuleData).
         $this->app->tag([WebsiteExporter::class], 'module.exporters');
+        // RELEASE-2: a demo school's website opens first from "/demo/{product}".
+        $this->app->tag([SchoolDemoWebsite::class], DemoWebsite::TAG);
         $this->commands([PruneEnquiries::class]);
     }
 
@@ -58,6 +64,8 @@ class EduWebsiteServiceProvider extends ServiceProvider
         if (class_exists(NoticeSent::class)) {
             Event::listen(NoticeSent::class, PublishSentNotice::class);
         }
+        // A demo school gets a published website when the demos are set up.
+        Event::listen(DemoPrepared::class, StartDemoWebsite::class);
 
         RateLimiter::for('edu-website-writes', fn (Request $request) => Limit::perMinute(self::WRITES_PER_MINUTE)
             ->by('edu-website-writes:'.($request->user()?->getKey() ?? $request->ip())));

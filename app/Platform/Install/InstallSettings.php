@@ -26,7 +26,8 @@ final class InstallSettings
         $values = array_merge(self::defaults(), array_intersect_key($input, self::rules()));
         $values['app_url'] = rtrim((string) $values['app_url'], '/');
         $values['db_port'] = (int) ($values['db_port'] ?: ($values['db_driver'] === 'pgsql' ? 5432 : 3306));
-        $values['demo'] = filter_var($values['demo'] ?? false, FILTER_VALIDATE_BOOLEAN) && $values['app_env'] === 'local';
+        $values['demo'] = filter_var($values['demo'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $values['website_first'] = filter_var($values['website_first'] ?? true, FILTER_VALIDATE_BOOLEAN);
 
         return new self($values);
     }
@@ -43,7 +44,7 @@ final class InstallSettings
             'mail_host' => '', 'mail_port' => 587, 'mail_username' => '', 'mail_password' => '', 'mail_from' => '',
             'brand_name' => (string) config('tenancy.house_partner.name', 'One Solutions'), 'brand_color' => '#2B4C9B', 'support_email' => '',
             'owner_name' => '', 'owner_email' => '', 'owner_password' => '', 'owner_password_confirmation' => '',
-            'demo' => false,
+            'demo' => false, 'website_first' => true,
         ];
     }
 
@@ -82,6 +83,7 @@ final class InstallSettings
             'owner_password' => ['required', 'string', 'min:12', 'max:255', 'confirmed'],
             'owner_password_confirmation' => ['required', 'string'],
             'demo' => ['nullable', 'boolean'],
+            'website_first' => ['nullable', 'boolean'],
         ];
     }
 
@@ -107,6 +109,8 @@ final class InstallSettings
             'APP_ENV' => $v['app_env'],
             'APP_DEBUG' => $local ? 'true' : 'false',
             'APP_URL' => $v['app_url'],
+            // RELEASE-2: a guest opening the address sees the company website first ("/site").
+            'MARKETING_HOME_REDIRECT' => $v['website_first'] ? 'true' : 'false',
             'APP_LOCALE' => $v['locale'],
             'PLATFORM_DEFAULT_LOCALE' => $v['locale'],
             'LOG_LEVEL' => $local ? 'debug' : 'warning',

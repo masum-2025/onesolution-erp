@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'tag' => 'Demo',
+    'back' => 'Back to the website',
+    'read_only' => 'This is a demo: you can look at everything, but changes are not saved. Sign up free to use it for real.',
+    'enter' => [
+        'title' => 'Try :name',
+        'text' => 'Look around the software as the owner of a demo company, with sample data already filled in.',
+        'point_data' => 'The names, students, patients and figures are made up.',
+        'point_read_only' => 'You can open every screen; saving is turned off.',
+        'button' => 'Open the demo',
+        'website' => 'See this demo\'s website first',
+    ],
+    'bar' => [
+        'text' => 'This is a demo website.',
+        'app' => 'See the software behind it →',
+    ],
+    'missing' => [
+        'title' => 'This demo is not ready yet',
+        'text' => 'There is no demo for this product right now. Write to us from the website and we will show it to you live.',
+    ],
+    'busy' => [
+        'title' => 'Too many tries',
+        'text' => 'Please wait a minute, then open the demo again.',
+    ],
+    'console' => [
+        'not_installed' => 'Install the app first (php artisan app:install or /install).',
+        'no_owner' => 'No platform owner found. Finish the install first.',
+        'done' => 'Demos are ready. Demo accounts can look but not change anything.',
+    ],
+];

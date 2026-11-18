@@ -5,6 +5,7 @@ namespace App\Platform\Marketing\Services;
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Marketing\Exceptions\MarketingException;
+use App\Platform\Marketing\Http\Middleware\ServeMarketingByHost;
 use App\Platform\Marketing\Models\Block;
 use App\Platform\Marketing\Models\Page;
 use App\Platform\Marketing\Models\Site;
@@ -82,8 +83,12 @@ class Websites
         if ($site === null || $site->status !== Site::PUBLISHED || $site->published === null) {
             return null;
         }
+        // RELEASE-2: without a website host of its own, the platform's site inside the app ("/site", folder kept).
+        if (($address = $this->publicAddress($site)) === null && $site->partner->is_house && config('marketing.on_app_host')) {
+            return url('/'.ServeMarketingByHost::IN_APP);
+        }
 
-        return $this->publicAddress($site);
+        return $address;
     }
 
     /** "https://host" (local *.localhost hosts have no certificate). */

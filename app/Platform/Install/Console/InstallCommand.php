@@ -32,7 +32,8 @@ class InstallCommand extends Command
         {--mail-host=} {--mail-port=} {--mail-username=} {--mail-password=} {--mail-from=}
         {--brand-name=} {--brand-color=} {--support-email=} {--logo= : Path to a PNG, JPG or WebP logo}
         {--owner-name=} {--owner-email=} {--owner-password=}
-        {--demo : Add demo companies (local only)}';
+        {--demo : Add the read-only product demos (/demo/{product})}
+        {--no-website-first : Open the sign-in page on "/" instead of the company website}';
 
     protected $description = 'Install this copy: database, settings, platform owner (then the installer locks)';
 
@@ -135,8 +136,8 @@ class InstallCommand extends Command
         $ask('owner_password', fn ($v) => password(__('install.fields.owner_password'), required: true, hint: __('install.hints.owner_password')));
         $values['owner_password_confirmation'] = $this->option('owner-password') ?? ($this->input->isInteractive()
             ? password(__('install.fields.owner_password_confirmation'), required: true) : '');
-        $values['demo'] = $this->option('demo') || ($values['app_env'] === 'local' && $this->input->isInteractive()
-            && confirm(__('install.fields.demo'), default: false));
+        $values['demo'] = $this->option('demo') || ($this->input->isInteractive() && confirm(__('install.fields.demo'), default: false));
+        $values['website_first'] = ! $this->option('no-website-first');
 
         return $values;
     }

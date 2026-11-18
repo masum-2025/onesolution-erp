@@ -48,6 +48,11 @@
 <body class="tpl-{{ $site->template }}">
 <a class="skip" href="#main">{{ $ui('skip') }}</a>
 
+@if (! empty($demo))
+    {{-- RELEASE-2: a demo school's site says so, with the way into the demo software. --}}
+    <div class="demo-bar">{{ __('demo.bar.text', [], $locale) }} <a href="{{ $demo['app'] }}">{{ __('demo.bar.app', [], $locale) }}</a></div>
+@endif
+
 @if (filled($site->motto))
     {{-- The school's own line (any script; Arabic reads right to left by itself). --}}
     <div class="motto" dir="auto">{{ $site->motto }}</div>

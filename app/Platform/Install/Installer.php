@@ -3,12 +3,12 @@
 namespace App\Platform\Install;
 
 use App\Models\User;
+use App\Platform\Demo\Services\Demos;
 use App\Platform\Marketing\Services\Websites;
 use App\Platform\Tenancy\Models\Partner;
 use App\Platform\Tenancy\Models\PartnerUser;
 use Closure;
 use Database\Seeders\DatabaseSeeder;
-use Database\Seeders\DemoHouseSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Redis\RedisManager;
 use Illuminate\Support\Facades\Artisan;
@@ -113,15 +113,14 @@ final class Installer
         foreach (DatabaseSeeder::BASE as $seeder) {
             $this->artisan('db:seed', ['--class' => $seeder, '--force' => true]);
         }
-        if ($settings->get('demo')) {
-            app()->instance('env', 'local');
-            foreach (array_diff(DatabaseSeeder::DEMO, [DemoHouseSeeder::class]) as $seeder) {
-                $this->artisan('db:seed', ['--class' => $seeder, '--force' => true]);
-            }
-        }
         $step('data');
 
         $owner = $this->createOwner($settings);
+        // RELEASE-2: the read-only product demos ("/demo/{product}"); on a developer's own
+        // copy (local) the demo people keep their known passwords.
+        if ($settings->get('demo')) {
+            app(Demos::class)->prepare($owner, keepLogins: $settings->get('app_env') === 'local');
+        }
         $step('owner');
 
         $this->environmentFile()->write([Installation::PENDING_KEY => null]);

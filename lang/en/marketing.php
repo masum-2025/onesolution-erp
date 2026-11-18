@@ -32,6 +32,7 @@ return [
         'previous' => 'Previous',
         'next' => 'Next',
         'modules' => 'Modules',
+        'demo' => 'See the demo',
         'explore' => 'Explore',
         'offer_ends' => 'The offer ends in',
         'days' => 'days',

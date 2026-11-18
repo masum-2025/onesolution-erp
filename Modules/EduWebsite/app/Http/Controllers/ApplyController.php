@@ -3,6 +3,7 @@
 namespace Modules\EduWebsite\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Demo\Services\Demos;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Sites\SiteResolver;
 use App\Platform\Support\MoneyText;
@@ -14,11 +15,11 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Modules\Education\Services\AdmissionIntake;
 use Modules\EduWebsite\Models\Site;
 use Modules\EduWebsite\Services\Place;
 use Modules\EduWebsite\Services\PublicSite;
 use Modules\EduWebsite\Services\Sites;
-use Modules\Education\Services\AdmissionIntake;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -100,6 +101,10 @@ class ApplyController extends Controller
             return $this->unavailable();
         }
         $locale = $this->locale($site, $request->input('lang'));
+        // RELEASE-2: a demo school takes no applications (the form is only shown).
+        if (app(Demos::class)->forOrganization($company) !== null) {
+            return $this->render($company, $site, $locale, $base, ['step' => 'rounds', 'rounds' => $this->intake()->openRounds($company), 'alert' => __('demo.read_only', [], $locale)], 403);
+        }
         $round = collect($this->intake()->openRounds($company))->firstWhere('id', (string) $request->input('round_id', ''));
         if ($round === null) {
             return $this->render($company, $site, $locale, $base, ['step' => 'rounds', 'rounds' => $this->intake()->openRounds($company), 'alert' => __('edu_website::public.apply_closed', [], $locale)], 409);

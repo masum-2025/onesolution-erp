@@ -318,6 +318,7 @@ header.top.scrolled{background:rgb(255 255 255/.8);box-shadow:0 12px 30px -20px 
 .tpl-premium .enquiry input,.tpl-premium .enquiry select,.tpl-premium .enquiry textarea{border-radius:6px}
 
 /* The own line of the school above every page */
+.demo-bar{padding:8px 16px;text-align:center;font-size:15px;background:#111827;color:#fff}.demo-bar a{color:#fde68a;font-weight:600;margin-inline-start:6px}
 .motto{padding:6px 16px;text-align:center;font-size:15px;line-height:1.6;background:var(--pd);color:#fff;border-block-end:1px solid rgb(255 255 255/.12)}
 
 /* Message from the head */

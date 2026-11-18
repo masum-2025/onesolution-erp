@@ -32,6 +32,7 @@ return [
         'previous' => 'আগের',
         'next' => 'পরের',
         'modules' => 'মডিউল',
+        'demo' => 'ডেমো দেখুন',
         'explore' => 'দেখুন',
         'offer_ends' => 'অফার শেষ হতে বাকি',
         'days' => 'দিন',

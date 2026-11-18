@@ -16,6 +16,15 @@ return [
         'push_hint' => 'Not pushed. When you are happy with it: git push origin main :tag',
     ],
 
+    'sql' => [
+        'mysql_only' => 'install.sql is made from a MySQL database only. Point .env at MySQL and run it again.',
+        'step_tables' => 'Building every table in a throwaway database…',
+        'step_data' => 'Adding the base data (rules, permissions, plans, countries)…',
+        'step_dump' => 'Writing the SQL file…',
+        'dump_failed' => 'mysqldump did not work: :error. Give its path with --mysqldump= or MYSQLDUMP in .env.',
+        'done' => 'Written: :file (:size MB). Import it in phpMyAdmin into an empty database, then open /install.',
+        'skipped' => 'No install.sql in this release: :error',
+    ],
     'upgrade' => [
         'not_installed' => 'This copy is not installed yet. Install it first: open /install in the browser or run php artisan app:install.',
         'no_version_file' => 'The VERSION file is missing. Upload the whole release zip again; it contains the file.',

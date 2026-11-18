@@ -78,6 +78,9 @@ const REVIEWED_PUBLIC_ROUTES = [
     // A company website's drafts (MKT-1): only with a signed link from the console (an hour), GET only,
     // no session, noindex, its own strict CSP, 120 a minute per address; its stylesheet, script and fonts.
     'GET website-preview/{site}', 'GET website-preview/{site}/assets/{file}',
+    // The public product demos (RELEASE-2): platform address only; entering is a form post with CSRF,
+    // limited per address, audited, and signs in a read-only demo account (DemoReadOnly refuses writes).
+    'GET demo/{product}', 'GET demo/{product}/app', 'POST demo/{product}/app',
     // The sites server asks whether a host may get a certificate (WEB-3a): yes for a site's address
     // or proven own domain, no for any other name; answers nothing else, 600 a minute per address.
     'GET s/_tls',

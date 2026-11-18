@@ -5,6 +5,7 @@ use App\Platform\Audit\Http\AdvancedAuditController;
 use App\Platform\Branding\Http\BrandAssetController;
 use App\Platform\Branding\Http\ClientBrandAssetController;
 use App\Platform\DataExport\Http\DataExportController;
+use App\Platform\Demo\Http\Controllers\DemoController;
 use App\Platform\Identity\Http\Controllers\RecoveryController;
 use App\Platform\Identity\Http\Controllers\SignupController;
 use App\Platform\Identity\Http\Controllers\TwoFactorSessionController;
@@ -87,6 +88,14 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
         Route::get('website-preview/{site}/assets/{file}', [PublicWebsiteController::class, 'previewAsset'])
             ->where('file', 'site\.css|site\.js|fonts/[a-z0-9-]+\.woff2|media/[0-9A-Za-z]{26}/(large|small)\.webp');
     });
+
+// The public product demos (RELEASE-2): the demo company's website first, else one button
+// (a form post) into the read-only demo software. Only on the platform's own address.
+Route::prefix('demo/{product}')->where(['product' => '[a-z0-9_-]{2,40}'])->group(function () {
+    Route::get('/', [DemoController::class, 'show'])->name('demo.show');
+    Route::get('app', [DemoController::class, 'app'])->name('demo.app');
+    Route::post('app', [DemoController::class, 'enter'])->middleware('throttle:demo-enter')->name('demo.enter');
+});
 
 // A data export file: only through a short-lived signed link from the export screen.
 Route::get('exports/{export}/download', [DataExportController::class, 'download'])

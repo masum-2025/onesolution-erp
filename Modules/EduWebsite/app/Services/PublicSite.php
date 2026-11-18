@@ -3,6 +3,7 @@
 namespace Modules\EduWebsite\Services;
 
 use App\Platform\Branding\BrandResolver;
+use App\Platform\Demo\Services\Demos;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
@@ -10,13 +11,12 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
 use Modules\Attendance\Services\TodayCounts as StaffCounts;
 use Modules\Calendar\Directory\PublicCalendar;
-use Modules\EduWebsite\Models\Block;
+use Modules\Education\Directory\AcademicDirectory;
+use Modules\Education\Services\AdmissionIntake;
 use Modules\EduWebsite\Models\Media;
 use Modules\EduWebsite\Models\Notice;
 use Modules\EduWebsite\Models\Page;
 use Modules\EduWebsite\Models\Site;
-use Modules\Education\Directory\AcademicDirectory;
-use Modules\Education\Services\AdmissionIntake;
 use Modules\Recognition\Directory\WallOfFame;
 use Modules\Recruitment\Directory\JobBoard;
 use Modules\StudentAttendance\Services\TodayCounts as StudentCounts;
@@ -113,6 +113,8 @@ class PublicSite
                 'map_url' => $site->contact['map_url'] ?? null,
             ],
             'powered_by' => $brand['powered_by'] ?? null,
+            // RELEASE-2: a demo school's site says so, with the way into the demo software.
+            'demo' => ($demo = app(Demos::class)->forOrganization($company)) === null ? null : ['app' => url('/demo/'.$demo->product.'/app')],
             'text' => $text,
             'date' => fn (string $date, string $format = 'LL') => $this->date($date, $format, $locale),
             // The company's today (Y-m-d), for what is past.
@@ -197,9 +199,9 @@ class PublicSite
             $urls[] = $entry($notice['url'], $notice['date']);
         }
 
-        return '<?xml version="1.0" encoding="UTF-8"?>'."
-".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.implode('', $urls).'</urlset>'."
-";
+        return '<?xml version="1.0" encoding="UTF-8"?>'.'
+'.'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.implode('', $urls).'</urlset>'.'
+';
     }
 
     /**

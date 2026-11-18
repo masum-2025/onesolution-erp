@@ -1,0 +1,21 @@
+@extends('demo.layout')
+
+@section('title', __('demo.enter.title', ['name' => $name]))
+
+@section('body')
+    <span class="tag">{{ __('demo.tag') }}</span>
+    <h1>{{ __('demo.enter.title', ['name' => $name]) }}</h1>
+    <p>{{ __('demo.enter.text') }}</p>
+    <ul>
+        <li>{{ __('demo.enter.point_data') }}</li>
+        <li>{{ __('demo.enter.point_read_only') }}</li>
+    </ul>
+    <form method="post" action="{{ url('/demo/'.$demo->product.'/app') }}">
+        @csrf
+        <button type="submit">{{ __('demo.enter.button') }}</button>
+    </form>
+    @if ($website)
+        <a class="link" href="{{ $website }}">{{ __('demo.enter.website') }}</a>
+    @endif
+    <a class="link" href="{{ url('/') }}">{{ __('demo.back') }}</a>
+@endsection

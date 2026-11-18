@@ -2,9 +2,11 @@
 
 namespace App\Platform\Marketing\Http\Middleware;
 
+use App\Platform\Install\Installation;
 use App\Platform\Marketing\Http\Controllers\PublicWebsiteController;
 use App\Platform\Marketing\Models\Site;
 use App\Platform\Partners\Services\HostResolver;
+use App\Platform\Support\AppPath;
 use App\Platform\Tenancy\Models\Partner;
 use Closure;
 use Illuminate\Http\Request;
@@ -21,16 +23,25 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ServeMarketingByHost
 {
+    /** Where the platform's own site lives inside the app's address. */
+    public const IN_APP = 'site';
+
     public function __construct(private HostResolver $hosts) {}
 
     public function handle(Request $request, Closure $next): Response
     {
-        $partnerId = $this->partnerFor(strtolower($request->getHost()), $request);
+        $host = strtolower($request->getHost());
+        [$partnerId, $path, $base] = [$this->partnerFor($host, $request), trim($request->path(), '/'), ''];
+        if ($partnerId === null && ($inApp = $this->onAppHost($host, $path)) !== null) {
+            // RELEASE-2: the platform's own site inside the app's address ("/site/…", folder kept),
+            // for a copy with one address only (shared host, folder, localhost).
+            [$partnerId, $path, $base] = [Partner::query()->where('is_house', true)->value('id') ?? false, $inApp, AppPath::base().'/'.self::IN_APP];
+        }
         if ($partnerId === null) {
             return $next($request);
         }
         // Reading only, except the contact form's post (MKT-3b).
-        $contact = $request->isMethod('POST') && trim($request->path(), '/') === 'contact';
+        $contact = $request->isMethod('POST') && $path === 'contact';
         if (! $contact && ! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             return response('', 405, ['Allow' => 'GET, HEAD']);
         }
@@ -44,10 +55,23 @@ class ServeMarketingByHost
         }
 
         if ($contact) {
-            return app(PublicWebsiteController::class)->contact($request, $site);
+            return app(PublicWebsiteController::class)->contact($request, $site, $base);
         }
 
-        return app(PublicWebsiteController::class)->serve($request, $site, $request->path() === '/' ? '' : $request->path());
+        return app(PublicWebsiteController::class)->serve($request, $site, $path, $base);
+    }
+
+    /** The site's path under "/site" on one of the app's own hosts, or null (not there, or turned off, or not installed yet). */
+    private function onAppHost(string $host, string $path): ?string
+    {
+        if ($path !== self::IN_APP && ! str_starts_with($path, self::IN_APP.'/')) {
+            return null;
+        }
+        if (! config('marketing.on_app_host') || ! $this->hosts->isPlatformHost($host) || app(Installation::class)->pending()) {
+            return null;
+        }
+
+        return trim(substr($path, strlen(self::IN_APP)), '/');
     }
 
     /**
