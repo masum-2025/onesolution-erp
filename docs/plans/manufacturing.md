@@ -1,6 +1,6 @@
 # Plan: Manufacturing suite (garments first, any factory)
 
-Status: PLAN — waiting for "go". Build one step at a time, in list order (`a` = backend, `b` = screens).
+Status: APPROVED 2026-11-18. MF-0a + MF-0b done 2026-11-19 (one commit). Build one step at a time, in list order (`a` = backend, `b` = screens).
 
 ## 1. Business logic
 
@@ -109,8 +109,8 @@ before cancel/close; empty/loading/error via `PageFrame`.
 
 | Step | What |
 |---|---|
-| MF-0a | Core: attribute sets, variant key, stages, sector presets (garments + generic), data migration |
-| MF-0b | Core screens: attribute sets, stage templates, preset picker; existing screens use variants |
+| MF-0a ✅ | Core: attribute sets, variant key, stages, sector presets (garments + generic), data migration |
+| MF-0b ✅ | Core screens: attribute sets, stage templates, preset picker; existing screens use variants |
 | MF-1a/b | `procurement` |
 | MF-2a/b | `merchandising` (inquiry, quotation, revisions, TNA) |
 | MF-3a/b | `product_dev` (samples, tech pack, cost sheet) |
@@ -138,3 +138,47 @@ partner isolation), bn/en, README section.
    cut → assemble → finish → pack stages) + generic. Food, plastic etc. later as
    preset files only.
 4. Open: Bangladesh export documents first (EXP, UD/UP, cash incentive)?
+
+## 9. MF-0a detail (backend, FactoryErp 1.7.0 → 1.8.0)
+
+**Tables (new, tenant, ULID, `organization_id`):**
+- `fac_attribute_sets`: code (unique per company), name (json, bn/en), is_active, version.
+- `fac_attributes`: attribute_set_id, code (`^[a-z][a-z0-9_]{0,19}$`), name (json),
+  suggestions (json list of values to pick from), sort_order. At most 3 per set.
+- `fac_stage_templates`: code, name (json), is_active, version.
+- `fac_stages`: stage_template_id, code, name (json), sort_order, `counts_as`
+  (null | cut | sew | receive | pack | ship: which existing step reports into it;
+  MF-6 makes all stages record output), is_qc_point.
+- `fac_terms`: key (style | buyer | order | line), label (json): the preset's words
+  ("Style"/"Product", "Buyer"/"Customer"); screens fall back to the lang files.
+
+**Changed:**
+- `fac_styles`: + `attribute_set_id`, + `stage_template_id`, + `variant_values`
+  (json, kept in the set's order: `[{"code": "size", "values": ["S","M"]}, …]`, so a set changing later never changes keys); − `sizes`, − `colors`.
+- `fac_order_lines`, `fac_cutting_lines`, `fac_output_lines`, `fac_receipt_lines`,
+  `fac_shipment_cartons`, `fac_bom_lines`: − `size`, − `color`, + `variant_key`
+  (string 191: the values in the set's attribute order joined by `|`; `""` for a
+  product without attributes; BOM: null = all variants). Values may not contain `|`.
+  Old rows are dropped (decision 2026-11-18); down() adds the columns back empty.
+- One `VariantKey` class builds and reads keys; services use it instead of
+  `"{$size}|{$color}"`. Errors name the variant ("M / Red") instead of size + colour.
+
+**API:** lines send `variant: {"size": "M", "color": "Red"}` (server builds and checks
+the key against the style); answers carry `variant_key` (split on `|` in the order of the style's `variant_values`). Styles send
+`attribute_set_id` + `variant_values`.
+New (permission `factory_erp.manage`, module `factory_erp`):
+`GET/POST/PATCH factory/attribute-sets[/{id}]`, `GET/POST/PATCH factory/stage-templates[/{id}]`,
+`GET factory/presets`, `POST factory/presets/{key}/apply`, `GET/PUT factory/terms`.
+
+**Presets** (`database/data/presets/*.php`, same pattern as Education): garments
+(Size, Colour; cut → sew → wash → finish → pack; existing defect library; Style/Buyer),
+furniture (Wood, Finish, Size; cut → assemble → finish → pack; Product/Customer),
+generic (no attributes; make → pack). Applying makes only what is missing; safe to
+repeat; audit-logged. A new industry = a new file.
+
+**Security:** org from context; policies check permission + module; Form Requests
+reject unknown fields; audit on sets, stages, terms and preset apply; isolation
+tests (another company / partner cannot read or apply).
+
+**Screens:** the existing screens still speak size + colour, so MF-0a and MF-0b are
+committed together (main never has a broken factory screen).

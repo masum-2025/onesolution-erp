@@ -7,7 +7,7 @@ use App\Platform\Support\Http\StrictFormRequest;
 /**
  * A style's whole bill of materials: each line an Inventory item, how much
  * per piece or dozen (thousandths of the item's unit), wastage (basis
- * points; empty takes the rule's), and maybe one size and/or colour.
+ * points; empty takes the rule's), and maybe only some variants ({"color": "Navy"}).
  */
 class BomRequest extends StrictFormRequest
 {
@@ -22,8 +22,8 @@ class BomRequest extends StrictFormRequest
             'lines.*.item_id' => ['required', 'string', 'size:26'],
             'lines.*.consumption_milli' => ['required', 'integer', 'min:1', 'max:100000000'],
             'lines.*.wastage_bp' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'lines.*.size' => ['nullable', 'string', 'max:20'],
-            'lines.*.color' => ['nullable', 'string', 'max:40'],
+            'lines.*.variant' => ['nullable', 'array', 'max:3'],
+            'lines.*.variant.*' => ['nullable', 'string', 'max:40'],
             'lines.*.note' => ['nullable', 'string', 'max:200'],
         ];
     }

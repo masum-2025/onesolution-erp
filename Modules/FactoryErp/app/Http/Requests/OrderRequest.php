@@ -7,7 +7,7 @@ use App\Platform\Support\Http\StrictFormRequest;
 /**
  * Making or changing a buyer's order: the style (fixed once made), the
  * buyer's PO number, ship date, currency and price per piece (minor
- * units), pieces per size and colour, a note and own fields.
+ * units), pieces per variant ({"size": "M", "color": "Navy"}; none for a product without attributes), a note and own fields.
  */
 class OrderRequest extends StrictFormRequest
 {
@@ -25,8 +25,8 @@ class OrderRequest extends StrictFormRequest
             'currency' => ['sometimes', 'string', 'regex:/^[A-Z]{3}$/'],
             'unit_price_minor' => ['sometimes', 'integer', 'min:0', 'max:100000000000'],
             'lines' => ['sometimes', 'array', 'max:1200'],
-            'lines.*.size' => ['required', 'string', 'max:20'],
-            'lines.*.color' => ['required', 'string', 'max:40'],
+            'lines.*.variant' => ['sometimes', 'array', 'max:3'],
+            'lines.*.variant.*' => ['required', 'string', 'max:40'],
             'lines.*.quantity' => ['required', 'integer', 'min:0', 'max:10000000'],
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'extra' => ['sometimes', 'array'],

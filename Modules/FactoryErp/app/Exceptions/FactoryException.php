@@ -4,6 +4,7 @@ namespace Modules\FactoryErp\Exceptions;
 
 use App\Platform\Tenancy\Exceptions\TenancyException;
 use Illuminate\Support\Number;
+use Modules\FactoryErp\Support\VariantKey;
 
 /**
  * Factory errors: a translated message (factory_erp::factory.errors.*) that
@@ -55,6 +56,12 @@ class FactoryException extends TenancyException
     }
 
     /** An order line names a size or colour the style does not have. */
+    /** A value of a style's attribute that an order still has pieces in. */
+    public static function valueInUse(string $value): self
+    {
+        return new self('variant_in_use', 409, ['value' => $value], ['field' => 'variant_values']);
+    }
+
     public static function notInStyle(string $value): self
     {
         return new self('not_in_style', 422, ['value' => $value], ['field' => 'lines']);
@@ -89,10 +96,11 @@ class FactoryException extends TenancyException
         return new self('too_much_back', 422, [], ['field' => 'lines']);
     }
 
-    /** More pieces cut of a size and colour than ordered plus the allowance (rule factory_erp.over_cut_bp). */
-    public static function overCut(string $size, string $color, int $allowed): self
+    /** More pieces cut of a variant than ordered plus the allowance (rule factory_erp.over_cut_bp). */
+    public static function overCut(string $variantKey, int $allowed): self
     {
-        return new self('over_cut', 422, ['size' => $size, 'color' => $color, 'allowed' => Number::format($allowed, locale: app()->getLocale())], ['field' => 'lines', 'allowed' => $allowed]);
+        return new self('over_cut', 422, ['variant' => self::variant($variantKey), 'allowed' => Number::format($allowed, locale: app()->getLocale())],
+            ['field' => 'lines', 'variant_key' => $variantKey, 'allowed' => $allowed]);
     }
 
     /** A day after today at the company. */
@@ -113,10 +121,19 @@ class FactoryException extends TenancyException
         return new self('no_finished_item', 422, [], ['field' => 'finished_item_id']);
     }
 
-    /** More good pieces sewn than cut, or received than sewn, of a size and colour. */
-    public static function overStage(string $stage, string $size, string $color, int $left): self
+    /** More good pieces sewn than cut, or received than sewn, of a variant. */
+    public static function overStage(string $stage, string $variantKey, int $left): self
     {
-        return new self("over_{$stage}", 422, ['size' => $size, 'color' => $color, 'left' => Number::format(max(0, $left), locale: app()->getLocale())], ['field' => 'lines', 'left' => max(0, $left)]);
+        return new self("over_{$stage}", 422, ['variant' => self::variant($variantKey), 'left' => Number::format(max(0, $left), locale: app()->getLocale())],
+            ['field' => 'lines', 'variant_key' => $variantKey, 'left' => max(0, $left)]);
+    }
+
+    /** A variant as people read it ("M / Navy"); the product itself when it has no attributes. */
+    private static function variant(string $key): string
+    {
+        $label = VariantKey::label($key);
+
+        return $label !== '' ? $label : __('factory_erp::factory.words.this_product');
     }
 
     /** The order's last final inspection did not pass (or there is none) where the company needs one to ship. */

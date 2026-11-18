@@ -75,7 +75,7 @@ class OutputSync implements SyncableRecords
         return SyncResult::applied($output->getKey(), $output->version);
     }
 
-    /** Lines in use and orders in production at the unit (with their sizes and colours), for the phone to write for. */
+    /** Lines in use and orders in production at the unit (with their attributes and values), for the phone to write for. */
     public function changes(Organization $organization, ?CarbonImmutable $since, int $limit): array
     {
         $company = $this->floor->companyOf($organization);
@@ -88,7 +88,7 @@ class OutputSync implements SyncableRecords
             ...$lines->map(fn (Line $line) => ['id' => $line->getKey(), 'type' => 'line', 'code' => $line->code, 'name' => $line->name])->all(),
             ...$orders->map(fn (Order $order) => [
                 'id' => $order->getKey(), 'type' => 'order', 'number' => $order->number, 'style_code' => $styles[$order->style_id]?->code,
-                'sizes' => $styles[$order->style_id]?->sizes ?? [], 'colors' => $styles[$order->style_id]?->colors ?? [],
+                'variant_values' => $styles[$order->style_id]?->variant_values ?? [],
             ])->all(),
         ], 'deleted' => []];
     }

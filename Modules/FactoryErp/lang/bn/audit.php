@@ -31,4 +31,10 @@ return [
     'shipment_shipped' => 'শিপমেন্ট পাঠানো',
     'lc_created' => 'এলসি তৈরি',
     'lc_updated' => 'এলসি বদল',
+    'attribute_set_created' => 'অ্যাট্রিবিউট সেট তৈরি',
+    'attribute_set_updated' => 'অ্যাট্রিবিউট সেট বদল',
+    'stage_template_created' => 'ধাপের টেমপ্লেট তৈরি',
+    'stage_template_updated' => 'ধাপের টেমপ্লেট বদল',
+    'terms_saved' => 'কারখানার শব্দ বদল',
+    'preset_applied' => 'তৈরি সেটআপ চালু',
 ];

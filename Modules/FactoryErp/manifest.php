@@ -19,7 +19,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.7.0',
+    'version' => '1.8.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -344,6 +344,7 @@ return [
         ['key' => 'quality', 'label' => 'factory_erp::dashboard.quality', 'type' => 'stat', 'provider' => QualityToday::class, 'permission' => 'factory_erp.view'],
     ]],
     'settings' => ['pages' => [
+        ['key' => 'setup', 'label' => 'factory_erp::module.menu_setup', 'route' => '/factory/setup', 'permission' => 'factory_erp.manage'],
         ['key' => 'defects', 'label' => 'factory_erp::module.menu_defects', 'route' => '/factory/defects', 'permission' => 'factory_erp.manage'],
         ['key' => 'lines', 'label' => 'factory_erp::module.menu_lines', 'route' => '/factory/lines', 'permission' => 'factory_erp.manage'],
         ['key' => 'fields', 'label' => 'factory_erp::module.menu_fields', 'route' => '/factory/fields', 'permission' => 'factory_erp.manage'],

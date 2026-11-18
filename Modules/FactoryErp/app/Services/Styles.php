@@ -16,22 +16,30 @@ use Modules\FactoryErp\Models\Operation;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\OrderLine;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 use Modules\Inventory\Services\Stock;
 
 /**
- * A buyer's styles and what each is made of. The buyer is a CRM
- * organization contact tagged "buyer". Sizes and colours keep their order;
- * one still used by an order cannot be taken out. Consumption is written
- * per piece or per dozen, fixed for the style when it is made (rule
+ * A buyer's styles (products) and what each is made of. The buyer is a CRM
+ * organization contact tagged "buyer". A style takes the attributes of an
+ * attribute set (Size, Colour; Wood, Finish; none) and keeps its own
+ * values for each, in order; a value still used by an order cannot be taken
+ * out, and the set changes only while no order has pieces. Consumption is
+ * written per piece or per dozen, fixed for the style when it is made (rule
  * factory_erp.consumption_basis). The bill of materials is replaced as a
- * whole, every line an active Inventory item.
+ * whole, every line an active Inventory item, for every piece or the
+ * variants its pattern matches.
  */
 class Styles
 {
     public const BUYER_TAG = 'buyer';
 
+    /** What the audit log keeps of a style. */
+    private const AUDITED = ['buyer_id', 'code', 'name', 'product_type', 'attribute_set_id', 'stage_template_id', 'variant_values', 'is_active'];
+
     public function __construct(
         private Floor $floor,
+        private ProductSetup $setup,
         private Fields $fields,
         private Organizations $buyers,
         private Stock $stock,
@@ -128,13 +136,17 @@ class Styles
         if (isset($data['buyer_id']) && ! $this->buyers->has($company, $data['buyer_id'], self::BUYER_TAG)) {
             throw FactoryException::notABuyer();
         }
-        foreach (['sizes', 'colors'] as $list) {
-            if (isset($data[$list])) {
-                $data[$list] = self::clean($data[$list]);
-                if ($data[$list] === []) {
-                    throw ValidationException::withMessages([$list => __('factory_erp::factory.validation.list_empty')]);
-                }
-            }
+        if (($data['stage_template_id'] ?? null) !== null) {
+            $this->setup->assertActiveTemplate($company, $data['stage_template_id']);
+        }
+        // The attributes (in the set's order) with this style's values; kept on the style.
+        $setChanged = $style === null || (array_key_exists('attribute_set_id', $data) && $data['attribute_set_id'] !== $style->attribute_set_id);
+        if ($setChanged || isset($data['variant_values'])) {
+            $setId = array_key_exists('attribute_set_id', $data) ? $data['attribute_set_id'] : $style?->attribute_set_id;
+            $codes = $setChanged
+                ? ($setId === null ? [] : $this->setup->activeAttributes($company, $setId)->pluck('code')->all())
+                : array_column(VariantKey::axes($style), 'code');
+            $data['variant_values'] = self::axes($codes, (array) ($data['variant_values'] ?? []));
         }
         // Finished pieces go into the store as an Inventory item that keeps stock.
         if (($data['finished_item_id'] ?? null) !== null) {
@@ -147,31 +159,24 @@ class Styles
             ? $this->fields->apply($company, 'style', (array) $data['extra'], $style?->extra ?? [], $style === null)
             : ($style === null ? $this->fields->apply($company, 'style', [], [], true) : null);
 
-        return $this->floor->transaction($company, function () use ($company, $style, $data, $extra, $actor) {
+        return $this->floor->transaction($company, function () use ($company, $style, $data, $extra, $setChanged, $actor) {
             if ($style !== null) {
                 $style = $this->floor->query(Style::class, $company)->whereKey($style->getKey())->lockForUpdate()->firstOrFail();
                 if ($style->version !== (int) $data['base_version']) {
                     throw FactoryException::versionConflict(['version' => $style->version]);
                 }
-                // A size or colour an order still uses stays.
-                foreach (['sizes' => 'size', 'colors' => 'color'] as $list => $column) {
-                    if (! isset($data[$list])) {
-                        continue;
-                    }
-                    $gone = array_values(array_diff($style->{$list}, $data[$list]));
-                    if ($gone !== [] && $this->floor->query(OrderLine::class, $company)->whereIn('order_id', $this->floor->query(Order::class, $company)->where('style_id', $style->getKey())->select('id'))
-                        ->whereIn($column, $gone)->where('quantity', '>', 0)->exists()) {
-                        throw FactoryException::inUse($column);
-                    }
+                if (isset($data['variant_values'])) {
+                    $this->assertKeepsUsedValues($company, $style, $data['variant_values'], $setChanged);
                 }
-                $old = $style->only(['buyer_id', 'code', 'name', 'product_type', 'sizes', 'colors', 'is_active']);
-                $style->fill(array_intersect_key($data, array_flip(['buyer_id', 'code', 'name', 'product_type', 'sizes', 'colors', 'finished_item_id', 'note', 'is_active'])));
+                $old = $style->only(self::AUDITED);
+                $style->fill(array_intersect_key($data, array_flip(['buyer_id', 'code', 'name', 'product_type', 'attribute_set_id', 'stage_template_id', 'variant_values', 'finished_item_id', 'note', 'is_active'])));
                 $style->version++;
             } else {
                 $old = null;
                 $style = new Style([
                     'organization_id' => $company->getKey(), 'buyer_id' => $data['buyer_id'], 'code' => $data['code'], 'name' => $data['name'],
-                    'product_type' => $data['product_type'] ?? null, 'sizes' => $data['sizes'], 'colors' => $data['colors'], 'note' => $data['note'] ?? null,
+                    'product_type' => $data['product_type'] ?? null, 'attribute_set_id' => $data['attribute_set_id'] ?? null,
+                    'stage_template_id' => $data['stage_template_id'] ?? null, 'variant_values' => $data['variant_values'], 'note' => $data['note'] ?? null,
                     'finished_item_id' => $data['finished_item_id'] ?? null,
                     'consumption_basis' => (string) $this->rules->get('factory_erp.consumption_basis', $this->contexts->forOrganization($company)),
                 ]);
@@ -184,7 +189,7 @@ class Styles
             }
             $style->save();
             $this->audit->record($old === null ? 'factory_erp.style_created' : 'factory_erp.style_updated', $style, old: $old ?? [],
-                new: $style->only(['buyer_id', 'code', 'name', 'product_type', 'sizes', 'colors', 'finished_item_id', 'is_active']), actor: $actor, organizationId: $company->getKey());
+                new: $style->only([...self::AUDITED, 'finished_item_id']), actor: $actor, organizationId: $company->getKey());
 
             return $style;
         });
@@ -193,7 +198,7 @@ class Styles
     /**
      * Replace a style's bill of materials.
      *
-     * @param  list<array{item_id: string, consumption_milli: int, wastage_bp?: int|null, size?: ?string, color?: ?string, note?: ?string}>  $lines
+     * @param  list<array{item_id: string, consumption_milli: int, wastage_bp?: int|null, variant?: array<string, string>|null, note?: ?string}>  $lines
      */
     public function saveBom(Organization $company, Style $style, int $baseVersion, array $lines, User $actor): Style
     {
@@ -203,11 +208,7 @@ class Styles
             if (! $items->has($line['item_id'])) {
                 throw FactoryException::notAnItem();
             }
-            foreach (['size' => 'sizes', 'color' => 'colors'] as $field => $list) {
-                if (($line[$field] ?? null) !== null && ! in_array($line[$field], $style->{$list}, true)) {
-                    throw FactoryException::notInStyle((string) $line[$field]);
-                }
-            }
+            $lines[$index]['variant_key'] = VariantKey::pattern($style, array_filter((array) ($line['variant'] ?? []), fn ($value) => $value !== null && $value !== ''));
         }
 
         return $this->floor->transaction($company, function () use ($company, $style, $baseVersion, $lines, $wastage, $actor) {
@@ -220,7 +221,7 @@ class Styles
                 $this->floor->query(BomLine::class, $company)->create([
                     'organization_id' => $company->getKey(), 'style_id' => $style->getKey(), 'item_id' => $line['item_id'],
                     'consumption_milli' => (int) $line['consumption_milli'], 'wastage_bp' => (int) ($line['wastage_bp'] ?? $wastage),
-                    'size' => $line['size'] ?? null, 'color' => $line['color'] ?? null, 'note' => $line['note'] ?? null, 'sort_order' => $order,
+                    'variant_key' => $line['variant_key'], 'note' => $line['note'] ?? null, 'sort_order' => $order,
                 ]);
             }
             $style->version++;
@@ -232,13 +233,53 @@ class Styles
     }
 
     /**
-     * Trimmed, unique, non-empty, in the order given.
+     * The style's attributes in the set's order, each with its values (trimmed, unique, at least one).
      *
-     * @param  list<mixed>  $values
-     * @return list<string>
+     * @param  list<string>  $codes
+     * @param  array<string, mixed>  $values  {"size": ["S", "M"], ...}
+     * @return list<array{code: string, values: list<string>}>
      */
-    private static function clean(array $values): array
+    private static function axes(array $codes, array $values): array
     {
-        return array_values(array_unique(array_filter(array_map(fn ($value) => trim((string) $value), $values), fn (string $value) => $value !== '')));
+        foreach (array_keys($values) as $code) {
+            if (! in_array($code, $codes, true)) {
+                throw ValidationException::withMessages(["variant_values.{$code}" => __('factory_erp::factory.validation.not_an_attribute')]);
+            }
+        }
+        $axes = [];
+        foreach ($codes as $code) {
+            $list = ProductSetup::clean((array) ($values[$code] ?? []));
+            if ($list === []) {
+                throw ValidationException::withMessages(["variant_values.{$code}" => __('factory_erp::factory.validation.list_empty')]);
+            }
+            $axes[] = ['code' => $code, 'values' => $list];
+        }
+
+        return $axes;
+    }
+
+    /**
+     * A value an order has pieces in, or a BOM line is for, stays; the attribute set changes only while none is used.
+     *
+     * @param  list<array{code: string, values: list<string>}>  $axes
+     */
+    private function assertKeepsUsedValues(Organization $company, Style $style, array $axes, bool $setChanged): void
+    {
+        $used = $this->floor->query(OrderLine::class, $company)->whereIn('order_id', $this->floor->query(Order::class, $company)->where('style_id', $style->getKey())->select('id'))
+            ->where('quantity', '>', 0)->distinct()->pluck('variant_key')
+            ->merge($this->floor->query(BomLine::class, $company)->where('style_id', $style->getKey())->whereNotNull('variant_key')->distinct()->pluck('variant_key'));
+        if ($used->isEmpty()) {
+            return;
+        }
+        if ($setChanged) {
+            throw FactoryException::inUse('attribute_set');
+        }
+        foreach ($used as $key) {
+            foreach (VariantKey::values((string) $key) as $index => $value) {
+                if ($value !== '' && ! in_array($value, $axes[$index]['values'] ?? [], true)) {
+                    throw FactoryException::valueInUse($value);
+                }
+            }
+        }
     }
 }

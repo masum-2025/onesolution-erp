@@ -92,7 +92,7 @@ class SewingController extends Controller
                 'orders' => $orders->map(fn (Order $order) => [
                     'id' => $order->getKey(), 'number' => $order->number, 'status' => $order->status, 'ship_on' => $order->ship_on->toDateString(),
                     'style_code' => $styles[$order->style_id]?->code, 'style_name' => $styles[$order->style_id]?->name,
-                    'sizes' => $styles[$order->style_id]?->sizes ?? [], 'colors' => $styles[$order->style_id]?->colors ?? [],
+                    'variant_values' => $styles[$order->style_id]?->variant_values ?? [],
                     'smv_milli' => $smv[$order->style_id] ?? 0,
                 ])->values(),
                 'days' => $this->efficiency->days($company, $this->floor->subtreeIds($unit), $day)->map(fn (LineDay $lineDay) => $this->presenter->lineDay($lineDay))->values(),

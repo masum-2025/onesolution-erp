@@ -17,13 +17,13 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
-import { cutAllowed, piecesOf, sheetToLines } from '../lib';
-import SizeColorSheet from './SizeColorSheet.vue';
+import { cutAllowed, linesToApi, piecesOf, sheetToLines, variantLabel, variantLayout } from '../lib';
+import VariantSheet from './VariantSheet.vue';
 
 /**
- * The cutting table for an order: cut against ordered for each size and
- * colour, every lay (numbered within the order), a new lay typed on the
- * same size × colour sheet, and a wrong lay voided with a reason (its
+ * The cutting table for an order: cut against ordered for each variant,
+ * every lay (numbered within the order), a new lay typed on the same
+ * variant sheet, and a wrong lay voided with a reason (its
  * pieces stop counting). The first lay puts a confirmed order into
  * production, so the page reloads the order after it.
  */
@@ -36,7 +36,11 @@ const api = factoryApi(currentOrganization().id);
 const setup = useFactorySetup();
 const lays = useResource(() => api.cuttings(props.order.id));
 const cut = computed(() => lays.data.value?.meta?.cut ?? {});
-const ordered = computed(() => Object.fromEntries((props.order.lines ?? []).map((line) => [`${line.size}|${line.color}`, line.quantity])));
+const ordered = computed(() => Object.fromEntries((props.order.lines ?? []).map((line) => [line.variant_key, line.quantity])));
+const axes = computed(() => props.style.variant_values ?? []);
+const layout = computed(() => variantLayout(axes.value));
+const names = computed(() => setup.attributeNames(props.style.attribute_set_id));
+const label = (key) => variantLabel(key) || t('factory_erp.sheet.pieces');
 const running = computed(() => ['confirmed', 'in_production'].includes(props.order.status));
 const canCut = computed(() => running.value && setup.can('produce'));
 const allowanceBp = computed(() => setup.rules.value.over_cut_bp ?? 0);
@@ -65,13 +69,13 @@ function startLay() {
     making.value = true;
 }
 const sheetBad = computed(() => Object.values(sheet.value).some((text) => piecesOf(text) === null));
-const laySum = computed(() => sheetToLines(sheet.value).reduce((sum, line) => sum + line.quantity, 0));
+const laySum = computed(() => sheetToLines(sheet.value, axes.value).reduce((sum, line) => sum + line.quantity, 0));
 // Cells typed above what may still be cut (the server checks again).
-const tooMany = computed(() => sheetToLines(sheet.value).filter((line) => line.quantity > cutAllowed(ordered.value[`${line.size}|${line.color}`] ?? 0, allowanceBp.value) - (cut.value[`${line.size}|${line.color}`] ?? 0)));
+const tooMany = computed(() => sheetToLines(sheet.value, axes.value).filter((line) => line.quantity > cutAllowed(ordered.value[line.key] ?? 0, allowanceBp.value) - (cut.value[line.key] ?? 0)));
 async function saveLay() {
     busy.value = true;
     try {
-        const made = await api.cut(props.order.id, { cut_on: cutOn.value, lines: sheetToLines(sheet.value).filter((line) => line.quantity > 0), ...(note.value.trim() ? { note: note.value.trim() } : {}), op_id: opId });
+        const made = await api.cut(props.order.id, { cut_on: cutOn.value, lines: linesToApi(sheetToLines(sheet.value, axes.value)), ...(note.value.trim() ? { note: note.value.trim() } : {}), op_id: opId });
         toast.success(t('factory_erp.cutting.saved', { lay: formatNumber(made.data.lay_number) }));
         making.value = false;
         lays.reload();
@@ -122,17 +126,17 @@ async function voidLay() {
                 <table class="w-full min-w-max text-[13px]">
                     <thead>
                         <tr class="text-[12px] text-muted">
-                            <th scope="col" class="px-2 py-2 text-start font-medium">{{ t('factory_erp.sheet.color') }}</th>
-                            <th v-for="size in style.sizes" :key="size" scope="col" class="px-2 py-2 text-center font-semibold text-fg-2">{{ size }}</th>
+                            <th scope="col" class="px-2 py-2 text-start font-medium">{{ axes.slice(1).map((axis) => names[axis.code] || axis.code).join(' / ') }}</th>
+                            <th v-for="column in layout.columns" :key="column" scope="col" class="px-2 py-2 text-center font-semibold text-fg-2">{{ column || t('factory_erp.sheet.pieces') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
-                        <tr v-for="color in style.colors" :key="color">
-                            <th scope="row" class="whitespace-nowrap px-2 py-1.5 text-start font-medium text-fg">{{ color }}</th>
-                            <td v-for="size in style.sizes" :key="size" class="tabular px-2 py-1.5 text-center">
-                                <template v-if="ordered[`${size}|${color}`] || cut[`${size}|${color}`]">
-                                    <span :class="cellTone(`${size}|${color}`)">{{ formatNumber(cut[`${size}|${color}`] ?? 0) }}</span>
-                                    <span class="text-[11.5px] text-muted"> / {{ formatNumber(ordered[`${size}|${color}`] ?? 0) }}</span>
+                        <tr v-for="row in layout.rows" :key="row.id">
+                            <th scope="row" class="whitespace-nowrap px-2 py-1.5 text-start font-medium text-fg">{{ row.label }}</th>
+                            <td v-for="column in layout.columns" :key="column" class="tabular px-2 py-1.5 text-center">
+                                <template v-if="ordered[layout.key(column, row)] || cut[layout.key(column, row)]">
+                                    <span :class="cellTone(layout.key(column, row))">{{ formatNumber(cut[layout.key(column, row)] ?? 0) }}</span>
+                                    <span class="text-[11.5px] text-muted"> / {{ formatNumber(ordered[layout.key(column, row)] ?? 0) }}</span>
                                 </template>
                                 <span v-else class="text-muted">·</span>
                             </td>
@@ -157,7 +161,7 @@ async function voidLay() {
                             {{ t('factory_erp.cutting.lay_pieces', { lay: formatNumber(lay.lay_number), pieces: formatNumber(lay.pieces) }) }}
                         </p>
                         <p class="text-[12px] text-muted">
-                            {{ day(lay.cut_on) }} · {{ lay.lines.map((line) => `${line.size}/${line.color} ${formatNumber(line.quantity)}`).join(' · ') }}
+                            {{ day(lay.cut_on) }} · {{ lay.lines.map((line) => `${label(line.variant_key)} ${formatNumber(line.quantity)}`).join(' · ') }}
                             <template v-if="lay.note"> · {{ lay.note }}</template>
                         </p>
                         <p v-if="lay.voided_at" class="text-[12px] text-bad">{{ t('factory_erp.cutting.voided_because', { reason: lay.void_reason }) }}</p>
@@ -173,10 +177,10 @@ async function voidLay() {
                 <DateInput :id="id" v-model="cutOn" class="sm:w-48" :max="setup.data.value?.today" />
             </AppField>
             <div class="mt-3 rounded-xl border border-line p-2">
-                <SizeColorSheet v-model="sheet" :sizes="style.sizes" :colors="style.colors" />
+                <VariantSheet v-model="sheet" :axes="axes" :names="names" />
             </div>
             <p v-if="tooMany.length" class="mt-2 text-[12.5px] text-bad" role="alert">
-                {{ t('factory_erp.cutting.too_many', { cells: tooMany.map((line) => `${line.size}/${line.color}`).join(', ') }) }}
+                {{ t('factory_erp.cutting.too_many', { cells: tooMany.map((line) => label(line.key)).join(', ') }) }}
             </p>
             <AppField v-slot="{ id }" class="mt-3" :label="t('factory_erp.issues.note')">
                 <input :id="id" v-model="note" class="field-input" maxlength="300" :placeholder="t('factory_erp.cutting.note_hint')" />

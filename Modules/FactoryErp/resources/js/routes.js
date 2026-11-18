@@ -18,4 +18,5 @@ export default [
     { path: 'factory/lcs', name: 'fac-lcs', component: () => import('./pages/LcsPage.vue'), meta },
     { path: 'factory/lcs/:id', name: 'fac-lc', component: () => import('./pages/LcPage.vue'), meta },
     { path: 'factory/defects', name: 'fac-defects', component: () => import('./pages/DefectTypesPage.vue'), meta },
+    { path: 'factory/setup', name: 'fac-setup', component: () => import('./pages/ProductSetupPage.vue'), meta },
 ];

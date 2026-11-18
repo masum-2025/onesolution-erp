@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A run of cartons of a shipment (numbers from-to), each with pieces of one size and colour, weights in grams, size in mm.
+ * A run of cartons of a shipment (numbers from-to), each with pieces of one variant (variant_key: "M|Navy"), weights in grams, size in mm.
  */
-#[Fillable(['organization_id', 'shipment_id', 'order_id', 'from_no', 'to_no', 'size', 'color', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm', 'sort_order'])]
+#[Fillable(['organization_id', 'shipment_id', 'order_id', 'from_no', 'to_no', 'variant_key', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm', 'sort_order'])]
 class ShipmentCarton extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

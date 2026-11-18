@@ -15,10 +15,11 @@ use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\OrderLine;
 use Modules\FactoryErp\Models\Sequence;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 
 /**
  * Buyers' orders (POs): one style, a ship date, a price per piece in the
- * order's currency (minor units), and pieces per size and colour. Numbered
+ * order's currency (minor units), and pieces per variant. Numbered
  * per year on making (rule factory_erp.order_number_prefix). Draft and
  * confirmed orders can change (buyers amend); in production, shipped and
  * cancelled ones cannot. Cancelling needs a reason.
@@ -51,7 +52,7 @@ class Orders
 
     /**
      * Make (order null) or change an order. Lines, when given, replace the
-     * order's pieces per size and colour (a zero leaves the cell out).
+     * order's pieces per variant (a zero leaves the cell out).
      *
      * @param  array<string, mixed>  $data  Validated by OrderRequest.
      */
@@ -152,22 +153,18 @@ class Orders
     }
 
     /**
-     * Pieces per size and colour, each a size and colour of the style; zeros left out.
+     * Pieces per variant, each a variant of the style; zeros left out.
      *
-     * @param  list<array{size: string, color: string, quantity: int}>  $lines
-     * @return list<array{size: string, color: string, quantity: int}>
+     * @param  list<array{variant?: array<string, string>, quantity: int}>  $lines
+     * @return list<array{variant_key: string, quantity: int}>
      */
     private function checkedLines(Style $style, array $lines): array
     {
         $cells = [];
         foreach ($lines as $line) {
-            foreach (['size' => 'sizes', 'color' => 'colors'] as $field => $list) {
-                if (! in_array($line[$field], $style->{$list}, true)) {
-                    throw FactoryException::notInStyle((string) $line[$field]);
-                }
-            }
+            $key = VariantKey::of($style, $line['variant'] ?? []);
             if ((int) $line['quantity'] > 0) {
-                $cells["{$line['size']}|{$line['color']}"] = ['size' => $line['size'], 'color' => $line['color'], 'quantity' => (int) $line['quantity']];
+                $cells[$key] = ['variant_key' => $key, 'quantity' => (int) $line['quantity']];
             }
         }
 
@@ -187,7 +184,7 @@ class Orders
     }
 
     /**
-     * @param  list<array{size: string, color: string, quantity: int}>|null  $lines
+     * @param  list<array{variant_key: string, quantity: int}>|null  $lines
      * @return array<string, mixed>
      */
     private function auditable(Order $order, ?array $lines = null): array

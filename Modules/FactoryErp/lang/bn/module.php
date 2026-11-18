@@ -13,6 +13,7 @@ return [
     'menu_lines' => 'সেলাই লাইন',
     'menu_qc' => 'মান যাচাই (QC)',
     'menu_defects' => 'ত্রুটির ধরন',
+    'menu_setup' => 'পণ্য, ধাপ ও শব্দ',
     'menu_tickets' => 'পিস টিকিট',
     'menu_lcs' => 'এলসি (L/C)',
 ];

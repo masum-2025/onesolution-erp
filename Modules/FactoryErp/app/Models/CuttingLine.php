@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Pieces of one size and colour cut in a lay.
+ * Pieces of one variant (variant_key: "M|Navy") cut in a lay.
  */
-#[Fillable(['organization_id', 'cutting_id', 'order_id', 'size', 'color', 'quantity'])]
+#[Fillable(['organization_id', 'cutting_id', 'order_id', 'variant_key', 'quantity'])]
 class CuttingLine extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

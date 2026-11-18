@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Finished pieces of one size and colour in a receipt.
+ * Finished pieces of one variant (variant_key: "M|Navy") in a receipt.
  */
-#[Fillable(['organization_id', 'receipt_id', 'order_id', 'size', 'color', 'quantity'])]
+#[Fillable(['organization_id', 'receipt_id', 'order_id', 'variant_key', 'quantity'])]
 class ReceiptLine extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

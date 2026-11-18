@@ -23,7 +23,7 @@ import OrderDialog from '../components/OrderDialog.vue';
 /**
  * Buyers' orders at the unit, by ship date: status tabs, a search by order
  * or PO number, pieces and value of each. "New order" picks the style and
- * opens the order to fill in its sizes and colours.
+ * opens the order to fill in its pieces per variant.
  */
 const api = factoryApi(currentOrganization().id);
 const setup = useFactorySetup();

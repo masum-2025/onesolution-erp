@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aqlSample, cbmText, cutAllowed, lcFormToApi, lcToForm, nextCartonRun, packingTotals, dhuBp, dhuText, efficiencyBp, fillQuantity, hourTarget, need, percentToBp, piecesOf, quantityToMilli, sewLeft, sheetToLines, sheetTotals, stagePercent, ticketAmount, orderTone } from '../../Modules/FactoryErp/resources/js/lib';
+import { aqlSample, cbmText, cutAllowed, lcFormToApi, lcToForm, linesToApi, nextCartonRun, variantKeys, variantLabel, variantLayout, variantOf, variantPattern, packingTotals, dhuBp, dhuText, efficiencyBp, fillQuantity, hourTarget, need, percentToBp, piecesOf, quantityToMilli, sewLeft, sheetToLines, sheetTotals, stagePercent, ticketAmount, orderTone } from '../../Modules/FactoryErp/resources/js/lib';
 
 describe('factory', () => {
     it('works out a need exactly as the server does, rounded up', () => {
@@ -12,15 +12,38 @@ describe('factory', () => {
         expect(need(0, 2400, 500, 'dozen')).toBe(0);
     });
 
-    it('adds up an order sheet by size, by colour and in all', () => {
-        const totals = sheetTotals(['M', 'XL'], ['Navy', 'Red'], { 'M|Navy': 600, 'XL|Red': 240, 'XL|Navy': 10 });
-        expect(totals).toEqual({ bySize: { M: 600, XL: 250 }, byColor: { Navy: 610, Red: 240 }, total: 850 });
+    const garment = [{ code: 'size', values: ['M', 'XL'] }, { code: 'color', values: ['Navy', 'Red'] }];
+    const table = [{ code: 'wood', values: ['Oak', 'Teak'] }, { code: 'finish', values: ['Matt'] }, { code: 'size', values: ['180', '220'] }];
+
+    it('adds up an order sheet by the first attribute, by the rest and in all', () => {
+        const totals = sheetTotals(garment, { 'M|Navy': 600, 'XL|Red': 240, 'XL|Navy': 10 });
+        expect(totals).toEqual({ byColumn: { M: 600, XL: 250 }, byRow: { Navy: 610, Red: 240 }, total: 850 });
+        // Without attributes: one cell, the key "".
+        expect(sheetTotals([], { '': 50 })).toEqual({ byColumn: { '': 50 }, byRow: { '': 50 }, total: 50 });
+    });
+
+    it('lays out any number of attributes and turns keys into what the API takes', () => {
+        const layout = variantLayout(table);
+        expect(layout.columns).toEqual(['Oak', 'Teak']);
+        expect(layout.rows.map((row) => row.label)).toEqual(['Matt / 180', 'Matt / 220']);
+        expect(layout.key('Teak', layout.rows[1])).toBe('Teak|Matt|220');
+        expect(variantKeys(garment)).toEqual(['M|Navy', 'XL|Navy', 'M|Red', 'XL|Red']);
+        expect(variantKeys([])).toEqual(['']);
+        expect(variantOf(table, 'Oak|Matt|180')).toEqual({ wood: 'Oak', finish: 'Matt', size: '180' });
+        expect(variantOf([], '')).toEqual({});
+        expect(variantPattern(garment, { color: 'Navy' })).toBe('|Navy');
+        expect(variantPattern(garment, {})).toBeNull();
+        expect(variantLabel('XL|')).toBe('XL');
+        expect(variantLabel('')).toBe('');
     });
 
     it('turns a typed lay into lines and caps cutting as the server does', () => {
-        expect(sheetToLines({ 'M|Navy': '৩০০', 'XL|Red': '', 'L|Navy': 'x' })).toEqual([
-            { size: 'M', color: 'Navy', quantity: 300 }, { size: 'XL', color: 'Red', quantity: 0 }, { size: 'L', color: 'Navy', quantity: 0 },
+        expect(sheetToLines({ 'M|Navy': '৩০০', 'XL|Red': '', 'L|Navy': 'x' }, garment)).toEqual([
+            { key: 'M|Navy', variant: { size: 'M', color: 'Navy' }, quantity: 300 },
+            { key: 'XL|Red', variant: { size: 'XL', color: 'Red' }, quantity: 0 },
+            { key: 'L|Navy', variant: { size: 'L', color: 'Navy' }, quantity: 0 },
         ]);
+        expect(linesToApi(sheetToLines({ 'M|Navy': '3', 'XL|Red': '' }, garment))).toEqual([{ variant: { size: 'M', color: 'Navy' }, quantity: 3 }]);
         // 600 + 3% = 618; 333 + 3% = 342.99 -> 342.
         expect(cutAllowed(600, 300)).toBe(618);
         expect(cutAllowed(333, 300)).toBe(342);
@@ -86,7 +109,12 @@ describe('factory', () => {
         // 21 × 0.072 m³ = 1.512.
         expect(cbmText(21 * 72000000)).toBe('1.512');
         expect(nextCartonRun(rows, 10)).toMatchObject({ from_no: 22, to_no: 31, pieces_each: 4 });
-        expect(nextCartonRun([], 1)).toMatchObject({ from_no: 1, to_no: 1 });
+        expect(nextCartonRun([], 1)).toMatchObject({ from_no: 1, to_no: 1, variant: {} });
+        // The next run copies the variant: changing it leaves the last run as it was.
+        const last = { ...rows[0], variant: { size: 'M' } };
+        const next = nextCartonRun([last]);
+        next.variant.size = 'L';
+        expect(last.variant.size).toBe('M');
     });
 
     it('turns a letter of credit form into what the API takes, and back', () => {

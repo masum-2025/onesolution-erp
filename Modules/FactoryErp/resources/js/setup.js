@@ -44,5 +44,12 @@ export function useFactorySetup() {
         itemName: (itemId) => items.value[itemId]?.name ?? '—',
         unitCode: (itemId) => data.value?.units?.[items.value[itemId]?.unit_id]?.code ?? '',
         unitName: (itemId) => textIn(data.value?.units?.[items.value[itemId]?.unit_id]?.name) || '',
+        attributeSets: computed(() => data.value?.attribute_sets ?? []),
+        stageTemplates: computed(() => data.value?.stage_templates ?? []),
+        /** {code: name} of a set's attributes (the code itself when the set is off or unknown). */
+        attributeNames: (setId) => Object.fromEntries((data.value?.attribute_sets ?? []).find((set) => set.id === setId)?.attributes.map((attribute) => [attribute.code, attribute.name]) ?? []),
+        stageTemplateName: (id) => (data.value?.stage_templates ?? []).find((template) => template.id === id)?.name ?? '',
+        /** The company's word for style, buyer, order or line, else the standard one (a translation key). */
+        term: (key, fallback) => data.value?.terms?.[key] || fallback,
     };
 }

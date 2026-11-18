@@ -31,14 +31,61 @@ export function piecesOf(text) {
     return /^\d{1,8}$/.test(clean) ? Number(clean) : null;
 }
 
-/**
- * An order sheet's totals: per size, per colour and in all.
- * cells: {"size|color": pieces}
+/*
+ * Variants, as the server keeps them: a style's attributes in order
+ * (variant_values: [{code, values}]) and a key per variant, its values
+ * joined by "|" ("M|Navy", "Oak|Matt|180", "" without attributes).
  */
-export function sheetTotals(sizes, colors, cells) {
-    const bySize = Object.fromEntries(sizes.map((size) => [size, colors.reduce((sum, color) => sum + (cells[`${size}|${color}`] ?? 0), 0)]));
-    const byColor = Object.fromEntries(colors.map((color) => [color, sizes.reduce((sum, size) => sum + (cells[`${size}|${color}`] ?? 0), 0)]));
-    return { bySize, byColor, total: Object.values(bySize).reduce((sum, value) => sum + value, 0) };
+const SEPARATOR = '|';
+
+/** Every combination of the lists, in order (one empty combination for none). */
+function combinations(lists) {
+    return lists.reduce((all, values) => all.flatMap((parts) => values.map((value) => [...parts, value])), [[]]);
+}
+
+/**
+ * How a sheet lays out a style's variants: the first attribute across
+ * (sizes), the others combined down the rows (colours; "Matt / 180").
+ * Without attributes: one column and one row, the key "".
+ */
+export function variantLayout(axes = []) {
+    const columns = axes.length ? axes[0].values : [''];
+    const rows = combinations(axes.slice(1).map((axis) => axis.values)).map((parts) => ({ id: parts.join(SEPARATOR), parts, label: parts.join(' / ') }));
+    return { columns, rows, key: (column, row) => (axes.length ? [column, ...row.parts].join(SEPARATOR) : '') };
+}
+
+/** Every variant key of a style, in sheet order. */
+export function variantKeys(axes = []) {
+    const layout = variantLayout(axes);
+    return layout.rows.flatMap((row) => layout.columns.map((column) => layout.key(column, row)));
+}
+
+/** A key as the server takes it: {"size": "M", "color": "Navy"} ({} without attributes). */
+export function variantOf(axes = [], key = '') {
+    const values = key === '' ? [] : String(key).split(SEPARATOR);
+    return Object.fromEntries(axes.map((axis, index) => [axis.code, values[index] ?? '']).filter(([, value]) => value !== ''));
+}
+
+/** A key from some values ({"color": "Navy"} -> "|Navy"); null when none is given (every variant). */
+export function variantPattern(axes = [], variant = {}) {
+    const parts = axes.map((axis) => variant[axis.code] ?? '');
+    return parts.some((part) => part !== '') ? parts.join(SEPARATOR) : null;
+}
+
+/** A key for reading: "M / Navy"; "" without attributes (the page says "pieces"). */
+export function variantLabel(key) {
+    return key === null || key === undefined ? '' : String(key).split(SEPARATOR).filter((part) => part !== '').join(' / ');
+}
+
+/**
+ * A sheet's totals: per column (first attribute), per row and in all.
+ * cells: {variantKey: pieces}
+ */
+export function sheetTotals(axes, cells) {
+    const layout = variantLayout(axes);
+    const byColumn = Object.fromEntries(layout.columns.map((column) => [column, layout.rows.reduce((sum, row) => sum + (cells[layout.key(column, row)] ?? 0), 0)]));
+    const byRow = Object.fromEntries(layout.rows.map((row) => [row.id, layout.columns.reduce((sum, column) => sum + (cells[layout.key(column, row)] ?? 0), 0)]));
+    return { byColumn, byRow, total: Object.values(byColumn).reduce((sum, value) => sum + value, 0) };
 }
 
 /**
@@ -125,7 +172,7 @@ export function cbmText(volumeMm3) {
 export function nextCartonRun(rows, count = 1) {
     const last = rows[rows.length - 1];
     const from = last ? Number(last.to_no) + 1 : 1;
-    return { ...(last ?? { size: '', color: '', pieces_each: '', net: '', gross: '', length: '', width: '', height: '' }), from_no: from, to_no: from + count - 1 };
+    return { ...(last ?? { variant: {}, pieces_each: '', net: '', gross: '', length: '', width: '', height: '' }), variant: { ...(last?.variant ?? {}) }, from_no: from, to_no: from + count - 1 };
 }
 
 /** A letter of credit as the form's texts (empty for a new one; documents the usual set). */
@@ -158,12 +205,14 @@ export function currentHour(now = new Date()) {
     return now.getHours();
 }
 
-/** A typed sheet ({"size|color": text}) -> lines for the API; blanks are 0. */
-export function sheetToLines(sheet) {
-    return Object.entries(sheet).map(([key, text]) => {
-        const [size, color] = key.split('|');
-        return { size, color, quantity: piecesOf(text) ?? 0 };
-    });
+/** A typed sheet ({variantKey: text}) -> lines with their key; blanks are 0. */
+export function sheetToLines(sheet, axes = []) {
+    return Object.entries(sheet).map(([key, text]) => ({ key, variant: variantOf(axes, key), quantity: piecesOf(text) ?? 0 }));
+}
+
+/** Lines as the API takes them: pieces above zero, without the screen's key. */
+export function linesToApi(lines) {
+    return lines.filter((line) => line.quantity > 0).map(({ variant, quantity }) => ({ variant, quantity }));
 }
 
 /** Most pieces of a size and colour that may be cut: ordered plus the allowance (basis points), rounded down as the server does. */

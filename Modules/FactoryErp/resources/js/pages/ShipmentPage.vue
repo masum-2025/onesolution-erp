@@ -17,12 +17,12 @@ import { toast } from '@/lib/toast';
 import { direction, i18n, languageName, loadNamespaces, t, tIn } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
-import { cbmText, milliToText, nextCartonRun, packingTotals, piecesOf, quantityToMilli } from '../lib';
+import { cbmText, milliToText, nextCartonRun, packingTotals, piecesOf, quantityToMilli, variantLabel, variantOf } from '../lib';
 
 /**
  * One shipment: how and where it goes, the exchange rate, whether it is
- * the order's last, and its packing list (runs of cartons: numbers, size
- * and colour, pieces, weights in kg, size in cm; "ten more the same"
+ * the order's last, and its packing list (runs of cartons: numbers, the
+ * variant, pieces, weights in kg, size in cm; "ten more the same"
  * carries the numbers on). Changed while draft; shipped by the store
  * keeper (goods leave the store, a draft invoice goes to Accounting).
  * Prints the packing list or the commercial invoice in the buyer's
@@ -35,6 +35,11 @@ const route = useRoute();
 const view = useResource(() => api.shipment(route.params.id));
 const shipment = computed(() => view.data.value?.data ?? null);
 const meta = computed(() => view.data.value?.meta ?? {});
+// The style's attributes in order; a carton holds pieces of one variant.
+const axes = computed(() => meta.value.style?.variant_values ?? []);
+const names = computed(() => setup.attributeNames(meta.value.style?.attribute_set_id));
+const keyOf = (row) => row.variant_key ?? axes.value.map((axis) => row.variant?.[axis.code] ?? '').join('|');
+const cellLabel = (row) => variantLabel(keyOf(row)) || t('factory_erp.sheet.pieces');
 const draft = computed(() => shipment.value?.status === 'draft');
 const canEdit = computed(() => draft.value && setup.can('merchandise'));
 const foreign = computed(() => meta.value.company_currency && shipment.value && meta.value.company_currency !== shipment.value.currency);
@@ -51,7 +56,7 @@ watch(shipment, (value) => {
     Object.assign(form, { carrier: value.carrier ?? '', transport_ref: value.transport_ref ?? '', destination: value.destination ?? '', exchange_rate: value.exchange_rate, is_last: value.is_last, note: value.note ?? '',
         lc_id: value.lc_id ?? '', export_permit_no: value.export_permit_no ?? '', export_permit_on: value.export_permit_on ?? '' });
     rows.value = (value.cartons ?? []).map((row) => ({
-        from_no: String(row.from_no), to_no: String(row.to_no), size: row.size, color: row.color, pieces_each: String(row.pieces_each),
+        from_no: String(row.from_no), to_no: String(row.to_no), variant: variantOf(axes.value, row.variant_key), pieces_each: String(row.pieces_each),
         net: kg(row.net_grams_each), gross: kg(row.gross_grams_each), length: cm(row.length_mm), width: cm(row.width_mm), height: cm(row.height_mm),
     }));
 }, { immediate: true });
@@ -60,13 +65,13 @@ const cmToMm = (text) => {
     return milli === null ? null : Math.round(milli / 100);
 };
 const toApi = (row) => ({
-    from_no: piecesOf(row.from_no), to_no: piecesOf(row.to_no), size: row.size, color: row.color, pieces_each: piecesOf(row.pieces_each),
+    from_no: piecesOf(row.from_no), to_no: piecesOf(row.to_no), variant: { ...(row.variant ?? {}) }, pieces_each: piecesOf(row.pieces_each),
     net_grams_each: String(row.net).trim() === '' ? 0 : quantityToMilli(row.net), gross_grams_each: String(row.gross).trim() === '' ? 0 : quantityToMilli(row.gross),
     length_mm: cmToMm(row.length), width_mm: cmToMm(row.width), height_mm: cmToMm(row.height),
 });
 const rowBad = (row) => {
     const value = toApi(row);
-    return !value.size || !value.color || !(value.from_no > 0) || !(value.to_no >= value.from_no) || !(value.pieces_each > 0) || Object.values(value).some((part) => part === null);
+    return axes.value.some((axis) => !value.variant[axis.code]) || !(value.from_no > 0) || !(value.to_no >= value.from_no) || !(value.pieces_each > 0) || Object.values(value).some((part) => part === null);
 };
 const cartons = computed(() => (draft.value ? rows.value.filter((row) => !rowBad(row)).map(toApi) : (shipment.value?.cartons ?? [])));
 const totals = computed(() => packingTotals(cartons.value));
@@ -149,7 +154,7 @@ async function print(which) {
 const invoiceRows = computed(() => {
     const cells = {};
     for (const row of cartons.value) {
-        const key = `${row.size} / ${row.color}`;
+        const key = cellLabel(row);
         cells[key] = (cells[key] ?? 0) + (row.to_no - row.from_no + 1) * row.pieces_each;
     }
     return Object.entries(cells).map(([key, pieces]) => ({ key, pieces, value: pieces * (meta.value.order?.unit_price_minor ?? 0) }));
@@ -261,12 +266,10 @@ const invoiceRows = computed(() => {
                                 </td>
                                 <td class="px-2 py-1.5">
                                     <span class="inline-flex gap-1">
-                                        <select v-model="row.size" class="field-input w-20" :disabled="!canEdit" :aria-label="t('factory_erp.bom.only_size')">
-                                            <option v-for="size in meta.style?.sizes ?? []" :key="size" :value="size">{{ size }}</option>
+                                        <select v-for="axis in axes" :key="axis.code" v-model="row.variant[axis.code]" class="field-input w-24" :disabled="!canEdit" :aria-label="names[axis.code] || axis.code">
+                                            <option v-for="choice in axis.values" :key="choice" :value="choice">{{ choice }}</option>
                                         </select>
-                                        <select v-model="row.color" class="field-input w-28" :disabled="!canEdit" :aria-label="t('factory_erp.bom.only_color')">
-                                            <option v-for="color in meta.style?.colors ?? []" :key="color" :value="color">{{ color }}</option>
-                                        </select>
+                                        <span v-if="!axes.length" class="text-muted">{{ t('factory_erp.sheet.pieces') }}</span>
                                     </span>
                                 </td>
                                 <td class="px-2 py-1.5 text-end"><input v-model="row.pieces_each" inputmode="numeric" class="field-input tabular w-16 text-end" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.each')" /></td>
@@ -321,7 +324,7 @@ const invoiceRows = computed(() => {
                     </tr></thead>
                     <tbody>
                         <tr v-for="(row, index) in cartons" :key="index" class="border-b border-black/30">
-                            <td class="tabular py-1">{{ pn(row.from_no) }}–{{ pn(row.to_no) }}</td><td>{{ row.size }} / {{ row.color }}</td>
+                            <td class="tabular py-1">{{ pn(row.from_no) }}–{{ pn(row.to_no) }}</td><td>{{ cellLabel(row) }}</td>
                             <td class="tabular text-end">{{ pn(row.to_no - row.from_no + 1) }}</td><td class="tabular text-end">{{ pn(row.pieces_each) }}</td>
                             <td class="tabular text-end">{{ pn((row.to_no - row.from_no + 1) * row.pieces_each) }}</td>
                             <td class="tabular text-end">{{ pd(milliToText((row.to_no - row.from_no + 1) * row.net_grams_each) || '0') }}</td>

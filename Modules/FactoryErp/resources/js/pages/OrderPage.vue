@@ -16,8 +16,8 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
-import { fieldText, orderTone, piecesOf } from '../lib';
-import SizeColorSheet from '../components/SizeColorSheet.vue';
+import { fieldText, linesToApi, orderTone, piecesOf, sheetToLines } from '../lib';
+import VariantSheet from '../components/VariantSheet.vue';
 import MaterialsPanel from '../components/MaterialsPanel.vue';
 import CuttingPanel from '../components/CuttingPanel.vue';
 import SewingPanel from '../components/SewingPanel.vue';
@@ -26,7 +26,7 @@ import ShipmentsPanel from '../components/ShipmentsPanel.vue';
 
 /**
  * One buyer's order: buyer and style, ship date and price, own fields; the
- * size × colour sheet (typed while draft or confirmed, then read-only);
+ * variant sheet (typed while draft or confirmed, then read-only);
  * the steps (confirm, into production, shipped, cancel with a reason); in
  * tabs, the materials (needed, given to the floor, taken back) and the
  * cutting table. The tab is kept in the address (?tab=).
@@ -50,23 +50,23 @@ const day = (date) => formatDate(`${date}T00:00:00Z`, { dateStyle: 'medium', tim
 const money = (minor) => formatMoney({ amount: minor, currency: order.value?.currency });
 
 // The sheet: what was saved, then what is typed.
+const axes = computed(() => style.value?.variant_values ?? []);
+const names = computed(() => setup.attributeNames(style.value?.attribute_set_id));
 const sheet = ref({});
 watch(order, (value) => {
-    sheet.value = Object.fromEntries((value?.lines ?? []).map((line) => [`${line.size}|${line.color}`, String(line.quantity)]));
+    sheet.value = Object.fromEntries((value?.lines ?? []).map((line) => [line.variant_key, String(line.quantity)]));
 }, { immediate: true });
 const sheetBad = computed(() => Object.values(sheet.value).some((text) => piecesOf(text) === null));
 const dirty = computed(() => {
-    const saved = Object.fromEntries((order.value?.lines ?? []).map((line) => [`${line.size}|${line.color}`, line.quantity]));
+    const saved = Object.fromEntries((order.value?.lines ?? []).map((line) => [line.variant_key, line.quantity]));
     const typed = Object.fromEntries(Object.entries(sheet.value).map(([key, text]) => [key, piecesOf(text) ?? -1]).filter(([, value]) => value !== 0));
     return JSON.stringify(Object.entries(saved).sort()) !== JSON.stringify(Object.entries(typed).sort());
 });
 const busy = ref(false);
 async function saveSheet() {
     busy.value = true;
-    const lines = Object.entries(sheet.value).map(([key, text]) => {
-        const [size, color] = key.split('|');
-        return { size, color, quantity: piecesOf(text) ?? 0 };
-    });
+    // Zeros are left out: the server replaces the order's lines with these.
+    const lines = linesToApi(sheetToLines(sheet.value, axes.value));
     try {
         await api.updateOrder(order.value.id, { lines, base_version: order.value.version });
         toast.success(t('factory_erp.orders.sheet_saved'));
@@ -142,7 +142,7 @@ const fields = computed(() => setup.fields('order').filter((field) => order.valu
                     <AppButton v-if="open" size="sm" variant="primary" :icon="Save" :loading="busy" :disabled="!dirty || sheetBad" @click="saveSheet">{{ t('factory_erp.save') }}</AppButton>
                 </header>
                 <div class="p-3 sm:p-4">
-                    <SizeColorSheet v-model="sheet" :sizes="style.sizes" :colors="style.colors" :readonly="!open" />
+                    <VariantSheet v-model="sheet" :axes="axes" :names="names" :readonly="!open" />
                 </div>
             </section>
             <MaterialsPanel v-else-if="tab === 'materials'" :order="order" />

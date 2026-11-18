@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Pieces of one size and colour in an order.
+ * Pieces of one variant (variant_key: "M|Navy") in an order.
  */
-#[Fillable(['organization_id', 'order_id', 'size', 'color', 'quantity'])]
+#[Fillable(['organization_id', 'order_id', 'variant_key', 'quantity'])]
 class OrderLine extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

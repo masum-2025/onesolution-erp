@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 /*
  * FAC-2a: materials from the store to an order on the floor and back
  * (stock out and in through Inventory, work in progress in the books),
- * the cutting table (lays by size and colour, the allowance, voiding), and
+ * the cutting table (lays by variant, the allowance, voiding), and
  * who may do what: permission, the order's state, other companies, the
  * module off.
  */
@@ -45,7 +45,8 @@ beforeEach(function () {
     ($this->as)($this->keeper)->postJson(($this->inv)("documents/{$receipt['id']}/post"), ['base_version' => $receipt['version']])->assertOk();
 
     $buyer = ($this->as)()->postJson(($this->fac)('buyers'), ['name' => 'Nordic Wear AB'])->assertCreated()->json('data');
-    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'sizes' => ['M', 'L', 'XL'], 'colors' => ['Navy', 'Red']])
+    $this->garment = garmentSet($this, $this->token, $this->w->c1);
+    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'attribute_set_id' => $this->garment, 'variant_values' => ['size' => ['M', 'L', 'XL'], 'color' => ['Navy', 'Red']]])
         ->assertCreated()->json('data');
     // Fabric 2.400 kg a dozen +5%, two buttons a piece (24 a dozen).
     ($this->as)()->putJson(($this->fac)("styles/{$style['id']}/bom"), ['base_version' => 1, 'lines' => [
@@ -54,7 +55,7 @@ beforeEach(function () {
     ]])->assertOk();
     // 600 M Navy + 240 XL Red = 840 pieces: 176.400 kg of fabric, 1,680 buttons.
     $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $style['id'], 'ship_on' => '2026-12-15', 'unit_price_minor' => 425, 'lines' => [
-        ['size' => 'M', 'color' => 'Navy', 'quantity' => 600], ['size' => 'XL', 'color' => 'Red', 'quantity' => 240],
+        ['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 600], ['variant' => ['size' => 'XL', 'color' => 'Red'], 'quantity' => 240],
     ]])->assertCreated()->json('data');
     $this->confirm = fn () => ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/confirm"), ['base_version' => $this->order['version']])->assertOk()->json('data');
     $this->give = fn (array $lines, array $extra = [], ?string $token = null) => ($this->as)($token ?? $this->keeper)->postJson(($this->fac)("orders/{$this->order['id']}/issues"), [
@@ -121,21 +122,21 @@ it('takes materials back: at most what is on the floor, at its share of the cost
         ->and(DB::table('inv_balances')->where('item_id', $this->fabric['id'])->first())->quantity_milli->toBe(300000)->value_minor->toBe(13500000);
 });
 
-it('cuts lays by size and colour up to the allowance; the first lay starts production; a wrong lay is voided', function () {
+it('cuts lays by variant up to the allowance; the first lay starts production; a wrong lay is voided', function () {
     // Not before the order is confirmed.
-    ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 100]])->assertStatus(409);
+    ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 100]])->assertStatus(409);
     ($this->confirm)();
 
-    $first = ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 300], ['size' => 'XL', 'color' => 'Red', 'quantity' => 0]], ['op_id' => 'lay-1'])->assertCreated()->json('data');
+    $first = ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 300], ['variant' => ['size' => 'XL', 'color' => 'Red'], 'quantity' => 0]], ['op_id' => 'lay-1'])->assertCreated()->json('data');
     expect($first)->toMatchArray(['lay_number' => 1, 'pieces' => 300])->and($first['lines'])->toHaveCount(1);
-    ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 300]], ['op_id' => 'lay-1'])->assertOk()->assertJsonPath('data.id', $first['id']);
+    ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 300]], ['op_id' => 'lay-1'])->assertOk()->assertJsonPath('data.id', $first['id']);
     ($this->as)()->getJson(($this->fac)("orders/{$this->order['id']}"))->assertJsonPath('data.status', 'in_production');
 
     // 600 ordered + 3% = 618: 300 cut, 318 more at most; a cell not ordered gets none.
-    ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 319]])->assertUnprocessable()->assertJsonPath('code', 'over_cut');
-    ($this->cut)([['size' => 'L', 'color' => 'Navy', 'quantity' => 1]])->assertUnprocessable()->assertJsonPath('code', 'over_cut');
-    ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 0]])->assertUnprocessable()->assertJsonPath('code', 'no_pieces');
-    $second = ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 318], ['size' => 'XL', 'color' => 'Red', 'quantity' => 240]])->assertCreated()->json('data');
+    ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 319]])->assertUnprocessable()->assertJsonPath('code', 'over_cut');
+    ($this->cut)([['variant' => ['size' => 'L', 'color' => 'Navy'], 'quantity' => 1]])->assertUnprocessable()->assertJsonPath('code', 'over_cut');
+    ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 0]])->assertUnprocessable()->assertJsonPath('code', 'no_pieces');
+    $second = ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 318], ['variant' => ['size' => 'XL', 'color' => 'Red'], 'quantity' => 240]])->assertCreated()->json('data');
     expect($second['lay_number'])->toBe(2);
 
     // Voided with a reason: its pieces stop counting and can be cut again.
@@ -146,11 +147,11 @@ it('cuts lays by size and colour up to the allowance; the first lay starts produ
     ($this->as)($this->cutter)->postJson(($this->fac)("orders/{$this->order['id']}/cuttings/{$second['id']}/void"), ['base_version' => 2, 'reason' => 'Again'])->assertStatus(409);
     $read = ($this->as)()->getJson(($this->fac)("orders/{$this->order['id']}/cuttings"))->assertOk();
     expect($read->json('meta.cut'))->toBe(['M|Navy' => 300])->and($read->json('data'))->toHaveCount(2);
-    expect(($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 318]])->assertCreated()->json('data.lay_number'))->toBe(3);
+    expect(($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 318]])->assertCreated()->json('data.lay_number'))->toBe(3);
 
     // The company may allow none above the order.
     orgRule($this->w->c1, 'factory_erp.over_cut_bp', 0);
-    ($this->cut)([['size' => 'XL', 'color' => 'Red', 'quantity' => 241]])->assertUnprocessable()->assertJsonPath('code', 'over_cut');
+    ($this->cut)([['variant' => ['size' => 'XL', 'color' => 'Red'], 'quantity' => 241]])->assertUnprocessable()->assertJsonPath('code', 'over_cut');
 });
 
 it('lets only the right people do it, never across companies, and not with the module off', function () {
@@ -158,7 +159,7 @@ it('lets only the right people do it, never across companies, and not with the m
     $merchandiser = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['factory_erp.view', 'factory_erp.merchandise'], 'Merchandiser')), $this->w->c1);
     ($this->give)([['item_id' => $this->fabric['id'], 'quantity_milli' => 1000]], token: $merchandiser)->assertForbidden();
     ($this->give)([['item_id' => $this->fabric['id'], 'quantity_milli' => 1000]], token: $this->cutter)->assertForbidden();
-    ($this->cut)([['size' => 'M', 'color' => 'Navy', 'quantity' => 10]], token: $this->keeper)->assertForbidden();
+    ($this->cut)([['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 10]], token: $this->keeper)->assertForbidden();
     ($this->as)($merchandiser)->getJson(($this->fac)("orders/{$this->order['id']}/issues"))->assertOk();
 
     // Unknown fields are refused.
@@ -168,7 +169,7 @@ it('lets only the right people do it, never across companies, and not with the m
     $other = createMember($this->w->c2);
     $otherToken = orgToken($other, $this->w->c2);
     ($this->as)($otherToken)->getJson(($this->fac)("orders/{$this->order['id']}/issues", $this->w->c2))->assertNotFound();
-    ($this->as)($otherToken)->postJson(($this->fac)("orders/{$this->order['id']}/cuttings", $this->w->c2), ['lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1]]])->assertNotFound();
+    ($this->as)($otherToken)->postJson(($this->fac)("orders/{$this->order['id']}/cuttings", $this->w->c2), ['lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1]]])->assertNotFound();
     ($this->as)($otherToken)->getJson(($this->fac)("orders/{$this->order['id']}/cuttings"))->assertNotFound();
 
     toggles()->disable($this->w->c1, 'factory_erp', 'Test');

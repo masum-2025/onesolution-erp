@@ -15,6 +15,7 @@ use Modules\FactoryErp\Http\FactoryPresenter;
 use Modules\FactoryErp\Http\Requests\FieldRequest;
 use Modules\FactoryErp\Models\Field;
 use Modules\FactoryErp\Services\Fields;
+use Modules\FactoryErp\Services\ProductSetup;
 use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\Styles;
 use Modules\Inventory\Services\Stock;
@@ -33,6 +34,7 @@ class SetupController extends Controller
     public function __construct(
         private Floor $floor,
         private Fields $fields,
+        private ProductSetup $productSetup,
         private Organizations $buyers,
         private Stock $stock,
         private FactoryPresenter $presenter,
@@ -74,8 +76,28 @@ class SetupController extends Controller
             'today' => $this->floor->today($company)->toDateString(),
             'items' => array_map(fn (array $item) => ['id' => $item['id'], 'sku' => $item['sku'], 'name' => $item['name'], 'unit_id' => $item['unit_id']], $this->stock->items($company)),
             'units' => $this->stock->units($company),
+            // What products vary by and the steps they go through (those in use), for the style dialog and sheets.
+            'attribute_sets' => $this->inUse($company, 'sets'),
+            'stage_templates' => $this->inUse($company, 'templates'),
+            // The company's own words (Product, Customer); the screens' standard words where none is set.
+            'terms' => (object) collect($this->productSetup->terms($company))->map(fn (array $texts) => $texts[app()->getLocale()] ?? $texts['en'] ?? reset($texts))->all(),
             'fields' => collect(Field::ENTITIES)->mapWithKeys(fn (string $entity) => [$entity => $this->fields->of($company, $entity)->map(fn (Field $field) => $this->presenter->field($field))->values()]),
         ]]);
+    }
+
+    /** @return list<array<string, mixed>> Active attribute sets or stage templates with their parts. */
+    private function inUse($company, string $kind): array
+    {
+        if ($kind === 'sets') {
+            $sets = $this->productSetup->attributeSets($company)->where('is_active', true)->values();
+            $parts = $this->productSetup->attributes($company, $sets->modelKeys());
+
+            return $sets->map(fn ($set) => $this->presenter->attributeSet($set, $parts[$set->getKey()] ?? collect()))->all();
+        }
+        $templates = $this->productSetup->stageTemplates($company)->where('is_active', true)->values();
+        $parts = $this->productSetup->stages($company, $templates->modelKeys());
+
+        return $templates->map(fn ($template) => $this->presenter->stageTemplate($template, $parts[$template->getKey()] ?? collect()))->all();
     }
 
     /** Buyers to choose from (CRM). */

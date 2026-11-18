@@ -55,12 +55,12 @@
         "reason_hint": "e.g. Buyer withdrew the PO"
     },
     "sheet": {
-        "title": "Pieces by size and colour",
+        "title": "Pieces by variant",
         "text_open": "Type the pieces in each cell; totals add up as you type. Save when done.",
         "text_closed": "This order no longer changes.",
-        "color": "Colour",
         "total": "Total",
-        "cell": "{size}, {color}: pieces"
+        "pieces": "Pieces",
+        "cell_of": "{cell}: pieces"
     },
     "needs": {
         "title": "Materials needed",
@@ -103,14 +103,13 @@
         "pick_item": "Choose an item",
         "consumption": "Use {per}",
         "wastage": "Wastage",
-        "only_size": "Size",
-        "only_color": "Colour",
         "all": "All",
         "note": "Note",
         "remove": "Remove material",
         "saved": "Bill of materials saved.",
         "empty_title": "No materials yet",
-        "empty_text": "Add fabric, thread, buttons, labels, packing… each an Inventory item."
+        "empty_text": "Add fabric, thread, buttons, labels, packing… each an Inventory item.",
+        "only": "Only {name}"
     },
     "buyers": {
         "pick": "Choose a buyer",
@@ -131,8 +130,6 @@
         "style_name": "Style name",
         "product_type": "Product",
         "product_type_hint": "e.g. Polo shirt",
-        "sizes": "Sizes",
-        "colors": "Colours",
         "list_hint": "In order, with a comma between.",
         "note": "Note",
         "po_number": "Buyer's PO number",
@@ -142,7 +139,15 @@
         "price_bad": "Write an amount, like 4.25.",
         "finished_item": "Finished item in the store",
         "finished_item_hint": "Finished pieces of this style go into the store as this Inventory item (sizes and colours stay here).",
-        "finished_item_none": "Not chosen yet"
+        "finished_item_none": "Not chosen yet",
+        "attribute_set": "Varies by",
+        "attribute_set_hint": "Size and colour, wood and finish, or nothing. Fixed once an order has pieces.",
+        "no_variants": "No variants (one kind)",
+        "set_off": "Its set (switched off)",
+        "stage_template": "Steps",
+        "no_stages": "Not set",
+        "no_sets": "No attribute sets yet: a ready-made setup makes them in one tap.",
+        "add_value": "Add {value} to {name}"
     },
     "fields": {
         "title": "Extra fields",
@@ -625,8 +630,6 @@
         "code": "Code",
         "name": "Name",
         "product_type": "Product",
-        "sizes": "Sizes",
-        "colors": "Colours",
         "on": "In use",
         "bank": "Issuing bank",
         "shipped": "Shipped",
@@ -641,7 +644,8 @@
         "checked": "Checked",
         "dhu": "DHU (%)",
         "result": "Result",
-        "by_type": "Defects by kind"
+        "by_type": "Defects by kind",
+        "variants": "Variants"
     },
     "guide": {
         "orders": {
@@ -859,6 +863,85 @@
                 "1": "The key and kind cannot change once made: check before saving."
             },
             "settings": "All other factory settings are in the factory settings."
+        },
+        "product_setup": {
+            "title": "How to fit the factory to what you make",
+            "steps": {
+                "1": "Press \"Apply\" on the setup closest to your factory, for example garments.",
+                "2": "Change an attribute set or stage template with the pencil, or make your own.",
+                "3": "Write your own words if you call a style a product or a buyer a customer."
+            },
+            "tips": {
+                "1": "A product keeps its own values, so changing a set later never changes past orders."
+            },
+            "mistakes": {
+                "1": "A product's attribute set is fixed once an order has pieces: pick it before taking orders."
+            },
+            "settings": "Other factory settings, such as the cut allowance, are in the factory settings."
         }
+    },
+    "product_setup": {
+        "title": "Products, stages and words",
+        "text": "What your products vary by, the steps they go through and the words the screens use. Start from a ready-made setup and change anything.",
+        "presets": "Ready-made setups",
+        "presets_text": "Makes what is missing; what you already have stays as it is. Safe to apply again.",
+        "apply": "Apply",
+        "apply_title": "Apply \"{name}\"?",
+        "apply_text": "Attribute sets, stages, kinds of defect and words that are missing will be made. Nothing you have is changed or removed.",
+        "applied": "Made {sets} attribute sets, {templates} stage templates, {defects} kinds of defect and {terms} words.",
+        "applied_nothing": "Everything in this setup is already here; nothing new was made.",
+        "sets": "What products vary by",
+        "sets_text": "An attribute set lists up to three attributes, such as size and colour. Each product picks one.",
+        "sets_empty": "No attribute sets yet",
+        "empty_text": "Apply a ready-made setup above, or make your own.",
+        "set_new": "New attribute set",
+        "set_edit": "Change attribute set",
+        "set_text": "A code, a name, and the attributes in the order the sheets show them.",
+        "set_saved": "Attribute set saved.",
+        "attributes": "Attributes",
+        "attributes_hint": "At most {max}. The first runs across order sheets; the others go down.",
+        "attribute": "Attribute",
+        "attribute_name": "Name",
+        "attribute_code": "Code",
+        "suggestions": "Values to offer",
+        "add_attribute": "Add attribute",
+        "no_attributes": "Without attributes, every product of this set is one kind.",
+        "move_up": "Move up",
+        "move_down": "Move down",
+        "remove": "Remove",
+        "off_hint": "Switched off, new products cannot pick it; products that have it keep it.",
+        "edit_of": "Change {name}",
+        "templates": "Steps of making",
+        "templates_text": "A stage template is the order of steps a kind of product goes through.",
+        "templates_empty": "No stage templates yet",
+        "template_new": "New stage template",
+        "template_edit": "Change stage template",
+        "template_text": "A code, a name, and the stages in order.",
+        "template_saved": "Stage template saved.",
+        "stages": "Stages",
+        "stage": "Stage",
+        "stage_name": "Name",
+        "counts_as": "Counted from",
+        "counts_as_hint": "Which of today's screens fills this stage.",
+        "counts_none": "Not yet counted",
+        "counts": {
+            "cut": "Cutting",
+            "sew": "Sewing output",
+            "receive": "Into the store",
+            "pack": "Packing",
+            "ship": "Shipping"
+        },
+        "qc_point": "QC checks here",
+        "add_stage": "Add stage",
+        "words": "Words on the screens",
+        "words_text": "Your own words, such as \"Product\" for style or \"Customer\" for buyer. Leave English empty to use the standard word.",
+        "words_saved": "Words saved.",
+        "word": {
+            "style": "Style",
+            "buyer": "Buyer",
+            "order": "Order",
+            "line": "Line"
+        },
+        "word_label": "Your word"
     }
 }

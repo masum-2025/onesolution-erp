@@ -33,7 +33,8 @@ beforeEach(function () {
     $this->karim = hireVia($this, $this->token, $this->w->b1, ['full_name' => 'Karim Uddin', 'joined_on' => '2026-10-01'])->assertCreated()->json('data');
 
     $buyer = ($this->as)()->postJson(($this->fac)('buyers'), ['name' => 'Nordic Wear AB'])->assertCreated()->json('data');
-    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'sizes' => ['M'], 'colors' => ['Navy']])->assertCreated()->json('data');
+    $this->garment = garmentSet($this, $this->token, $this->w->c1);
+    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'attribute_set_id' => $this->garment, 'variant_values' => ['size' => ['M'], 'color' => ['Navy']]])->assertCreated()->json('data');
     // Rates 0.60 and 0.95 a piece; hemming has none yet.
     $saved = ($this->as)()->putJson(($this->fac)("styles/{$style['id']}/operations"), ['base_version' => $style['version'], 'lines' => [
         ['name' => 'Collar join', 'smv_milli' => 1200, 'piece_rate_minor' => 60],
@@ -41,10 +42,10 @@ beforeEach(function () {
         ['name' => 'Hem', 'smv_milli' => 900],
     ]])->assertOk()->json('data');
     $this->ops = collect($saved['operations'])->keyBy('name');
-    $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $style['id'], 'ship_on' => '2026-12-15', 'lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1000]]])
+    $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $style['id'], 'ship_on' => '2026-12-15', 'lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1000]]])
         ->assertCreated()->json('data');
     ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/confirm"), ['base_version' => 1])->assertOk();
-    ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1000]]])->assertCreated();
+    ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1000]]])->assertCreated();
     $this->ticket = fn (array $employee, string $operation, int $pieces, array $extra = [], ?string $token = null) => ($this->as)($token ?? $this->supervisor)->postJson(($this->fac)('piece-tickets'), [
         'employee_id' => $employee['id'], 'order_id' => $this->order['id'], 'operation_id' => $this->ops[$operation]['id'], 'pieces' => $pieces, 'worked_on' => '2026-10-30', ...$extra,
     ]);

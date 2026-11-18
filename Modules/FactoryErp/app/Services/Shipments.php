@@ -19,12 +19,13 @@ use Modules\FactoryErp\Models\Sequence;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Models\ShipmentCarton;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 use Modules\Inventory\Services\Stock;
 
 /**
  * Shipments: finished goods of an order in production leaving for the
- * buyer, with a packing list (runs of cartons, each one size and colour).
- * A size and colour ships at most what is in the store as finished goods
+ * buyer, with a packing list (runs of cartons, each one variant).
+ * A variant ships at most what is in the store as finished goods
  * and not shipped yet. Numbered per year (rule
  * factory_erp.shipment_number_prefix).
  *
@@ -68,7 +69,7 @@ class Shipments
     }
 
     /**
-     * Pieces per "size|colour" in shipped shipments of the order.
+     * Pieces per variant key in shipped shipments of the order.
      *
      * @return array<string, int>
      */
@@ -77,8 +78,7 @@ class Shipments
         $shipped = $this->floor->query(Shipment::class, $company)->where('order_id', $order->getKey())->where('status', 'shipped')->pluck('id');
         $cells = [];
         foreach ($this->floor->query(ShipmentCarton::class, $company)->whereIn('shipment_id', $shipped)->get() as $carton) {
-            $key = "{$carton->size}|{$carton->color}";
-            $cells[$key] = ($cells[$key] ?? 0) + $carton->totalPieces();
+            $cells[$carton->variant_key] = ($cells[$carton->variant_key] ?? 0) + $carton->totalPieces();
         }
 
         return $cells;
@@ -209,11 +209,10 @@ class Shipments
             }
             $cells = [];
             foreach ($cartons as $carton) {
-                $key = "{$carton->size}|{$carton->color}";
-                $cells[$key] = ($cells[$key] ?? 0) + $carton->totalPieces();
+                $cells[$carton->variant_key] = ($cells[$carton->variant_key] ?? 0) + $carton->totalPieces();
             }
-            $this->assertAvailable($company, $order, array_map(fn (string $key, int $pieces) => [
-                'size' => explode('|', $key, 2)[0], 'color' => explode('|', $key, 2)[1], 'from_no' => 1, 'to_no' => 1, 'pieces_each' => $pieces,
+            $this->assertAvailable($company, $order, array_map(fn ($key, int $pieces) => [
+                'variant_key' => (string) $key, 'from_no' => 1, 'to_no' => 1, 'pieces_each' => $pieces,
             ], array_keys($cells), $cells));
             $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
             if ($style->finished_item_id === null) {
@@ -257,7 +256,7 @@ class Shipments
     }
 
     /**
-     * A draft invoice to the buyer in the company's currency, one line per size and colour; none where the company keeps no books.
+     * A draft invoice to the buyer in the company's currency, one line per variant; none where the company keeps no books.
      *
      * @param  array<string, int>  $cells
      */
@@ -276,7 +275,7 @@ class Shipments
             'notes' => __('factory_erp::factory.invoice_note', ['order' => $order->number, 'value' => MoneyText::shown($shipment->value_minor, $shipment->currency, $locale)]),
             'income_key' => FactoryPostings::EXPORT_SALES,
             'lines' => collect($cells)->map(fn (int $pieces, string $key) => [
-                'description' => "{$style->code} {$style->name} · ".str_replace('|', ' / ', $key).$foreign,
+                'description' => "{$style->code} {$style->name}".(VariantKey::label((string) $key) === '' ? '' : ' · '.VariantKey::label((string) $key)).$foreign,
                 'quantity_milli' => $pieces * 1000, 'unit_price_minor' => $price,
             ])->values()->all(),
         ], $actor);
@@ -285,9 +284,9 @@ class Shipments
     }
 
     /**
-     * Each size and colour at most what the store holds as the order's finished goods and is not shipped yet.
+     * Each variant at most what the store holds as the order's finished goods and is not shipped yet.
      *
-     * @param  list<array{size: string, color: string, from_no: int, to_no: int, pieces_each: int}>  $cartons
+     * @param  list<array{variant_key: string, from_no: int, to_no: int, pieces_each: int}>  $cartons
      */
     private function assertAvailable(Organization $company, Order $order, array $cartons): void
     {
@@ -295,21 +294,19 @@ class Shipments
         $shipped = $this->shipped($company, $order);
         $wanted = [];
         foreach ($cartons as $carton) {
-            $key = "{$carton['size']}|{$carton['color']}";
+            $key = $carton['variant_key'];
             $wanted[$key] = ($wanted[$key] ?? 0) + ($carton['to_no'] - $carton['from_no'] + 1) * $carton['pieces_each'];
         }
         foreach ($wanted as $key => $pieces) {
             $left = ($progress[$key]['received'] ?? 0) - ($shipped[$key] ?? 0);
             if ($pieces > $left) {
-                [$size, $color] = explode('|', $key, 2);
-
-                throw FactoryException::overStage('shipped', $size, $color, $left);
+                throw FactoryException::overStage('shipped', (string) $key, $left);
             }
         }
     }
 
     /**
-     * Cartons of sizes and colours of the style, runs from-to not overlapping.
+     * Cartons of variants of the style, runs from-to not overlapping.
      *
      * @param  list<array<string, mixed>>  $cartons
      * @return list<array<string, int|string>>
@@ -319,11 +316,7 @@ class Shipments
         $runs = [];
         $checked = [];
         foreach ($cartons as $carton) {
-            foreach (['size' => 'sizes', 'color' => 'colors'] as $field => $list) {
-                if (! in_array($carton[$field], $style->{$list}, true)) {
-                    throw FactoryException::notInStyle((string) $carton[$field]);
-                }
-            }
+            $key = VariantKey::of($style, $carton['variant'] ?? []);
             $from = (int) $carton['from_no'];
             $to = (int) $carton['to_no'];
             if ($to < $from) {
@@ -336,7 +329,7 @@ class Shipments
             }
             $runs[] = [$from, $to];
             $checked[] = [
-                'from_no' => $from, 'to_no' => $to, 'size' => $carton['size'], 'color' => $carton['color'], 'pieces_each' => (int) $carton['pieces_each'],
+                'from_no' => $from, 'to_no' => $to, 'variant_key' => $key, 'pieces_each' => (int) $carton['pieces_each'],
                 'net_grams_each' => (int) ($carton['net_grams_each'] ?? 0), 'gross_grams_each' => (int) ($carton['gross_grams_each'] ?? 0),
                 'length_mm' => (int) ($carton['length_mm'] ?? 0), 'width_mm' => (int) ($carton['width_mm'] ?? 0), 'height_mm' => (int) ($carton['height_mm'] ?? 0),
             ];

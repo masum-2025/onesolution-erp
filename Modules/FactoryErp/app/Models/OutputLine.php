@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Good pieces and rejects of one size and colour in an output entry.
+ * Good pieces and rejects of one variant (variant_key: "M|Navy") in an output entry.
  */
-#[Fillable(['organization_id', 'output_id', 'order_id', 'size', 'color', 'good', 'rejects'])]
+#[Fillable(['organization_id', 'output_id', 'order_id', 'variant_key', 'good', 'rejects'])]
 class OutputLine extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

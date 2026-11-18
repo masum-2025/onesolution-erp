@@ -111,7 +111,7 @@ class ShipmentController extends Controller
             'data' => $this->presenter->shipment($shipment, $this->shipments->cartons($company, $shipment)),
             'meta' => [
                 'order' => $this->presenter->order($order),
-                'style' => ['code' => $style->code, 'name' => $style->name, 'sizes' => $style->sizes, 'colors' => $style->colors, 'product_type' => $style->product_type],
+                'style' => ['code' => $style->code, 'name' => $style->name, 'attribute_set_id' => $style->attribute_set_id, 'variant_values' => $style->variant_values ?? [], 'product_type' => $style->product_type],
                 'buyer' => $this->buyers->many($company, [$order->buyer_id])[$order->buyer_id] ?? null,
                 'warehouse' => $this->stock->warehouse($company, $shipment->warehouse_id),
                 'seller' => ['name' => $company->displayName()],

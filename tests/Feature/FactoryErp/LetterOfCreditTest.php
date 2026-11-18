@@ -39,27 +39,28 @@ beforeEach(function () {
     ($this->as)($this->keeper)->postJson($inv("documents/{$receipt['id']}/post"), ['base_version' => $receipt['version']])->assertOk();
 
     $this->buyer = ($this->as)()->postJson(($this->fac)('buyers'), ['name' => 'Nordic Wear AB', 'email' => 'orders@nordic.example'])->assertCreated()->json('data');
-    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $this->buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'sizes' => ['M', 'L'], 'colors' => ['Navy'],
+    $this->garment = garmentSet($this, $this->token, $this->w->c1);
+    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $this->buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'attribute_set_id' => $this->garment, 'variant_values' => ['size' => ['M', 'L'], 'color' => ['Navy']],
         'finished_item_id' => $this->polo['id']])->assertCreated()->json('data');
     ($this->as)()->putJson(($this->fac)("styles/{$style['id']}/bom"), ['base_version' => 1, 'lines' => [['item_id' => $fabric['id'], 'consumption_milli' => 2400, 'wastage_bp' => 500]]])->assertOk();
     // 600 pieces at 4.25 USD.
     $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $style['id'], 'po_number' => 'PO-4471', 'ship_on' => '2026-12-15', 'unit_price_minor' => 425,
-        'lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 400], ['size' => 'L', 'color' => 'Navy', 'quantity' => 200]]])->assertCreated()->json('data');
+        'lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 400], ['variant' => ['size' => 'L', 'color' => 'Navy'], 'quantity' => 200]]])->assertCreated()->json('data');
     ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/confirm"), ['base_version' => 1])->assertOk();
     // 100 kg on the floor (4,500,000), all cut, sewn and in the store: 7,500 a piece.
     ($this->as)($this->keeper)->postJson(($this->fac)("orders/{$this->order['id']}/issues"), ['kind' => 'issue', 'warehouse_id' => $this->store['id'], 'allow_over' => true,
         'lines' => [['item_id' => $fabric['id'], 'quantity_milli' => 100000]]])->assertCreated();
-    $cells = [['size' => 'M', 'color' => 'Navy', 'quantity' => 400], ['size' => 'L', 'color' => 'Navy', 'quantity' => 200]];
+    $cells = [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 400], ['variant' => ['size' => 'L', 'color' => 'Navy'], 'quantity' => 200]];
     ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => $cells])->assertCreated();
     $line = ($this->as)()->postJson(($this->fac)('lines'), ['code' => 'L-01', 'name' => 'Line 1'])->assertCreated()->json('data');
     ($this->as)()->postJson(($this->fac)('outputs'), ['line_id' => $line['id'], 'order_id' => $this->order['id'], 'hour' => 9,
-        'lines' => array_map(fn (array $cell) => ['size' => $cell['size'], 'color' => $cell['color'], 'good' => $cell['quantity']], $cells)])->assertCreated();
+        'lines' => array_map(fn (array $cell) => ['variant' => $cell['variant'], 'good' => $cell['quantity']], $cells)])->assertCreated();
     ($this->as)($this->keeper)->postJson(($this->fac)("orders/{$this->order['id']}/receipts"), ['warehouse_id' => $this->store['id'], 'is_last' => true, 'lines' => $cells])->assertCreated();
 
     $this->shipment = fn (array $data = [], ?string $token = null) => ($this->as)($token)->postJson(($this->fac)('shipments'), [
         'order_id' => $this->order['id'], 'ship_on' => '2026-11-02', 'mode' => 'sea', 'carrier' => 'Maersk Line', 'transport_ref' => 'BL-778812', 'destination' => 'Gothenburg, Sweden',
         'warehouse_id' => $this->store['id'], 'exchange_rate' => '110.5',
-        'cartons' => [['from_no' => 1, 'to_no' => 20, 'size' => 'M', 'color' => 'Navy', 'pieces_each' => 12, 'net_grams_each' => 4800, 'gross_grams_each' => 5400, 'length_mm' => 600, 'width_mm' => 400, 'height_mm' => 300]],
+        'cartons' => [['from_no' => 1, 'to_no' => 20, 'variant' => ['size' => 'M', 'color' => 'Navy'], 'pieces_each' => 12, 'net_grams_each' => 4800, 'gross_grams_each' => 5400, 'length_mm' => 600, 'width_mm' => 400, 'height_mm' => 300]],
         ...$data,
     ]);
     $this->passFinal = function () {
@@ -111,7 +112,7 @@ it('ships under the order\'s L/C, asking again for discrepancies unless the comp
 
     // Above the amount with the tolerance, and parts not allowed.
     ($this->as)()->patchJson(($this->fac)("lcs/{$lc['id']}"), ['latest_ship_on' => '2026-11-30', 'amount_minor' => 150000, 'tolerance_bp' => 0, 'partial_allowed' => false, 'base_version' => 1])->assertOk();
-    $more = ($this->shipment)(['cartons' => [['from_no' => 21, 'to_no' => 30, 'size' => 'M', 'color' => 'Navy', 'pieces_each' => 12]]])->assertCreated()->json('data');
+    $more = ($this->shipment)(['cartons' => [['from_no' => 21, 'to_no' => 30, 'variant' => ['size' => 'M', 'color' => 'Navy'], 'pieces_each' => 12]]])->assertCreated()->json('data');
     $codes = ($this->as)($this->keeper)->postJson(($this->fac)("shipments/{$more['id']}/ship"), ['base_version' => 1])->assertUnprocessable()->json('discrepancies');
     expect($codes)->toBe(['lc_over', 'lc_partial']);
     // An L/C that is not the order's is refused.

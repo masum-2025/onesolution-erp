@@ -3,6 +3,8 @@
 namespace Modules\FactoryErp\Http;
 
 use Illuminate\Support\Collection;
+use Modules\FactoryErp\Models\Attribute;
+use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\BomLine;
 use Modules\FactoryErp\Models\Cutting;
 use Modules\FactoryErp\Models\CuttingLine;
@@ -24,9 +26,12 @@ use Modules\FactoryErp\Models\Receipt;
 use Modules\FactoryErp\Models\ReceiptLine;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Models\ShipmentCarton;
+use Modules\FactoryErp\Models\Stage;
+use Modules\FactoryErp\Models\StageTemplate;
 use Modules\FactoryErp\Models\Style;
 use Modules\FactoryErp\Services\Quality;
 use Modules\FactoryErp\Services\Shipments;
+use Modules\FactoryErp\Support\VariantKey;
 
 /** Styles, orders, materials issued, lays cut and own fields as the screens read them. */
 class FactoryPresenter
@@ -39,9 +44,11 @@ class FactoryPresenter
     {
         return [
             'id' => $style->getKey(),
-            ...$style->only(['buyer_id', 'code', 'name', 'product_type', 'sizes', 'colors', 'consumption_basis', 'finished_item_id', 'note', 'is_active', 'version']),
+            ...$style->only(['buyer_id', 'code', 'name', 'product_type', 'attribute_set_id', 'stage_template_id', 'consumption_basis', 'finished_item_id', 'note', 'is_active', 'version']),
+            // Its attributes in order, each with its values: the parts of its variant keys.
+            'variant_values' => VariantKey::axes($style),
             'extra' => (object) ($style->extra ?? []),
-            ...($bom === null ? [] : ['bom' => $bom->map(fn (BomLine $line) => $line->only(['id', 'item_id', 'consumption_milli', 'wastage_bp', 'size', 'color', 'note']))->values()]),
+            ...($bom === null ? [] : ['bom' => $bom->map(fn (BomLine $line) => $line->only(['id', 'item_id', 'consumption_milli', 'wastage_bp', 'variant_key', 'note']))->values()]),
         ];
     }
 
@@ -59,7 +66,7 @@ class FactoryPresenter
             'confirmed_at' => $order->confirmed_at?->toIso8601String(),
             'extra' => (object) ($order->extra ?? []),
             ...($lines === null ? [] : [
-                'lines' => $lines->map(fn (OrderLine $line) => $line->only(['size', 'color', 'quantity']))->values(),
+                'lines' => $lines->map(fn (OrderLine $line) => $line->only(['variant_key', 'quantity']))->values(),
                 'pieces' => (int) $lines->sum('quantity'),
                 // Never above PHP's integers: pieces and price are bounded by validation.
                 'value_minor' => (int) $lines->sum('quantity') * (int) $order->unit_price_minor,
@@ -94,7 +101,7 @@ class FactoryPresenter
             ...$cutting->only(['order_id', 'lay_number', 'pieces', 'note', 'created_by', 'void_reason', 'version']),
             'cut_on' => $cutting->cut_on->toDateString(),
             'voided_at' => $cutting->voided_at?->toIso8601String(),
-            'lines' => $lines->map(fn (CuttingLine $line) => $line->only(['size', 'color', 'quantity']))->values(),
+            'lines' => $lines->map(fn (CuttingLine $line) => $line->only(['variant_key', 'quantity']))->values(),
         ];
     }
 
@@ -131,7 +138,7 @@ class FactoryPresenter
             'discrepancies' => $shipment->discrepancies ?? [],
             'exchange_rate' => Shipments::rateText($shipment->rate_micro),
             ...($cartons === null ? [] : ['cartons' => $cartons->map(fn (ShipmentCarton $carton) => [
-                ...$carton->only(['from_no', 'to_no', 'size', 'color', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm']),
+                ...$carton->only(['from_no', 'to_no', 'variant_key', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm']),
                 'cartons' => $carton->cartonCount(), 'pieces' => $carton->totalPieces(),
             ])->values()]),
         ];
@@ -196,7 +203,7 @@ class FactoryPresenter
             'worked_on' => $output->worked_on->toDateString(),
             'created_at' => $output->created_at?->toIso8601String(),
             'voided_at' => $output->voided_at?->toIso8601String(),
-            'lines' => $lines->map(fn (OutputLine $line) => $line->only(['size', 'color', 'good', 'rejects']))->values(),
+            'lines' => $lines->map(fn (OutputLine $line) => $line->only(['variant_key', 'good', 'rejects']))->values(),
         ];
     }
 
@@ -210,7 +217,36 @@ class FactoryPresenter
             'id' => $receipt->getKey(),
             ...$receipt->only(['order_id', 'warehouse_id', 'item_id', 'pieces', 'is_last', 'cost_minor', 'currency', 'journal_id', 'note', 'created_by']),
             'received_on' => $receipt->received_on->toDateString(),
-            'lines' => $lines->map(fn (ReceiptLine $line) => $line->only(['size', 'color', 'quantity']))->values(),
+            'lines' => $lines->map(fn (ReceiptLine $line) => $line->only(['variant_key', 'quantity']))->values(),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Attribute>  $attributes
+     * @return array<string, mixed>
+     */
+    public function attributeSet(AttributeSet $set, Collection $attributes): array
+    {
+        return [
+            'id' => $set->getKey(), 'code' => $set->code, 'name' => $set->textIn('name'), 'names' => $set->texts('name'), 'is_active' => $set->is_active, 'version' => $set->version,
+            'attributes' => $attributes->map(fn (Attribute $attribute) => [
+                'code' => $attribute->code, 'name' => $attribute->textIn('name'), 'names' => $attribute->texts('name'), 'suggestions' => $attribute->suggestions ?? [],
+            ])->values(),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Stage>  $stages
+     * @return array<string, mixed>
+     */
+    public function stageTemplate(StageTemplate $template, Collection $stages): array
+    {
+        return [
+            'id' => $template->getKey(), 'code' => $template->code, 'name' => $template->textIn('name'), 'names' => $template->texts('name'),
+            'is_active' => $template->is_active, 'version' => $template->version,
+            'stages' => $stages->map(fn (Stage $stage) => [
+                'code' => $stage->code, 'name' => $stage->textIn('name'), 'names' => $stage->texts('name'), 'counts_as' => $stage->counts_as, 'is_qc_point' => $stage->is_qc_point,
+            ])->values(),
         ];
     }
 

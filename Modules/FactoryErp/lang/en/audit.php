@@ -31,4 +31,10 @@ return [
     'shipment_shipped' => 'Shipment shipped',
     'lc_created' => 'Letter of credit made',
     'lc_updated' => 'Letter of credit changed',
+    'attribute_set_created' => 'Attribute set made',
+    'attribute_set_updated' => 'Attribute set changed',
+    'stage_template_created' => 'Stage template made',
+    'stage_template_updated' => 'Stage template changed',
+    'terms_saved' => 'Factory words changed',
+    'preset_applied' => 'Ready-made setup applied',
 ];

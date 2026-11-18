@@ -12,11 +12,12 @@ use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Receipt;
 use Modules\FactoryErp\Models\ReceiptLine;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 use Modules\Inventory\Services\Stock;
 
 /**
  * Finished pieces of an order in production into a store, as the style's
- * finished item (sizes and colours stay here), at most the good pieces
+ * finished item (variants stay here), at most the good pieces
  * sewn. Their cost comes out of the order's work in progress (materials
  * on the floor less what came in before), shared by the pieces still to
  * come, integers only:
@@ -87,7 +88,7 @@ class Receipts
         }
         $cells = [];
         foreach ($data['lines'] as $line) {
-            $key = "{$line['size']}|{$line['color']}";
+            $key = VariantKey::of($style, $line['variant'] ?? []);
             $cells[$key] = ($cells[$key] ?? 0) + (int) $line['quantity'];
         }
         $cells = array_filter($cells);
@@ -105,9 +106,7 @@ class Receipts
             foreach ($cells as $key => $pieces) {
                 $at = $progress[$key] ?? ['good' => 0, 'received' => 0];
                 if ($pieces > $at['good'] - $at['received']) {
-                    [$size, $color] = explode('|', $key, 2);
-
-                    throw FactoryException::overStage('received', $size, $color, $at['good'] - $at['received']);
+                    throw FactoryException::overStage('received', (string) $key, $at['good'] - $at['received']);
                 }
             }
             $pieces = array_sum($cells);
@@ -123,9 +122,8 @@ class Receipts
                 'currency' => $currency, 'note' => $data['note'] ?? null, 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null,
             ]);
             foreach ($cells as $key => $quantity) {
-                [$size, $color] = explode('|', $key, 2);
                 $this->floor->query(ReceiptLine::class, $company)->create([
-                    'organization_id' => $company->getKey(), 'receipt_id' => $receipt->getKey(), 'order_id' => $order->getKey(), 'size' => $size, 'color' => $color, 'quantity' => $quantity,
+                    'organization_id' => $company->getKey(), 'receipt_id' => $receipt->getKey(), 'order_id' => $order->getKey(), 'variant_key' => (string) $key, 'quantity' => $quantity,
                 ]);
             }
             $this->stock->produce($company, $warehouse['id'], $style->finished_item_id, $pieces * 1000, $cost,

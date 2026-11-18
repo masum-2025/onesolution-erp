@@ -16,12 +16,15 @@ import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
 import StyleDialog from '../components/StyleDialog.vue';
 
-/** The company's styles by number, with their buyer, sizes and colours; each opens to its bill of materials. */
+/** The company's styles by number, with their buyer and the values they come in; each opens to its bill of materials. */
 const api = factoryApi(currentOrganization().id);
 const setup = useFactorySetup();
 const route = useRoute();
 const router = useRouter();
 const search = ref('');
+// "Size: S, M · Colour: Navy" for the download.
+const variantsText = (style) => (style.variant_values ?? [])
+    .map((axis) => `${setup.attributeNames(style.attribute_set_id)[axis.code] || axis.code}: ${axis.values.join(', ')}`).join(' · ');
 const list = useResource(() => api.styles({ q: search.value.trim() }));
 let timer = null;
 watch(search, () => {
@@ -52,8 +55,7 @@ const exported = computed(() => ({
         { key: 'name', label: t('factory_erp.export.name') },
         { key: 'buyer', label: t('factory_erp.export.buyer'), value: (style) => buyers.value[style.buyer_id]?.name ?? '' },
         { key: 'product_type', label: t('factory_erp.export.product_type') },
-        { key: 'sizes', label: t('factory_erp.export.sizes'), value: (style) => style.sizes.join(', ') },
-        { key: 'colors', label: t('factory_erp.export.colors'), value: (style) => (style.colors ?? []).join(', ') },
+        { key: 'variants', label: t('factory_erp.export.variants'), value: (style) => variantsText(style) },
         { key: 'is_active', label: t('factory_erp.export.status'), value: (style) => (style.is_active ? t('factory_erp.export.on') : t('factory_erp.off')) },
     ],
     rows: rows.value,
@@ -87,8 +89,10 @@ const exported = computed(() => ({
                             <span class="block text-[14px] font-semibold text-fg"><span class="font-mono" dir="ltr">{{ style.code }}</span> · {{ style.name }}</span>
                             <span class="block text-[12.5px] text-muted">{{ buyers[style.buyer_id]?.name ?? '—' }}<template v-if="style.product_type"> · {{ style.product_type }}</template></span>
                         </span>
-                        <span class="text-[12.5px] text-muted" dir="ltr">{{ style.sizes.join(' · ') }}</span>
-                        <span class="flex flex-wrap gap-1"><AppBadge v-for="color in style.colors" :key="color" tone="outline">{{ color }}</AppBadge></span>
+                        <span v-for="(axis, index) in style.variant_values" :key="axis.code" class="flex flex-wrap gap-1">
+                            <span v-if="index === 0" class="text-[12.5px] text-muted" dir="ltr">{{ axis.values.join(' · ') }}</span>
+                            <template v-else><AppBadge v-for="value in axis.values" :key="value" tone="outline">{{ value }}</AppBadge></template>
+                        </span>
                         <AppBadge v-if="!style.is_active" tone="neutral">{{ t('factory_erp.off') }}</AppBadge>
                     </RouterLink>
                 </li>

@@ -4362,11 +4362,49 @@ warehouses in use).
   L/C's documents plus the export permit. Bell: open L/Cs expiring within `factory_erp.lc_expiry_warn_days` (15).
 - After deploy: migrate, `rules:sync`, `db:seed --class=RulesSeeder` (country values).
 
+### Any factory, not only garments (MF-0a, factory_erp 1.8.0)
+
+Plan: `docs/plans/manufacturing.md`. Size and colour are no longer columns; what a product varies by
+and the steps it goes through are the company's data.
+
+- **Attribute sets** (`fac_attribute_sets` + `fac_attributes`, `GET/POST/PATCH …/factory/attribute-sets`): what
+  products vary by (Size, Colour; Wood, Finish, Size; none), at most three attributes, each with values to pick
+  from. Switched off, never removed.
+- **Styles** take a set (`attribute_set_id`) and keep their own values in the set's order
+  (`variant_values`: `[{"code": "size", "values": ["S","M"]}, …]`; sent as `{"size": ["S","M"], …}`). A value an
+  order or BOM line uses stays (`variant_in_use`); the set changes only while nothing uses it
+  (`attribute_set_in_use`). Also `stage_template_id`.
+- **Variant key**: every line that was per size and colour (order, cutting, output, receipt, carton, BOM) keeps
+  `variant_key`, the values joined by `|` in the style's order (`"M|Navy"`, `"Oak|Matt|180"`, `""` without
+  attributes). Lines are sent as `variant: {"size": "M", "color": "Navy"}`; the server builds and checks the key
+  (`Support\VariantKey`). BOM lines may name only some attributes (`"XL|"` = every XL) or none (every piece).
+- **Stage templates** (`fac_stage_templates` + `fac_stages`, `…/factory/stage-templates`): steps in order;
+  `counts_as` (cut, sew, receive, pack, ship, once each) says which existing step reports into a stage;
+  `is_qc_point`.
+- **Terms** (`fac_terms`, `GET/PUT …/factory/terms`, also `setup.terms`): the company's words for style, buyer,
+  order, line ("Product", "Customer"); `null` takes one back.
+- **Presets** (`database/data/presets/*.php`: garments, furniture, generic; `GET …/presets`,
+  `POST …/presets/{key}/apply`, `factory_erp.manage`): make the missing sets, templates, defect types and words;
+  safe to apply again; audit-logged. A new industry = a new preset file.
+- Changing sets, templates, terms and applying presets needs `factory_erp.manage` at the company; reading needs
+  `factory_erp.view`. All audit-logged.
+- Migration: old size/colour rows are dropped (test data, decided 2026-11-18); `down()` brings the columns back
+  empty.
+- **Screens (MF-0b)**: Settings → "Products, stages and words" (`/factory/setup`, `factory_erp.manage`): apply a
+  preset, edit attribute sets (up to three attributes, values to offer, order) and stage templates (steps, which
+  step counts into each, QC points), and the screen words. The style dialog picks the set, stages and values (the
+  set's suggestions one tap away). `VariantSheet` lays any product out: the first attribute across, the others
+  combined down the rows (one cell without attributes); order, cutting, sewing, floor output, BOM and packing
+  list all use variant keys (`lib.js`: `variantLayout`, `variantKeys`, `variantOf`, `variantLabel`).
+  `setup` gives the active sets, templates and terms once.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
   finished goods in, WIP to Accounting), FAC-3 SMV and efficiency, QC, piece rates to Payroll,
   FAC-4 shipments. Another kind of factory changes only rules, own fields and data.
+- MF-0a: a new industry (food, plastic, leather) is a preset file (attribute sets, stages, defects,
+  words) or the company's own sets; a new country or partner changes rules and terms only. No code change.
 
 ## CRM module (business module 7: CRM-1 backend, CRM-2 screens, CRM-3 POS and demo)
 

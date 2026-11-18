@@ -17,12 +17,12 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
-import { piecesOf, sheetToLines, stagePercent } from '../lib';
-import SizeColorSheet from './SizeColorSheet.vue';
+import { linesToApi, piecesOf, sheetToLines, stagePercent, variantKeys, variantLabel } from '../lib';
+import VariantSheet from './VariantSheet.vue';
 
 /**
- * An order from the cutting table to the store: for each size and colour
- * what was cut, sewn good, rejected and taken into the store; the work in
+ * An order from the cutting table to the store: for each variant what was
+ * cut, sewn good, rejected and taken into the store; the work in
  * progress it holds; the finished goods taken in so far; and taking more
  * in (store keepers, while the order is in production), at most the good
  * pieces not in the store yet. "The last" takes all the work in progress
@@ -47,6 +47,11 @@ const steps = computed(() => [
     { key: 'good', value: totals.value.good },
     { key: 'received', value: totals.value.received },
 ].map((step) => ({ ...step, percent: stagePercent(step.value, totals.value.ordered) })));
+const axes = computed(() => props.style.variant_values ?? []);
+const names = computed(() => setup.attributeNames(props.style.attribute_set_id));
+const label = (key) => variantLabel(key) || t('factory_erp.sheet.pieces');
+// Variants with pieces anywhere, in sheet order.
+const rows = computed(() => variantKeys(axes.value).filter((key) => cells.value[key]));
 const ready = (key) => Math.max(0, (cells.value[key]?.good ?? 0) - (cells.value[key]?.received ?? 0));
 
 // Taking finished goods in.
@@ -71,13 +76,13 @@ function fillReady() {
     sheet.value = Object.fromEntries(Object.keys(cells.value).filter((key) => ready(key) > 0).map((key) => [key, String(ready(key))]));
 }
 const sheetBad = computed(() => Object.values(sheet.value).some((text) => piecesOf(text) === null));
-const takeSum = computed(() => sheetToLines(sheet.value).reduce((sum, line) => sum + line.quantity, 0));
-const tooMany = computed(() => sheetToLines(sheet.value).filter((line) => line.quantity > ready(`${line.size}|${line.color}`)));
+const takeSum = computed(() => sheetToLines(sheet.value, axes.value).reduce((sum, line) => sum + line.quantity, 0));
+const tooMany = computed(() => sheetToLines(sheet.value, axes.value).filter((line) => line.quantity > ready(line.key)));
 async function take() {
     busy.value = true;
     try {
         await api.receive(props.order.id, {
-            warehouse_id: warehouseId.value, received_on: receivedOn.value, lines: sheetToLines(sheet.value).filter((line) => line.quantity > 0),
+            warehouse_id: warehouseId.value, received_on: receivedOn.value, lines: linesToApi(sheetToLines(sheet.value, axes.value)),
             is_last: isLast.value, ...(note.value.trim() ? { note: note.value.trim() } : {}), op_id: opId,
         });
         toast.success(t('factory_erp.sewing.taken', { pieces: formatNumber(takeSum.value) }));
@@ -127,18 +132,14 @@ async function take() {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            <template v-for="color in style.colors" :key="color">
-                                <template v-for="size in style.sizes" :key="size">
-                                    <tr v-if="cells[`${size}|${color}`]">
-                                        <th scope="row" class="px-3 py-2 text-start font-medium text-fg">{{ size }} / {{ color }}</th>
-                                        <td class="tabular px-3 py-2 text-end">{{ formatNumber(cells[`${size}|${color}`].ordered) }}</td>
-                                        <td class="tabular px-3 py-2 text-end">{{ formatNumber(cells[`${size}|${color}`].cut) }}</td>
-                                        <td class="tabular px-3 py-2 text-end font-medium">{{ formatNumber(cells[`${size}|${color}`].good) }}</td>
-                                        <td class="tabular px-3 py-2 text-end" :class="cells[`${size}|${color}`].rejects ? 'text-bad' : 'text-muted'">{{ formatNumber(cells[`${size}|${color}`].rejects) }}</td>
-                                        <td class="tabular px-3 py-2 text-end font-semibold" :class="cells[`${size}|${color}`].received >= cells[`${size}|${color}`].ordered ? 'text-ok' : ''">{{ formatNumber(cells[`${size}|${color}`].received) }}</td>
-                                    </tr>
-                                </template>
-                            </template>
+                            <tr v-for="key in rows" :key="key">
+                                <th scope="row" class="px-3 py-2 text-start font-medium text-fg">{{ label(key) }}</th>
+                                <td class="tabular px-3 py-2 text-end">{{ formatNumber(cells[key].ordered) }}</td>
+                                <td class="tabular px-3 py-2 text-end">{{ formatNumber(cells[key].cut) }}</td>
+                                <td class="tabular px-3 py-2 text-end font-medium">{{ formatNumber(cells[key].good) }}</td>
+                                <td class="tabular px-3 py-2 text-end" :class="cells[key].rejects ? 'text-bad' : 'text-muted'">{{ formatNumber(cells[key].rejects) }}</td>
+                                <td class="tabular px-3 py-2 text-end font-semibold" :class="cells[key].received >= cells[key].ordered ? 'text-ok' : ''">{{ formatNumber(cells[key].received) }}</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -160,7 +161,7 @@ async function take() {
                             <AppBadge v-if="receipt.is_last" tone="ok" class="ms-1">{{ t('factory_erp.sewing.last_badge') }}</AppBadge>
                         </p>
                         <p class="text-[12px] text-muted">
-                            {{ day(receipt.received_on) }} · {{ receipt.lines.map((line) => `${line.size}/${line.color} ${formatNumber(line.quantity)}`).join(' · ') }}
+                            {{ day(receipt.received_on) }} · {{ receipt.lines.map((line) => `${label(line.variant_key)} ${formatNumber(line.quantity)}`).join(' · ') }}
                             <template v-if="receipt.note"> · {{ receipt.note }}</template>
                         </p>
                     </div>
@@ -186,10 +187,10 @@ async function take() {
                 <AppButton size="sm" variant="ghost" @click="fillReady">{{ t('factory_erp.sewing.fill_ready') }}</AppButton>
             </div>
             <div class="mt-2 rounded-xl border border-line p-2">
-                <SizeColorSheet v-model="sheet" :sizes="style.sizes" :colors="style.colors" />
+                <VariantSheet v-model="sheet" :axes="axes" :names="names" />
             </div>
             <p v-if="tooMany.length" class="mt-2 text-[12.5px] text-bad" role="alert">
-                {{ t('factory_erp.sewing.too_many', { cells: tooMany.map((line) => `${line.size}/${line.color}`).join(', ') }) }}
+                {{ t('factory_erp.sewing.too_many', { cells: tooMany.map((line) => label(line.key)).join(', ') }) }}
             </p>
             <label class="mt-4 flex items-start gap-2 text-[13px]">
                 <input v-model="isLast" type="checkbox" class="mt-0.5 size-4 accent-brand" />

@@ -28,11 +28,12 @@ beforeEach(function () {
     $this->inspector = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['factory_erp.view', 'factory_erp.qc'], 'QC inspector')), $this->w->c1);
 
     $buyer = ($this->as)()->postJson(($this->fac)('buyers'), ['name' => 'Nordic Wear AB'])->assertCreated()->json('data');
-    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'sizes' => ['M'], 'colors' => ['Navy']])->assertCreated()->json('data');
-    $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $style['id'], 'ship_on' => '2026-12-15', 'lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1000]]])
+    $this->garment = garmentSet($this, $this->token, $this->w->c1);
+    $style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'attribute_set_id' => $this->garment, 'variant_values' => ['size' => ['M'], 'color' => ['Navy']]])->assertCreated()->json('data');
+    $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $style['id'], 'ship_on' => '2026-12-15', 'lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1000]]])
         ->assertCreated()->json('data');
     ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/confirm"), ['base_version' => 1])->assertOk();
-    ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1000]]])->assertCreated();
+    ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1000]]])->assertCreated();
     $this->line = ($this->as)()->postJson(($this->fac)('lines'), ['code' => 'L-01', 'name' => 'Line 1'])->assertCreated()->json('data');
     $this->types = collect(($this->as)()->getJson(($this->fac)('defect-types'))->assertOk()->json('data'))->keyBy('code');
     $this->inspect = fn (array $data, ?string $token = null) => ($this->as)($token ?? $this->inspector)->postJson(($this->fac)('inspections'), ['order_id' => $this->order['id'], ...$data]);

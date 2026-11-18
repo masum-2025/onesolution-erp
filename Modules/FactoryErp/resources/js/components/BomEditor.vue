@@ -8,26 +8,30 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
-import { bpToPercent, milliToText, percentToBp, quantityToMilli } from '../lib';
+import { bpToPercent, milliToText, percentToBp, quantityToMilli, variantOf } from '../lib';
 
 /**
  * A style's bill of materials: each line an Inventory item, how much per
- * dozen or piece (as the style keeps it), wastage %, and maybe only one
- * size and/or colour. Saved as a whole; the server checks every line again.
+ * dozen or piece (as the style keeps it), wastage %, and maybe only some
+ * of its variants (one value for any of its attributes: only XL, only
+ * Navy). Saved as a whole; the server checks every line again.
  */
 const props = defineProps({ styleRecord: { type: Object, required: true }, editable: Boolean });
 const emit = defineEmits(['saved']);
 const api = factoryApi(currentOrganization().id);
 const setup = useFactorySetup();
+const axes = computed(() => props.styleRecord.variant_values ?? []);
+const names = computed(() => setup.attributeNames(props.styleRecord.attribute_set_id));
+const blank = () => Object.fromEntries(axes.value.map((axis) => [axis.code, '']));
 
 const rows = ref([]);
 watch(() => props.styleRecord, (style) => {
     rows.value = (style.bom ?? []).map((line) => ({
         item_id: line.item_id, consumption: milliToText(line.consumption_milli), wastage: bpToPercent(line.wastage_bp),
-        size: line.size ?? '', color: line.color ?? '', note: line.note ?? '',
+        variant: { ...blank(), ...variantOf(axes.value, line.variant_key ?? '') }, note: line.note ?? '',
     }));
 }, { immediate: true });
-const add = () => rows.value.push({ item_id: '', consumption: '', wastage: bpToPercent(setup.rules.value.default_wastage_bp ?? 500), size: '', color: '', note: '' });
+const add = () => rows.value.push({ item_id: '', consumption: '', wastage: bpToPercent(setup.rules.value.default_wastage_bp ?? 500), variant: blank(), note: '' });
 const per = computed(() => t(`factory_erp.bom.per_${props.styleRecord.consumption_basis}`));
 const bad = (row) => !row.item_id || quantityToMilli(row.consumption) === null || (row.wastage !== '' && percentToBp(row.wastage) === null);
 const ready = computed(() => rows.value.every((row) => !bad(row)));
@@ -40,7 +44,7 @@ async function save() {
             base_version: props.styleRecord.version,
             lines: rows.value.map((row) => ({
                 item_id: row.item_id, consumption_milli: quantityToMilli(row.consumption), wastage_bp: row.wastage === '' ? null : percentToBp(row.wastage),
-                size: row.size || null, color: row.color || null, note: row.note.trim() || null,
+                variant: Object.fromEntries(Object.entries(row.variant).filter(([, value]) => value !== '')), note: row.note.trim() || null,
             })),
         });
         toast.success(t('factory_erp.bom.saved'));
@@ -74,8 +78,7 @@ async function save() {
                         <th scope="col" class="px-4 py-2 text-start font-medium">{{ t('factory_erp.bom.item') }}</th>
                         <th scope="col" class="px-2 py-2 text-end font-medium">{{ t('factory_erp.bom.consumption', { per }) }}</th>
                         <th scope="col" class="px-2 py-2 text-end font-medium">{{ t('factory_erp.bom.wastage') }}</th>
-                        <th scope="col" class="px-2 py-2 text-start font-medium">{{ t('factory_erp.bom.only_size') }}</th>
-                        <th scope="col" class="px-2 py-2 text-start font-medium">{{ t('factory_erp.bom.only_color') }}</th>
+                        <th v-for="axis in axes" :key="axis.code" scope="col" class="px-2 py-2 text-start font-medium">{{ t('factory_erp.bom.only', { name: names[axis.code] || axis.code }) }}</th>
                         <th scope="col" class="px-2 py-2 text-start font-medium">{{ t('factory_erp.bom.note') }}</th>
                         <th v-if="editable" scope="col" class="w-10" />
                     </tr>
@@ -102,19 +105,12 @@ async function save() {
                                 <span v-else class="tabular">{{ row.wastage }}</span>%
                             </span>
                         </td>
-                        <td class="px-2 py-1.5">
-                            <select v-if="editable" v-model="row.size" class="field-input w-24" :aria-label="t('factory_erp.bom.only_size')">
+                        <td v-for="axis in axes" :key="axis.code" class="px-2 py-1.5">
+                            <select v-if="editable" v-model="row.variant[axis.code]" class="field-input w-28" :aria-label="t('factory_erp.bom.only', { name: names[axis.code] || axis.code })">
                                 <option value="">{{ t('factory_erp.bom.all') }}</option>
-                                <option v-for="size in styleRecord.sizes" :key="size" :value="size">{{ size }}</option>
+                                <option v-for="choice in axis.values" :key="choice" :value="choice">{{ choice }}</option>
                             </select>
-                            <span v-else>{{ row.size || t('factory_erp.bom.all') }}</span>
-                        </td>
-                        <td class="px-2 py-1.5">
-                            <select v-if="editable" v-model="row.color" class="field-input w-28" :aria-label="t('factory_erp.bom.only_color')">
-                                <option value="">{{ t('factory_erp.bom.all') }}</option>
-                                <option v-for="color in styleRecord.colors" :key="color" :value="color">{{ color }}</option>
-                            </select>
-                            <span v-else>{{ row.color || t('factory_erp.bom.all') }}</span>
+                            <span v-else>{{ row.variant[axis.code] || t('factory_erp.bom.all') }}</span>
                         </td>
                         <td class="px-2 py-1.5">
                             <input v-if="editable" v-model="row.note" class="field-input" maxlength="200" :aria-label="t('factory_erp.bom.note')" />

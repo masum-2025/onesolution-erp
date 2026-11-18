@@ -405,6 +405,18 @@ function setUpBooks(TestCase $test, string $token, Organization $company, array 
     ]);
 }
 
+/**
+ * Apply the factory's garments preset through the API and give the id of
+ * its Size + Colour attribute set (styles take it with variant_values).
+ */
+function garmentSet(TestCase $test, string $token, Organization $company): string
+{
+    $base = "/api/organizations/{$company->id}/factory";
+    $test->asToken($token)->postJson("{$base}/presets/garments/apply")->assertOk();
+
+    return (string) collect($test->asToken($token)->getJson("{$base}/attribute-sets")->assertOk()->json('data'))->firstWhere('code', 'GARMENT')['id'];
+}
+
 /** The id of a company's account by its code. */
 function accountId(Organization $company, string $code): string
 {

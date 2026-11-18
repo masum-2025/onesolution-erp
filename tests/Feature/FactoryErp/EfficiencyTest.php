@@ -29,12 +29,13 @@ beforeEach(function () {
     $this->supervisor = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['factory_erp.view', 'factory_erp.produce'], 'Line supervisor')), $this->w->c1);
 
     $buyer = ($this->as)()->postJson(($this->fac)('buyers'), ['name' => 'Nordic Wear AB'])->assertCreated()->json('data');
-    $this->style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'sizes' => ['M'], 'colors' => ['Navy']])
+    $this->garment = garmentSet($this, $this->token, $this->w->c1);
+    $this->style = ($this->as)()->postJson(($this->fac)('styles'), ['buyer_id' => $buyer['id'], 'code' => 'NW-2611', 'name' => 'Basic polo', 'attribute_set_id' => $this->garment, 'variant_values' => ['size' => ['M'], 'color' => ['Navy']]])
         ->assertCreated()->json('data');
-    $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $this->style['id'], 'ship_on' => '2026-12-15', 'lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1000]]])
+    $this->order = ($this->as)()->postJson(($this->fac)('orders'), ['style_id' => $this->style['id'], 'ship_on' => '2026-12-15', 'lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1000]]])
         ->assertCreated()->json('data');
     ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/confirm"), ['base_version' => 1])->assertOk();
-    ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => [['size' => 'M', 'color' => 'Navy', 'quantity' => 1000]]])->assertCreated();
+    ($this->as)()->postJson(($this->fac)("orders/{$this->order['id']}/cuttings"), ['lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'quantity' => 1000]]])->assertCreated();
     $this->line = ($this->as)()->postJson(($this->fac)('lines'), ['code' => 'L-01', 'name' => 'Line 1', 'machines' => 24])->assertCreated()->json('data');
     $this->operations = function (array $lines, ?string $token = null, ?int $version = null) {
         $version ??= ($this->as)()->getJson(($this->fac)("styles/{$this->style['id']}"))->json('data.version');
@@ -69,7 +70,7 @@ it('works out a line\'s efficiency and hourly target from its day and what it se
     $day = ($this->as)($this->supervisor)->postJson(($this->fac)('line-days'), ['line_id' => $this->line['id'], 'operators' => 20, 'helpers' => 4])->assertCreated()->json('data');
     // The company's shift when no minutes are written.
     expect($day)->toMatchArray(['operators' => 20, 'helpers' => 4, 'minutes' => 480, 'version' => 1, 'worked_on' => '2026-11-02']);
-    ($this->as)($this->supervisor)->postJson(($this->fac)('outputs'), ['line_id' => $this->line['id'], 'order_id' => $this->order['id'], 'hour' => 9, 'lines' => [['size' => 'M', 'color' => 'Navy', 'good' => 300]]])->assertCreated();
+    ($this->as)($this->supervisor)->postJson(($this->fac)('outputs'), ['line_id' => $this->line['id'], 'order_id' => $this->order['id'], 'hour' => 9, 'lines' => [['variant' => ['size' => 'M', 'color' => 'Navy'], 'good' => 300]]])->assertCreated();
 
     // 300 × 12.5 = 3,750 earned minutes over 20 × 480 = 9,600: 39.06%.
     $meta = ($this->as)($this->supervisor)->getJson(($this->fac)('outputs'))->assertOk()->json('meta');

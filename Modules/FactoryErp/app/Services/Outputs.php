@@ -14,11 +14,13 @@ use Modules\FactoryErp\Models\Line;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Output;
 use Modules\FactoryErp\Models\OutputLine;
+use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 
 /**
  * What sewing lines make: for an order in production, good pieces and
- * rejects per size and colour, by the hour (or by the day: rule
- * factory_erp.output_by). Good and rejects of a size and colour never go
+ * rejects per variant, by the hour (or by the day: rule
+ * factory_erp.output_by). Good and rejects of a variant never go
  * above what was cut of it. Written from a phone on the floor, offline
  * too: the op id makes an entry count once. A wrong entry is voided with a
  * reason; it stays in the list and stops counting.
@@ -81,9 +83,10 @@ class Outputs
         if ($on->greaterThan($today)) {
             throw FactoryException::futureDate('worked_on');
         }
+        $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
         $cells = [];
         foreach ($data['lines'] as $cell) {
-            $key = "{$cell['size']}|{$cell['color']}";
+            $key = VariantKey::of($style, $cell['variant'] ?? []);
             $cells[$key] ??= ['good' => 0, 'rejects' => 0];
             $cells[$key]['good'] += (int) ($cell['good'] ?? 0);
             $cells[$key]['rejects'] += (int) ($cell['rejects'] ?? 0);
@@ -104,9 +107,7 @@ class Outputs
                 $at = $progress[$key] ?? ['cut' => 0, 'good' => 0, 'rejects' => 0];
                 $left = $at['cut'] - $at['good'] - $at['rejects'];
                 if ($left < $cell['good'] + $cell['rejects']) {
-                    [$size, $color] = explode('|', $key, 2);
-
-                    throw FactoryException::overStage('sewn', $size, $color, $left);
+                    throw FactoryException::overStage('sewn', (string) $key, $left);
                 }
             }
             $output = $this->floor->query(Output::class, $company)->create([
@@ -115,10 +116,9 @@ class Outputs
                 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null,
             ]);
             foreach ($cells as $key => $cell) {
-                [$size, $color] = explode('|', $key, 2);
                 $this->floor->query(OutputLine::class, $company)->create([
                     'organization_id' => $company->getKey(), 'output_id' => $output->getKey(), 'order_id' => $order->getKey(),
-                    'size' => $size, 'color' => $color, 'good' => $cell['good'], 'rejects' => $cell['rejects'],
+                    'variant_key' => (string) $key, 'good' => $cell['good'], 'rejects' => $cell['rejects'],
                 ]);
             }
 
@@ -141,9 +141,9 @@ class Outputs
             // What went into the store stays covered by good pieces.
             $progress = $this->progress->of($company, $order);
             foreach ($this->lines($company, [$output->getKey()])[$output->getKey()] ?? [] as $line) {
-                $at = $progress["{$line->size}|{$line->color}"];
+                $at = $progress[$line->variant_key];
                 if ($at['received'] > $at['good'] - $line->good) {
-                    throw FactoryException::overStage('received', $line->size, $line->color, $at['good'] - $at['received']);
+                    throw FactoryException::overStage('received', $line->variant_key, $at['good'] - $at['received']);
                 }
             }
             $output->forceFill(['voided_at' => now(), 'voided_by' => $actor->getKey(), 'void_reason' => $reason, 'version' => $output->version + 1])->save();

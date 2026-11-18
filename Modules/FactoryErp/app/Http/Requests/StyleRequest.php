@@ -6,8 +6,10 @@ use App\Platform\Support\Http\StrictFormRequest;
 
 /**
  * Making or changing a style: the buyer (a CRM buyer), style number, name,
- * kind of product, sizes and colours in order, a note and own fields.
- * Taking out a size or colour an order uses is checked by Styles.
+ * kind of product, attribute set and stage template, the values of each
+ * attribute in order ({"size": ["S", "M"], "color": ["Navy"]}), a note and
+ * own fields. Values never hold "|" (it joins them in variant keys). Taking
+ * out a value an order uses is checked by Styles.
  */
 class StyleRequest extends StrictFormRequest
 {
@@ -23,10 +25,11 @@ class StyleRequest extends StrictFormRequest
             'code' => [$creating ? 'required' : 'sometimes', 'string', 'min:1', 'max:40'],
             'name' => [$creating ? 'required' : 'sometimes', 'string', 'min:2', 'max:150'],
             'product_type' => ['sometimes', 'nullable', 'string', 'max:40'],
-            'sizes' => [$creating ? 'required' : 'sometimes', 'array', 'min:1', 'max:30'],
-            'sizes.*' => ['required', 'string', 'max:20'],
-            'colors' => [$creating ? 'required' : 'sometimes', 'array', 'min:1', 'max:40'],
-            'colors.*' => ['required', 'string', 'max:40'],
+            'attribute_set_id' => ['sometimes', 'nullable', 'string', 'size:26'],
+            'stage_template_id' => ['sometimes', 'nullable', 'string', 'size:26'],
+            'variant_values' => ['sometimes', 'array', 'max:3'],
+            'variant_values.*' => ['array', 'min:1', 'max:60'],
+            'variant_values.*.*' => ['required', 'string', 'max:40', 'not_regex:/\|/'],
             'finished_item_id' => ['sometimes', 'nullable', 'string', 'size:26'],
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'extra' => ['sometimes', 'array'],

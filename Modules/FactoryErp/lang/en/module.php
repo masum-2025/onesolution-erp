@@ -13,6 +13,7 @@ return [
     'menu_lines' => 'Sewing lines',
     'menu_qc' => 'Quality (QC)',
     'menu_defects' => 'Kinds of defect',
+    'menu_setup' => 'Products, stages and words',
     'menu_tickets' => 'Piece tickets',
     'menu_lcs' => 'Letters of credit',
 ];

@@ -8,12 +8,13 @@ use Modules\FactoryErp\Models\IssueLine;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\OrderLine;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 use Modules\Inventory\Services\Stock;
 
 /**
  * What an order needs from the store: for each item of the style's bill of
- * materials, the pieces it applies to (every piece, or one size and/or
- * colour) times its consumption (per piece or per dozen) plus wastage,
+ * materials, the pieces it applies to (every piece, or the
+ * variants its key matches) times its consumption (per piece or per dozen) plus wastage,
  * rounded up to the item unit's thousandth; what has gone to the floor for
  * it (issued less returned), what is still to go, and what all the
  * company's warehouses hold now. Integers only:
@@ -101,6 +102,6 @@ class Requirements
 
     private static function applies(BomLine $bom, OrderLine $line): bool
     {
-        return ($bom->size === null || $bom->size === $line->size) && ($bom->color === null || $bom->color === $line->color);
+        return VariantKey::matches($bom->variant_key, $line->variant_key);
     }
 }

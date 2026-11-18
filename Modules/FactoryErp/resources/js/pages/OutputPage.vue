@@ -18,7 +18,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
-import { currentHour, hourTarget, piecesOf, sewLeft } from '../lib';
+import { currentHour, hourTarget, piecesOf, sewLeft, variantKeys, variantLabel, variantOf } from '../lib';
 
 /**
  * A sewing line's output, made for a phone on the floor: choose the line
@@ -103,7 +103,7 @@ const thisHour = computed(() => day.entries
     .filter((entry) => !entry.voided_at && entry.line_id === form.lineId && entry.order_id === form.orderId && (!byHour.value || entry.hour === form.hour))
     .reduce((sum, entry) => sum + entry.good, 0));
 
-// What each size and colour of the order can still take (online only).
+// What each variant of the order can still take (online only).
 const cells = ref({});
 const cellsLoading = ref(false);
 async function loadCells() {
@@ -119,9 +119,10 @@ async function loadCells() {
     }
 }
 watch(() => form.orderId, loadCells, { immediate: true });
+const cellLabel = (key) => variantLabel(key) || t('factory_erp.sheet.pieces');
 const rows = computed(() => {
     if (!order.value) return [];
-    const all = order.value.colors.flatMap((color) => order.value.sizes.map((size) => ({ key: `${size}|${color}`, size, color })));
+    const all = variantKeys(order.value.variant_values ?? []).map((key) => ({ key, label: cellLabel(key) }));
     return day.offline ? all : all.filter((row) => (cells.value[row.key]?.cut ?? 0) > 0);
 });
 
@@ -133,7 +134,7 @@ const bump = (key, by) => set(key, 'good', String((piecesOf(value(key, 'good')) 
 const bad = (key) => ['good', 'rejects'].some((field) => piecesOf(value(key, field)) === null);
 const over = (key) => !day.offline && (piecesOf(value(key, 'good')) ?? 0) + (piecesOf(value(key, 'rejects')) ?? 0) > sewLeft(cells.value[key]);
 const lines = computed(() => rows.value
-    .map((row) => ({ size: row.size, color: row.color, good: piecesOf(value(row.key, 'good')) ?? 0, rejects: piecesOf(value(row.key, 'rejects')) ?? 0 }))
+    .map((row) => ({ variant: variantOf(order.value.variant_values ?? [], row.key), good: piecesOf(value(row.key, 'good')) ?? 0, rejects: piecesOf(value(row.key, 'rejects')) ?? 0 }))
     .filter((line) => line.good + line.rejects > 0));
 const sum = computed(() => lines.value.reduce((total, line) => ({ good: total.good + line.good, rejects: total.rejects + line.rejects }), { good: 0, rejects: 0 }));
 const ready = computed(() => canWrite.value && form.lineId && form.orderId && lines.value.length > 0 && !rows.value.some((row) => bad(row.key) || over(row.key)));
@@ -208,7 +209,7 @@ const exported = computed(() => (day.entries.length ? {
         { key: 'order', label: t('factory_erp.export.number'), value: (entry) => orderNumber(entry.order_id) },
         { key: 'good', label: t('factory_erp.output.good'), type: 'number' },
         { key: 'rejects', label: t('factory_erp.output.rejects'), type: 'number' },
-        { key: 'sizes', label: t('factory_erp.export.sizes'), value: (entry) => entry.lines.map((line) => `${line.size}/${line.color} ${line.good}`).join(', ') },
+        { key: 'sizes', label: t('factory_erp.export.variants'), value: (entry) => entry.lines.map((line) => `${cellLabel(line.variant_key)} ${line.good}`).join(', ') },
         { key: 'voided', label: t('factory_erp.cutting.void_badge'), value: (entry) => (entry.voided_at ? entry.void_reason ?? '' : '') },
     ],
     rows: day.entries,
@@ -273,18 +274,18 @@ const exported = computed(() => (day.entries.length ? {
                 <ul v-else class="mt-4 space-y-2">
                     <li v-for="row in rows" :key="row.key" class="rounded-xl border p-3" :class="over(row.key) || bad(row.key) ? 'border-bad' : 'border-line'">
                         <div class="mb-2 flex items-baseline justify-between gap-2">
-                            <span class="text-[15px] font-semibold text-fg">{{ row.size }} / {{ row.color }}</span>
+                            <span class="text-[15px] font-semibold text-fg">{{ row.label }}</span>
                             <span v-if="!day.offline" class="tabular text-[12px] text-muted">{{ t('factory_erp.output.left', { count: formatNumber(sewLeft(cells[row.key])) }) }}</span>
                         </div>
                         <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
                             <label class="block">
                                 <span class="mb-1 block text-[12px] text-muted">{{ t('factory_erp.output.good') }}</span>
-                                <input :value="value(row.key, 'good')" inputmode="numeric" class="field-input tabular h-12 text-center text-[18px] font-semibold" :aria-label="t('factory_erp.output.good_of', { cell: `${row.size} / ${row.color}` })" placeholder="0" @input="set(row.key, 'good', $event.target.value)" />
+                                <input :value="value(row.key, 'good')" inputmode="numeric" class="field-input tabular h-12 text-center text-[18px] font-semibold" :aria-label="t('factory_erp.output.good_of', { cell: row.label })" placeholder="0" @input="set(row.key, 'good', $event.target.value)" />
                             </label>
-                            <AppButton class="h-12" :icon="Plus" :aria-label="t('factory_erp.output.add_ten', { cell: `${row.size} / ${row.color}` })" @click="bump(row.key, 10)">{{ formatNumber(10) }}</AppButton>
+                            <AppButton class="h-12" :icon="Plus" :aria-label="t('factory_erp.output.add_ten', { cell: row.label })" @click="bump(row.key, 10)">{{ formatNumber(10) }}</AppButton>
                             <label class="block">
                                 <span class="mb-1 block text-[12px] text-muted">{{ t('factory_erp.output.rejects') }}</span>
-                                <input :value="value(row.key, 'rejects')" inputmode="numeric" class="field-input tabular h-12 text-center text-[18px]" :aria-label="t('factory_erp.output.rejects_of', { cell: `${row.size} / ${row.color}` })" placeholder="0" @input="set(row.key, 'rejects', $event.target.value)" />
+                                <input :value="value(row.key, 'rejects')" inputmode="numeric" class="field-input tabular h-12 text-center text-[18px]" :aria-label="t('factory_erp.output.rejects_of', { cell: row.label })" placeholder="0" @input="set(row.key, 'rejects', $event.target.value)" />
                             </label>
                         </div>
                         <p v-if="over(row.key)" class="mt-1 text-[12px] text-bad" role="alert">{{ t('factory_erp.output.too_many') }}</p>
@@ -317,7 +318,7 @@ const exported = computed(() => (day.entries.length ? {
                             <p class="text-[13.5px] text-fg" :class="entry.voided_at ? 'line-through' : ''">
                                 {{ lineCode(entry.line_id) }} · {{ orderNumber(entry.order_id) }} · {{ t('factory_erp.output.entry', { good: formatNumber(entry.good), rejects: formatNumber(entry.rejects) }) }}
                             </p>
-                            <p class="text-[12px] text-muted">{{ entry.lines.map((line) => `${line.size}/${line.color} ${formatNumber(line.good)}`).join(' · ') }}</p>
+                            <p class="text-[12px] text-muted">{{ entry.lines.map((line) => `${cellLabel(line.variant_key)} ${formatNumber(line.good)}`).join(' · ') }}</p>
                             <p v-if="entry.voided_at" class="text-[12px] text-bad">{{ t('factory_erp.cutting.voided_because', { reason: entry.void_reason }) }}</p>
                         </div>
                         <AppBadge v-if="entry.voided_at" tone="bad">{{ t('factory_erp.cutting.void_badge') }}</AppBadge>
