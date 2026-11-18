@@ -6,6 +6,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+## 1.0.1 - 2026-11-18
+
 - A fresh install no longer sends "/" to the developer's local website host
   (`onesolutions.localhost` from `.env.example`): the installer writes empty
   `MARKETING_HOSTS` / `MARKETING_URL`, so the website opens inside the app at `/site`.
