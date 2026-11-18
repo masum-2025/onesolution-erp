@@ -9,6 +9,7 @@ import SkeletonRows from '@/components/SkeletonRows.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { t } from '@/lib/i18n';
+import { formatNumber } from '@/lib/format';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
 
@@ -27,6 +28,7 @@ watch(() => [period.from, period.to], () => {
 });
 const rows = computed(() => report.data.value?.data ?? []);
 const totals = computed(() => report.data.value?.totals ?? null);
+const discounts = computed(() => report.data.value?.discounts ?? []);
 const badPeriod = computed(() => period.from && period.to && period.from > period.to);
 
 const exported = computed(() => ({
@@ -56,7 +58,8 @@ const exported = computed(() => ({
         <section class="card">
             <SkeletonRows v-if="report.loading.value && !report.data.value" :rows="5" />
             <ErrorState v-else-if="report.error.value" compact :error="report.error.value" @retry="report.reload()" />
-            <EmptyState v-else-if="!rows.length" :icon="HeartHandshake" :title="t('education_fees.donors.empty')" :text="t('education_fees.report.empty_text')" compact />
+            <EmptyState v-else-if="!rows.length && !discounts.length" :icon="HeartHandshake" :title="t('education_fees.donors.empty')" :text="t('education_fees.report.empty_text')" compact />
+            <p v-else-if="!rows.length" class="px-5 py-5 text-[13px] text-muted">{{ t('education_fees.report.empty_text') }}</p>
             <div v-else class="overflow-x-auto">
                 <table class="w-full text-[13px]">
                     <thead class="bg-subtle text-[12px] text-muted">
@@ -76,7 +79,7 @@ const exported = computed(() => ({
                             <td class="tabular px-4 py-2 text-end">{{ setup.money(row.bills_minor) }}</td>
                             <td class="tabular px-4 py-2 text-end">{{ setup.money(row.stipends_minor) }}</td>
                             <td class="tabular px-4 py-2 text-end font-semibold">{{ setup.money(row.balance_minor) }}</td>
-                            <td class="tabular px-4 py-2 text-end">{{ row.students }}</td>
+                            <td class="tabular px-4 py-2 text-end">{{ formatNumber(row.students) }}</td>
                         </tr>
                     </tbody>
                     <tfoot v-if="totals" class="border-t-2 border-line font-semibold">
@@ -86,7 +89,40 @@ const exported = computed(() => ({
                             <td class="tabular px-4 py-2 text-end">{{ setup.money(totals.bills_minor) }}</td>
                             <td class="tabular px-4 py-2 text-end">{{ setup.money(totals.stipends_minor) }}</td>
                             <td class="tabular px-4 py-2 text-end">{{ setup.money(totals.balance_minor) }}</td>
-                            <td class="tabular px-4 py-2 text-end">{{ totals.students }}</td>
+                            <td class="tabular px-4 py-2 text-end">{{ formatNumber(totals.students) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Discount scholarships: the institution bears them, so they show what came off the bills. -->
+        <section v-if="discounts.length" class="card mt-5">
+            <header class="border-b border-line px-5 py-3">
+                <h2 class="text-[13.5px] font-semibold text-fg">{{ t('education_fees.report.discounts') }}</h2>
+                <p class="text-[12px] text-muted">{{ t('education_fees.report.discounts_text') }}</p>
+            </header>
+            <div class="overflow-x-auto">
+                <table class="w-full text-[13px]">
+                    <thead class="bg-subtle text-[12px] text-muted">
+                        <tr>
+                            <th class="px-4 py-2 text-start font-medium">{{ t('education_fees.scholarships.name') }}</th>
+                            <th class="px-4 py-2 text-end font-medium">{{ t('education_fees.scholarships.students') }}</th>
+                            <th class="px-4 py-2 text-end font-medium">{{ t('education_fees.report.discount_given') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        <tr v-for="row in discounts" :key="row.scholarship.id">
+                            <td class="px-4 py-2"><RouterLink class="font-medium text-fg hover:underline" :to="{ name: 'fees-scholarship', params: { id: row.scholarship.id } }">{{ row.scholarship.name }}</RouterLink></td>
+                            <td class="tabular px-4 py-2 text-end">{{ formatNumber(row.students) }}</td>
+                            <td class="tabular px-4 py-2 text-end font-semibold">{{ setup.money(row.discount_minor) }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="border-t-2 border-line font-semibold">
+                        <tr>
+                            <td class="px-4 py-2">{{ t('education_fees.report.total') }}</td>
+                            <td class="tabular px-4 py-2 text-end">{{ formatNumber(discounts.reduce((sum, row) => sum + row.students, 0)) }}</td>
+                            <td class="tabular px-4 py-2 text-end">{{ setup.money(discounts.reduce((sum, row) => sum + row.discount_minor, 0)) }}</td>
                         </tr>
                     </tfoot>
                 </table>

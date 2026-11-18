@@ -110,11 +110,13 @@ class FeePostings
         $lines = match ($move->kind) {
             'gift' => [LedgerLine::debit($money, $amount), LedgerLine::credit(self::KEY.'fund', $amount)],
             'stipend' => [LedgerLine::debit(self::KEY.'fund', $amount), LedgerLine::credit($money, $amount)],
+            // A cancelled bill the fund paid: what the receipt took off the receivable goes back to the fund.
+            'returned' => [LedgerLine::debit(self::KEY.'receivable', $amount), LedgerLine::credit(self::KEY.'fund', $amount)],
             default => [],
         };
 
         return $this->make($company,
-            "fee-fund-{$move->getKey()}", $move->moved_on->toDateString(), $move->kind === 'gift' ? 'Scholarship fund gift' : 'Scholarship stipend paid',
+            "fee-fund-{$move->getKey()}", $move->moved_on->toDateString(), ['gift' => 'Scholarship fund gift', 'stipend' => 'Scholarship stipend paid'][$move->kind] ?? 'Scholarship money back from a cancelled bill',
             'fund_'.$move->kind, $move->getKey(), $move->currency, $lines);
     }
 

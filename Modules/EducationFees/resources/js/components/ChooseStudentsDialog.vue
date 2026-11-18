@@ -44,15 +44,19 @@ watch(() => props.open, (open) => {
     load();
 });
 
+// Only the latest request counts: on a slow line an older answer (another class) may come back last.
+let latest = 0;
 async function load() {
     if (!form.session_id || !props.scheme) return;
+    const ticket = ++latest;
     loading.value = true;
     try {
-        list.value = await api.candidates(props.scheme.id, { session_id: form.session_id, level_id: form.level_id || undefined, section_id: form.section_id || undefined });
+        const answer = await api.candidates(props.scheme.id, { session_id: form.session_id, level_id: form.level_id || undefined, section_id: form.section_id || undefined });
+        if (ticket === latest) list.value = answer;
     } catch (error) {
-        toast.error(error.message);
+        if (ticket === latest) toast.error(error.message);
     } finally {
-        loading.value = false;
+        if (ticket === latest) loading.value = false;
     }
 }
 watch(() => [form.session_id, form.level_id, form.section_id], () => props.open && load());

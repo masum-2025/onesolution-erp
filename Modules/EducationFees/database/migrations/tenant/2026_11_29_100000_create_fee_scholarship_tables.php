@@ -108,7 +108,7 @@ return new class extends Migration
             $table->ulid('scholarship_id')->nullable();
             $table->ulid('award_id')->nullable();
             $table->ulid('student_id')->nullable();
-            // gift | bill_paid | stipend | reversal
+            // gift | bill_paid | stipend | reversal (a voided receipt) | returned (a cancelled bill)
             $table->string('kind', 10);
             // Signed: + into the fund, − out of it.
             $table->bigInteger('amount_minor');

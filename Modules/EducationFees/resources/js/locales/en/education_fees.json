@@ -865,7 +865,8 @@
             "gift": "Gift",
             "bill_paid": "Bill paid",
             "stipend": "Stipend",
-            "reversal": "Back from a cancelled receipt"
+            "reversal": "Back from a cancelled receipt",
+            "returned": "Back from a cancelled bill"
         },
         "schemes": "Scholarships",
         "no_schemes": "No scholarship uses this fund yet."
@@ -893,6 +894,9 @@
         "bills": "Bills paid",
         "stipends": "Stipends",
         "total": "Total",
-        "empty_text": "Add donors on the donors page."
+        "empty_text": "Add donors on the donors page.",
+        "discounts": "Discount scholarships",
+        "discounts_text": "The institution bears these: what they took off bills issued in the days chosen.",
+        "discount_given": "Taken off bills"
     }
 }

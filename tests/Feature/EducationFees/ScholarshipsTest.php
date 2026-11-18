@@ -91,6 +91,43 @@ it('gives a discount scholarship as a concession once another person approves it
     expect(Concession::query()->withoutGlobalScopes()->find($active['concession_id'])->status)->toBe('ended')
         ->and(($this->bill)(($this->month)('2026-09')))->toMatchArray(['balance_minor' => 200000]);
     expect(AuditLog::query()->where('action', 'education_fees.award_approved')->count())->toBe(1);
+
+    // The report shows what the discount took off: August's 300.00 (September came after it ended).
+    $discounts = ($this->as)()->getJson(($this->fees)('scholarship-report'))->assertOk()->json('discounts');
+    expect($discounts)->toHaveCount(1)
+        ->and($discounts[0]['scholarship']['id'])->toBe($scheme['id'])
+        ->and($discounts[0])->toMatchArray(['students' => 1, 'discount_minor' => 30000]);
+    expect(($this->as)()->getJson(($this->fees)('scholarship-report?from=2026-09-01'))->json('discounts.0.discount_minor'))->toBe(0);
+});
+
+it('sends what a fund paid on a cancelled bill back to the fund, not to the family', function () {
+    $donor = ($this->donor)();
+    ($this->gift)($donor, 100000)->assertCreated();
+    $scheme = ($this->scheme)(['pays_as' => 'fund', 'donor_id' => $donor['id'], 'mode' => 'percent', 'percent_bp' => 5000])->json('data');
+    ($this->approve)(($this->choose)($scheme)->json('data.0'))->assertOk();
+    $august = ($this->month)('2026-08');
+    // The family pays 500.00 of their half at the counter.
+    ($this->as)()->postJson(($this->fees)('receipts'), ['student_id' => $this->rahim['id'], 'amount_minor' => 50000, 'method' => 'cash', 'received_on' => '2026-08-05'])->assertCreated();
+    expect(($this->fund)($donor['id']))->toBe(0);
+
+    $bill = ($this->bill)($august);
+    ($this->as)()->postJson(($this->fees)("bills/{$bill['id']}/cancel"), ['reason' => 'Left the school', 'base_version' => $bill['version']])->assertOk();
+    // The fund's 1 000.00 is back in the fund; only the family's 500.00 waits as their advance.
+    expect(($this->fund)($donor['id']))->toBe(100000)
+        ->and(($this->as)()->getJson(($this->fees)("students/{$this->rahim['id']}"))->json('data.advance_minor'))->toBe(50000);
+    $kinds = collect(($this->as)()->getJson(($this->fees)("donors/{$donor['id']}"))->json('data.moves'))->pluck('kind')->all();
+    expect($kinds)->toBe(['gift', 'bill_paid', 'returned']);
+
+    // The books: the fund holds 1 000.00 again and nothing is owed on the cancelled bill.
+    expect(($this->books)('2170'))->toBe(-100000)->and(($this->books)('1145'))->toBe(0);
+
+    // Voiding that fund receipt later gives nothing back twice.
+    $receiptId = FundMove::query()->withoutGlobalScopes()->where('kind', 'bill_paid')->value('receipt_id');
+    $void = ($this->as)()->postJson(($this->fees)("receipts/{$receiptId}/void"), ['reason' => 'Clean up'])->json('data');
+    if (isset($void['id'])) {
+        ($this->as)($this->checker)->postJson(($this->fees)("voids/{$void['id']}/approve"), ['base_version' => $void['version']]);
+    }
+    expect(($this->fund)($donor['id']))->toBe(100000);
 });
 
 it('pays bills from the donor fund, never more than it holds, and a void gives the money back', function () {

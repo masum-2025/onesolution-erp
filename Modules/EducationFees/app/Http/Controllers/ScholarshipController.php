@@ -363,7 +363,11 @@ class ScholarshipController extends Controller
             $totals[$key] = array_sum(array_column($rows, $key));
         }
 
-        return response()->json(['data' => $data, 'totals' => $totals, 'currency' => rescue(fn () => $this->office->currency($company), null, false)]);
+        // Discount scholarships (the institution bears them): what they took off the bills in those days.
+        $discounts = array_map(fn (array $row) => [...$row, 'scholarship' => $this->presenter->scholarship($row['scholarship'])],
+            $this->scholarships->discountReport($company, $this->unitIds($unit), $filters['from'] ?? null, $filters['to'] ?? null));
+
+        return response()->json(['data' => $data, 'totals' => $totals, 'discounts' => $discounts, 'currency' => rescue(fn () => $this->office->currency($company), null, false)]);
     }
 
     // ── Inside ───────────────────────────────────────────────────────────

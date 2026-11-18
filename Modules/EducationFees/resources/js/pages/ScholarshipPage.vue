@@ -11,6 +11,7 @@ import { currentOrganization } from '@/lib/session';
 import { confirmAction } from '@/lib/dialogs';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
+import { formatNumber } from '@/lib/format';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
 import { requestTone, seatsLeft } from '../lib';
@@ -138,7 +139,7 @@ const exported = computed(() => ({
                 </div>
                 <div class="card px-4 py-3">
                     <dt class="text-[12px] text-muted">{{ t('education_fees.scholarships.students') }}</dt>
-                    <dd class="tabular mt-1 text-[18px] font-semibold text-fg">{{ counts.awarded }}<span v-if="data.seats" class="text-[13px] font-normal text-muted"> / {{ data.seats }}</span></dd>
+                    <dd class="tabular mt-1 text-[18px] font-semibold text-fg">{{ formatNumber(counts.awarded) }}<span v-if="data.seats" class="text-[13px] font-normal text-muted"> / {{ formatNumber(data.seats) }}</span></dd>
                     <dd v-if="counts.waiting" class="text-[12.5px] text-warn">{{ t('education_fees.scholarships.waiting_count', { count: counts.waiting }) }}</dd>
                 </div>
                 <div class="card px-4 py-3">

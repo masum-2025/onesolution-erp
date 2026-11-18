@@ -77,7 +77,7 @@ export function requestTone(status) {
 
 /** A fund line comes in (gift, money back from a void) or goes out (bills, stipends). */
 export function moveDirection(kind) {
-    return kind === 'gift' || kind === 'reversal' ? 'in' : 'out';
+    return ['gift', 'reversal', 'returned'].includes(kind) ? 'in' : 'out';
 }
 
 /** Students that can still be chosen for a scheme (not on it already), by id. */

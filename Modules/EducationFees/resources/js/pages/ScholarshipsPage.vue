@@ -12,6 +12,7 @@ import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { useRouter } from 'vue-router';
 import { t } from '@/lib/i18n';
+import { formatNumber } from '@/lib/format';
 import { feesApi } from '../api';
 import { useFeesSetup } from '../setup';
 import { requestTone, seatsLeft } from '../lib';
@@ -76,7 +77,7 @@ const exported = computed(() => ({
                         <AppBadge v-if="row.waiting" tone="warn" dot>{{ t('education_fees.scholarships.waiting_count', { count: row.waiting }) }}</AppBadge>
                         <AppBadge v-if="row.status === 'closed'" :tone="requestTone(row.status)">{{ t('education_fees.scholarships.statuses.closed') }}</AppBadge>
                         <span class="tabular ms-auto w-36 text-end text-[13px] text-muted">
-                            {{ t('education_fees.scholarships.students_count', { count: row.awarded ?? 0 }) }}<template v-if="seatsLeft(row) !== null"> / {{ row.seats }}</template>
+                            {{ t('education_fees.scholarships.students_count', { count: row.awarded ?? 0 }) }}<template v-if="seatsLeft(row) !== null"> / {{ formatNumber(row.seats) }}</template>
                         </span>
                     </RouterLink>
                 </li>

@@ -294,6 +294,30 @@ class Scholarships
         });
     }
 
+    /**
+     * A cancelled bill that fund receipts paid (inside the cancel's
+     * transaction): that money returns to each fund (kind "returned"; in the
+     * books Dr receivable / Cr fund), never to the family's advance.
+     *
+     * @param  array<string, int>  $byReceipt  receipt id => amount freed
+     */
+    public function billCancelled(Organization $company, Bill $bill, array $byReceipt, User $actor): void
+    {
+        foreach ($byReceipt as $receiptId => $amount) {
+            $paid = $this->office->query(FundMove::class, $company)->where('receipt_id', $receiptId)->where('kind', 'bill_paid')->first();
+            if ($paid === null || $amount <= 0) {
+                continue;
+            }
+            $donor = $this->office->query(Donor::class, $company)->whereKey($paid->donor_id)->lockForUpdate()->firstOrFail();
+            $move = $this->move($company, $donor, [
+                'kind' => 'returned', 'amount_minor' => $amount, 'moved_on' => $this->office->today($company)->toDateString(), 'scholarship_id' => $paid->scholarship_id,
+                'award_id' => $paid->award_id, 'student_id' => $paid->student_id, 'bill_id' => $bill->getKey(), 'receipt_id' => $receiptId,
+                'note' => $bill->number, 'created_by' => $actor->getKey(), 'op_id' => "cancel-{$bill->getKey()}-{$receiptId}",
+            ]);
+            $this->postings->queue($company, 'fund', $move->getKey());
+        }
+    }
+
     /** A voided fund receipt: what the void took back from the bills returns to the fund (once). */
     public function receiptVoided(Organization $company, Receipt $receipt): ?FundMove
     {
@@ -306,7 +330,9 @@ class Scholarships
             if ($paid === null || $this->office->query(FundMove::class, $company)->where('op_id', "void-{$receipt->getKey()}")->exists()) {
                 return null;
             }
-            $back = -(int) $this->office->query(Allocation::class, $company)->where('receipt_id', $receipt->getKey())->where('kind', 'reversal')->sum('amount_minor');
+            // What the void took back, less what a cancelled bill already returned to the fund.
+            $back = -(int) $this->office->query(Allocation::class, $company)->where('receipt_id', $receipt->getKey())->where('kind', 'reversal')->sum('amount_minor')
+                - (int) $this->office->query(FundMove::class, $company)->where('receipt_id', $receipt->getKey())->where('kind', 'returned')->sum('amount_minor');
             if ($back <= 0) {
                 return null;
             }
@@ -414,13 +440,60 @@ class Scholarships
             return [
                 'donor' => $donor,
                 'given_minor' => (int) $inPeriod->where('kind', 'gift')->sum('amount_minor'),
-                'bills_minor' => (int) -$inPeriod->whereIn('kind', ['bill_paid', 'reversal'])->sum('amount_minor'),
+                'bills_minor' => (int) -$inPeriod->whereIn('kind', ['bill_paid', 'reversal', 'returned'])->sum('amount_minor'),
                 'stipends_minor' => (int) -$inPeriod->where('kind', 'stipend')->sum('amount_minor'),
                 'balance_minor' => (int) $own->sum('amount_minor'),
                 'schemes' => $schemes->where('donor_id', $donor->getKey())->count(),
                 'students' => $awards->filter(fn ($award) => $schemeDonor[$award->scholarship_id] === $donor->getKey())->pluck('student_id')->unique()->count(),
             ];
         })->values()->all();
+    }
+
+    /**
+     * Each discount scholarship at the units: students helped and what its
+     * concessions took off bills issued in the days (cancelled bills left
+     * out). Where several discounts meet on one bill line, the line's
+     * discount is split between them in proportion to what each asks for.
+     *
+     * @param  list<string>  $unitIds
+     * @return list<array{scholarship: Scholarship, students: int, discount_minor: int}>
+     */
+    public function discountReport(Organization $company, array $unitIds, ?string $from, ?string $to): array
+    {
+        $schemes = $this->office->query(Scholarship::class, $company)->whereIn('unit_id', $unitIds)->where('pays_as', 'discount')->orderBy('name')->limit(500)->get();
+        if ($schemes->isEmpty()) {
+            return [];
+        }
+        $awards = $this->office->query(ScholarshipAward::class, $company)->whereIn('scholarship_id', $schemes->pluck('id'))->whereIn('status', ['active', 'ended'])->get();
+        $schemeOf = $awards->whereNotNull('concession_id')->pluck('scholarship_id', 'concession_id');
+        $given = [];
+        if ($schemeOf->isNotEmpty()) {
+            $bills = $this->office->query(Bill::class, $company)->whereIn('student_id', $awards->pluck('student_id')->unique())->where('status', '!=', 'cancelled')
+                ->when($from, fn ($query) => $query->where('issue_date', '>=', $from))->when($to, fn ($query) => $query->where('issue_date', '<=', $to))->pluck('id');
+            $lines = $bills->isEmpty() ? collect() : $this->office->query(BillLine::class, $company)->whereIn('bill_id', $bills)->where('discount_minor', '>', 0)->get();
+            $lines = $lines->filter(fn (BillLine $line) => array_intersect($line->basis['concessions'] ?? [], $schemeOf->keys()->all()) !== []);
+            $concessions = $this->office->query(Concession::class, $company)->whereKey($lines->flatMap(fn (BillLine $line) => $line->basis['concessions'] ?? [])->unique())->get()->keyBy('id');
+            foreach ($lines as $line) {
+                $amount = (int) $line->amount_minor;
+                $asks = ['sibling' => FeeMath::percentOf($amount, (int) ($line->basis['sibling_bp'] ?? 0))];
+                foreach ($line->basis['concessions'] ?? [] as $id) {
+                    $concession = $concessions[$id] ?? null;
+                    $asks[$id] = $concession === null ? 0 : ($concession->mode === 'percent' ? FeeMath::percentOf($amount, (int) $concession->percent_bp) : min($amount, (int) $concession->amount_minor));
+                }
+                $total = array_sum($asks);
+                foreach ($asks as $id => $ask) {
+                    if (isset($schemeOf[$id]) && $total > 0) {
+                        $given[$schemeOf[$id]] = ($given[$schemeOf[$id]] ?? 0) + intdiv($line->discount_minor * $ask, $total);
+                    }
+                }
+            }
+        }
+
+        return $schemes->map(fn (Scholarship $scheme) => [
+            'scholarship' => $scheme,
+            'students' => $awards->where('scholarship_id', $scheme->getKey())->pluck('student_id')->unique()->count(),
+            'discount_minor' => (int) ($given[$scheme->getKey()] ?? 0),
+        ])->values()->all();
     }
 
     // ── Inside ───────────────────────────────────────────────────────────
