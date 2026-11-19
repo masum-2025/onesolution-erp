@@ -18,8 +18,9 @@ use Modules\FactoryErp\Models\Output;
  * How well a sewing line works on a day, integers only:
  *
  *     earned minutes    = good pieces × the style's standard minutes (SMV)
- *     available minutes = people × minutes worked
+ *     available minutes = people × (minutes worked − minutes the line stood still)
  *     efficiency        = earned ÷ available
+ *     lost time (NPT)   = minutes stood still ÷ minutes worked
  *     target an hour    = people × 60 ÷ SMV × target efficiency
  *
  * People are operators, and helpers too where the company counts them
@@ -34,6 +35,7 @@ class Efficiency
         private Styles $styles,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private Downtimes $downtimes,
     ) {}
 
     /**
@@ -80,7 +82,7 @@ class Efficiency
     /**
      * Each line's day at the unit: good pieces, earned and available minutes, efficiency (basis points; null without a day written).
      *
-     * @return array<string, array{good: int, earned_milli: int, available: int, efficiency_bp: int|null, people: int}>
+     * @return array<string, array{good: int, earned_milli: int, available: int, efficiency_bp: int|null, people: int, downtime: int, npt_bp: int|null}>
      */
     public function ofDay(Organization $company, Organization $unit, CarbonImmutable $day): array
     {
@@ -97,15 +99,19 @@ class Efficiency
             $lines[$output->line_id]['good'] += $output->good;
             $lines[$output->line_id]['earned_milli'] += $output->good * ($smv[$styles[$output->order_id] ?? ''] ?? 0);
         }
-        foreach ($days->keys() as $lineId) {
+        $down = $this->downtimes->minutes($company, $units, $day);
+        foreach ([...$days->keys(), ...array_keys($down)] as $lineId) {
             $lines[$lineId] ??= ['good' => 0, 'earned_milli' => 0];
         }
 
-        return collect($lines)->map(function (array $line, string $lineId) use ($days, $helpers) {
+        return collect($lines)->map(function (array $line, string $lineId) use ($days, $helpers, $down) {
             $people = isset($days[$lineId]) ? self::people($days[$lineId]->operators, $days[$lineId]->helpers, $helpers) : 0;
-            $available = isset($days[$lineId]) ? $people * $days[$lineId]->minutes : 0;
+            $worked = isset($days[$lineId]) ? $days[$lineId]->minutes : 0;
+            $lost = min($worked, $down[$lineId] ?? 0);
+            $available = $people * ($worked - $lost);
 
-            return [...$line, 'available' => $available, 'people' => $people, 'efficiency_bp' => self::efficiencyBp($line['earned_milli'], $available)];
+            return [...$line, 'available' => $available, 'people' => $people, 'efficiency_bp' => self::efficiencyBp($line['earned_milli'], $available),
+                'downtime' => $down[$lineId] ?? 0, 'npt_bp' => $worked > 0 ? intdiv($lost * 10000, $worked) : null];
         })->all();
     }
 

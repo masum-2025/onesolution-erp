@@ -8,4 +8,5 @@ return [
     'produce' => 'Record cutting on the floor',
     'manage' => 'Set up the factory: own fields on styles and orders',
     'qc' => 'Check pieces at the end of lines and do final inspections',
+    'subcontract' => 'Give pieces to outside vendors (job work), take them back and bill them',
 ];

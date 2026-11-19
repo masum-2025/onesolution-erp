@@ -74,7 +74,7 @@ it('works out a line\'s efficiency and hourly target from its day and what it se
 
     // 300 × 12.5 = 3,750 earned minutes over 20 × 480 = 9,600: 39.06%.
     $meta = ($this->as)($this->supervisor)->getJson(($this->fac)('outputs'))->assertOk()->json('meta');
-    expect($meta['efficiency'][$this->line['id']])->toBe(['good' => 300, 'earned_milli' => 3750000, 'available' => 9600, 'people' => 20, 'efficiency_bp' => 3906])
+    expect($meta['efficiency'][$this->line['id']])->toBe(['good' => 300, 'earned_milli' => 3750000, 'available' => 9600, 'people' => 20, 'efficiency_bp' => 3906, 'downtime' => 0, 'npt_bp' => 0])
         ->and($meta['orders'][0]['smv_milli'])->toBe(12500)->and($meta['days'][0]['operators'])->toBe(20);
     // 20 people × 60 ÷ 12.5 × 60% = 57.6: 57 an hour.
     expect(Efficiency::hourTarget(20, 12500, 6000))->toBe(57)->and(Efficiency::efficiencyBp(0, 0))->toBeNull();

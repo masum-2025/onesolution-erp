@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, CheckCheck, Factory, Save, SearchX, Ship, XCircle } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
@@ -24,6 +24,9 @@ import SewingPanel from '../components/SewingPanel.vue';
 import QualityPanel from '../components/QualityPanel.vue';
 import ShipmentsPanel from '../components/ShipmentsPanel.vue';
 
+// The stages tab loads when opened.
+const StagesPanel = defineAsyncComponent(() => import('../components/StagesPanel.vue'));
+
 /**
  * One buyer's order: buyer and style, ship date and price, own fields; the
  * variant sheet (typed while draft or confirmed, then read-only);
@@ -35,7 +38,7 @@ const api = factoryApi(currentOrganization().id);
 const setup = useFactorySetup();
 const route = useRoute();
 const router = useRouter();
-const TABS = ['sheet', 'materials', 'cutting', 'sewing', 'quality', 'shipments'];
+const TABS = ['sheet', 'materials', 'cutting', 'sewing', 'stages', 'quality', 'shipments'];
 const tab = computed({
     get: () => (TABS.includes(route.query.tab) ? route.query.tab : 'sheet'),
     set: (value) => router.replace({ query: { ...route.query, tab: value } }),
@@ -148,6 +151,7 @@ const fields = computed(() => setup.fields('order').filter((field) => order.valu
             <MaterialsPanel v-else-if="tab === 'materials'" :order="order" />
             <CuttingPanel v-else-if="tab === 'cutting' && style" :order="order" :style="style" @changed="view.reload()" />
             <SewingPanel v-else-if="tab === 'sewing' && style" :order="order" :style="style" />
+            <StagesPanel v-else-if="tab === 'stages' && style" :order="order" :style="style" />
             <QualityPanel v-else-if="tab === 'quality'" :order="order" />
             <ShipmentsPanel v-else-if="tab === 'shipments'" :order="order" />
 

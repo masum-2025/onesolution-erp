@@ -218,6 +218,10 @@ class Cuttings
             if ($cutting->voided_at !== null || ! in_array($order->status, ['confirmed', 'in_production'], true)) {
                 throw FactoryException::wrongStatus();
             }
+            // Bundles already scanned on the floor keep their lay.
+            if ($this->floor->query(Bundle::class, $company)->where('cutting_id', $cutting->getKey())->whereNull('voided_at')->whereNotNull('stage_id')->exists()) {
+                throw FactoryException::inUse('bundles_moved');
+            }
             // Pieces already sewn stay covered by what was cut.
             $cut = $this->cut($company, $order);
             $sewn = $this->floor->query(OutputLine::class, $company)->where('fac_output_lines.order_id', $order->getKey())

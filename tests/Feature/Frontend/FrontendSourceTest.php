@@ -123,7 +123,7 @@ const PAGES_WITHOUT_GUIDE = [
     // Asset QR tags (EDU-15b): a sticker sheet to print.
     'Modules/FixedAssets/resources/js/pages/LabelsPage.vue',
     // Bundle tickets (MF-5b): a ticket sheet to print.
-    'Modules/FactoryErp/resources/js/pages/BundleTicketsPage.vue',
+    'Modules/FactoryErp/resources/js/pages/BundleTicketsPage.vue', 'Modules/FactoryErp/resources/js/pages/GatePassPage.vue',
 ];
 
 it('gives every framed page a "How to" guide, except the reviewed printed papers', function () {

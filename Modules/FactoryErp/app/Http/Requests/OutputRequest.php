@@ -34,6 +34,8 @@ class OutputRequest extends StrictFormRequest
             'lines' => ['required', 'array', 'min:1', 'max:1200'],
             'lines.*.variant' => ['sometimes', 'array', 'max:3'],
             'lines.*.variant.*' => ['required', 'string', 'max:40'],
+            // Keys are built by the server only.
+            'lines.*.variant_key' => ['prohibited'],
             'lines.*.good' => ['required', 'integer', 'min:0', 'max:100000'],
             'lines.*.rejects' => ['sometimes', 'integer', 'min:0', 'max:100000'],
             'op_id' => ['nullable', 'string', 'max:64'],

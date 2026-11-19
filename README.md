@@ -4436,6 +4436,66 @@ to change, `factory_erp.view` to read, all under `/api/organizations/{unit}/fact
   gives `bundle_size`, `lay_end_allowance_bp`, `marker_efficiency_warn_bp`, `fabric_variance_warn_bp`. Helpers
   `markerPieces`, `rollTotals`, `plannedMilli`, `sheetToRatios` in `lib.js` (tested in `tests/js/factory-erp.test.js`).
 
+### Shop floor: stages, bundle moves, line stops (MF-6 part 1, factory_erp 1.10.0)
+
+Any factory; `factory_erp.produce` to write, `factory_erp.view` to read, `factory_erp.manage` for stop reasons.
+
+- **Stages of an order** (`GET orders/{id}/stages`): the style's stage template, per stage and variant `in` (good
+  of the stage before; the first stage = ordered + over-cut), `good`, `rejects`, `wip`, plus `idle_bundles`. Cut,
+  sew and receive stages read their own records (lays, sewing output, receipts); every other stage (wash, print,
+  assemble, pack …) reads `fac_stage_moves`. Changing a template keeps stage ids by code; a stage with pieces
+  through it cannot be taken out (409 `stage_in_use`).
+- **Stage moves** (`POST stage-moves`, `POST stage-moves/{id}/void`): good + rejects per variant at a stage that
+  takes moves (422 `stage_counts_elsewhere` otherwise), at most what waits there (422 `over_stage_move`), `op_id`
+  (one row per variant, `op#000`…), void with `base_version` + reason unless the next stage took the pieces.
+  Event `factory_erp.stage.moved`.
+- **Bundle moves** (`GET bundles/position?code=`, `POST bundles/move`, both `throttle:factory-scans`): a bundle
+  starts at the cutting stage and passes each stage once (409 `bundle_passed`); rule
+  `factory_erp.bundle_stage_order` strict (next stage only, 409 `bundle_skips`) or free (may skip stages that take
+  moves; the skipped stage gets a `skipped` pass-through move; sewing is never skipped). At the sew stage the scan
+  writes a sewing output (line needed, hour from the company clock); at a move stage a stage move; at receive
+  nothing (the store counts). A bundle carries the good pieces of its last scan; rejects at most that. Trail in
+  `fac_bundle_moves`; a lay with scanned bundles cannot be voided or bundled again (409 `bundles_moved_in_use`).
+  Event `factory_erp.bundle.moved`.
+- **WIP board** (`GET wip`): orders in production with each stage's totals; bundles at a stage longer than rule
+  `factory_erp.wip_idle_warn_days` (3) are idle (never at the last stage).
+- **Line stops** (`fac_downtimes`, `fac_downtime_reasons`; `GET/POST downtimes`, `POST downtimes/{id}/end|void`,
+  `GET/POST/PATCH downtime-reasons`): line, reason, `started_at`/`ended_at` as HH:MM on the company clock (an end
+  before the start runs past midnight; nothing in the future, 422 `downtime_times`), one open stop per line
+  (409 `line_already_down`), machine ref, note, `op_id`. Efficiency: available = people × (minutes − stopped),
+  plus `downtime` and `npt_bp`. Reasons come with every preset (8, by category). Event
+  `factory_erp.downtime.recorded` (minutes, machine ref; for maintenance later).
+- Offline kinds `factory_erp.stage_move`, `factory_erp.bundle_move`, `factory_erp.downtime`. Audit: stage move and
+  stop voided, reasons made / changed. Tests: `tests/Feature/FactoryErp/ShopFloorTest.php`.
+- **Screens**: order tab "Stages" (`components/StagesPanel`: stage boxes, waiting per variant, write pieces, entries
+  with void); `/factory/wip` (board, idle filter, export); `/factory/downtime` (open stops on top with "Running
+  again", per-line minutes, write / end / void, export); `/factory/downtime-reasons` (settings); bundle scan has
+  "Find" and "Move" (stage and line remembered on the phone, rejects per scan, "Send to" buttons after a find).
+
+### Job work / subcontract (MF-6 part 2, factory_erp 1.10.0)
+
+Permission `factory_erp.subcontract` (read and write; rates are money); the bill also needs `accounting.buy`.
+
+- **Job orders** (`fac_job_orders`; `GET/POST job-orders`, `GET/PATCH job-orders/{id}`, `GET job-vendors?q=`): an
+  order's stage that takes moves (print, embroidery, wash), a vendor from Accounting (`Bills::vendors`, in use, else
+  422 `not_a_vendor`), rate in minor units of the company currency per `piece` or `dozen`, due day, note. Number =
+  rule `factory_erp.job_order_prefix` (JO) + year + 5 digits. Open → closed / cancelled; `due_soon` within rule
+  `factory_erp.job_overdue_warn_days` (2), `overdue` past the day. Rate / due change while open (audited).
+- **Out and back** (`fac_job_moves`; `POST job-orders/{id}/send|receive`, `POST …/moves/{m}/void`): sent at most what
+  waits at the stage minus what is out with any vendor (422 `over_job_send`), one gate pass per sending
+  (`JO-2026-00001/1`); back = good + rejects at most what is out (422 `over_job_receive`), written as a stage move
+  so the next stage gets the good ones. Voiding a sending needs its pieces still out (409 `job_pieces_back`);
+  voiding a "back" row voids its stage move. `op_id` per call. Events `factory_erp.job.sent`, `.received`.
+- **Close / cancel / bill**: close when nothing is out (409 `job_pieces_out`); cancel only with no live rows
+  (409 `job_order_in_use`); bill once after closing (409 `job_not_billable`): good pieces (plus rejects when rule
+  `factory_erp.job_reject_deduct` is off) × rate (per dozen ÷ 12, rounded once) → `Bills::draftFor` on ledger key
+  `factory_erp.job_work` (asset, cleared by bills; the factory chart maps it to WIP 1152). Event
+  `factory_erp.job.billed`. Audit: made, changed, closed, cancelled, billed, row voided.
+- Tests: `tests/Feature/FactoryErp/JobOrderTest.php`. Role template `production_manager` gets the permission.
+- **Screens**: `/factory/job-orders` (open / closed / cancelled, due and late badges, export, new job order),
+  `/factory/job-orders/:id` (per variant can send / sent / back / out, send and take back dialogs, rows with void,
+  change rate, close, cancel, bill), `/factory/job-orders/:id/gate-pass/:pass` (own paper, print, signature lines).
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4444,8 +4504,10 @@ to change, `factory_erp.view` to read, all under `/api/organizations/{unit}/fact
 - MF-0a: a new industry (food, plastic, leather) is a preset file (attribute sets, stages, defects,
   words) or the company's own sets; a new country or partner changes rules and terms only. No code change.
 - MF-5a: leather, furniture or sheet metal use the same markers (a "layout"), plies (sheets) and bundles;
-  bundle size, code prefix, end allowance and warning levels are rules. No code change. Later: MF-6 moves
-  bundles through stages by scan; roll shade and width may move into Inventory batches.
+  bundle size, code prefix, end allowance and warning levels are rules. No code change. Later: roll shade and
+  width may move into Inventory batches.
+- MF-6: a new industry's stages, stop reasons and words come from its preset; idle days and stage order are rules.
+  No code change. Next: MF-6 part 2 job orders (subcontract), MF-10 links stops to real machines.
 
 ## Procurement (module `procurement`, MF-1a backend)
 

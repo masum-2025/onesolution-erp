@@ -7,9 +7,12 @@ use Modules\FactoryErp\Models\Attribute;
 use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\BomLine;
 use Modules\FactoryErp\Models\Bundle;
+use Modules\FactoryErp\Models\BundleMove;
 use Modules\FactoryErp\Models\Cutting;
 use Modules\FactoryErp\Models\CuttingLine;
 use Modules\FactoryErp\Models\DefectType;
+use Modules\FactoryErp\Models\Downtime;
+use Modules\FactoryErp\Models\DowntimeReason;
 use Modules\FactoryErp\Models\Field;
 use Modules\FactoryErp\Models\Inspection;
 use Modules\FactoryErp\Models\InspectionDefect;
@@ -32,6 +35,7 @@ use Modules\FactoryErp\Models\Recut;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Models\ShipmentCarton;
 use Modules\FactoryErp\Models\Stage;
+use Modules\FactoryErp\Models\StageMove;
 use Modules\FactoryErp\Models\StageTemplate;
 use Modules\FactoryErp\Models\Style;
 use Modules\FactoryErp\Services\Quality;
@@ -132,11 +136,58 @@ class FactoryPresenter
     {
         return [
             'id' => $bundle->getKey(),
-            ...$bundle->only(['cutting_id', 'order_id', 'number', 'code', 'variant_key', 'quantity', 'ply_from', 'ply_to', 'shade', 'version']),
+            ...$bundle->only(['cutting_id', 'order_id', 'number', 'code', 'variant_key', 'quantity', 'ply_from', 'ply_to', 'shade', 'stage_id', 'version']),
             'label' => VariantKey::label($bundle->variant_key),
             'voided' => $bundle->voided_at !== null,
+            'moved_at' => $bundle->moved_at?->toIso8601String(),
             'recut' => $recut,
             ...($order === null ? [] : ['order_number' => $order->number]),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function stageMove(StageMove $move): array
+    {
+        return [
+            'id' => $move->getKey(),
+            ...$move->only(['unit_id', 'order_id', 'stage_id', 'line_id', 'variant_key', 'good', 'rejects', 'skipped', 'hour', 'created_by', 'void_reason', 'version']),
+            'label' => VariantKey::label($move->variant_key),
+            'worked_on' => $move->worked_on->toDateString(),
+            'created_at' => $move->created_at?->toIso8601String(),
+            'voided_at' => $move->voided_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function bundleMove(BundleMove $move): array
+    {
+        return [
+            'id' => $move->getKey(),
+            ...$move->only(['bundle_id', 'order_id', 'stage_id', 'from_stage_id', 'line_id', 'good', 'rejects', 'stage_move_id', 'output_id', 'created_by']),
+            'created_at' => $move->created_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function downtime(Downtime $downtime): array
+    {
+        return [
+            'id' => $downtime->getKey(),
+            ...$downtime->only(['unit_id', 'line_id', 'reason_id', 'minutes', 'machine_ref', 'note', 'created_by', 'void_reason', 'version']),
+            'worked_on' => $downtime->worked_on->toDateString(),
+            'started_at' => $downtime->started_at->toIso8601String(),
+            'ended_at' => $downtime->ended_at?->toIso8601String(),
+            'open' => $downtime->ended_at === null && $downtime->voided_at === null,
+            'voided_at' => $downtime->voided_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function downtimeReason(DowntimeReason $reason): array
+    {
+        return [
+            'id' => $reason->getKey(), 'code' => $reason->code, 'name' => $reason->textIn('name'), 'names' => $reason->texts('name'),
+            'category' => $reason->category, 'is_active' => $reason->is_active, 'sort_order' => $reason->sort_order, 'version' => $reason->version,
         ];
     }
 
@@ -290,7 +341,7 @@ class FactoryPresenter
             'id' => $template->getKey(), 'code' => $template->code, 'name' => $template->textIn('name'), 'names' => $template->texts('name'),
             'is_active' => $template->is_active, 'version' => $template->version,
             'stages' => $stages->map(fn (Stage $stage) => [
-                'code' => $stage->code, 'name' => $stage->textIn('name'), 'names' => $stage->texts('name'), 'counts_as' => $stage->counts_as, 'is_qc_point' => $stage->is_qc_point,
+                'id' => $stage->getKey(), 'code' => $stage->code, 'name' => $stage->textIn('name'), 'names' => $stage->texts('name'), 'counts_as' => $stage->counts_as, 'is_qc_point' => $stage->is_qc_point,
             ])->values(),
         ];
     }

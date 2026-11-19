@@ -537,3 +537,88 @@ bundle list + printable tickets with barcode, re-cut dialog, material summary wi
 marker (plies, rolls) or by pieces, marker dialog, bundle list + bundle again + re-cut, material summary,
 printable tickets (`/factory/orders/:id/bundle-tickets`, Code 128, own paper, no guide), bundle scan page
 (`/factory/bundles`, menu entry, guide). Decided: Code 128 only, no QR. No screenshot taken yet (local DB not migrated).
+
+## 15. MF-6a detail (shop floor inside `factory_erp`, backend) — PLAN (2026-11-19)
+
+**Business:** floor supervisors, line chiefs and the production manager (permission `factory_erp.produce`)
+record pieces passing every stage of the order's stage template (garments: cut → sew → wash → finish →
+pack; furniture: cut → assemble → finish → pack), by bundle scan or by count; see work in progress per stage;
+record lost time (downtime / NPT) per line; send pieces to outside vendors (print, embroidery, wash) and get
+them back. All words, stages and reasons come from presets / data; nothing per sector in code.
+
+**As planned:** FactoryErp 1.9.0 → 1.10.0. One migration `2026_12_08_100000_create_factory_shop_floor_tables`.
+
+**Tables (tenant, ULID, `organization_id`, `unit_id`):**
+- `fac_stage_moves`: order_id, stage_id, line_id (null), bundle_id (null), variant_key, good, rejects,
+  worked_on, hour (null), job_order_id (null), created_by, voided_at/by/void_reason, op_id (unique per org),
+  version. Pieces that **finished** a stage. Only for stages with `counts_as = null` (wash, assemble, finish
+  without counts_as …); stages with counts_as keep their source (cut = lays, sew = outputs, receive =
+  receipts) so numbers are never counted twice.
+- `fac_bundles`: + `stage_id` (last stage passed, null = just cut), + `moved_at`.
+- `fac_downtime_reasons`: code, name (json), category (machine | material | power | quality | planning |
+  other), is_active, sort_order, version. Seeded per preset.
+- `fac_downtimes`: line_id, worked_on, started_at, ended_at (UTC), minutes, reason_id, machine_ref (text, MF-10
+  links real machines), note, created_by, voided_*, op_id, version.
+- `fac_job_orders`: number (sequence, rule prefix), order_id, stage_id, vendor_party_id (Accounting party via
+  its public service), rate_minor, currency, rate_per (piece | dozen), due_on, status (draft | sent |
+  partly_back | closed | cancelled), bill_ref, note, created_by, version.
+- `fac_job_moves`: job_order_id, kind (send | receive), variant_key, bundle_id (null), quantity, rejects
+  (receive only), moved_on, gate_pass_no, created_by, voided_*, op_id. Append-only; wrong rows are voided.
+
+**Services:** `StageWip` (per order → stage → variant: in, good, rejects, at vendor, WIP; in of a stage =
+good of the stage before; limited like Progress), `StageMoves` (record, void, op_id idempotent),
+`BundleMoves` (scan code at a stage: next stage only when rule strict; a sew stage writes a sew Output through
+`Outputs::record` with the line), `Downtimes` (+ `Efficiency` subtracts downtime from available minutes and
+shows NPT %), `JobOrders` (send ≤ WIP at the stage, receive ≤ sent − received, receive writes a stage move,
+close, cancel, bill: good × rate (rejects deducted by rule) posted as a vendor bill through Accounting's public
+service, once, audited).
+
+**Rules:** `bundle_stage_order` (strict | free, strict), `wip_idle_warn_days` (3), `job_order_prefix` (JO-),
+`job_overdue_warn_days` (2), `job_reject_deduct` (true), `downtime_min_minutes` (5).
+
+**Events:** `factory_erp.stage.moved`, `factory_erp.bundle.moved`, `factory_erp.downtime.recorded`,
+`factory_erp.job.sent`, `factory_erp.job.received`, `factory_erp.job.billed`.
+
+**API (module `factory_erp`):**
+- `GET factory/orders/{id}/stages` (WIP grid), `GET factory/wip` (floor board, all open orders per stage)
+- `POST factory/stage-moves`, `POST factory/stage-moves/{id}/void`
+- `GET factory/bundles/{code}` + history, `POST factory/bundles/{code}/move` (limiter `factory-scans`)
+- `GET/POST factory/downtimes`, `POST factory/downtimes/{id}/void`; `GET/POST/PATCH factory/downtime-reasons` (manage)
+- `GET/POST/PATCH factory/job-orders[/{id}]`, `POST …/{id}/send|receive|close|cancel|bill`, moves void,
+  `GET …/{id}/gate-pass` (printable data)
+- Offline sync handlers for stage moves, bundle moves and downtime (op_id + base_version).
+
+**Security:** org/unit from context; unit subtree check on every id; policies permission + module; Form
+Requests reject unknown fields; audit on void, job order rate/close/bill, reasons; bill posts once (unique
+bill_ref); vendor must be a party of this company; isolation tests (other company / partner).
+
+**MF-6b screens:** order page "Stages" tab (WIP grid + record move), floor WIP board (`/factory/wip`, idle
+warning), bundle scan page gets "move to stage" (stage + line pick, remembered), downtime entry from the line
+day screen + list, downtime reasons setup, job orders list / form / send / receive / bill, printable gate pass
+(own paper). Bangla + English, mobile first, PageFrame.
+
+**Open questions:** (1) bundle scan at the sew stage writes a sew output (line + hour by rule)? recommended
+yes. (2) job order bill posts a vendor bill into Accounting? recommended yes (one button, audited).
+(3) new permission `factory_erp.subcontract` for job orders (money + vendors)? recommended yes; moves and
+downtime stay `produce`. (4) vendor rejects deducted from the bill by default? recommended yes (rule).
+
+**Decided (2026-11-19):** all four answers "yes" (bundle scan at sew writes sewing output; job order bill posts a
+vendor bill; new permission `factory_erp.subcontract`; vendor rejects deducted by rule). MF-6 split by feature:
+part 1 = stages + bundle moves + downtime (backend + screens), part 2 = job orders (backend + screens).
+
+**MF-6 part 1 — DONE (2026-11-19), as built:** FactoryErp 1.10.0. Tables `fac_stage_moves` (+ `skipped`),
+`fac_bundle_moves`, `fac_downtime_reasons`, `fac_downtimes`; `fac_bundles` + `stage_id`, `moved_at`. Changes on the
+way: stage templates now keep stage ids by code (before: deleted and made again); a bundle carries the good pieces
+of its last scan; in free order a skipped stage gets a pass-through move so the next stage's "in" stays right;
+`lines.*.variant_key` is prohibited in requests (server-built only). Rule `downtime_min_minutes` dropped; rules
+`bundle_stage_order`, `wip_idle_warn_days`. Offline kinds stage_move, bundle_move, downtime. Screens: order Stages
+tab, `/factory/wip`, `/factory/downtime`, `/factory/downtime-reasons`, bundle scan Find / Move.
+**Next: MF-6 part 2** — job orders (`fac_job_orders`, `fac_job_moves`, gate pass, vendor bill via Accounting,
+permission `factory_erp.subcontract`, rules `job_order_prefix`, `job_overdue_warn_days`, `job_reject_deduct`).
+
+**MF-6 part 2 — DONE (2026-11-19), as built:** tables `fac_job_orders`, `fac_job_moves`; permission
+`factory_erp.subcontract` (read + write; bill also `accounting.buy`); rules `job_order_prefix` (JO),
+`job_overdue_warn_days` (2), `job_reject_deduct` (true); ledger key `factory_erp.job_work` (asset, cleared by bills,
+factory chart → 1152 WIP); events job.sent / job.received / job.billed. Statuses open / closed / cancelled (no
+draft); bill once after closing. Gate pass = job number + "/n" per sending. Job orders are office work, so no offline
+kind. Screens `/factory/job-orders`, `/factory/job-orders/:id`, gate pass print page. **Next: MF-7 QC.**

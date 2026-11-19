@@ -248,4 +248,127 @@ class FactoryException extends TenancyException
     {
         return new self('recut_too_many', 422, ['most' => Number::format($most, locale: app()->getLocale())], ['field' => 'quantity', 'most' => $most]);
     }
+
+    /** The order's style has no stages (pick a stage template on the style). */
+    public static function noStages(): self
+    {
+        return new self('no_stages', 422, [], ['field' => 'stage_id']);
+    }
+
+    /** Pieces of a stage that another step writes (cut = lays, sew = output, receive = receipts). */
+    public static function stageCountsElsewhere(string $countsAs): self
+    {
+        return new self('stage_counts_elsewhere', 422, ['step' => __("factory_erp::factory.counts_as.{$countsAs}")], ['field' => 'stage_id', 'counts_as' => $countsAs]);
+    }
+
+    /** More pieces through a stage than came to it from the stage before. */
+    public static function overStageMove(string $stage, string $variantKey, int $left): self
+    {
+        return new self('over_stage_move', 422, ['stage' => $stage, 'variant' => self::variant($variantKey), 'left' => Number::format(max(0, $left), locale: app()->getLocale())],
+            ['field' => 'lines', 'variant_key' => $variantKey, 'left' => max(0, $left)]);
+    }
+
+    /** A voided bundle (its lay was voided or bundled again). */
+    public static function bundleVoided(): self
+    {
+        return new self('bundle_voided', 409, [], ['field' => 'code']);
+    }
+
+    /** A bundle scanned again at a stage it passed, or at one before it. */
+    public static function bundlePassed(string $stage): self
+    {
+        return new self('bundle_passed', 409, ['stage' => $stage], ['field' => 'stage_id']);
+    }
+
+    /** A bundle scanned at a later stage where stages go one by one (rule factory_erp.bundle_stage_order). */
+    public static function bundleSkips(string $next): self
+    {
+        return new self('bundle_skips', 409, ['stage' => $next], ['field' => 'stage_id']);
+    }
+
+    /** A stage a bundle cannot be scanned at (cutting made the bundle). */
+    public static function notScannable(): self
+    {
+        return new self('stage_not_scannable', 422, [], ['field' => 'stage_id']);
+    }
+
+    /** More rejects than the bundle holds. */
+    public static function bundleRejects(int $most): self
+    {
+        return new self('bundle_rejects', 422, ['most' => Number::format($most, locale: app()->getLocale())], ['field' => 'rejects', 'most' => $most]);
+    }
+
+    /** A line is needed to write sewing output from a bundle. */
+    public static function lineNeeded(): self
+    {
+        return new self('line_needed', 422, [], ['field' => 'line_id']);
+    }
+
+    /** A downtime reason that is switched off or not this company's. */
+    public static function reasonOff(): self
+    {
+        return new self('reason_off', 422, [], ['field' => 'reason_id']);
+    }
+
+    /** Downtime that ends before it starts, or starts or ends in the future. */
+    public static function downtimeTimes(): self
+    {
+        return new self('downtime_times', 422, [], ['field' => 'ended_at']);
+    }
+
+    /** The line is already down (end that downtime first). */
+    public static function lineAlreadyDown(): self
+    {
+        return new self('line_already_down', 409, [], ['field' => 'line_id']);
+    }
+
+    /** A job order's vendor must be one of Accounting's vendors of the company, in use. */
+    public static function notAVendor(): self
+    {
+        return new self('not_a_vendor', 422, [], ['field' => 'vendor_party_id']);
+    }
+
+    /** More pieces sent to a vendor than wait at the stage (and are not out already). */
+    public static function overJobSend(string $variantKey, int $left): self
+    {
+        return new self('over_job_send', 422, ['variant' => self::variant($variantKey), 'left' => Number::format(max(0, $left), locale: app()->getLocale())],
+            ['field' => 'lines', 'variant_key' => $variantKey, 'left' => max(0, $left)]);
+    }
+
+    /** More pieces back from a vendor than are out with it. */
+    public static function overJobReceive(string $variantKey, int $left): self
+    {
+        return new self('over_job_receive', 422, ['variant' => self::variant($variantKey), 'left' => Number::format(max(0, $left), locale: app()->getLocale())],
+            ['field' => 'lines', 'variant_key' => $variantKey, 'left' => max(0, $left)]);
+    }
+
+    /** Pieces are still out with the vendor (close after they are back, or void the sending). */
+    public static function jobPiecesOut(int $pieces): self
+    {
+        return new self('job_pieces_out', 409, ['pieces' => Number::format($pieces, locale: app()->getLocale())], ['pieces' => $pieces]);
+    }
+
+    /** A sending whose pieces already came back cannot be voided. */
+    public static function jobPiecesBack(): self
+    {
+        return new self('job_pieces_back', 409);
+    }
+
+    /** A job order is billed once, after it is closed, with good pieces back. */
+    public static function jobNotBillable(): self
+    {
+        return new self('job_not_billable', 409);
+    }
+
+    /** Accounting cannot take a bill now (off or not set up). */
+    public static function billsUnavailable(): self
+    {
+        return new self('bills_unavailable', 409);
+    }
+
+    /** Two downtime reasons with the same code. */
+    public static function reasonCodeTaken(): self
+    {
+        return new self('reason_code_taken', 422, [], ['field' => 'code']);
+    }
 }

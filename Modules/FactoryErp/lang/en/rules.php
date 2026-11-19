@@ -38,6 +38,26 @@ return [
         'label' => 'Bundle code start',
         'description' => 'Letters before the order number and bundle number on a bundle ticket (B- gives B-FO-2026-0001-0007).',
     ],
+    'bundle_stage_order' => [
+        'label' => 'Bundle stage order',
+        'description' => 'Strict: a bundle goes through the stages one by one. Free: it may skip a stage (an order that is not washed).',
+    ],
+    'wip_idle_warn_days' => [
+        'label' => 'Idle bundle warning (days)',
+        'description' => 'A bundle lying at a stage longer than this is shown as idle on the work-in-progress board.',
+    ],
+    'job_order_prefix' => [
+        'label' => 'Job order number start',
+        'description' => 'Letters before the year and running number of a job order (JO gives JO-2026-00001).',
+    ],
+    'job_overdue_warn_days' => [
+        'label' => 'Job order due warning (days)',
+        'description' => 'An open job order due within this many days, or past due, is flagged.',
+    ],
+    'job_reject_deduct' => [
+        'label' => 'Do not pay for vendor rejects',
+        'description' => 'On: pieces the vendor spoiled are left out of its bill. Off: they are paid like good pieces.',
+    ],
     'lay_end_allowance_bp' => [
         'label' => 'Material lost at ply ends',
         'description' => 'Added to the marker length for each ply, in hundredths of a per cent: 100 = 1%.',

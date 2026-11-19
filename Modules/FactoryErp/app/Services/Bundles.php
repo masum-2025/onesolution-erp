@@ -178,6 +178,9 @@ class Bundles
             if ($this->floor->query(Recut::class, $company)->whereIn('bundle_id', $old->modelKeys())->exists()) {
                 throw FactoryException::inUse('bundles');
             }
+            if ($old->contains(fn (Bundle $bundle) => $bundle->stage_id !== null)) {
+                throw FactoryException::inUse('bundles_moved');
+            }
             $this->floor->query(Bundle::class, $company)->whereKey($old->modelKeys())->update(['voided_at' => now()]);
             $made = $this->make($company, $unit, $order, $cutting, $size);
             $cutting->forceFill(['version' => $cutting->version + 1])->save();

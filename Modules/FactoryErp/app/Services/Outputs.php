@@ -86,7 +86,8 @@ class Outputs
         $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
         $cells = [];
         foreach ($data['lines'] as $cell) {
-            $key = VariantKey::of($style, $cell['variant'] ?? []);
+            // A key comes only from the server itself (a scanned bundle); people send the variant.
+            $key = $cell['variant_key'] ?? VariantKey::of($style, $cell['variant'] ?? []);
             $cells[$key] ??= ['good' => 0, 'rejects' => 0];
             $cells[$key]['good'] += (int) ($cell['good'] ?? 0);
             $cells[$key]['rejects'] += (int) ($cell['rejects'] ?? 0);

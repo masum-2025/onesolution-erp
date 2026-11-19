@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\FactoryErp\Exceptions\FactoryException;
 use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\DefectType;
+use Modules\FactoryErp\Models\DowntimeReason;
 use Modules\FactoryErp\Models\StageTemplate;
 use Modules\FactoryErp\Models\Term;
 
@@ -56,7 +57,7 @@ class Presets
     public function apply(Organization $company, string $key, User $actor): array
     {
         $preset = $this->get($key);
-        $made = ['attribute_sets' => 0, 'stage_templates' => 0, 'defect_types' => 0, 'terms' => 0];
+        $made = ['attribute_sets' => 0, 'stage_templates' => 0, 'defect_types' => 0, 'downtime_reasons' => 0, 'terms' => 0];
 
         $this->floor->transaction($company, function () use ($company, $preset, $actor, &$made) {
             foreach ($preset['attribute_sets'] ?? [] as $set) {
@@ -76,6 +77,14 @@ class Presets
                 if (! $this->has(DefectType::class, $company, ['code' => $defect['code']])) {
                     (new DefectType(['organization_id' => $company->getKey(), 'code' => $defect['code'], 'sort_order' => ++$order]))->putTexts('name', $defect['name'])->save();
                     $made['defect_types']++;
+                }
+            }
+            $order = (int) $this->floor->query(DowntimeReason::class, $company)->max('sort_order');
+            foreach ($preset['downtime_reasons'] ?? [] as $reason) {
+                if (! $this->has(DowntimeReason::class, $company, ['code' => $reason['code']])) {
+                    (new DowntimeReason(['organization_id' => $company->getKey(), 'code' => $reason['code'], 'category' => $reason['category'], 'sort_order' => ++$order]))
+                        ->putTexts('name', $reason['name'])->save();
+                    $made['downtime_reasons']++;
                 }
             }
             // The company's own words stay.

@@ -10,7 +10,9 @@ use Illuminate\Validation\ValidationException;
 use Modules\FactoryErp\Exceptions\FactoryException;
 use Modules\FactoryErp\Models\Attribute;
 use Modules\FactoryErp\Models\AttributeSet;
+use Modules\FactoryErp\Models\BundleMove;
 use Modules\FactoryErp\Models\Stage;
+use Modules\FactoryErp\Models\StageMove;
 use Modules\FactoryErp\Models\StageTemplate;
 use Modules\FactoryErp\Models\Term;
 
@@ -165,12 +167,18 @@ class ProductSetup
             }
             $template->save();
             if (isset($data['stages'])) {
-                $this->floor->query(Stage::class, $company)->where('stage_template_id', $template->getKey())->delete();
+                // Matched by code, so pieces already through a stage keep it; a stage with pieces through it stays.
+                $existing = $this->floor->query(Stage::class, $company)->where('stage_template_id', $template->getKey())->get()->keyBy('code');
+                $codes = array_column($data['stages'], 'code');
+                $gone = $existing->filter(fn (Stage $stage) => ! in_array($stage->code, $codes, true));
+                if ($gone->isNotEmpty() && ($this->floor->query(StageMove::class, $company)->whereIn('stage_id', $gone->modelKeys())->exists()
+                    || $this->floor->query(BundleMove::class, $company)->whereIn('stage_id', $gone->modelKeys())->exists())) {
+                    throw FactoryException::inUse('stage');
+                }
+                $this->floor->query(Stage::class, $company)->whereKey($gone->modelKeys())->delete();
                 foreach (array_values($data['stages']) as $order => $line) {
-                    $stage = new Stage([
-                        'organization_id' => $company->getKey(), 'stage_template_id' => $template->getKey(), 'code' => $line['code'],
-                        'counts_as' => $line['counts_as'] ?? null, 'is_qc_point' => (bool) ($line['is_qc_point'] ?? false), 'sort_order' => $order,
-                    ]);
+                    $stage = $existing[$line['code']] ?? new Stage(['organization_id' => $company->getKey(), 'stage_template_id' => $template->getKey(), 'code' => $line['code']]);
+                    $stage->fill(['counts_as' => $line['counts_as'] ?? null, 'is_qc_point' => (bool) ($line['is_qc_point'] ?? false), 'sort_order' => $order]);
                     $stage->putTexts('name', $line['name'])->save();
                 }
             }

@@ -33,6 +33,7 @@ return [
         ],
     ],
     'defect_types' => require dirname(__DIR__).'/defect-types.php',
+    'downtime_reasons' => require dirname(__DIR__).'/downtime-reasons.php',
     'terms' => [
         'style' => ['en' => 'Style', 'bn' => 'স্টাইল'],
         'buyer' => ['en' => 'Buyer', 'bn' => 'বায়ার'],

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
+use Modules\FactoryErp\Http\Controllers\JobOrderController;
 use Modules\FactoryErp\Http\Controllers\LcController;
 use Modules\FactoryErp\Http\Controllers\OrderController;
 use Modules\FactoryErp\Http\Controllers\PieceController;
@@ -11,6 +12,7 @@ use Modules\FactoryErp\Http\Controllers\QcController;
 use Modules\FactoryErp\Http\Controllers\SetupController;
 use Modules\FactoryErp\Http\Controllers\SewingController;
 use Modules\FactoryErp\Http\Controllers\ShipmentController;
+use Modules\FactoryErp\Http\Controllers\ShopFloorController;
 use Modules\FactoryErp\Http\Controllers\StyleController;
 
 /*
@@ -43,6 +45,14 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('orders/{order}/cutting-summary', [CuttingRoomController::class, 'summary']);
         // A scanned bundle code: a scanner may fire fast, so its own limit.
         Route::get('bundles/lookup', [CuttingRoomController::class, 'lookup'])->middleware('throttle:factory-scans');
+        Route::get('orders/{order}/stages', [ShopFloorController::class, 'orderStages']);
+        Route::get('wip', [ShopFloorController::class, 'board']);
+        Route::get('bundles/position', [ShopFloorController::class, 'bundle'])->middleware('throttle:factory-scans');
+        Route::get('downtimes', [ShopFloorController::class, 'downtimes']);
+        Route::get('downtime-reasons', [ShopFloorController::class, 'reasons']);
+        Route::get('job-orders', [JobOrderController::class, 'index']);
+        Route::get('job-orders/{job}', [JobOrderController::class, 'show']);
+        Route::get('job-vendors', [JobOrderController::class, 'vendors']);
         Route::get('orders/{order}/progress', [FloorController::class, 'progress']);
         Route::get('orders/{order}/receipts', [FloorController::class, 'receipts']);
         Route::get('lines', [SewingController::class, 'lines']);
@@ -56,7 +66,25 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('inspections', [QcController::class, 'inspections']);
         Route::get('orders/{order}/quality', [QcController::class, 'orderQuality']);
 
+        // A scanner may fire fast: bundle scans have their own limit.
+        Route::post('bundles/move', [ShopFloorController::class, 'moveBundle'])->middleware('throttle:factory-scans');
+
         Route::middleware('throttle:factory-writes')->group(function () {
+            Route::post('stage-moves', [ShopFloorController::class, 'storeStageMove']);
+            Route::post('stage-moves/{move}/void', [ShopFloorController::class, 'voidStageMove']);
+            Route::post('downtimes', [ShopFloorController::class, 'storeDowntime']);
+            Route::post('downtimes/{downtime}/end', [ShopFloorController::class, 'endDowntime']);
+            Route::post('downtimes/{downtime}/void', [ShopFloorController::class, 'voidDowntime']);
+            Route::post('downtime-reasons', [ShopFloorController::class, 'storeReason']);
+            Route::patch('downtime-reasons/{reason}', [ShopFloorController::class, 'updateReason']);
+            Route::post('job-orders', [JobOrderController::class, 'store']);
+            Route::patch('job-orders/{job}', [JobOrderController::class, 'update']);
+            Route::post('job-orders/{job}/send', [JobOrderController::class, 'send']);
+            Route::post('job-orders/{job}/receive', [JobOrderController::class, 'receive']);
+            Route::post('job-orders/{job}/moves/{move}/void', [JobOrderController::class, 'voidMove']);
+            Route::post('job-orders/{job}/close', [JobOrderController::class, 'close']);
+            Route::post('job-orders/{job}/cancel', [JobOrderController::class, 'cancel']);
+            Route::post('job-orders/{job}/bill', [JobOrderController::class, 'bill']);
             Route::post('buyers', [SetupController::class, 'addBuyer']);
             Route::post('fields', [SetupController::class, 'storeField']);
             Route::patch('fields/{field}', [SetupController::class, 'updateField']);

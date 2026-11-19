@@ -13,13 +13,16 @@ use Modules\FactoryErp\Dashboard\QualityToday;
 use Modules\FactoryErp\Dashboard\ShippingSoon;
 use Modules\FactoryErp\Dashboard\TodayOutput;
 use Modules\FactoryErp\Dashboard\WorkInProgress;
+use Modules\FactoryErp\Offline\BundleMoveSync;
+use Modules\FactoryErp\Offline\DowntimeSync;
 use Modules\FactoryErp\Offline\OutputSync;
+use Modules\FactoryErp\Offline\StageMoveSync;
 
 return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.9.0',
+    'version' => '1.10.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -27,7 +30,7 @@ return [
     'requires' => ['inventory', 'accounting', 'crm'],
     'sectors' => ['factory'],
     'plans' => ['*'],
-    'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.manage'],
+    'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.subcontract', 'factory_erp.manage'],
     'rules' => [
         [
             'key' => 'factory_erp.consumption_basis',
@@ -172,6 +175,65 @@ return [
             'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
             'category' => 'floor',
             'sort_order' => 75,
+        ],
+        [
+            'key' => 'factory_erp.bundle_stage_order',
+            'type' => 'enum',
+            // Bundles go through the stages one by one (strict), or may skip a stage (free).
+            'schema' => ['enum' => ['strict', 'free']],
+            'default' => 'strict',
+            'label' => 'factory_erp::rules.bundle_stage_order.label',
+            'description' => 'factory_erp::rules.bundle_stage_order.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 76,
+        ],
+        [
+            'key' => 'factory_erp.wip_idle_warn_days',
+            'type' => 'integer',
+            // A bundle lying at a stage longer than this many days is shown as idle.
+            'schema' => ['minimum' => 1, 'maximum' => 60],
+            'default' => 3,
+            'label' => 'factory_erp::rules.wip_idle_warn_days.label',
+            'description' => 'factory_erp::rules.wip_idle_warn_days.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 77,
+        ],
+        [
+            'key' => 'factory_erp.job_order_prefix',
+            'type' => 'string',
+            // Start of a job order's number, then the year and a running number (JO gives JO-2026-00001).
+            'schema' => ['pattern' => '^[A-Z0-9]{1,8}$'],
+            'default' => 'JO',
+            'label' => 'factory_erp::rules.job_order_prefix.label',
+            'description' => 'factory_erp::rules.job_order_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'floor',
+            'sort_order' => 78,
+        ],
+        [
+            'key' => 'factory_erp.job_overdue_warn_days',
+            'type' => 'integer',
+            // An open job order due within this many days (or past due) is flagged.
+            'schema' => ['minimum' => 0, 'maximum' => 60],
+            'default' => 2,
+            'label' => 'factory_erp::rules.job_overdue_warn_days.label',
+            'description' => 'factory_erp::rules.job_overdue_warn_days.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 79,
+        ],
+        [
+            'key' => 'factory_erp.job_reject_deduct',
+            'type' => 'boolean',
+            // Pieces a vendor spoiled are not paid (true) or paid like good ones (false).
+            'default' => true,
+            'label' => 'factory_erp::rules.job_reject_deduct.label',
+            'description' => 'factory_erp::rules.job_reject_deduct.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'floor',
+            'sort_order' => 79,
         ],
         [
             'key' => 'factory_erp.output_by',
@@ -374,6 +436,9 @@ return [
                 ['key' => 'styles', 'label' => 'factory_erp::module.menu_styles', 'route' => '/factory/styles', 'permission' => 'factory_erp.view'],
                 ['key' => 'bundles', 'label' => 'factory_erp::module.menu_bundles', 'route' => '/factory/bundles', 'permission' => 'factory_erp.view'],
                 ['key' => 'output', 'label' => 'factory_erp::module.menu_output', 'route' => '/factory/output', 'permission' => 'factory_erp.view'],
+                ['key' => 'wip', 'label' => 'factory_erp::module.menu_wip', 'route' => '/factory/wip', 'permission' => 'factory_erp.view'],
+                ['key' => 'downtime', 'label' => 'factory_erp::module.menu_downtime', 'route' => '/factory/downtime', 'permission' => 'factory_erp.view'],
+                ['key' => 'job_orders', 'label' => 'factory_erp::module.menu_job_orders', 'route' => '/factory/job-orders', 'permission' => 'factory_erp.subcontract'],
                 ['key' => 'qc', 'label' => 'factory_erp::module.menu_qc', 'route' => '/factory/qc', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
@@ -383,16 +448,19 @@ return [
     'quick_actions' => [
         ['key' => 'order', 'label' => 'factory_erp::module.new_order', 'route' => '/factory?new=1', 'permission' => 'factory_erp.merchandise', 'icon' => 'factory'],
     ],
-    'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created'],
+    'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
+        'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],
         // Goods shipped to buyers: the lines of the draft invoice a shipment makes.
         'factory_erp.export_sales' => ['label' => 'factory_erp::factory.posting_keys.export_sales', 'type' => 'income'],
+        // Job work a vendor did: the vendor's bill puts it on this account (work in progress by default).
+        'factory_erp.job_work' => ['label' => 'factory_erp::factory.posting_keys.job_work', 'type' => 'asset', 'cleared_by' => 'bills'],
     ],
     'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, LcWidgets::class],
-    // Sewing output written on a phone without a network (not money).
-    'sync_records' => [OutputSync::class],
+    // Sewing output, stage entries, bundle scans and line stops written on a phone without a network (not money).
+    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => [
@@ -407,6 +475,7 @@ return [
     'settings' => ['pages' => [
         ['key' => 'setup', 'label' => 'factory_erp::module.menu_setup', 'route' => '/factory/setup', 'permission' => 'factory_erp.manage'],
         ['key' => 'defects', 'label' => 'factory_erp::module.menu_defects', 'route' => '/factory/defects', 'permission' => 'factory_erp.manage'],
+        ['key' => 'downtime_reasons', 'label' => 'factory_erp::module.menu_downtime_reasons', 'route' => '/factory/downtime-reasons', 'permission' => 'factory_erp.manage'],
         ['key' => 'lines', 'label' => 'factory_erp::module.menu_lines', 'route' => '/factory/lines', 'permission' => 'factory_erp.manage'],
         ['key' => 'fields', 'label' => 'factory_erp::module.menu_fields', 'route' => '/factory/fields', 'permission' => 'factory_erp.manage'],
     ]],

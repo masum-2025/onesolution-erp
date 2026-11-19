@@ -19,6 +19,7 @@ return [
             ],
         ],
     ],
+    'downtime_reasons' => require dirname(__DIR__).'/downtime-reasons.php',
     'terms' => [
         'style' => ['en' => 'Product', 'bn' => 'পণ্য'],
         'buyer' => ['en' => 'Customer', 'bn' => 'ক্রেতা'],

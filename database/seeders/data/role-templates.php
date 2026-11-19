@@ -75,7 +75,7 @@ return [
     [
         'key' => 'production_manager',
         'sector' => 'factory',
-        'permissions' => ['factory_erp.view', 'factory_erp.produce', 'factory_erp.manage', 'inventory.view', 'hrm.view', 'attendance.view'],
+        'permissions' => ['factory_erp.view', 'factory_erp.produce', 'factory_erp.subcontract', 'factory_erp.manage', 'inventory.view', 'hrm.view', 'attendance.view'],
     ],
     [
         'key' => 'line_supervisor',

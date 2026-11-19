@@ -39,6 +39,7 @@ return [
         ['code' => 'SCRATCH', 'name' => ['en' => 'Scratch or dent', 'bn' => 'দাগ বা টোল']],
         ['code' => 'MEASURE', 'name' => ['en' => 'Out of measurement', 'bn' => 'মাপে ভুল']],
     ],
+    'downtime_reasons' => require dirname(__DIR__).'/downtime-reasons.php',
     'terms' => [
         'style' => ['en' => 'Product', 'bn' => 'পণ্য'],
         'buyer' => ['en' => 'Customer', 'bn' => 'ক্রেতা'],

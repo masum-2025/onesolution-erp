@@ -204,7 +204,8 @@
         "cutting": "Cutting",
         "sewing": "Sewing and finished",
         "quality": "Quality",
-        "shipments": "Shipments"
+        "shipments": "Shipments",
+        "stages": "Stages"
     },
     "issues": {
         "title": "Given to the floor and taken back",
@@ -894,6 +895,43 @@
                 "1": "Tickets are printed from the order: Cutting → Bundles → Print tickets."
             },
             "settings": "The pieces in a bundle and the start of the code are in the factory settings."
+        },
+        "wip": {
+            "title": "How to read the work-in-progress board",
+            "steps": {
+                "1": "Each card is an order in production; each box a stage with the pieces waiting there.",
+                "2": "The fullest stage is marked: that is where work piles up.",
+                "3": "\"Idle\" bundles lay at a stage longer than the factory allows. Open the order to see them."
+            },
+            "tips": {
+                "1": "Pieces move on when bundles are scanned (Bundle scan → Move) or written on the order's Stages tab."
+            },
+            "settings": "The idle days and whether bundles may skip a stage are in the factory settings."
+        },
+        "downtime": {
+            "title": "How to write line stops",
+            "steps": {
+                "1": "When a line stops, press \"Line stopped\", pick the line and the reason, and save without an end.",
+                "2": "When it runs again, press \"Running again\" on its red card.",
+                "3": "A stop written later gets both times."
+            },
+            "tips": {
+                "1": "Minutes stood still come off the line's available minutes, so efficiency stays fair."
+            },
+            "settings": "The reasons are in Settings → Line stop reasons."
+        },
+        "jobs": {
+            "title": "How to give pieces to a vendor",
+            "steps": {
+                "1": "Make a job order: the order, the work (stage), the vendor, the rate and the due day.",
+                "2": "Press \"Send pieces\", write how many of each variant go out and print the gate pass.",
+                "3": "When pieces come back, press \"Take pieces back\" and write good and rejects.",
+                "4": "When nothing is out, close it and make the vendor's bill."
+            },
+            "tips": {
+                "1": "Only pieces waiting at that stage can go out; pieces back move on to the next stage."
+            },
+            "settings": "The number start, the due warning and whether rejects are paid are in the factory settings."
         }
     },
     "product_setup": {
@@ -1093,7 +1131,7 @@
     },
     "scan": {
         "title": "Bundle scan",
-        "text": "Scan or type a bundle code to see its order, variant, shade and pieces.",
+        "text": "Scan or type a bundle code to see where it is, or send each scanned bundle on to a stage.",
         "code": "Bundle code",
         "code_hint": "Scan the ticket or type the code",
         "find": "Find",
@@ -1102,6 +1140,223 @@
         "order": "Order",
         "recent": "Scanned this visit",
         "empty_title": "Nothing scanned yet",
-        "empty_text": "Each bundle you scan stays listed here until you leave the page."
+        "empty_text": "Each bundle you scan stays listed here until you leave the page.",
+        "mode": "What a scan does",
+        "modes": {
+            "find": "Find",
+            "move": "Move"
+        },
+        "to_stage": "Send to stage",
+        "pick_stage": "Pick a stage",
+        "pick_line": "Pick the line",
+        "rejects": "Rejects in this bundle",
+        "rejects_hint": "The rest count as good. Clears after each scan.",
+        "move": "Move",
+        "moved": "Sent to {stage}: {good} good, {rejects} rejects.",
+        "stage_not_in_order": "This bundle's order has no \"{stage}\" stage. Pick another stage.",
+        "offline_ambiguous": "No network, and this stage is in more than one template, so it cannot be kept on the phone. Try again when back online.",
+        "at": "At {stage}",
+        "trail": "Where it went",
+        "send_to": "Send to {stage}"
+    },
+    "stages": {
+        "title": "Pieces at each stage",
+        "record": "Write pieces through a stage",
+        "wip_of": "{stage}: {n} waiting",
+        "rejects_n": "{n} rejects",
+        "from": {
+            "cut": "From the lays",
+            "sew": "From sewing output",
+            "receive": "From the store"
+        },
+        "by_variant": "Waiting per variant",
+        "wip_hint": "Waiting = came from the stage before and not done here yet.",
+        "entries": "Stage entries",
+        "no_entries": "No stage entries yet",
+        "skipped": "Skipped",
+        "dialog_text": "Write the good pieces and rejects that finished this stage. A stage takes at most what came to it from the stage before.",
+        "stage": "Stage",
+        "line": "Line",
+        "line_hint": "The line or work centre that did it (optional).",
+        "no_line": "No line",
+        "waiting_n": "{n} waiting",
+        "nothing_waiting": "Nothing is waiting at this stage. Pieces come here when the stage before finishes them.",
+        "waiting": "Waiting",
+        "good": "Good",
+        "rejects": "Rejects",
+        "good_of": "Good pieces of {variant}",
+        "rejects_of": "Rejects of {variant}",
+        "too_many": "A row has more pieces than are waiting. Lower it.",
+        "saved": "Pieces through {stage} written.",
+        "voided": "Stage entry voided.",
+        "void_title": "Void this stage entry?",
+        "void_text": "It stops counting, unless the next stage already took its pieces. Write why.",
+        "none_title": "This style has no stages",
+        "none_text": "Pick a stage template on the style (Settings → Factory setup) to follow pieces stage by stage."
+    },
+    "wip": {
+        "title": "Work in progress",
+        "text": "Every order in production: pieces waiting at each stage, and bundles lying idle.",
+        "only_idle": "Only orders with idle bundles",
+        "no_idle": "No bundle is lying idle",
+        "empty_title": "No order in production",
+        "empty_text": "Orders show here once cutting starts.",
+        "ships": "Ships {date}",
+        "idle_n": "{n} idle",
+        "no_stages": "This style has no stages.",
+        "done_of": "{done} done of {in}",
+        "style": "Style",
+        "ship_on": "Ship date",
+        "total": "Waiting in all",
+        "idle_bundles": "Idle bundles",
+        "stages": "Stages"
+    },
+    "downtime": {
+        "title": "Line stops",
+        "text": "Time lines stood still and why. These minutes come off the line's available minutes.",
+        "day": "Day",
+        "new": "Line stopped",
+        "down_now": "{line} is down",
+        "since": "since {time}",
+        "start": "Line is down now",
+        "end": "Running again",
+        "per_line": "Minutes stood still per line",
+        "minutes": "Minutes",
+        "minutes_n": "{n} min",
+        "empty_title": "No line stops this day",
+        "empty_text": "When a line stops, press \"Line stopped\".",
+        "no_reasons": "Add the reasons a line stops first (Settings → Line stop reasons).",
+        "still_down": "Still down",
+        "voided_because": "voided: {reason}",
+        "line": "Line",
+        "reason": "Reason",
+        "pick_reason": "Pick a reason",
+        "from": "From",
+        "to": "To",
+        "to_hint": "Leave empty while the line is still down.",
+        "machine": "Machine",
+        "machine_hint": "Machine number (optional)",
+        "note": "Note",
+        "dialog_text": "Times are the factory's clock on this day; an end before the start runs past midnight.",
+        "started": "Line written as down. End it when it runs again.",
+        "saved": "Line stop written.",
+        "ended": "Line running again.",
+        "voided": "Line stop voided.",
+        "end_title": "{line} running again",
+        "end_text": "The stop ends now, or at the time you write.",
+        "end_hint": "Leave empty for now.",
+        "void_title": "Void this line stop?",
+        "void_text": "It stops counting in efficiency. Write why."
+    },
+    "reasons": {
+        "title": "Line stop reasons",
+        "text": "Why a line stands still. Reports group them by category.",
+        "new": "New reason",
+        "edit": "Change reason",
+        "edit_of": "Change {code}",
+        "saved": "Reason saved.",
+        "empty_title": "No reasons yet",
+        "empty_text": "Apply a ready-made setup, or add your own.",
+        "dialog_text": "A short code and a name in each language.",
+        "code": "Code",
+        "name": "Name",
+        "category": "Category",
+        "categories": {
+            "machine": "Machine",
+            "material": "Material",
+            "power": "Power",
+            "quality": "Quality",
+            "planning": "Planning",
+            "other": "Other"
+        },
+        "in_use_hint": "Switched off: no longer picked; past stops keep it."
+    },
+    "jobs": {
+        "title": "Job work",
+        "title_of": "Job order {number}",
+        "text": "Pieces given to outside vendors (print, embroidery, wash …): what is out, what came back, and their bills.",
+        "all": "All job orders",
+        "new": "New job order",
+        "made": "Job order {number} made.",
+        "saved": "Job order saved.",
+        "dialog_text": "Pick the order and the stage the vendor does, the vendor, the rate and the day the pieces are due back.",
+        "edit": "Change rate or due day",
+        "edit_text": "The rate and due day can change until the job order is closed. Changes are logged.",
+        "statuses": {
+            "open": "Open",
+            "closed": "Closed",
+            "cancelled": "Cancelled"
+        },
+        "kinds": {
+            "send": "Sent",
+            "receive": "Back"
+        },
+        "per": {
+            "piece": "piece",
+            "dozen": "dozen"
+        },
+        "order": "Order",
+        "stage": "Work (stage)",
+        "vendor": "Vendor",
+        "pick_vendor": "Pick a vendor",
+        "no_vendors": "No vendors yet: add them in Accounting → Parties (mark as vendor).",
+        "rate": "Rate",
+        "rate_per": "Rate per",
+        "due_on": "Due back",
+        "due": "Due {date}",
+        "overdue": "Late since {date}",
+        "late": "Past the due day",
+        "billed": "Billed",
+        "sent": "Sent",
+        "out": "Out with vendor",
+        "can_send": "Can send",
+        "back_good": "Back good",
+        "pieces": "Pieces",
+        "sent_out": "{sent} sent · {out} out",
+        "value_good": "Value of good pieces",
+        "rows": "Sent and back",
+        "no_rows": "Nothing sent yet.",
+        "gate_pass": "Gate pass {no}",
+        "send": "Send pieces",
+        "send_text": "Pieces that go out to the vendor now. A gate pass is made for this sending.",
+        "send_done": "Pieces sent. Print the gate pass for the gate.",
+        "receive": "Take pieces back",
+        "receive_text": "Good pieces and rejects back from the vendor. They count as this stage's pieces.",
+        "receive_done": "Pieces back written.",
+        "row_voided": "Row voided.",
+        "void_title": "Void this row?",
+        "void_send_text": "A sending can be voided while its pieces are still out. Write why.",
+        "void_receive_text": "The pieces back stop counting at the stage too (unless the next stage already took them). Write why.",
+        "close": "Close",
+        "close_title": "Close this job order?",
+        "close_text": "No more pieces go out or come back on it. Then it can be billed.",
+        "close_hint": "{n} pieces are still out with the vendor: take them back before closing.",
+        "closed": "Job order closed.",
+        "cancel": "Cancel job order",
+        "cancel_title": "Cancel this job order?",
+        "cancel_text": "Only a job order with nothing sent can be cancelled. Write why.",
+        "cancelled": "Job order cancelled.",
+        "cancelled_because": "Cancelled: {reason}",
+        "bill": "Make the vendor's bill",
+        "bill_text": "A draft bill for the good pieces back goes to Accounting, once. Your accountant checks and submits it.",
+        "bill_date": "Bill date",
+        "bill_date_hint": "Leave empty for today.",
+        "billed_done": "Draft bill made in Accounting.",
+        "empty_title": "No job orders here",
+        "empty_text": "When pieces go to a vendor for print, embroidery or wash, make a job order."
+    },
+    "gate_pass": {
+        "title": "Gate pass {no}",
+        "text": "Print and hand it to the gate with the pieces.",
+        "heading": "Gate pass — goods out for job work",
+        "back": "Back to the job order",
+        "print": "Print",
+        "job": "Job order",
+        "work": "Work",
+        "total": "Total pieces",
+        "empty": "This sending has no rows (voided).",
+        "issued_by": "Issued by",
+        "gate": "Gate / security",
+        "received_by": "Received by (vendor)"
     }
 }
