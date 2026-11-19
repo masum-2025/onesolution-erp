@@ -1,0 +1,342 @@
+{
+    "common": {
+        "any_status": "Any status",
+        "saved": "Saved.",
+        "save": "Save",
+        "save_draft": "Save draft",
+        "cancel": "Cancel",
+        "edit": "Change",
+        "open": "Open",
+        "sent_back": "Sent back: {reason}",
+        "no_vendors": "No suppliers yet. Add them as vendors in Accounting first.",
+        "choose_supplier": "Choose a supplier",
+        "yes": "Yes",
+        "no": "No"
+    },
+    "status": {
+        "draft": "Draft",
+        "submitted": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Sent back",
+        "ordered": "Ordered",
+        "closed": "Closed",
+        "cancelled": "Cancelled",
+        "open": "Open for quotes",
+        "awarded": "Awarded",
+        "sent": "Sent to supplier",
+        "partly_received": "Partly received",
+        "received": "Received"
+    },
+    "steps": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "reject": "Send back",
+        "cancel": "Cancel it",
+        "close": "Close",
+        "send": "Mark as sent",
+        "receive": "Receive goods",
+        "bill": "Make the bill"
+    },
+    "fields": {
+        "number": "Number",
+        "date": "Date",
+        "needed_by": "Needed by",
+        "purpose": "What for",
+        "status": "Status",
+        "due_date": "Quotes due by",
+        "note": "Note",
+        "supplier": "Supplier",
+        "expected_date": "Expected on",
+        "total": "Total",
+        "warehouse": "Warehouse",
+        "order_date": "Order date",
+        "terms": "Terms"
+    },
+    "lines": {
+        "title": "Items",
+        "item": "Item",
+        "sku": "Code",
+        "choose_item": "Choose an item",
+        "quantity": "Quantity",
+        "unit_price": "Price for one",
+        "estimate": "Estimated price for one",
+        "remove": "Remove this line",
+        "add": "Add a line",
+        "errors": {
+            "item": "Choose an item.",
+            "quantity": "Give a quantity above zero (this unit allows {decimals} decimals).",
+            "price": "Give the price for one.",
+            "none": "Add at least one item."
+        }
+    },
+    "home": {
+        "title": "Purchasing",
+        "text": "What is still to order, what is still to come, and what is late.",
+        "empty": "Nothing waiting",
+        "empty_text": "Approved requisitions to order and purchase orders to receive show here.",
+        "to_order": "To order",
+        "to_receive": "To receive",
+        "late": "Late",
+        "none_to_receive": "No goods are waiting to come in.",
+        "none_to_order": "Nothing approved is waiting to be ordered.",
+        "expected": "Expected {date}",
+        "late_badge": "Late",
+        "needed_by": "Needed by {date}"
+    },
+    "requisitions": {
+        "title": "Requisitions",
+        "text": "Items a branch or department asks for, approved before anything is bought.",
+        "empty": "No requisitions",
+        "empty_text": "Write a requisition to ask for items.",
+        "new": "New requisition",
+        "from_module": "Raised by {module}"
+    },
+    "requisition": {
+        "title": "Requisition",
+        "text": "Ask for the items you need; someone else approves it, then a buyer gets quotes or orders.",
+        "not_found": "This requisition is not here, or not one you can see.",
+        "waiting": "Waiting for someone else to approve it.",
+        "purpose_hint": "For example: stationery for November",
+        "raised_by": "Raised by",
+        "ordered": "On orders: {quantity}",
+        "ask_quotes": "Ask for quotes",
+        "confirm": {
+            "submit_title": "Send this requisition for approval?",
+            "submit_text": "It can no longer be changed unless it is sent back.",
+            "approve_title": "Approve this requisition?",
+            "approve_text": "A buyer can then ask for quotes and order the items.",
+            "reject_title": "Send this requisition back?",
+            "reject_text": "Say what to change; the person who asked can correct it and send it again.",
+            "cancel_title": "Cancel this requisition?",
+            "cancel_text": "Nothing on it will be bought. This cannot be undone.",
+            "close_title": "Close this requisition?",
+            "close_text": "What is not ordered yet will not be ordered."
+        },
+        "done": {
+            "submit": "Sent.",
+            "approve": "Approved.",
+            "reject": "Sent back.",
+            "cancel": "Cancelled.",
+            "close": "Closed."
+        }
+    },
+    "rfqs": {
+        "title": "Quotations",
+        "text": "Ask suppliers for prices, compare them side by side and award the best.",
+        "empty": "No requests for quotation",
+        "empty_text": "Start one from an approved requisition, or with your own items.",
+        "new": "New request for quotation",
+        "due": "Quotes due {date}"
+    },
+    "rfq": {
+        "new_text": "The items suppliers should quote for and by when.",
+        "from_requisition": "Items still to order on {number}",
+        "create": "Create",
+        "title": "Request for quotation",
+        "text": "Enter each supplier's prices, compare and award one: it becomes a draft purchase order.",
+        "not_found": "This request for quotation is not here, or not one you can see.",
+        "requisition": "Requisition",
+        "compare": "Comparison",
+        "no_quotes": "No quotes yet. Add a supplier's prices.",
+        "approved_supplier": "On the approved supplier list",
+        "lead": "{days} days",
+        "lowest": "Lowest",
+        "chosen": "Awarded",
+        "valid_until": "Valid until {date}",
+        "award": "Award",
+        "add_quote": "Add a quote",
+        "quote_title": "A supplier's quote",
+        "quote_text": "The price for one of every item; saving again for the same supplier replaces their quote.",
+        "reference": "Their quote number",
+        "valid": "Valid until",
+        "lead_days": "Delivery in (days)",
+        "quote_saved": "Quote saved.",
+        "awarded": "Awarded: the draft purchase order is ready to check.",
+        "award_title": "Award to {supplier}?",
+        "award_text": "A draft purchase order is made at these prices; check it and send it for approval.",
+        "confirm_cancel_title": "Cancel this request for quotation?",
+        "confirm_cancel_text": "Its quotes are kept but nothing can be awarded.",
+        "cancelled": "Cancelled.",
+        "errors": {
+            "supplier": "Choose a supplier.",
+            "price": "Give a price."
+        }
+    },
+    "orders": {
+        "title": "Purchase orders",
+        "text": "Orders to suppliers, from approval to the goods coming in.",
+        "empty": "No purchase orders",
+        "empty_text": "Award a quotation, or write an order directly.",
+        "new": "New purchase order"
+    },
+    "order": {
+        "title": "Purchase order",
+        "text": "One supplier, one warehouse, the items at their price.",
+        "not_found": "This purchase order is not here, or not one you can see.",
+        "waiting": "Waiting for someone other than the buyer to approve it.",
+        "terms_hint": "For example: payment 30 days after delivery",
+        "received_line": "Received {received}, rejected {rejected}",
+        "deliveries": "Deliveries",
+        "all_rejected": "All rejected",
+        "delivery_note": "Delivery note {note}",
+        "open_bill": "Open the bill",
+        "bill_title": "Make the supplier's bill",
+        "bill_text": "A draft bill is made in Accounting for what this delivery put in stock; finish it there.",
+        "bill_date": "Bill date",
+        "confirm": {
+            "submit_title": "Send this order for approval?",
+            "submit_text": "Within the limit it is approved at once; above it, someone else approves.",
+            "approve_title": "Approve this purchase order?",
+            "approve_text": "The buyer can then send it to the supplier.",
+            "reject_title": "Send this order back?",
+            "reject_text": "Say what to change; it goes back to the buyer as a draft.",
+            "send_title": "Mark as sent to the supplier?",
+            "send_text": "Do this once the supplier has the order.",
+            "cancel_title": "Cancel this purchase order?",
+            "cancel_text": "Nothing will be received on it. This cannot be undone.",
+            "close_title": "Close this order?",
+            "close_text": "The rest is not coming; nothing more can be received on it."
+        },
+        "done": {
+            "submit": "Sent for approval.",
+            "submit_approved": "Approved (within the limit).",
+            "approve": "Approved.",
+            "reject": "Sent back.",
+            "send": "Marked as sent.",
+            "cancel": "Cancelled.",
+            "close": "Closed.",
+            "bill": "Draft bill made in Accounting."
+        }
+    },
+    "receive": {
+        "title": "Receive goods {number}",
+        "date": "Received on",
+        "delivery_note": "Delivery note",
+        "delivery_note_hint": "The supplier's challan number",
+        "still_to_come": "{open} of {ordered} {unit} still to come",
+        "came_in": "Came in (good)",
+        "rejected": "Rejected",
+        "batch": "Batch number",
+        "expires": "Expires on",
+        "batch_needed": "Give the batch number of this item.",
+        "nothing": "Enter what came in or what was rejected on at least one item.",
+        "done": "Goods received and put in stock.",
+        "save": "Receive",
+        "not_now": "Goods cannot be received on this order now."
+    },
+    "suppliers": {
+        "title": "Suppliers",
+        "text": "Vendors from Accounting, with how they delivered and the approved supplier list.",
+        "empty": "No suppliers",
+        "empty_text": "Add suppliers as vendors in Accounting; they show here.",
+        "search": "Search by name or code",
+        "approved": "Approved",
+        "inactive": "Not in use",
+        "record": "{orders} orders · on time {on_time} · rejected {rejected}",
+        "approve": "Approve supplier",
+        "unapprove": "Take off the list",
+        "approve_title": "Put {name} on the approved list?",
+        "approve_text": "Where only approved suppliers may be used, orders can then go to them.",
+        "unapprove_title": "Take {name} off the approved list?",
+        "unapprove_text": "Where only approved suppliers may be used, new orders cannot go to them.",
+        "edit_text": "What they supply and notes for buyers.",
+        "categories": "What they supply",
+        "categories_hint": "Separate with commas: fabric, thread",
+        "notes": "Notes",
+        "code": "Code",
+        "orders": "Orders",
+        "on_time": "On time (%)",
+        "rejected": "Rejected (%)"
+    },
+    "guide": {
+        "home": {
+            "title": "How purchasing works",
+            "steps": {
+                "1": "A department writes a requisition; someone else approves it.",
+                "2": "A buyer asks suppliers for quotes, compares them and awards one.",
+                "3": "The awarded quote becomes a purchase order; send it for approval and to the supplier.",
+                "4": "The store receives the goods; they go into stock.",
+                "5": "Make the supplier's bill from the delivery."
+            },
+            "settings": "Approval limits, quotes needed, receiving more than ordered, approved suppliers only and numbers are in Purchasing settings."
+        },
+        "requisitions": {
+            "title": "How to find a requisition",
+            "steps": {
+                "1": "Choose a status to see only those requisitions.",
+                "2": "Open one to see its items and what you can do next."
+            }
+        },
+        "requisition": {
+            "title": "How to ask for items",
+            "steps": {
+                "1": "Add the items and how many; give an estimated price if you know it.",
+                "2": "Save the draft, then press \"Send for approval\".",
+                "3": "When it is approved, a buyer asks for quotes or orders the items."
+            },
+            "mistakes": {
+                "1": "You cannot approve your own requisition: someone else must."
+            }
+        },
+        "rfqs": {
+            "title": "How to find a request for quotation",
+            "steps": {
+                "1": "Choose a status to see only those requests.",
+                "2": "Open one to see its items and what you can do next."
+            }
+        },
+        "rfq_new": {
+            "title": "How to ask for quotes",
+            "steps": {
+                "1": "From a requisition, its items still to order are taken; otherwise add the items.",
+                "2": "Give the date by which quotes should come, and press \"Create\"."
+            }
+        },
+        "rfq": {
+            "title": "How to compare quotes",
+            "steps": {
+                "1": "Press \"Add a quote\" and enter each supplier's price for every item.",
+                "2": "The lowest price per item and in total has a star.",
+                "3": "Press \"Award\" under the supplier you choose; a draft purchase order is made."
+            }
+        },
+        "orders": {
+            "title": "How to find a purchase order",
+            "steps": {
+                "1": "Choose a status, for example waiting for approval.",
+                "2": "Open one to see its items and what you can do next."
+            }
+        },
+        "order": {
+            "title": "How to order and receive",
+            "steps": {
+                "1": "Check the supplier, warehouse, items and prices, then send it for approval.",
+                "2": "When it is approved, print it and mark it as sent.",
+                "3": "When goods arrive, press \"Receive goods\".",
+                "4": "Make the supplier's bill from each delivery."
+            },
+            "mistakes": {
+                "1": "A buyer cannot approve their own order above the limit: someone else must."
+            }
+        },
+        "receive": {
+            "title": "How to receive goods",
+            "steps": {
+                "1": "For each item write how many good ones came and how many you reject.",
+                "2": "Give the batch number where asked, and the supplier's challan number.",
+                "3": "Press \"Receive\"; good items go into stock at the order's price."
+            },
+            "tips": {
+                "1": "If the signal drops, press \"Receive\" again: it is never counted twice."
+            }
+        },
+        "suppliers": {
+            "title": "How to keep suppliers",
+            "steps": {
+                "1": "Add new suppliers as vendors in Accounting.",
+                "2": "Write what each supplies and notes for buyers.",
+                "3": "An approver puts trusted suppliers on the approved list."
+            }
+        }
+    }
+}

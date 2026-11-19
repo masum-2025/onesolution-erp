@@ -283,3 +283,42 @@ it('keeps procurement to its permissions, the module being on, and the company a
     toggles()->enable($this->w->g1, 'procurement', 'Test');
     expect($this->asToken($this->buyer)->getJson(($this->api)('orders'))->assertOk()->json('data'))->toHaveCount(2);
 });
+
+it('gives the forms what to choose from, only of the unit and company asked about', function () {
+    $lookups = $this->asToken($this->requester)->getJson(($this->api)('lookups'))->assertOk()->json('data');
+    expect(collect($lookups['items'])->pluck('sku')->sort()->values()->all())->toBe(['RICE', 'SOAP'])
+        ->and(collect($lookups['warehouses'])->pluck('code')->sort()->values()->all())->toBe(['MAIN', 'SHOP'])
+        ->and(collect($lookups['vendors'])->pluck('name')->sort()->values()->all())->toBe(['Acme Traders', 'Square Toiletries'])
+        ->and($lookups['currency'])->toBe('BDT');
+
+    $branch = orgToken(staffWithRoles($this->w->b1, makeRole($this->w->c1, ['procurement.view'], 'Branch viewer')), $this->w->b1);
+    expect(collect($this->asToken($branch)->getJson(($this->api)('lookups', $this->w->b1))->assertOk()->json('data.warehouses'))->pluck('code')->all())->toBe(['SHOP']);
+    $hr = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['hrm.view'], 'Not buying')), $this->w->c1);
+    $this->asToken($hr)->getJson(($this->api)('lookups'))->assertForbidden();
+    $c4 = orgToken(staffWithRoles($this->w->c4, makeRole($this->w->c4, ['procurement.view'], 'Other partner')), $this->w->c4);
+    $this->asToken($c4)->getJson(($this->api)('lookups'))->assertNotFound();
+    expect($this->asToken($c4)->getJson(($this->api)('lookups', $this->w->c4))->assertOk()->json('data.vendors'))->toBe([]);
+});
+
+it('counts late orders on the dashboard and puts them and waiting approvals in the bell', function () {
+    trustedOrgRule($this->w->c1, 'procurement.po_approval_above', ['amount' => 1000, 'currency' => 'BDT']);
+    $late = ($this->order)([['item_id' => $this->soap['id'], 'quantity_milli' => 1000, 'unit_price_minor' => 500]], ['expected_date' => '2026-11-20']);
+    ($this->step)($this->buyer, 'orders', $late, 'submit')->assertOk()->assertJsonPath('data.status', 'approved');
+    $waiting = ($this->order)([['item_id' => $this->soap['id'], 'quantity_milli' => 10000, 'unit_price_minor' => 500]]);
+    ($this->step)($this->buyer, 'orders', $waiting, 'submit')->assertOk()->assertJsonPath('data.status', 'submitted');
+
+    $widget = fn (string $token) => $this->asToken($token)->getJson('/api/modules/procurement/dashboard/late')->json('data.value');
+    $bell = fn (string $token) => collect($this->asToken($token)->getJson('/api/attention')->assertOk()->json('data'))->pluck('count', 'key')->all();
+    expect($widget($this->buyer))->toBe(0)->and($bell($this->buyer))->not->toHaveKey('procurement.late');
+
+    $this->travelTo(CarbonImmutable::parse('2026-11-22 04:00:00', 'UTC'));
+    $this->buyer = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['procurement.view', 'procurement.manage'], 'Buyer again')), $this->w->c1);
+    $this->head = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['procurement.view', 'procurement.approve'], 'Head again')), $this->w->c1);
+    expect($widget($this->buyer))->toBe(1)
+        ->and($bell($this->buyer))->toMatchArray(['procurement.late' => 1])->not->toHaveKey('procurement.orders_waiting')
+        ->and($bell($this->head))->toMatchArray(['procurement.late' => 1, 'procurement.orders_waiting' => 1]);
+
+    // Module off: nothing in the bell.
+    toggles()->disable($this->w->g1, 'procurement', 'Test', confirm: true);
+    expect($bell($this->head))->not->toHaveKey('procurement.late');
+});

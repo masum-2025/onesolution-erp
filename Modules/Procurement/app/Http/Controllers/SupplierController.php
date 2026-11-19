@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Modules\Accounting\Services\Bills;
+use Modules\Inventory\Services\Stock;
 use Modules\Procurement\Http\Controllers\Concerns\FindsProcurement;
 use Modules\Procurement\Http\Requests\SupplierProfileRequest;
 use Modules\Procurement\Services\Pending;
+use Modules\Procurement\Services\Procurements;
 use Modules\Procurement\Services\Suppliers;
 
 /**
@@ -22,7 +25,13 @@ class SupplierController extends Controller
 {
     use FindsProcurement;
 
-    public function __construct(private Suppliers $suppliers, private Pending $pending) {}
+    public function __construct(
+        private Suppliers $suppliers,
+        private Pending $pending,
+        private Procurements $procurements,
+        private Stock $stock,
+        private Bills $bills,
+    ) {}
 
     public function index(Request $request, string $organization): JsonResponse
     {
@@ -56,6 +65,28 @@ class SupplierController extends Controller
         }
 
         return response()->json(['data' => $this->suppliers->saveProfile($company, $party, $data, Gate::allows('procurement.approve', $company), $request->user())]);
+    }
+
+    /**
+     * What the forms choose from, through Inventory's and Accounting's public
+     * services: items in use with their units, the warehouses at the unit and
+     * below, the vendors in use, and the company's currency.
+     */
+    public function lookups(string $organization): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        Gate::authorize('procurement.view', $unit);
+        $units = $this->unitIds($unit);
+
+        return response()->json(['data' => [
+            'items' => array_map(fn (array $item) => array_intersect_key($item, array_flip(['id', 'sku', 'name', 'unit_id', 'kind', 'track_batches'])),
+                array_values(array_filter($this->stock->items($company), fn (array $item) => $item['kind'] === 'stock'))),
+            'units' => $this->stock->units($company),
+            'warehouses' => array_values(array_filter($this->stock->warehouses($company), fn (array $warehouse) => in_array($warehouse['unit_id'], $units, true))),
+            'vendors' => array_values(array_map(fn (array $vendor) => array_intersect_key($vendor, array_flip(['id', 'name', 'code'])),
+                array_filter($this->bills->vendors($company), fn (array $vendor) => $vendor['is_active']))),
+            'currency' => $this->procurements->currency($company),
+        ]]);
     }
 
     public function pending(string $organization): JsonResponse

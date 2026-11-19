@@ -4444,7 +4444,17 @@ suppliers are Accounting vendors (`Bills::vendors`), a delivery is an Inventory 
   `procurement.goods.received` (ids only). **Public service:**
   `Procurement\Services\PurchaseRequests::raise($company, $source, $lines, $actor)` raises and
   submits a requisition for another module's record once (merchandising, MF-2); `status()` follows it.
-- **Module off:** routes 403, menu hidden, data kept. Screens and the purchase order print come in MF-1b.
+- **Module off:** routes 403, menu hidden, bell and widget empty, data kept.
+- **Screens (MF-1b):** `/procurement` (to order, to receive, late), requisitions (form, steps, "Ask for
+  quotes"), requests for quotation (quotes per supplier, comparison grid: lowest price per line and in
+  total marked with a star and bold, approved suppliers with a tick; award to a draft order), purchase
+  orders (form with `MoneyInput`, steps, deliveries with "Make the bill", print through `PageFrame`),
+  receive goods (`/procurement/orders/{id}/receive`, phone-first, one op id per delivery), suppliers
+  (on-time and rejected %, approved list for approvers, categories and notes for buyers). Forms read
+  `GET procurement/lookups` (stock items with units, the unit's warehouses, vendors, currency) so a
+  buyer needs no Inventory or Accounting permission. Dashboard widget "Late purchase orders" and the
+  bell (late orders; requisitions and orders waiting for this approver, never their own) are the
+  late-order reminder.
 
 ### Future expansion (Procurement)
 

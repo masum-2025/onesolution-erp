@@ -26,6 +26,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:procurement'])
         Route::get('suppliers', [SupplierController::class, 'index']);
         Route::get('suppliers/{party}', [SupplierController::class, 'show']);
         Route::get('pending', [SupplierController::class, 'pending']);
+        Route::get('lookups', [SupplierController::class, 'lookups']);
 
         Route::middleware('throttle:tenancy-sensitive')->group(function () {
             Route::post('requisitions', [RequisitionController::class, 'store']);

@@ -7,6 +7,8 @@
 | Accounting's vendors; stock and the books stay with their own modules.
 */
 
+use Modules\Procurement\Dashboard\ProcurementWidgets;
+
 return [
     'key' => 'procurement',
     'name' => 'procurement::module.name',
@@ -132,7 +134,10 @@ return [
     'events' => ['procurement.requisition.approved', 'procurement.order.approved', 'procurement.goods.received'],
     'is_core' => false,
     'requires_consent' => false,
-    // The "late purchase orders" widget comes with the screens (MF-1b).
-    'dashboard' => ['widgets' => []],
+    'dashboard' => ['widgets' => [
+        ['key' => 'late', 'label' => 'procurement::dashboard.late', 'type' => 'stat', 'provider' => ProcurementWidgets::class, 'permission' => 'procurement.view'],
+    ]],
+    // Late orders and approvals waiting, in the bell (the late-order reminder).
+    'attention' => [ProcurementWidgets::class],
     'settings' => ['pages' => []],
 ];

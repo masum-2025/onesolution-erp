@@ -112,7 +112,7 @@ before cancel/close; empty/loading/error via `PageFrame`.
 | MF-0a ✅ | Core: attribute sets, variant key, stages, sector presets (garments + generic), data migration |
 | MF-0b ✅ | Core screens: attribute sets, stage templates, preset picker; existing screens use variants |
 | MF-1a ✅ | `procurement` backend (requisitions, RFQ + quotes, POs, GRN via Inventory, bill via Accounting) |
-| MF-1b | `procurement` screens |
+| MF-1b ✅ | `procurement` screens, lookups, late-PO widget + bell |
 | MF-2a/b | `merchandising` (inquiry, quotation, revisions, TNA) |
 | MF-3a/b | `product_dev` (samples, tech pack, cost sheet) |
 | MF-4a/b | `production_planning` (capacity, plan board, MRP) |
