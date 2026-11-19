@@ -33,10 +33,10 @@ return [
         ],
     ],
     'defect_types' => [
-        ['code' => 'CRACK', 'name' => ['en' => 'Crack or split', 'bn' => 'ফাটল']],
+        ['code' => 'CRACK', 'severity' => 'critical', 'name' => ['en' => 'Crack or split', 'bn' => 'ফাটল']],
         ['code' => 'JOINT', 'name' => ['en' => 'Loose joint', 'bn' => 'জোড়া ঢিলা']],
         ['code' => 'FINISH', 'name' => ['en' => 'Uneven finish', 'bn' => 'ফিনিশ অসমান']],
-        ['code' => 'SCRATCH', 'name' => ['en' => 'Scratch or dent', 'bn' => 'দাগ বা টোল']],
+        ['code' => 'SCRATCH', 'severity' => 'minor', 'name' => ['en' => 'Scratch or dent', 'bn' => 'দাগ বা টোল']],
         ['code' => 'MEASURE', 'name' => ['en' => 'Out of measurement', 'bn' => 'মাপে ভুল']],
     ],
     'downtime_reasons' => require dirname(__DIR__).'/downtime-reasons.php',

@@ -16,16 +16,21 @@ use Modules\FactoryErp\Models\Inspection;
 use Modules\FactoryErp\Models\InspectionDefect;
 use Modules\FactoryErp\Models\Line;
 use Modules\FactoryErp\Models\Order;
+use Modules\FactoryErp\Models\Stage;
+use Modules\FactoryErp\Models\Style;
 
 /**
  * Quality on the floor:
  *
  * - End-line checks: a line's pieces checked and the defects found by kind;
  *   DHU (defects per hundred units) = defects × 100 ÷ checked.
- * - Final inspection of an order: the sample size and the most defects a
- *   passing sample may have come from the AQL table (database/data/aql.php)
- *   for the lot and the company's AQL (rule factory_erp.final_aql); more
- *   fails it. Where the company says so (factory_erp.ship_needs_final_pass)
+ * - Stage checks: the same at a QC-point stage of the style's stages
+ *   (line optional).
+ * - Final inspection of an order: the sample size comes from the AQL table
+ *   (database/data/aql.php) for the lot; the most majors a passing sample
+ *   may have from the company's AQL (rule factory_erp.final_aql), the most
+ *   minors from factory_erp.final_aql_minor; any critical fails it. Each
+ *   defect counts with its kind's severity when written. Where the company says so (factory_erp.ship_needs_final_pass)
  *   an order ships only after its last final inspection passed.
  *
  * Kinds of defect are the company's own (a starter list on first use).
@@ -53,7 +58,7 @@ class Quality
         }
         $this->floor->transaction($company, function () use ($company) {
             foreach (require module_path('FactoryErp', 'database/data/defect-types.php') as $order => $starter) {
-                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'applies_to' => $starter['applies_to'], 'sort_order' => $order]);
+                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'applies_to' => $starter['applies_to'], 'severity' => $starter['severity'] ?? 'major', 'sort_order' => $order]);
                 $type->putTexts('name', $starter['name'])->save();
             }
         });
@@ -78,7 +83,7 @@ class Quality
                 $order = (int) $types->max('sort_order');
                 foreach (require module_path('FactoryErp', 'database/data/defect-types.php') as $starter) {
                     if ($starter['applies_to'] === 'incoming' && ! $types->contains('code', $starter['code'])) {
-                        $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'applies_to' => 'incoming', 'sort_order' => ++$order]);
+                        $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'applies_to' => 'incoming', 'severity' => $starter['severity'] ?? 'major', 'sort_order' => ++$order]);
                         $type->putTexts('name', $starter['name'])->save();
                     }
                 }
@@ -100,10 +105,10 @@ class Quality
                 if ($type->version !== (int) $data['base_version']) {
                     throw FactoryException::versionConflict(['version' => $type->version]);
                 }
-                $type->fill(array_intersect_key($data, array_flip(['code', 'applies_to', 'sort_order', 'is_active'])));
+                $type->fill(array_intersect_key($data, array_flip(['code', 'applies_to', 'severity', 'sort_order', 'is_active'])));
                 $type->version++;
             } else {
-                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $data['code'], 'applies_to' => $data['applies_to'] ?? 'all', 'sort_order' => $data['sort_order'] ?? 100]);
+                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $data['code'], 'applies_to' => $data['applies_to'] ?? 'all', 'severity' => $data['severity'] ?? 'major', 'sort_order' => $data['sort_order'] ?? 100]);
             }
             $type->code = mb_strtoupper(trim($type->code));
             if (isset($data['name'])) {
@@ -158,11 +163,15 @@ class Quality
         }
         $final = $data['kind'] === 'final';
         $line = null;
-        if (! $final) {
+        if (! $final && ($data['kind'] === 'endline' || isset($data['line_id']))) {
             $line = $this->floor->query(Line::class, $company)->whereKey($data['line_id'] ?? '')->whereIn('unit_id', $units)->first();
             if ($line === null || ! $line->is_active) {
                 throw FactoryException::lineOff();
             }
+        }
+        $stage = null;
+        if ($data['kind'] === 'stage') {
+            $stage = $this->qcStagesOf($company, $order)->firstWhere('id', $data['stage_id']) ?? throw FactoryException::notFound('stage');
         }
         $today = $this->floor->today($company);
         $on = isset($data['inspected_on']) ? CarbonImmutable::parse($data['inspected_on'], 'UTC') : $today;
@@ -174,26 +183,35 @@ class Quality
             $counts[$defect['defect_type_id']] = ($counts[$defect['defect_type_id']] ?? 0) + (int) $defect['count'];
         }
         $counts = array_filter($counts);
-        $known = $this->defectTypesFor($company, 'sewing')->modelKeys();
-        if (array_diff(array_keys($counts), $known) !== []) {
+        $severities = $this->defectTypesFor($company, 'sewing')->pluck('severity', 'id')->all();
+        if (array_diff(array_keys($counts), array_keys($severities)) !== []) {
             throw FactoryException::notFound('defect_type');
         }
         $defects = array_sum($counts);
+        $by = ['critical' => 0, 'major' => 0, 'minor' => 0];
+        foreach ($counts as $typeId => $count) {
+            $by[$severities[$typeId]] += $count;
+        }
         $aql = null;
         $accept = null;
+        $acceptMinor = null;
         if ($final) {
-            $aql = (string) $this->rules->get('factory_erp.final_aql', $this->contexts->forOrganization($unit));
+            $context = $this->contexts->forOrganization($unit);
+            $aql = (string) $this->rules->get('factory_erp.final_aql', $context);
             [$checked, $accept] = self::sample((int) $data['lot_size'], $aql);
+            [, $acceptMinor] = self::sample((int) $data['lot_size'], (string) $this->rules->get('factory_erp.final_aql_minor', $context));
         } else {
             $checked = (int) $data['checked'];
         }
+        $passed = $by['critical'] === 0 && $by['major'] <= (int) $accept && $by['minor'] <= (int) $acceptMinor;
 
-        return $this->floor->transaction($company, function () use ($company, $order, $line, $data, $on, $counts, $defects, $final, $checked, $aql, $accept, $actor, $unit) {
+        return $this->floor->transaction($company, function () use ($company, $order, $line, $stage, $data, $on, $counts, $defects, $by, $final, $checked, $aql, $accept, $acceptMinor, $passed, $actor, $unit) {
             $inspection = $this->floor->query(Inspection::class, $company)->create([
-                'organization_id' => $company->getKey(), 'unit_id' => $line?->unit_id ?? $unit->getKey(), 'order_id' => $order->getKey(), 'line_id' => $line?->getKey(),
+                'organization_id' => $company->getKey(), 'unit_id' => $line?->unit_id ?? $unit->getKey(), 'order_id' => $order->getKey(), 'line_id' => $line?->getKey(), 'stage_id' => $stage?->getKey(),
                 'kind' => $data['kind'], 'inspected_on' => $on->toDateString(), 'hour' => $final ? null : ($data['hour'] ?? null), 'checked' => $checked, 'defects' => $defects,
-                'lot_size' => $final ? (int) $data['lot_size'] : null, 'aql' => $final ? $aql : null, 'accept' => $final ? $accept : null,
-                'result' => $final ? ($defects <= $accept ? 'pass' : 'fail') : null,
+                'criticals' => $by['critical'], 'majors' => $by['major'], 'minors' => $by['minor'],
+                'lot_size' => $final ? (int) $data['lot_size'] : null, 'aql' => $final ? $aql : null, 'accept' => $final ? $accept : null, 'accept_minor' => $final ? $acceptMinor : null,
+                'result' => $final ? ($passed ? 'pass' : 'fail') : null,
                 'note' => $data['note'] ?? null, 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null,
             ]);
             foreach ($counts as $typeId => $count) {
@@ -203,12 +221,26 @@ class Quality
             }
             if ($final) {
                 $this->audit->record('factory_erp.final_inspected', $inspection,
-                    new: ['order' => $order->number, 'lot' => $inspection->lot_size, 'sample' => $checked, 'defects' => $defects, 'accept' => $inspection->accept, 'result' => $inspection->result],
+                    new: ['order' => $order->number, 'lot' => $inspection->lot_size, 'sample' => $checked, 'criticals' => $by['critical'], 'majors' => $by['major'], 'minors' => $by['minor'],
+                        'accept' => $inspection->accept, 'accept_minor' => $inspection->accept_minor, 'result' => $inspection->result],
                     actor: $actor, organizationId: $company->getKey());
             }
 
             return $inspection;
         });
+    }
+
+    /**
+     * The QC-point stages of an order's style (its stage template's stages marked is_qc_point), in order.
+     *
+     * @return Collection<int, Stage>
+     */
+    public function qcStagesOf(Organization $company, Order $order): Collection
+    {
+        $template = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->value('stage_template_id');
+
+        return $template === null ? collect() : $this->floor->query(Stage::class, $company)->where('stage_template_id', $template)->where('is_qc_point', true)
+            ->orderBy('sort_order')->get();
     }
 
     /** A wrong inspection stops counting. */

@@ -42,6 +42,7 @@ return [
     'incoming_inspected' => 'আসা মালের লট পরীক্ষা',
     'incoming_decided' => 'আসা মালের লটের সিদ্ধান্ত',
     'incoming_voided' => 'আসা মালের পরীক্ষা বাতিল',
+    'inline_voided' => 'ইনলাইন চেক বাতিল',
     'piece_ticket_written' => 'পিস টিকিট লেখা',
     'piece_ticket_voided' => 'পিস টিকিট বাতিল',
     'shipment_created' => 'শিপমেন্ট তৈরি',

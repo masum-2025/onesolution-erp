@@ -137,7 +137,7 @@ export function dhuText(bp) {
 export function aqlSample(levels, lot) {
     if (!(lot >= 2)) return null;
     const row = levels.find((level) => level.up_to === null || lot <= level.up_to);
-    return row ? { sample: Math.min(row.sample, lot), accept: row.accept } : null;
+    return row ? { sample: Math.min(row.sample, lot), accept: row.accept, acceptMinor: row.accept_minor ?? null } : null;
 }
 
 /** What a piece ticket pays, as the server works it out: pieces × rate (÷ 12 for a dozen, half up). */

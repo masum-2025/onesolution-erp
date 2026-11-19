@@ -4529,6 +4529,33 @@ deviation) needs `factory_erp.manage` (403 `failed_lot_needs_manager`).
   tap-to-count; by eye; kept offline), `/factory/incoming/:id` (rolls, defects by kind, decide, void). The lay dialog
   shows failed rolls; the defect kinds page picks where a kind is counted.
 
+### Inline checks and defect severity (MF-7 part 2, factory_erp 1.12.0)
+
+Read with `factory_erp.view`; write and void with `factory_erp.qc`.
+
+- **Inline checks** (`fac_inline_checks` + `fac_inline_defects`; `GET inline?date=&line_id=`, `POST inline`,
+  `POST inline/{id}/void`): a line, an order in production, the operator (HRM employee working at the unit that day,
+  else 404 `employee_not_found`; needs HRM) and/or an operation of the order's style, pieces checked (rule
+  `factory_erp.inline_sample_size`, 7, when left out), defects by kind (sewing + all). The round is the next one for
+  that operator/operation on that line and day (voided rounds left out) unless given. Colour worked out on the server:
+  red from `factory_erp.inline_red_at` (2) defects, yellow from `factory_erp.inline_yellow_at` (1), else green; an
+  unknown field such as `colour` is refused. With `line_id` the meta has the **board**: rows per operator/operation,
+  rounds with colour and defects, `suggest_capa` when the last two rounds are red (CAPA itself in part 3), plus the
+  limits and where each comes from (`sources.*.level|name`). Event `factory_erp.inline.checked`; offline kind
+  `factory_erp.inline_check` (`op_id`); audit on void.
+- **Severity**: `fac_defect_types.severity` (`critical` | `major` | `minor`, default major; starters: spots and creases
+  minor). Inspections store `criticals`, `majors`, `minors` with the kinds' severity when written (old rows: all major,
+  same results as before). A final passes with no critical, majors ≤ accept at `factory_erp.final_aql` and minors ≤
+  `accept_minor` at the new rule `factory_erp.final_aql_minor` (4.0) for the same sample.
+- **Stage checks**: inspection kind `stage` with `stage_id` (a stage marked `is_qc_point` on the style's stage template,
+  else 404 `stage_not_found`), line optional, pieces checked and DHU like end-line. `GET inspections` gives each order's
+  `qc_stages` and `aql_minor`.
+- Tests: `tests/Feature/FactoryErp/InlineQualityTest.php`.
+- **Screens**: `/factory/inline` (tablet: line, order, operator, operation, tap-to-count with the live light; the board of
+  rounds as boxes with a letter G/Y/R and the defects, readable without colour; 2-red warning; void; kept offline);
+  `/factory/qc` gains the stage check and the critical / major / minor split with both limits; the defect kinds page
+  picks the severity.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4545,6 +4572,9 @@ deviation) needs `factory_erp.manage` (403 `failed_lot_needs_manager`).
   kinds; a buyer's points limit, sq yd or m², lot rule, sample share and AQL are rules. No code change. Next: inline
   checks and major / minor in final AQL (part 2), CAPA and quality reports (part 3); Procurement may listen to
   `factory_erp.incoming.decided` for supplier returns.
+- MF-7 part 2: another industry checks inline the same way (operators or work stations); sample size, yellow / red
+  limits, minor AQL and each kind's severity are rules or data, a QC point is a flag on a stage. No code change. Next:
+  CAPA (opened from two reds, a failed lot or a failed final) and quality reports (part 3).
 
 ## Procurement (module `procurement`, MF-1a backend)
 

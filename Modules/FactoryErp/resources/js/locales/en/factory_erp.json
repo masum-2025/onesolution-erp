@@ -410,7 +410,41 @@
         "void_title": "Void this check?",
         "void_text": "It stops counting; a voided final inspection no longer lets the order ship.",
         "void_hint": "e.g. wrong order",
-        "voided": "Check voided."
+        "voided": "Check voided.",
+        "stage": "Stage check",
+        "no_stages": "This style has no QC-point stage. Mark one on its stage template.",
+        "line_optional": "Line (if any)",
+        "sample_split": "Check {sample} pieces: no critical, at most {accept} major and {minor} minor (AQL {aql_minor}).",
+        "split": "critical {critical} · major {major} · minor {minor}"
+    },
+    "inline": {
+        "title": "Inline checks",
+        "text": "Walk the line in rounds: check a few pieces of each operator and see green, yellow or red at once.",
+        "new": "Check an operator",
+        "operator": "Operator",
+        "operation": "Operation",
+        "whole_line": "Whole line",
+        "round": "Round",
+        "colour": "Light",
+        "colours": { "green": "Green", "yellow": "Yellow", "red": "Red" },
+        "checked_bad": "Write a whole number of pieces, or leave it empty for the usual sample.",
+        "limit_sample": "{count} pieces per round",
+        "limit_yellow": "yellow from {count} defects",
+        "limit_red": "red from {count}",
+        "from": "set by {name}",
+        "from_default": "standard limits",
+        "save": "Save the round",
+        "saved_green": "Round {round}: green.",
+        "saved_yellow": "Round {round}: yellow — watch this operator.",
+        "saved_red": "Round {round}: red — stop and fix the problem.",
+        "board": "Today's board",
+        "suggest_capa": "2 reds in a row: take corrective action",
+        "line_text": "Round {round} · {who} · {order}: {checked} checked, {defects} defects",
+        "empty_title": "No inline check today",
+        "empty_text": "Rounds appear here as QC saves them.",
+        "void_title": "Void this round?",
+        "void_text": "It leaves the board and stops counting.",
+        "voided": "Round voided."
     },
     "quality": {
         "endline": "End-line checks",
@@ -442,7 +476,10 @@
             "all": "Both",
             "sewing": "Floor (sewing)",
             "incoming": "Incoming material"
-        }
+        },
+        "severity_label": "Severity",
+        "severity_hint": "Final inspection: one critical fails the lot; majors and minors each have their own AQL limit.",
+        "severity": { "critical": "Critical", "major": "Major", "minor": "Minor" }
     },
     "tickets": {
         "title": "Piece tickets",
@@ -914,6 +951,18 @@
                 "1": "Pieces move on when bundles are scanned (Bundle scan → Move) or written on the order's Stages tab."
             },
             "settings": "The idle days and whether bundles may skip a stage are in the factory settings."
+        },
+        "inline": {
+            "title": "How to do inline checks",
+            "steps": {
+                "1": "Pick the line and the order, then the operator and/or the operation.",
+                "2": "Check the usual number of pieces and tap a defect button for each fault found.",
+                "3": "Save: the round shows green, yellow or red on today's board."
+            },
+            "tips": {
+                "1": "Two reds in a row on one operator: talk to them, fix the machine or method, and write a corrective action."
+            },
+            "settings": "Pieces per round and the yellow and red limits are in the factory settings."
         },
         "downtime": {
             "title": "How to write line stops",

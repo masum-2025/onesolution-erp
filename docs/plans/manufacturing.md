@@ -707,3 +707,12 @@ gained public read service `ReceivedGoods`. Events incoming.inspected / incoming
 Roll check is a GET (`rolls` comma separated) used by the lay dialog; block mode is enforced in `Cuttings::record`.
 Screens `/factory/incoming`, `/factory/incoming/new`, `/factory/incoming/:id`; defect kinds page picks applies-to.
 **Next: MF-7 part 2** — inline checks (traffic light) + major/minor severity and stage inspections.
+
+**MF-7 part 2 — DONE (2026-11-20), as built:** FactoryErp 1.12.0. Tables `fac_inline_checks`, `fac_inline_defects`;
+`fac_defect_types` + `severity`; `fac_inspections` + `stage_id`, `criticals`, `majors`, `minors`, `accept_minor` (old
+rows: majors = defects). Rules `final_aql_minor` (4.0), `inline_sample_size` (7), `inline_yellow_at` (1),
+`inline_red_at` (2). One read endpoint `GET factory/inline?date&line_id` (the board comes in meta when a line is given)
+instead of a separate `/inline/board`. Round = next per line/day/operator/operation unless given. Event
+`inline.checked`; offline kind `inline_check`. Screens `/factory/inline` (own menu entry, like incoming) instead of a
+tab on `/factory/qc`; `/factory/qc` gains the stage kind and severity split; defect kinds page gains severity.
+**Next: MF-7 part 3** — CAPA (`capa_prefix`, `capa_due_days`, `capa_on_fail`) + reports (Pareto, supplier pass rate, DHU trend).

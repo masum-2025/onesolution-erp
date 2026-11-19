@@ -18,6 +18,8 @@ use Modules\FactoryErp\Models\Inspection;
 use Modules\FactoryErp\Models\IncomingDefect;
 use Modules\FactoryErp\Models\IncomingInspection;
 use Modules\FactoryErp\Models\IncomingRoll;
+use Modules\FactoryErp\Models\InlineCheck;
+use Modules\FactoryErp\Models\InlineDefect;
 use Modules\FactoryErp\Models\InspectionDefect;
 use Modules\FactoryErp\Models\Issue;
 use Modules\FactoryErp\Models\LayRoll;
@@ -258,7 +260,7 @@ class FactoryPresenter
     /** @return array<string, mixed> */
     public function defectType(DefectType $type): array
     {
-        return ['id' => $type->getKey(), 'code' => $type->code, 'name' => $type->textIn('name'), 'names' => $type->texts('name'), ...$type->only(['applies_to', 'sort_order', 'is_active', 'version'])];
+        return ['id' => $type->getKey(), 'code' => $type->code, 'name' => $type->textIn('name'), 'names' => $type->texts('name'), ...$type->only(['applies_to', 'severity', 'sort_order', 'is_active', 'version'])];
     }
 
     /**
@@ -269,12 +271,28 @@ class FactoryPresenter
     {
         return [
             'id' => $inspection->getKey(),
-            ...$inspection->only(['unit_id', 'order_id', 'line_id', 'kind', 'hour', 'checked', 'defects', 'lot_size', 'aql', 'accept', 'result', 'note', 'created_by', 'void_reason', 'version']),
+            ...$inspection->only(['unit_id', 'order_id', 'line_id', 'stage_id', 'kind', 'hour', 'checked', 'defects', 'criticals', 'majors', 'minors', 'lot_size', 'aql', 'accept', 'accept_minor', 'result', 'note', 'created_by', 'void_reason', 'version']),
             'inspected_on' => $inspection->inspected_on->toDateString(),
             'dhu_bp' => Quality::dhuBp($inspection->defects, $inspection->checked),
             'created_at' => $inspection->created_at?->toIso8601String(),
             'voided_at' => $inspection->voided_at?->toIso8601String(),
             'by_type' => $defects->map(fn (InspectionDefect $defect) => $defect->only(['defect_type_id', 'count']))->values(),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, InlineDefect>  $defects
+     * @return array<string, mixed>
+     */
+    public function inlineCheck(InlineCheck $check, Collection $defects): array
+    {
+        return [
+            'id' => $check->getKey(),
+            ...$check->only(['unit_id', 'line_id', 'order_id', 'operation_id', 'employee_id', 'round', 'checked', 'defects', 'colour', 'note', 'created_by', 'void_reason', 'version']),
+            'checked_on' => $check->checked_on->toDateString(),
+            'created_at' => $check->created_at?->toIso8601String(),
+            'voided_at' => $check->voided_at?->toIso8601String(),
+            'by_type' => $defects->map(fn (InlineDefect $defect) => $defect->only(['defect_type_id', 'count']))->values(),
         ];
     }
 

@@ -42,6 +42,7 @@ return [
     'incoming_inspected' => 'Incoming lot inspected',
     'incoming_decided' => 'Incoming lot decided',
     'incoming_voided' => 'Incoming inspection voided',
+    'inline_voided' => 'Inline check voided',
     'piece_ticket_written' => 'Piece ticket written',
     'piece_ticket_voided' => 'Piece ticket voided',
     'shipment_created' => 'Shipment made',

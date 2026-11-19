@@ -30,12 +30,13 @@ const types = computed(() => list.data.value?.data ?? []);
 const canManage = computed(() => setup.can('manage'));
 
 const editing = ref(null);
-const form = reactive({ code: '', name: {}, applies_to: 'all', is_active: true });
+const form = reactive({ code: '', name: {}, applies_to: 'all', severity: 'major', is_active: true });
+const severityTone = { critical: 'bad', major: 'warn', minor: 'neutral' };
 const errors = ref({});
 const busy = ref(false);
 function open(type) {
     editing.value = type ?? {};
-    Object.assign(form, { code: type?.code ?? '', name: { ...(type?.names ?? {}) }, applies_to: type?.applies_to ?? 'all', is_active: type?.is_active ?? true });
+    Object.assign(form, { code: type?.code ?? '', name: { ...(type?.names ?? {}) }, applies_to: type?.applies_to ?? 'all', severity: type?.severity ?? 'major', is_active: type?.is_active ?? true });
     errors.value = {};
 }
 const ready = computed(() => form.code.trim() && (form.name.en ?? '').trim().length >= 2);
@@ -44,8 +45,8 @@ async function save() {
     errors.value = {};
     const name = Object.fromEntries(Object.entries(form.name).map(([locale, text]) => [locale, (text ?? '').trim() || null]));
     try {
-        if (editing.value?.id) await api.updateDefectType(editing.value.id, { code: form.code.trim(), name, applies_to: form.applies_to, is_active: form.is_active, base_version: editing.value.version });
-        else await api.createDefectType({ code: form.code.trim(), name, applies_to: form.applies_to });
+        if (editing.value?.id) await api.updateDefectType(editing.value.id, { code: form.code.trim(), name, applies_to: form.applies_to, severity: form.severity, is_active: form.is_active, base_version: editing.value.version });
+        else await api.createDefectType({ code: form.code.trim(), name, applies_to: form.applies_to, severity: form.severity });
         toast.success(t('factory_erp.defects.saved'));
         editing.value = null;
         list.reload();
@@ -77,6 +78,7 @@ async function save() {
                 <span class="grid h-9 min-w-16 place-items-center rounded-xl bg-subtle px-2 font-mono text-[12px] font-bold text-fg" dir="ltr">{{ type.code }}</span>
                 <p class="min-w-0 flex-1 truncate text-[14px] font-medium text-fg">{{ type.name }}</p>
                 <span class="hidden text-[12px] text-muted sm:inline">{{ t(`factory_erp.defects.applies.${type.applies_to}`) }}</span>
+                <AppBadge :tone="severityTone[type.severity] ?? 'neutral'">{{ t(`factory_erp.defects.severity.${type.severity}`) }}</AppBadge>
                 <AppBadge :tone="type.is_active ? 'ok' : 'neutral'" dot>{{ type.is_active ? t('factory_erp.active') : t('factory_erp.off') }}</AppBadge>
                 <AppButton v-if="canManage" size="sm" variant="ghost" :icon="Pencil" :aria-label="t('factory_erp.defects.edit_of', { code: type.code })" @click="open(type)" />
             </li>
@@ -91,6 +93,11 @@ async function save() {
                 <AppField v-slot="{ id }" :label="t('factory_erp.defects.applies_to')" :hint="t('factory_erp.defects.applies_hint')" :error="errors.applies_to?.[0] ?? null">
                     <select :id="id" v-model="form.applies_to" class="field-input sm:w-64">
                         <option v-for="key in ['all', 'sewing', 'incoming']" :key="key" :value="key">{{ t(`factory_erp.defects.applies.${key}`) }}</option>
+                    </select>
+                </AppField>
+                <AppField v-slot="{ id }" :label="t('factory_erp.defects.severity_label')" :hint="t('factory_erp.defects.severity_hint')" :error="errors.severity?.[0] ?? null">
+                    <select :id="id" v-model="form.severity" class="field-input sm:w-64">
+                        <option v-for="key in ['critical', 'major', 'minor']" :key="key" :value="key">{{ t(`factory_erp.defects.severity.${key}`) }}</option>
                     </select>
                 </AppField>
                 <div v-if="editing?.id">

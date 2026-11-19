@@ -96,6 +96,7 @@ return [
         'lc_discrepancy' => 'This shipment does not keep its L/C\'s terms. Check the discrepancies, or accept them (the bank may charge a fee).',
         'lc_discrepancy_blocked' => 'This shipment does not keep its L/C\'s terms, and the company does not ship with discrepancies. Amend the L/C or the shipment first.',
         'export_permit_needed' => 'Write the :permit number before shipping: this country needs it on every export shipment.',
+        'inline_check_not_found' => 'That inline check does not exist here. Reload the page.',
         'incoming_not_found' => 'That incoming inspection does not exist here. Reload the page.',
         'item_not_found' => 'Pick an item that is in use in the store (Inventory).',
         'receipt_not_found' => 'That goods receipt (GRN) is not found here. Pick one from the list, or leave it empty and pick the supplier.',

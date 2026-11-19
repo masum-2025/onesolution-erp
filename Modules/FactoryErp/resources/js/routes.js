@@ -21,6 +21,7 @@ export default [
     { path: 'factory/output', name: 'fac-output', component: () => import('./pages/OutputPage.vue'), meta },
     { path: 'factory/lines', name: 'fac-lines', component: () => import('./pages/LinesPage.vue'), meta },
     { path: 'factory/qc', name: 'fac-qc', component: () => import('./pages/QcPage.vue'), meta },
+    { path: 'factory/inline', name: 'fac-inline', component: () => import('./pages/InlinePage.vue'), meta },
     { path: 'factory/incoming', name: 'fac-incoming', component: () => import('./pages/IncomingPage.vue'), meta },
     { path: 'factory/incoming/new', name: 'fac-incoming-new', component: () => import('./pages/IncomingFormPage.vue'), meta },
     { path: 'factory/incoming/:id', name: 'fac-incoming-one', component: () => import('./pages/IncomingDetailPage.vue'), meta },

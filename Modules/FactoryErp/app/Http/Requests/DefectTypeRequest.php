@@ -25,6 +25,7 @@ class DefectTypeRequest extends StrictFormRequest
             'name.en' => [$creating ? 'required' : 'sometimes', 'string', 'min:2', 'max:80'],
             'name.*' => ['nullable', 'string', 'max:80'],
             'applies_to' => ['sometimes', 'in:incoming,sewing,all'],
+            'severity' => ['sometimes', 'in:critical,major,minor'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:1000'],
             'is_active' => [$creating ? 'prohibited' : 'sometimes', 'boolean'],
             'base_version' => [$creating ? 'prohibited' : 'required', 'integer', 'min:1'],

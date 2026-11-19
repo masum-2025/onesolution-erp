@@ -16,6 +16,7 @@ use Modules\FactoryErp\Dashboard\WorkInProgress;
 use Modules\FactoryErp\Offline\BundleMoveSync;
 use Modules\FactoryErp\Offline\DowntimeSync;
 use Modules\FactoryErp\Offline\IncomingSync;
+use Modules\FactoryErp\Offline\InlineCheckSync;
 use Modules\FactoryErp\Offline\OutputSync;
 use Modules\FactoryErp\Offline\StageMoveSync;
 
@@ -23,7 +24,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.11.0',
+    'version' => '1.12.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -320,6 +321,54 @@ return [
             'sort_order' => 140,
         ],
         [
+            'key' => 'factory_erp.final_aql_minor',
+            'type' => 'enum',
+            // The AQL for minor defects of a final inspection (majors use final_aql; one critical fails it).
+            'schema' => ['enum' => ['2.5', '4.0']],
+            'default' => '4.0',
+            'label' => 'factory_erp::rules.final_aql_minor.label',
+            'description' => 'factory_erp::rules.final_aql_minor.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 131,
+        ],
+        [
+            'key' => 'factory_erp.inline_sample_size',
+            'type' => 'integer',
+            // Pieces an inline check looks at per operator in one round (7 is common).
+            'schema' => ['minimum' => 1, 'maximum' => 100],
+            'default' => 7,
+            'label' => 'factory_erp::rules.inline_sample_size.label',
+            'description' => 'factory_erp::rules.inline_sample_size.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 148,
+        ],
+        [
+            'key' => 'factory_erp.inline_yellow_at',
+            'type' => 'integer',
+            // An inline round with this many defects or more is yellow.
+            'schema' => ['minimum' => 1, 'maximum' => 100],
+            'default' => 1,
+            'label' => 'factory_erp::rules.inline_yellow_at.label',
+            'description' => 'factory_erp::rules.inline_yellow_at.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 149,
+        ],
+        [
+            'key' => 'factory_erp.inline_red_at',
+            'type' => 'integer',
+            // An inline round with this many defects or more is red (at least yellow's number, else yellow never shows).
+            'schema' => ['minimum' => 1, 'maximum' => 100],
+            'default' => 2,
+            'label' => 'factory_erp::rules.inline_red_at.label',
+            'description' => 'factory_erp::rules.inline_red_at.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 149,
+        ],
+        [
             'key' => 'factory_erp.incoming_prefix',
             'type' => 'string',
             // Start of an incoming inspection's number, then the year and a running number (IQC gives IQC-2026-00001).
@@ -525,6 +574,7 @@ return [
                 ['key' => 'downtime', 'label' => 'factory_erp::module.menu_downtime', 'route' => '/factory/downtime', 'permission' => 'factory_erp.view'],
                 ['key' => 'job_orders', 'label' => 'factory_erp::module.menu_job_orders', 'route' => '/factory/job-orders', 'permission' => 'factory_erp.subcontract'],
                 ['key' => 'qc', 'label' => 'factory_erp::module.menu_qc', 'route' => '/factory/qc', 'permission' => 'factory_erp.view'],
+                ['key' => 'inline', 'label' => 'factory_erp::module.menu_inline', 'route' => '/factory/inline', 'permission' => 'factory_erp.view'],
                 ['key' => 'incoming', 'label' => 'factory_erp::module.menu_incoming', 'route' => '/factory/incoming', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
@@ -535,7 +585,8 @@ return [
         ['key' => 'order', 'label' => 'factory_erp::module.new_order', 'route' => '/factory?new=1', 'permission' => 'factory_erp.merchandise', 'icon' => 'factory'],
     ],
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
-        'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided'],
+        'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
+        'factory_erp.inline.checked'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],
@@ -546,7 +597,7 @@ return [
     ],
     'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, LcWidgets::class],
     // Sewing output, stage entries, bundle scans and line stops written on a phone without a network (not money).
-    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class, IncomingSync::class],
+    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class, IncomingSync::class, InlineCheckSync::class],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => [

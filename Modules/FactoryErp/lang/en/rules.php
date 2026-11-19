@@ -126,6 +126,22 @@ return [
         'label' => 'Failed rolls in the cutting room',
         'description' => 'Warn: the cutter sees a warning. Block: a lay with a roll that failed incoming inspection (or is of a rejected lot) is refused.',
     ],
+    'final_aql_minor' => [
+        'label' => 'AQL for minor defects (final)',
+        'description' => 'A final inspection passes when it has no critical defect, majors within the final AQL and minors within this AQL. Each kind of defect says whether it is critical, major or minor.',
+    ],
+    'inline_sample_size' => [
+        'label' => 'Inline check: pieces per operator',
+        'description' => 'How many pieces the QC checks from each operator in one round (7 is common). The checker can change it for one check.',
+    ],
+    'inline_yellow_at' => [
+        'label' => 'Inline check: yellow from',
+        'description' => 'A round with this many defects or more shows yellow (watch the operator).',
+    ],
+    'inline_red_at' => [
+        'label' => 'Inline check: red from',
+        'description' => 'A round with this many defects or more shows red (stop and fix). Two reds in a row on one operator suggest a corrective action.',
+    ],
     'dhu_warn_bp' => [
         'label' => 'DHU that rings the bell',
         'description' => 'A line\'s end-line DHU today at or above this, in hundredths: 500 = 5 defects per hundred pieces.',
