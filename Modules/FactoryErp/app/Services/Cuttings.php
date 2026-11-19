@@ -9,9 +9,14 @@ use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Modules\FactoryErp\Events\BundlesCreated;
+use Modules\FactoryErp\Events\LayCut;
 use Modules\FactoryErp\Exceptions\FactoryException;
+use Modules\FactoryErp\Models\Bundle;
 use Modules\FactoryErp\Models\Cutting;
 use Modules\FactoryErp\Models\CuttingLine;
+use Modules\FactoryErp\Models\LayRoll;
+use Modules\FactoryErp\Models\Marker;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\OrderLine;
 use Modules\FactoryErp\Models\OutputLine;
@@ -24,6 +29,10 @@ use Modules\FactoryErp\Support\VariantKey;
  * factory_erp.over_cut_bp, basis points, rounded down). The first lay puts
  * a confirmed order into production. A wrong lay is voided with a reason
  * and stops counting; it is never deleted.
+ *
+ * MF-5a: a lay may come from a marker (pieces = its ratios × plies) with the
+ * rolls spread (they add up to the plies); every lay is tied into bundles
+ * (Bundles), voided with it.
  */
 class Cuttings
 {
@@ -32,6 +41,8 @@ class Cuttings
         private AuditLogger $audit,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private Markers $markers,
+        private Bundles $bundles,
     ) {}
 
     /** @return Collection<int, Cutting> */
@@ -47,6 +58,27 @@ class Cuttings
     public function lines(Organization $company, array $cuttingIds): Collection
     {
         return $this->floor->query(CuttingLine::class, $company)->whereIn('cutting_id', $cuttingIds)->get()->groupBy('cutting_id');
+    }
+
+    /**
+     * @param  list<string>  $cuttingIds
+     * @return Collection<string, Collection<int, LayRoll>>
+     */
+    public function rolls(Organization $company, array $cuttingIds): Collection
+    {
+        return $this->floor->query(LayRoll::class, $company)->whereIn('cutting_id', $cuttingIds)->orderBy('position')->get()->groupBy('cutting_id');
+    }
+
+    /**
+     * Live bundles per lay.
+     *
+     * @param  list<string>  $cuttingIds
+     * @return array<string, int>
+     */
+    public function bundleCounts(Organization $company, array $cuttingIds): array
+    {
+        return $this->floor->query(Bundle::class, $company)->whereIn('cutting_id', $cuttingIds)->whereNull('voided_at')->get(['cutting_id'])
+            ->countBy('cutting_id')->all();
     }
 
     /**
@@ -78,19 +110,18 @@ class Cuttings
         if ($on->greaterThan($today)) {
             throw FactoryException::futureDate('cut_on');
         }
-        $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
-        $cells = [];
-        foreach ($data['lines'] as $line) {
-            $key = VariantKey::of($style, $line['variant'] ?? []);
-            $cells[$key] = ($cells[$key] ?? 0) + (int) $line['quantity'];
+        [$marker, $cells] = $this->pieces($company, $order, $data);
+        $rolls = array_values($data['rolls'] ?? []);
+        if ($marker !== null && $rolls !== [] && array_sum(array_column($rolls, 'plies')) !== (int) $data['plies']) {
+            throw FactoryException::rollPlies((int) $data['plies'], array_sum(array_column($rolls, 'plies')));
         }
-        $cells = array_filter($cells);
+        $used = $rolls !== [] ? array_sum(array_column($rolls, 'used_milli')) : ($data['used_milli'] ?? null);
         if ($cells === []) {
             throw FactoryException::noPieces();
         }
         $allowanceBp = (int) $this->rules->get('factory_erp.over_cut_bp', $this->contexts->forOrganization($unit));
 
-        return $this->floor->transaction($company, function () use ($company, $unit, $order, $data, $on, $cells, $allowanceBp, $actor) {
+        [$cutting, $bundleCount] = $this->floor->transaction($company, function () use ($company, $unit, $order, $data, $on, $cells, $allowanceBp, $actor, $marker, $rolls, $used) {
             $order = $this->floor->query(Order::class, $company)->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
             if (! in_array($order->status, ['confirmed', 'in_production'], true)) {
                 throw FactoryException::wrongStatus();
@@ -108,6 +139,8 @@ class Cuttings
             $lay = (int) $this->floor->query(Cutting::class, $company)->where('order_id', $order->getKey())->max('lay_number') + 1;
             $cutting = $this->floor->query(Cutting::class, $company)->create([
                 'organization_id' => $company->getKey(), 'unit_id' => $unit->getKey(), 'order_id' => $order->getKey(), 'lay_number' => $lay,
+                'marker_id' => $marker?->getKey(), 'plies' => $marker === null ? null : (int) $data['plies'], 'used_milli' => $used,
+                'table_no' => isset($data['table_no']) ? trim($data['table_no']) ?: null : null,
                 'cut_on' => $on->toDateString(), 'pieces' => array_sum($cells), 'note' => $data['note'] ?? null,
                 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null,
             ]);
@@ -117,7 +150,16 @@ class Cuttings
                     'variant_key' => (string) $key, 'quantity' => $quantity,
                 ]);
             }
-            $this->audit->record('factory_erp.cutting_recorded', $cutting, new: ['order' => $order->number, 'lay' => $lay, 'pieces' => $cutting->pieces],
+            foreach ($rolls as $position => $roll) {
+                $this->floor->query(LayRoll::class, $company)->create([
+                    'organization_id' => $company->getKey(), 'cutting_id' => $cutting->getKey(), 'order_id' => $order->getKey(), 'item_id' => $marker?->item_id,
+                    'position' => $position + 1, 'roll_no' => isset($roll['roll_no']) ? trim($roll['roll_no']) ?: null : null,
+                    'shade' => isset($roll['shade']) ? trim($roll['shade']) ?: null : null, 'width_milli' => $roll['width_milli'] ?? null,
+                    'used_milli' => (int) $roll['used_milli'], 'plies' => (int) $roll['plies'], 'end_bit_milli' => (int) ($roll['end_bit_milli'] ?? 0),
+                ]);
+            }
+            $bundles = $this->bundles->make($company, $unit, $order, $cutting, isset($data['bundle_size']) ? (int) $data['bundle_size'] : null);
+            $this->audit->record('factory_erp.cutting_recorded', $cutting, new: ['order' => $order->number, 'lay' => $lay, 'pieces' => $cutting->pieces, 'marker' => $marker?->code, 'plies' => $cutting->plies, 'bundles' => $bundles->count()],
                 actor: $actor, organizationId: $company->getKey());
 
             // Cloth cut: the order is in production.
@@ -129,8 +171,39 @@ class Cuttings
                     actor: $actor, organizationId: $company->getKey());
             }
 
-            return $cutting;
+            return [$cutting, $bundles->count()];
         });
+        LayCut::dispatch($company->getKey(), $cutting->getKey(), $order->getKey(), $cutting->pieces);
+        BundlesCreated::dispatch($company->getKey(), $cutting->getKey(), $order->getKey(), $bundleCount);
+
+        return $cutting;
+    }
+
+    /**
+     * The marker (null for a lay by pieces) and pieces per variant key.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{0: ?Marker, 1: array<string, int>}
+     */
+    private function pieces(Organization $company, Order $order, array $data): array
+    {
+        if (isset($data['marker_id'])) {
+            $marker = $this->floor->query(Marker::class, $company)->whereKey($data['marker_id'])->where('order_id', $order->getKey())->first()
+                ?? throw FactoryException::notFound('marker');
+            if ($marker->status !== 'active') {
+                throw FactoryException::markerRetired();
+            }
+
+            return [$marker, array_map(fn (int $ratio) => $ratio * (int) $data['plies'], $this->markers->ratioMap($company, $marker))];
+        }
+        $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
+        $cells = [];
+        foreach ($data['lines'] as $line) {
+            $key = VariantKey::of($style, $line['variant'] ?? []);
+            $cells[$key] = ($cells[$key] ?? 0) + (int) $line['quantity'];
+        }
+
+        return [null, array_filter($cells)];
     }
 
     /** A wrong lay stops counting; its pieces may be cut again. */
@@ -157,6 +230,7 @@ class Cuttings
                     throw FactoryException::inUse('cut');
                 }
             }
+            $this->floor->query(Bundle::class, $company)->where('cutting_id', $cutting->getKey())->whereNull('voided_at')->update(['voided_at' => now()]);
             $cutting->forceFill(['voided_at' => now(), 'voided_by' => $actor->getKey(), 'void_reason' => $reason, 'version' => $cutting->version + 1])->save();
             $this->audit->record('factory_erp.cutting_voided', $cutting, old: ['pieces' => $cutting->pieces], new: ['voided' => true],
                 reason: $reason, actor: $actor, organizationId: $company->getKey());

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
 use Modules\FactoryErp\Http\Controllers\LcController;
 use Modules\FactoryErp\Http\Controllers\OrderController;
@@ -36,6 +37,12 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('orders/{order}/requirements', [OrderController::class, 'requirements']);
         Route::get('orders/{order}/issues', [FloorController::class, 'issues']);
         Route::get('orders/{order}/cuttings', [FloorController::class, 'cuttings']);
+        Route::get('orders/{order}/markers', [CuttingRoomController::class, 'markers']);
+        Route::get('orders/{order}/bundles', [CuttingRoomController::class, 'bundles']);
+        Route::get('orders/{order}/recuts', [CuttingRoomController::class, 'recuts']);
+        Route::get('orders/{order}/cutting-summary', [CuttingRoomController::class, 'summary']);
+        // A scanned bundle code: a scanner may fire fast, so its own limit.
+        Route::get('bundles/lookup', [CuttingRoomController::class, 'lookup'])->middleware('throttle:factory-scans');
         Route::get('orders/{order}/progress', [FloorController::class, 'progress']);
         Route::get('orders/{order}/receipts', [FloorController::class, 'receipts']);
         Route::get('lines', [SewingController::class, 'lines']);
@@ -71,6 +78,11 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::post('orders/{order}/issues', [FloorController::class, 'issue']);
             Route::post('orders/{order}/cuttings', [FloorController::class, 'cut']);
             Route::post('orders/{order}/cuttings/{cutting}/void', [FloorController::class, 'voidCutting']);
+            Route::post('orders/{order}/cuttings/{cutting}/bundles', [CuttingRoomController::class, 'rebundle']);
+            Route::post('orders/{order}/markers', [CuttingRoomController::class, 'storeMarker']);
+            Route::patch('orders/{order}/markers/{marker}', [CuttingRoomController::class, 'updateMarker']);
+            Route::post('orders/{order}/markers/{marker}/retire', [CuttingRoomController::class, 'retireMarker']);
+            Route::post('orders/{order}/bundles/{bundle}/recut', [CuttingRoomController::class, 'recut']);
             Route::post('orders/{order}/receipts', [FloorController::class, 'receive']);
             Route::post('lines', [SewingController::class, 'storeLine']);
             Route::patch('lines/{line}', [SewingController::class, 'updateLine']);

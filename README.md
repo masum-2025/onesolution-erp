@@ -4398,6 +4398,35 @@ and the steps it goes through are the company's data.
   list all use variant keys (`lib.js`: `variantLayout`, `variantKeys`, `variantOf`, `variantLabel`).
   `setup` gives the active sets, templates and terms once.
 
+### Cutting room: markers, lays, bundles (MF-5a, factory_erp 1.9.0)
+
+For any cut-based factory (garments, leather, furniture panels, sheet metal); permission `factory_erp.produce`
+to change, `factory_erp.view` to read, all under `/api/organizations/{unit}/factory`.
+
+- **Markers** (`fac_markers` + `fac_marker_ratios`; `GET/POST orders/{id}/markers`, `PATCH …/markers/{m}`,
+  `POST …/markers/{m}/retire`): code (M1, M2… when left out), material item from the style's BOM, length and
+  width in thousandths of that item's unit, efficiency (bp), pieces per ply of each ordered variant. Once a lay
+  used it only the note changes (409 `marker_in_use`); retired markers take no lays (409 `marker_retired`).
+  `low_efficiency` below rule `factory_erp.marker_efficiency_warn_bp` (8000).
+- **Lays** (`POST orders/{id}/cuttings`): either `lines` (pieces per variant, as before) or `marker_id` + `plies`
+  (pieces = ratios × plies) with optional `rolls[]` (roll no = Inventory batch number, shade, width, used,
+  plies, end bit; plies must add up, 422 `roll_plies`), `used_milli`, `table_no`, `bundle_size`. Over-cut
+  allowance and `op_id` as before. Events `factory_erp.lay.cut`, `factory_erp.bundles.created` (ids only).
+- **Bundles** (`fac_bundles`; `GET orders/{id}/bundles?cutting_id=`, `POST orders/{id}/cuttings/{c}/bundles`
+  to bundle again with `base_version`): made with every lay, at most rule `factory_erp.bundle_size` (20) pieces,
+  one variant and one shade; marker lays: each copy of a variant is a stack, split per shade block with ply
+  ranges. Code = rule `factory_erp.bundle_code_prefix` (B-) + order number + 4-digit number. Voiding a lay voids
+  its bundles. `GET bundles/lookup?code=` finds a scanned bundle in the unit or below (`throttle:factory-scans`,
+  240/min).
+- **Re-cut** (`fac_recuts`; `POST orders/{id}/bundles/{b}/recut`, `GET orders/{id}/recuts`): damaged pieces
+  cut again with a reason, at most the bundle (422 `recut_too_many`), `op_id`; the order's cut count is
+  unchanged. A lay with re-cut bundles cannot be bundled again (409 `bundles_in_use`).
+- **Summary** (`GET orders/{id}/cutting-summary`): per variant ordered / allowed / cut / left / recut; per
+  marker material: planned (plies × length + rule `factory_erp.lay_end_allowance_bp`, 100), used, BOM allowance,
+  issued, `variance_bp`, `over` above rule `factory_erp.fabric_variance_warn_bp` (300), used per piece.
+- Audit: marker made / changed / retired, lay bundled again, pieces cut again. Tests:
+  `tests/Feature/FactoryErp/CuttingRoomTest.php`.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4405,6 +4434,9 @@ and the steps it goes through are the company's data.
   FAC-4 shipments. Another kind of factory changes only rules, own fields and data.
 - MF-0a: a new industry (food, plastic, leather) is a preset file (attribute sets, stages, defects,
   words) or the company's own sets; a new country or partner changes rules and terms only. No code change.
+- MF-5a: leather, furniture or sheet metal use the same markers (a "layout"), plies (sheets) and bundles;
+  bundle size, code prefix, end allowance and warning levels are rules. No code change. Later: MF-6 moves
+  bundles through stages by scan; roll shade and width may move into Inventory batches.
 
 ## Procurement (module `procurement`, MF-1a backend)
 

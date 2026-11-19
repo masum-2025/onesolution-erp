@@ -68,9 +68,12 @@ class FloorController extends Controller
         $found = $this->orderIn($unit, $company, $order);
         $cuttings = $this->cuttings->of($company, $found);
         $lines = $this->cuttings->lines($company, $cuttings->modelKeys());
+        $rolls = $this->cuttings->rolls($company, $cuttings->modelKeys());
+        $bundles = $this->cuttings->bundleCounts($company, $cuttings->modelKeys());
 
         return response()->json([
-            'data' => $cuttings->map(fn (Cutting $cutting) => $this->presenter->cutting($cutting, $lines[$cutting->getKey()] ?? collect()))->values(),
+            'data' => $cuttings->map(fn (Cutting $cutting) => $this->presenter->cutting($cutting, $lines[$cutting->getKey()] ?? collect(),
+                $rolls[$cutting->getKey()] ?? collect(), $bundles[$cutting->getKey()] ?? 0))->values(),
             'meta' => ['cut' => (object) $this->cuttings->cut($company, $found)],
         ]);
     }
@@ -81,8 +84,10 @@ class FloorController extends Controller
         $found = $this->orderIn($unit, $company, $order);
         Gate::authorize('factory_erp.produce', $unit);
         $cutting = $this->cuttings->record($company, $unit, $found, $request->validated(), $request->user());
+        $id = $cutting->getKey();
 
-        return response()->json(['data' => $this->presenter->cutting($cutting, $this->cuttings->lines($company, [$cutting->getKey()])[$cutting->getKey()] ?? collect())],
+        return response()->json(['data' => $this->presenter->cutting($cutting, $this->cuttings->lines($company, [$id])[$id] ?? collect(),
+            $this->cuttings->rolls($company, [$id])[$id] ?? collect(), $this->cuttings->bundleCounts($company, [$id])[$id] ?? 0)],
             $cutting->wasRecentlyCreated ? 201 : 200);
     }
 

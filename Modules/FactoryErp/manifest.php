@@ -19,7 +19,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.8.0',
+    'version' => '1.9.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -112,6 +112,66 @@ return [
             'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
             'category' => 'floor',
             'sort_order' => 70,
+        ],
+        [
+            'key' => 'factory_erp.bundle_size',
+            'type' => 'integer',
+            // Most pieces tied in one bundle when a lay is cut (the cutting master may ask for another size).
+            'schema' => ['minimum' => 1, 'maximum' => 1000],
+            'default' => 20,
+            'label' => 'factory_erp::rules.bundle_size.label',
+            'description' => 'factory_erp::rules.bundle_size.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 71,
+        ],
+        [
+            'key' => 'factory_erp.bundle_code_prefix',
+            'type' => 'string',
+            // Start of a bundle's scan code, then the order number and the bundle number.
+            'schema' => ['pattern' => '^[A-Z0-9\-]{0,8}$'],
+            'default' => 'B-',
+            'label' => 'factory_erp::rules.bundle_code_prefix.label',
+            'description' => 'factory_erp::rules.bundle_code_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'floor',
+            'sort_order' => 72,
+        ],
+        [
+            'key' => 'factory_erp.lay_end_allowance_bp',
+            'type' => 'integer',
+            // Material lost at the ends of each ply, in basis points of the marker length (100 = 1%).
+            'schema' => ['minimum' => 0, 'maximum' => 2000],
+            'default' => 100,
+            'label' => 'factory_erp::rules.lay_end_allowance_bp.label',
+            'description' => 'factory_erp::rules.lay_end_allowance_bp.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 73,
+        ],
+        [
+            'key' => 'factory_erp.marker_efficiency_warn_bp',
+            'type' => 'integer',
+            // A marker using less of the material than this is shown as wasteful (8000 = 80%).
+            'schema' => ['minimum' => 0, 'maximum' => 10000],
+            'default' => 8000,
+            'label' => 'factory_erp::rules.marker_efficiency_warn_bp.label',
+            'description' => 'factory_erp::rules.marker_efficiency_warn_bp.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 74,
+        ],
+        [
+            'key' => 'factory_erp.fabric_variance_warn_bp',
+            'type' => 'integer',
+            // Material used above what the marker lays should use, flagged above this (300 = 3%).
+            'schema' => ['minimum' => 0, 'maximum' => 5000],
+            'default' => 300,
+            'label' => 'factory_erp::rules.fabric_variance_warn_bp.label',
+            'description' => 'factory_erp::rules.fabric_variance_warn_bp.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'floor',
+            'sort_order' => 75,
         ],
         [
             'key' => 'factory_erp.output_by',
@@ -322,7 +382,7 @@ return [
     'quick_actions' => [
         ['key' => 'order', 'label' => 'factory_erp::module.new_order', 'route' => '/factory?new=1', 'permission' => 'factory_erp.merchandise', 'icon' => 'factory'],
     ],
-    'events' => [],
+    'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],

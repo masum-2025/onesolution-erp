@@ -74,9 +74,9 @@ class FactoryException extends TenancyException
     }
 
     /** Materials go to an order only if its style's bill of materials has them. */
-    public static function notInBom(): self
+    public static function notInBom(string $field = 'lines'): self
     {
-        return new self('not_in_bom', 422, [], ['field' => 'lines']);
+        return new self('not_in_bom', 422, [], ['field' => $field]);
     }
 
     /**
@@ -216,5 +216,36 @@ class FactoryException extends TenancyException
     public static function hourRule(bool $needed): self
     {
         return new self($needed ? 'hour_needed' : 'hour_not_used', 422, [], ['field' => 'hour']);
+    }
+
+    /** Two markers of one order with the same code. */
+    public static function markerCodeTaken(): self
+    {
+        return new self('marker_code_taken', 422, [], ['field' => 'code']);
+    }
+
+    /** A marker ratio for a variant the order has no pieces of. */
+    public static function notInOrder(string $variantKey): self
+    {
+        return new self('not_in_order', 422, ['variant' => self::variant($variantKey)], ['field' => 'ratios', 'variant_key' => $variantKey]);
+    }
+
+    /** A lay on a retired marker (or one of another order). */
+    public static function markerRetired(): self
+    {
+        return new self('marker_retired', 409, [], ['field' => 'marker_id']);
+    }
+
+    /** The rolls of a lay must add up to its plies. */
+    public static function rollPlies(int $plies, int $rolls): self
+    {
+        return new self('roll_plies', 422, ['plies' => Number::format($plies, locale: app()->getLocale()), 'rolls' => Number::format($rolls, locale: app()->getLocale())],
+            ['field' => 'rolls', 'plies' => $plies, 'roll_plies' => $rolls]);
+    }
+
+    /** More pieces cut again than the bundle holds. */
+    public static function recutTooMany(int $most): self
+    {
+        return new self('recut_too_many', 422, ['most' => Number::format($most, locale: app()->getLocale())], ['field' => 'quantity', 'most' => $most]);
     }
 }

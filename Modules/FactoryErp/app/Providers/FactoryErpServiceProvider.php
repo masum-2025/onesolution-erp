@@ -25,6 +25,9 @@ class FactoryErpServiceProvider extends ServiceProvider
     /** Writes a person may send a minute (order sheets are saved often while typed). */
     private const WRITES_PER_MINUTE = 120;
 
+    /** Bundle codes scanned by one person a minute. */
+    private const SCANS_PER_MINUTE = 240;
+
     public function register(): void
     {
         $this->app->tag([PieceRateEarnings::class], 'payroll.earning_sources');
@@ -37,6 +40,8 @@ class FactoryErpServiceProvider extends ServiceProvider
 
         RateLimiter::for('factory-writes', fn (Request $request) => Limit::perMinute(self::WRITES_PER_MINUTE)
             ->by('factory-writes:'.($request->user()?->getKey() ?? $request->ip())));
+        RateLimiter::for('factory-scans', fn (Request $request) => Limit::perMinute(self::SCANS_PER_MINUTE)
+            ->by('factory-scans:'.($request->user()?->getKey() ?? $request->ip())));
 
         Event::listen(PayrollApproved::class, LockPieceTickets::class);
 

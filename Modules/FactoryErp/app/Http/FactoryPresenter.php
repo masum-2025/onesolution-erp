@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Modules\FactoryErp\Models\Attribute;
 use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\BomLine;
+use Modules\FactoryErp\Models\Bundle;
 use Modules\FactoryErp\Models\Cutting;
 use Modules\FactoryErp\Models\CuttingLine;
 use Modules\FactoryErp\Models\DefectType;
@@ -13,10 +14,13 @@ use Modules\FactoryErp\Models\Field;
 use Modules\FactoryErp\Models\Inspection;
 use Modules\FactoryErp\Models\InspectionDefect;
 use Modules\FactoryErp\Models\Issue;
+use Modules\FactoryErp\Models\LayRoll;
 use Modules\FactoryErp\Models\IssueLine;
 use Modules\FactoryErp\Models\LetterOfCredit;
 use Modules\FactoryErp\Models\Line;
 use Modules\FactoryErp\Models\LineDay;
+use Modules\FactoryErp\Models\Marker;
+use Modules\FactoryErp\Models\MarkerRatio;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\OrderLine;
 use Modules\FactoryErp\Models\Output;
@@ -24,6 +28,7 @@ use Modules\FactoryErp\Models\OutputLine;
 use Modules\FactoryErp\Models\PieceTicket;
 use Modules\FactoryErp\Models\Receipt;
 use Modules\FactoryErp\Models\ReceiptLine;
+use Modules\FactoryErp\Models\Recut;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Models\ShipmentCarton;
 use Modules\FactoryErp\Models\Stage;
@@ -94,14 +99,54 @@ class FactoryPresenter
      * @param  Collection<int, CuttingLine>  $lines
      * @return array<string, mixed>
      */
-    public function cutting(Cutting $cutting, Collection $lines): array
+    public function cutting(Cutting $cutting, Collection $lines, ?Collection $rolls = null, ?int $bundles = null): array
     {
         return [
             'id' => $cutting->getKey(),
-            ...$cutting->only(['order_id', 'lay_number', 'pieces', 'note', 'created_by', 'void_reason', 'version']),
+            ...$cutting->only(['order_id', 'marker_id', 'lay_number', 'plies', 'pieces', 'used_milli', 'table_no', 'note', 'created_by', 'void_reason', 'version']),
             'cut_on' => $cutting->cut_on->toDateString(),
             'voided_at' => $cutting->voided_at?->toIso8601String(),
             'lines' => $lines->map(fn (CuttingLine $line) => $line->only(['variant_key', 'quantity']))->values(),
+            ...($rolls === null ? [] : ['rolls' => $rolls->map(fn (LayRoll $roll) => $roll->only(['position', 'roll_no', 'shade', 'width_milli', 'used_milli', 'plies', 'end_bit_milli']))->values()]),
+            ...($bundles === null ? [] : ['bundles' => $bundles]),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, MarkerRatio>  $ratios
+     * @return array<string, mixed>
+     */
+    public function marker(Marker $marker, Collection $ratios, bool $used = false, int $warnBelowBp = 0): array
+    {
+        return [
+            'id' => $marker->getKey(),
+            ...$marker->only(['order_id', 'code', 'item_id', 'length_milli', 'width_milli', 'efficiency_bp', 'pieces_per_ply', 'status', 'note', 'version']),
+            'low_efficiency' => $marker->efficiency_bp !== null && $marker->efficiency_bp < $warnBelowBp,
+            'used' => $used,
+            'ratios' => $ratios->map(fn (MarkerRatio $ratio) => ['variant_key' => $ratio->variant_key, 'label' => VariantKey::label($ratio->variant_key), 'ratio' => $ratio->ratio])->values(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function bundle(Bundle $bundle, int $recut = 0, ?Order $order = null): array
+    {
+        return [
+            'id' => $bundle->getKey(),
+            ...$bundle->only(['cutting_id', 'order_id', 'number', 'code', 'variant_key', 'quantity', 'ply_from', 'ply_to', 'shade', 'version']),
+            'label' => VariantKey::label($bundle->variant_key),
+            'voided' => $bundle->voided_at !== null,
+            'recut' => $recut,
+            ...($order === null ? [] : ['order_number' => $order->number]),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function recut(Recut $recut): array
+    {
+        return [
+            'id' => $recut->getKey(),
+            ...$recut->only(['bundle_id', 'order_id', 'quantity', 'reason', 'created_by']),
+            'cut_on' => $recut->cut_on->toDateString(),
         ];
     }
 

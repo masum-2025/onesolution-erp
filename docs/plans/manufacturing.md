@@ -113,10 +113,10 @@ before cancel/close; empty/loading/error via `PageFrame`.
 | MF-0b ✅ | Core screens: attribute sets, stage templates, preset picker; existing screens use variants |
 | MF-1a ✅ | `procurement` backend (requisitions, RFQ + quotes, POs, GRN via Inventory, bill via Accounting) |
 | MF-1b ✅ | `procurement` screens, lookups, late-PO widget + bell |
-| MF-2a/b | `merchandising` (inquiry, quotation, revisions, TNA) |
+| MF-2a/b ✅ | `merchandising` (inquiry, quotation, revisions, TNA) |
 | MF-3a/b ✅ | `product_dev` (samples, tech pack, cost sheet) |
 | MF-4a/b ✅ | `production_planning` (capacity, plan board, MRP) |
-| MF-5a/b | Core cutting: marker/lay/bundles |
+| MF-5a ✅ / b | Core cutting: marker/lay/bundles |
 | MF-6a/b | Core shop floor: stage WIP, bundle moves, downtime, subcontract |
 | MF-7a/b | Core QC: incoming/inline/CAPA |
 | MF-8a/b | Core finishing & packing (packing lists from cartons) |
@@ -515,3 +515,20 @@ services added: `FactoryErp\Services\PlanningFeed`, `Procurement\Services\Pendin
 double-click a day to plan; phone = list per line), plans (all / late or tight / orders to plan),
 plan (steps, split, target vs made), material shortages (+ raise requisition), setup (capacity,
 calendar, curves, presets); menu icon `calendar-clock`. No screenshot taken yet (local DB not migrated).
+
+## 14. MF-5a detail (cutting room inside `factory_erp`, backend) — DONE (2026-11-19)
+
+**Decided (2026-11-19):** permission stays `factory_erp.produce`; bundles are made automatically when a lay is
+saved (and can be made again with another size); roll shade/width live in `fac_lay_rolls` (not Inventory).
+
+**As built:** FactoryErp 1.8.0 → 1.9.0. Tables `fac_markers`, `fac_marker_ratios`, `fac_lay_rolls`, `fac_bundles`,
+`fac_recuts`; `fac_cuttings` + `marker_id`, `plies`, `used_milli`, `table_no`. Lengths are thousandths of the
+marker material's own unit. Services `Markers`, `Bundles`, `CuttingSummary`; `Cuttings::record` takes a marker
+lay. End allowance is a % rule (`lay_end_allowance_bp`), not a length, so it works for any unit. Rules
+`bundle_size` (20), `bundle_code_prefix` (B-), `lay_end_allowance_bp` (100), `marker_efficiency_warn_bp` (8000),
+`fabric_variance_warn_bp` (300). Events `factory_erp.lay.cut`, `factory_erp.bundles.created`. Scan limiter
+`factory-scans` (240/min). No separate tickets endpoint: tickets print from `orders/{id}/bundles?cutting_id=`.
+Local dev DB NOT migrated for the new tables yet.
+
+**MF-5b (next):** cutting tab on the order page: markers (ratio sheet), lay form (marker + plies → pieces, rolls),
+bundle list + printable tickets with barcode, re-cut dialog, material summary with warnings; scan box.

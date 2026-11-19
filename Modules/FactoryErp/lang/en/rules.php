@@ -30,6 +30,26 @@ return [
         'label' => 'Extra pieces that may be cut',
         'description' => 'Above the order, per size and colour, in hundredths of a per cent: 300 = 3%.',
     ],
+    'bundle_size' => [
+        'label' => 'Pieces in a bundle',
+        'description' => 'Most pieces tied in one bundle when a lay is cut. The cutting master can ask for another size on a lay.',
+    ],
+    'bundle_code_prefix' => [
+        'label' => 'Bundle code start',
+        'description' => 'Letters before the order number and bundle number on a bundle ticket (B- gives B-FO-2026-0001-0007).',
+    ],
+    'lay_end_allowance_bp' => [
+        'label' => 'Material lost at ply ends',
+        'description' => 'Added to the marker length for each ply, in hundredths of a per cent: 100 = 1%.',
+    ],
+    'marker_efficiency_warn_bp' => [
+        'label' => 'Warn below marker efficiency',
+        'description' => 'A marker that uses less of the material than this is marked as wasteful: 8000 = 80%.',
+    ],
+    'fabric_variance_warn_bp' => [
+        'label' => 'Warn when lays use more material',
+        'description' => 'Material used above what the marker lays should use, in hundredths of a per cent: 300 = 3%.',
+    ],
     'output_by' => [
         'label' => 'Lines write output',
         'description' => 'Hour: every hour (the hour is chosen). Day: once a day.',
