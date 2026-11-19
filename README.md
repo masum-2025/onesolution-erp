@@ -4525,6 +4525,77 @@ source `merchandising/order/{id}`).
   changes rules (incoterms, validity, approvals, prefixes) and translations only. No code change.
   Later: cost sheets behind a quotation (MF-3), several styles per inquiry, a PDF of the quotation.
 
+## Product development (module `product_dev`, MF-3a backend)
+
+A style's tech pack, samples for the buyer, cost sheets, and costing against what an order really
+used. `requires: ['factory_erp']`, sector `factory`; uses `procurement` only when it is on. It keeps
+only ids and uses the other modules through their public services: styles, BOM, minutes and an
+order's actual use are FactoryErp's (new `FactoryErp\Services\StyleCosting`: styles, style,
+costing, variantKey, actuals), the last purchase price is Procurement's (new
+`Procurement\Services\Prices::last`, empty when procurement is off), buyers CRM's, items
+Inventory's. Its own public service for other modules: `ProductDev\Services\ApprovedCosts::forStyle`
+(the cost sheet in force, null when the module is off).
+
+- **Tables** (tenant, `organization_id` = the company, `unit_id` = branch or department):
+  `pd_sample_types`, `pd_cost_components` (kind `material` / `fixed` / `percent`, fixed once made),
+  `pd_tech_packs` (version per style; `specs` json: unit + measurement points with a value per size
+  and a tolerance) + `pd_tech_pack_files` (private disk, `product-dev/{company}/{tech pack}/`),
+  `pd_samples` (number + round, style, buyer from the style, kind, tech pack, variant key, dates,
+  courier, the buyer's comment), `pd_cost_sheets` (number + revision, currency, `per_pieces` 12 or 1
+  from the style's consumption basis, minutes, cost per minute, overhead/profit bp, the totals) +
+  `pd_cost_sheet_lines`, `pd_sequences`. `version` everywhere, `op_id` on tech packs, samples and
+  cost sheets.
+- **Statuses:** tech pack draft → released (read-only; the earlier released one `superseded`), one
+  draft per style. Sample requested → in_work → sent → approved / rejected (comment required) →
+  next round (same number, round + 1); requested or in work → cancelled (reason). Cost sheet draft →
+  submitted → approved (someone else; or approved on submit where the rule is off) / returned to
+  draft (reason); approved = read-only, a new revision supersedes it when approved. One unapproved
+  sheet per style.
+- **Numbers** (integer minor units, half up per line, for `per_pieces` pieces): material =
+  consumption × (1 + wastage) × price; labour = minutes × pieces × cost per minute; percent = rate ×
+  (materials + labour + fixed); overhead on all of that; profit on the total cost; price per piece.
+  A new sheet starts from the BOM and minutes (first one) or the last revision.
+- **Costing vs actual** (`orders/{id}/costing`): the approved sheet scaled to the order's pieces per
+  item against materials issued less returned (FactoryErp); quantities always, money only in the
+  same currency (no exchange rate guessed); standard minutes planned and earned by good pieces.
+- **Files:** kind by name and content (rule list; never SVG or HTML), size by rule, a 5-minute
+  signed link (`files/product-dev/{org}/{file}`), opening audited, download `nosniff` + no-store.
+- **Rules:** `product_dev.cost_approval` (on, maker-checker), `product_dev.cost_per_minute`
+  (`{currency_code, milli_minor}`, empty = typed per sheet, by country, to branch),
+  `product_dev.overhead_bp` (0), `product_dev.profit_bp` (1000), `product_dev.sample_due_days` (7),
+  `product_dev.file_max_kb` (10240), `product_dev.file_types` (pdf, jpg, png, xlsx, dxf),
+  `product_dev.number_prefixes` (SMP / CS).
+- **Permissions:** `product_dev.view` (samples, tech packs), `.manage` (tech packs, files, samples
+  and the buyer's decision, setup), `.cost` (write cost sheets, see costing), `.approve` (approve
+  cost sheets; never one's own; separated from `cost`). Prices are read by `cost` or `approve` only.
+- **API** (`/api/organizations/{org}/product-dev`, `module:product_dev`): `setup`, `sample-types`,
+  `cost-components`, `presets` (+ `{key}/apply`: garments, furniture, generic),
+  `styles/{id}/tech-packs`, `tech-packs/{id}` (PATCH, `release`, `files`, `files/{id}/link`, DELETE
+  file), `samples` (+ `due`, `{id}`, steps `start`, `send`, `approve`, `reject`, `cancel`,
+  `next-round`), `styles/{id}/cost-sheets`, `cost-sheets` (+ `{id}`, PATCH draft, `submit`,
+  `approve`, `return`), `orders/{id}/costing`, `lookups`.
+- **Events:** `product_dev.sample.approved`, `product_dev.sample.rejected`,
+  `product_dev.cost_sheet.approved` (ids only). Widget "Samples due this week" and the bell (late
+  samples, mine due this week, cost sheets waiting for this approver): shown, never sent.
+- **Screens (MF-3b,** `Modules/ProductDev/resources/js`, namespace `product_dev`): home (late,
+  with the buyer, to approve; samples due), samples (all by status / late or due / mine; "New
+  sample" dialog with kind, tech pack, variant, due date, maker), sample (start, send with courier,
+  the buyer's yes or no with the comment, next round, cancel; all rounds), tech packs (styles with
+  search) and style (tabs: tech pack versions with the measurement sheet editor, files uploaded and
+  opened through the signed link, release; the style's samples; its cost sheets), cost sheets
+  (by status), cost sheet (editor: minutes, cost per minute in the currency, overhead and profit,
+  material / fixed / percent lines, totals previewed as typed with the server's rounding; send,
+  approve, give back, new revision; print/export as the sheet), costing vs actual (pick an order:
+  `GET orders`, factory orders of the unit), setup (ready-made lists, sample kinds and cost lines
+  in Bangla and English). Every page in `PageFrame` with a "How to" guide; Bangla and English.
+
+### Future expansion (Product development)
+
+- A new industry is a preset file in `Modules/ProductDev/database/data/presets/` (sample kinds and
+  cost lines); a new country or partner changes rules (cost per minute, overhead, profit, approval,
+  file kinds, prefixes) and translations only. No code change. Later: MF-3b screens, the approved
+  price beside a merchandising quotation, a PDF of the cost sheet, buyer portal (MF-11).
+
 ## CRM module (business module 7: CRM-1 backend, CRM-2 screens, CRM-3 POS and demo)
 
 Works alone (`requires: []`); uses Inventory items, Accounting VAT codes and invoices, and POS sales

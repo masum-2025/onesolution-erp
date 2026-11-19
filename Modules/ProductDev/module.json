@@ -1,0 +1,11 @@
+{
+    "name": "ProductDev",
+    "alias": "product_dev",
+    "description": "Tech packs, samples with the buyer's decisions, cost sheets with approval, and costing against actual use.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ProductDev\\Providers\\ProductDevServiceProvider"
+    ],
+    "files": []
+}

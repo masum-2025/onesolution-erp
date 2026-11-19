@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/product-dev",
+    "description": "Tech packs, samples with the buyer's decisions, cost sheets with approval, and costing against actual use.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\ProductDev\\": "app/"
+        }
+    }
+}

@@ -1,5 +1,6 @@
 import {
     Banknote,
+    Layers,
     BedDouble,
     BookOpen,
     Bus,
@@ -74,6 +75,7 @@ const ICONS = {
     'graduation-cap': GraduationCap,
     handshake: Handshake,
     languages: Languages,
+    layers: Layers,
     leaf: Leaf,
     library: Library,
     link: Link,

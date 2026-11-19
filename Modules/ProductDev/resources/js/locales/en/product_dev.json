@@ -1,0 +1,379 @@
+{
+    "common": {
+        "any_status": "Any status",
+        "cancel": "Cancel",
+        "choose_style": "Choose a style",
+        "edit": "Change",
+        "loading": "Loading…",
+        "me": "Me",
+        "remove": "Remove",
+        "save": "Save",
+        "saved": "Saved."
+    },
+    "status": {
+        "requested": "Asked for",
+        "in_work": "Being made",
+        "sent": "With the buyer",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "submitted": "Waiting for approval",
+        "superseded": "Replaced",
+        "released": "Released"
+    },
+    "state": {
+        "late": "Late",
+        "due": "Due this week",
+        "open": "On time"
+    },
+    "steps": {
+        "start": "Start making",
+        "send": "Send to the buyer",
+        "approve": "Approve",
+        "reject": "Rejected",
+        "cancel": "Cancel sample",
+        "next_round": "Next round",
+        "release": "Release",
+        "submit": "Send for approval",
+        "return": "Give back"
+    },
+    "line_kinds": {
+        "material": "Material",
+        "fixed": "Fixed amount",
+        "percent": "Percentage"
+    },
+    "file_kinds": {
+        "sketch": "Sketch",
+        "spec": "Spec sheet",
+        "artwork": "Artwork",
+        "pattern": "Pattern",
+        "other": "Other"
+    },
+    "fields": {
+        "buyer": "Buyer",
+        "buyer_comment": "Buyer's comment",
+        "code": "Code",
+        "courier_ref": "Courier / tracking",
+        "currency": "Currency",
+        "decided_on": "Buyer decided on",
+        "due_on": "Due on",
+        "name": "Name",
+        "note": "Note",
+        "number": "Number",
+        "owner": "Made by",
+        "quantity": "Pieces",
+        "requested_on": "Asked on",
+        "sample_type": "Kind of sample",
+        "sent_on": "Sent on",
+        "status": "Status",
+        "style": "Style",
+        "tech_pack": "Tech pack",
+        "variant": "Variant"
+    },
+    "home": {
+        "title": "Product development",
+        "text": "Samples to make and send, tech packs and cost sheets.",
+        "late": "Samples late",
+        "with_buyer": "Samples with the buyer",
+        "to_approve": "Cost sheets to approve",
+        "due_title": "Samples late or due this week",
+        "nothing_due": "No sample is late or due this week."
+    },
+    "samples": {
+        "title": "Samples",
+        "text": "Every sample the buyers asked for, round by round.",
+        "new": "New sample",
+        "dialog_text": "What the buyer asked for. The due date follows the rule unless you give one.",
+        "all": "All",
+        "due_view": "Late or due",
+        "mine": "Mine",
+        "empty": "No samples here yet",
+        "empty_text": "Press \"New sample\" when a buyer asks for one.",
+        "round": "Round {n}",
+        "pieces": "{count} pcs",
+        "due": "Due {date}",
+        "due_hint": "Empty: {days} days from today.",
+        "no_tech_pack": "No tech pack",
+        "no_types": "No kinds of samples yet. Add them in Setup.",
+        "any_value": "Any"
+    },
+    "sample": {
+        "not_found": "Sample not found",
+        "buyer_said": "The buyer said: {comment}",
+        "cancelled_because": "Cancelled: {reason}",
+        "has_tech_pack": "Linked",
+        "rounds": "All rounds",
+        "today_hint": "Empty: today.",
+        "courier_hint": "e.g. DHL 7788 1200",
+        "comment_hint": "What the buyer wrote, e.g. \"Chest 1 cm too wide\"",
+        "confirm": {
+            "cancel_title": "Cancel this sample?",
+            "cancel_text": "It will not be made or sent. Say why."
+        },
+        "dialog": {
+            "edit": "Change the sample",
+            "edit_text": "Pieces, due date, who makes it, courier and note.",
+            "edit_save": "Save",
+            "send": "Send to the buyer",
+            "send_text": "The day it left and the courier's tracking number.",
+            "send_save": "Mark as sent",
+            "approve": "The buyer approved",
+            "approve_text": "Write the buyer's comment if they gave one.",
+            "approve_save": "Approved",
+            "reject": "The buyer rejected",
+            "reject_text": "Write what the buyer wants changed; the next round starts from it.",
+            "reject_save": "Rejected",
+            "next-round": "Next round",
+            "next-round_text": "The same sample again, with the buyer's changes.",
+            "next-round_save": "Start next round"
+        },
+        "done": {
+            "edit": "Sample changed.",
+            "start": "Started.",
+            "send": "Marked as sent to the buyer.",
+            "approve": "Approval recorded.",
+            "reject": "Rejection recorded.",
+            "cancel": "Sample cancelled.",
+            "next-round": "Next round started."
+        }
+    },
+    "styles": {
+        "title": "Tech packs",
+        "text": "The company's styles. Open one for its tech pack, samples and cost sheets.",
+        "search": "Search code or name",
+        "empty": "No styles yet",
+        "empty_text": "Styles are made in the factory module (Styles)."
+    },
+    "style": {
+        "text": "Tech pack, samples and cost sheets of this style.",
+        "not_found": "Style not found",
+        "tabs": "Parts of the style",
+        "tech_pack": "Tech pack"
+    },
+    "tech_pack": {
+        "versions": "Version",
+        "version": "Version {n}",
+        "new_version": "New version",
+        "first": "Start the tech pack",
+        "none": "No tech pack yet. Start one to keep the measurements and files.",
+        "released_by": "Released by {name}",
+        "unit": "Measured in",
+        "units": {
+            "cm": "cm",
+            "mm": "mm",
+            "inch": "inch"
+        },
+        "point": "Point",
+        "point_name": "Where it is measured",
+        "tolerance": "Tolerance",
+        "add_point": "Add a measurement point",
+        "no_points": "No measurements yet.",
+        "files": "Files",
+        "file_kind": "What the file is",
+        "upload": "Add a file",
+        "open": "Open",
+        "no_files": "No files yet.",
+        "file_rule": "Allowed: {types}; up to {max} KB.",
+        "confirm": {
+            "release_title": "Release this version?",
+            "release_text": "It cannot be changed after this. A change later is a new version.",
+            "remove_title": "Remove this file?",
+            "remove_text": "\"{title}\" will be removed from the draft."
+        },
+        "done": {
+            "new": "New version started.",
+            "release": "Released.",
+            "upload": "File added.",
+            "remove": "File removed."
+        }
+    },
+    "sheets": {
+        "title": "Cost sheets",
+        "text": "What each style costs and its price, revision by revision.",
+        "empty": "No cost sheets yet",
+        "empty_text": "Open a style and press \"Start the cost sheet\".",
+        "from_style": "Cost a style"
+    },
+    "sheet": {
+        "not_found": "Cost sheet not found",
+        "revision": "Revision {n}",
+        "first": "Start the cost sheet",
+        "new_revision": "New revision",
+        "from_bom": "New from the bill of materials",
+        "piece_price": "{price} a piece",
+        "per": "For {count} pcs",
+        "per_hint": "Consumption and amounts are for {count} pieces (the style's basis).",
+        "smv": "Minutes (SMV)",
+        "cpm": "Cost per minute",
+        "overhead_percent": "Overhead %",
+        "profit_percent": "Profit %",
+        "lines": "Lines",
+        "line": "Line",
+        "kind": "Kind",
+        "component": "Cost line",
+        "description": "What it is",
+        "consumption": "Consumption",
+        "wastage": "Wastage %",
+        "price": "Price",
+        "rate": "Rate %",
+        "price_or_rate": "Price / amount / %",
+        "amount": "Amount",
+        "no_lines": "No lines yet.",
+        "add_material": "Material",
+        "add_fixed": "Fixed amount",
+        "add_percent": "Percentage",
+        "materials": "Materials",
+        "labour": "Labour (CM)",
+        "other": "Other costs",
+        "overhead": "Overhead",
+        "total_cost": "Total cost",
+        "profit": "Profit",
+        "price_total": "Price",
+        "piece": "Price a piece",
+        "preview_hint": "Worked out as you type; the saved numbers come from the server.",
+        "given_back": "Given back: {reason}",
+        "waiting": "Waiting for someone else to approve it.",
+        "approved_by": "Approved by {name}. It cannot be changed; make a new revision for a change.",
+        "confirm": {
+            "submit_title": "Send for approval?",
+            "submit_text": "It is saved first. Someone else checks it where the rule says so.",
+            "approve_title": "Approve this cost sheet?",
+            "approve_text": "It becomes the style's cost in force and cannot be changed.",
+            "return_title": "Give it back?",
+            "return_text": "Say what to fix; it becomes a draft again."
+        },
+        "done": {
+            "new": "New revision started.",
+            "submit": "Sent.",
+            "approve": "Approved.",
+            "return": "Given back."
+        }
+    },
+    "costing": {
+        "title": "Costing vs actual",
+        "text": "An order's approved cost sheet beside what it really used so far.",
+        "order": "Order",
+        "choose_order": "Choose an order",
+        "pick": "Choose an order to compare.",
+        "no_orders": "No orders here yet",
+        "no_orders_text": "Orders come from the factory module or merchandising.",
+        "sheet": "Cost sheet",
+        "pieces": "Pieces",
+        "good": "{count} good made",
+        "cost_price": "Cost sheet price a piece",
+        "order_price": "Order price a piece",
+        "planned_material": "Materials planned",
+        "actual_material": "Materials used",
+        "variance": "Difference",
+        "not_comparable": "Different currencies: compare quantities.",
+        "minutes": "Minutes earned / planned",
+        "materials": "Materials",
+        "no_materials": "No materials on the cost sheet or the floor yet.",
+        "item": "Item",
+        "planned_qty": "Planned",
+        "actual_qty": "Given to the floor",
+        "planned_cost": "Planned cost",
+        "actual_cost": "Actual cost",
+        "hint": "Given to the floor = issued less returned. Red: more than planned."
+    },
+    "setup": {
+        "title": "Product development setup",
+        "text": "Kinds of samples and the lines a cost sheet is made of.",
+        "rules": "Rules",
+        "presets": "Ready-made lists",
+        "apply": "Add",
+        "confirm_title": "Add the \"{name}\" lists?",
+        "confirm_text": "Only what the company does not have yet is added; your own entries stay.",
+        "applied": "{types} kinds of samples and {components} cost lines added.",
+        "types": "Kinds of samples",
+        "components": "Cost lines",
+        "add": "Add",
+        "none": "Nothing yet. Add a ready-made list above.",
+        "off": "Off",
+        "dialog_types": "Kind of sample",
+        "dialog_components": "Cost line",
+        "code_hint": "Small letters, digits and _, e.g. fit or print_emb.",
+        "kind_fixed": "The kind stays as made, so old sheets add up the same.",
+        "order": "Order in lists",
+        "active": "In use"
+    },
+    "guide": {
+        "home": {
+            "title": "Product development at a glance",
+            "steps": {
+                "1": "See which samples are late or due this week.",
+                "2": "Open Samples to make and send them.",
+                "3": "Open Tech packs for a style's measurements, files and cost sheets."
+            }
+        },
+        "samples": {
+            "title": "Working with samples",
+            "steps": {
+                "1": "Press \"New sample\" when a buyer asks for one.",
+                "2": "Open it to start, send, and record the buyer's answer.",
+                "3": "\"Late or due\" shows what must leave this week."
+            }
+        },
+        "sample": {
+            "title": "One sample",
+            "steps": {
+                "1": "Press \"Start making\" when the sample room begins.",
+                "2": "\"Send to the buyer\" with the courier number.",
+                "3": "When the buyer answers, record approved or rejected with their comment.",
+                "4": "After a rejection, \"Next round\" makes it again."
+            }
+        },
+        "styles": {
+            "title": "Styles and tech packs",
+            "steps": {
+                "1": "Search a style by code or name.",
+                "2": "Open it to keep its tech pack, samples and cost sheets."
+            }
+        },
+        "style": {
+            "title": "A style's tech pack",
+            "steps": {
+                "1": "Start the tech pack, write the measurement points and add the files.",
+                "2": "Release it once the buyer agrees; it cannot change after that.",
+                "3": "A later change is a new version.",
+                "4": "The Cost sheets tab starts the style's costing."
+            }
+        },
+        "cost_sheets": {
+            "title": "Cost sheets",
+            "steps": {
+                "1": "A cost sheet starts from a style (Tech packs → the style → Cost sheets).",
+                "2": "Filter by status to see what waits for approval."
+            }
+        },
+        "cost_sheet": {
+            "title": "Writing a cost sheet",
+            "steps": {
+                "1": "Check the materials from the bill of materials and their prices.",
+                "2": "Write the minutes (SMV) and the cost per minute.",
+                "3": "Add fixed costs (wash, print, freight) and percentages (commercial).",
+                "4": "Send for approval; someone else approves it."
+            },
+            "tips": {
+                "1": "Amounts are for a dozen when the style's consumption is per dozen."
+            }
+        },
+        "costing": {
+            "title": "Costing vs actual",
+            "steps": {
+                "1": "Choose an order.",
+                "2": "Compare planned materials with what the floor got.",
+                "3": "Red differences mean more was used than planned."
+            }
+        },
+        "setup": {
+            "title": "Setting up product development",
+            "steps": {
+                "1": "Add a ready-made list for your industry.",
+                "2": "Rename, reorder or switch off what you do not use.",
+                "3": "Cost per minute, overhead, profit and approval are in Rules."
+            }
+        }
+    }
+}

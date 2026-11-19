@@ -114,7 +114,7 @@ before cancel/close; empty/loading/error via `PageFrame`.
 | MF-1a ✅ | `procurement` backend (requisitions, RFQ + quotes, POs, GRN via Inventory, bill via Accounting) |
 | MF-1b ✅ | `procurement` screens, lookups, late-PO widget + bell |
 | MF-2a/b | `merchandising` (inquiry, quotation, revisions, TNA) |
-| MF-3a/b | `product_dev` (samples, tech pack, cost sheet) |
+| MF-3a/b ✅ | `product_dev` (samples, tech pack, cost sheet) |
 | MF-4a/b | `production_planning` (capacity, plan board, MRP) |
 | MF-5a/b | Core cutting: marker/lay/bundles |
 | MF-6a/b | Core shop floor: stage WIP, bundle moves, downtime, subcontract |
@@ -334,3 +334,95 @@ template is given or the default-template rule is set.
 convert dialog with the variant grid), orders, order (amendments, TNA, booking), TNA,
 TNA templates; `lookups` got a buyer's styles, people and today (in the MF-2a commit,
 tested with the screens). Quotation print is the page's print/export (no PDF yet).
+
+## 12. MF-3a detail (new module `product_dev`, backend) — DONE (2026-11-19)
+
+**Business:** before and after an order, the product team (any factory) keeps the
+tech pack (files + measurement/spec sheet per version), makes samples the buyer
+asks for (proto, fit, size set, PP, shipment — the list is data per preset), sends
+them, records the buyer's comments and approve/reject, and builds a **cost sheet**
+per style (materials from BOM + labour minutes × cost per minute + other components
++ overhead % + profit %) → price per piece. After production, **costing vs actual**
+compares the approved cost sheet with what the order really used. Roles: product
+developer / sample room (`manage`), costing officer (`cost`), head (`approve`),
+viewer (`view`). Differs by country/partner: currency, cost per minute, sample
+types, cost components, number prefixes, words (Style/Product from `fac_terms`).
+
+**Reuse, not rebuild:**
+- Styles, BOM, operations/SMV stay in FactoryErp; read through public services
+  (`BuyerOrders::style()`, new `FactoryErp\Services\StyleCosting`: BOM lines with
+  consumption + wastage, total SMV, and for an order the issued material value and
+  produced minutes) — product_dev never reads `fac_*` tables.
+- Material prices: typed on the sheet; prefilled from Procurement's last PO price
+  (`Procurement\Services\Prices::last()`, new, small) only when Procurement is on.
+- Merchandising (if on) shows the approved cost sheet price next to a quotation
+  through `ProductDev\Services\CostSheets::approvedFor(style)`; no hard dependency.
+- Files: private disk + signed URLs, same as `Hrm\EmployeeDocuments`.
+
+**Tables (tenant, ULID, `BelongsToOrganization`, `version`, `op_id`):**
+| Table | Main columns |
+|---|---|
+| `pd_sample_types` | code, name json, sort_order, is_active (preset: garments proto/fit/size_set/pp/shipment; furniture prototype/finish/pre-production; generic sample) |
+| `pd_tech_packs` | style_id, version_no, status (draft/released/superseded), specs json (measurement points × variant values, tolerance), note, released_by/at. Released = read-only; change = new version |
+| `pd_tech_pack_files` | tech_pack_id, kind (sketch/spec/artwork/other), file_path, original_name, mime, size, uploaded_by |
+| `pd_samples` | number, unit_id, style_id, buyer_id, sample_type_id, tech_pack_id?, round (1, 2, …), quantity, variant_key?, requested_on, due_on, sent_on?, courier_ref?, status (requested/in_work/sent/approved/rejected/cancelled), buyer_comment, decided_on, owner_id |
+| `pd_cost_components` | code, name json, kind (material/labour/percent/fixed), sort_order (preset: fabric, trims, CM, wash, print/emb, test, freight, commercial %, profit %) |
+| `pd_cost_sheets` | number, style_id, revision, currency_code, quantity_basis (piece/dozen from rule), cost_per_minute_minor, smv_centi, overhead_bp, profit_bp, total_cost_minor, price_minor, status (draft/submitted/approved/superseded), approved_by/at, note. Append-only after approved (change = new revision) |
+| `pd_cost_sheet_lines` | cost_sheet_id, component_id, item_id?, description, consumption_milli, wastage_bp, unit_price_minor, amount_minor, sort_order |
+| `pd_sequences` | running numbers |
+
+**Rules (overridable down to branch where it makes sense):**
+`product_dev.number_prefixes` (json: sample, cost_sheet), `product_dev.cost_per_minute_minor`
+(company/branch, country-specific), `product_dev.overhead_bp` (0), `product_dev.profit_bp` (1000),
+`product_dev.cost_approval` (bool, on — maker-checker), `product_dev.sample_due_days` (7),
+`product_dev.file_max_kb` (10240), `product_dev.file_types` (pdf, jpg, png, xlsx, dxf).
+
+**Permissions:** `product_dev.view`, `.manage` (tech packs, samples), `.cost`, `.approve`.
+Nobody approves their own cost sheet.
+
+**Endpoints (`/api/product-dev`, `module:product_dev`):** styles/{id}/tech-packs (list, new
+version, PATCH draft, `release`); tech-packs/{id}/files (upload, signed download, delete
+draft only); samples CRUD + `start` / `send` / `approve` / `reject` / `cancel` / `next-round`;
+sample-types + cost-components CRUD + `presets/{key}/apply`; styles/{id}/cost-sheets (new
+revision prefilled from BOM + SMV + rules), cost-sheets/{id} PATCH (draft) + `submit` /
+`approve` / `return`; orders/{factoryOrder}/costing-vs-actual; `samples/due`. PATCH/POST
+carry `op_id` + `base_version`. Uploads rate-limited.
+
+**Events:** `SampleApproved`, `SampleRejected`, `CostSheetApproved`. Bell + dashboard widget
+"samples due this week" (shown, never sent, stops with module — like MF-2).
+
+**Module:** requires `factory_erp`; uses `procurement` and `merchandising` only if on.
+Off → routes 403, menu hidden, widget hidden, data + files kept.
+
+**Security:** org/buyer/style checked from context; policies (permission + org + module);
+Form Requests reject unknown fields; file type/size checked, private disk, signed 5-min
+links, downloads audited; audit on cost sheet prices/approval, tech pack release, sample
+decisions; isolation tests (other company, other partner); buyer portal later (MF-11).
+
+**Tests (Pest):** tech pack v1 → release → v2 supersedes; file upload (bad type/size 422,
+signed link, other company 404); sample r1 reject → r2 approve; cost sheet from BOM + SMV
+(numbers checked, integer minor units), submit → own approve blocked → other approves →
+edit blocked → revision 2; costing vs actual; 403 permission; 403 module off; rule override
+(cost per minute at branch); tenant + partner isolation; op_id retry; procurement off →
+prices blank, no error.
+
+**MF-3b screens:** samples board (by status, due colour), sample detail (rounds, comments),
+style's tech pack (versions, files, spec grid), cost sheet editor (+ print) with revision
+history and approval, costing vs actual, setup (sample types, cost components, preset),
+dashboard widget.
+
+**Decided (2026-11-19):** cost approval on by default; profit 10%, overhead 0%; spec sheet =
+measurement points × size values + tolerance.
+
+**As built (MF-3a):** cost per minute is one json rule `{currency_code, milli_minor}` (thousandths of
+the minor unit, so USD 0.065 fits); it fills a sheet only in its own currency. CM is the sheet's
+labour (minutes × cost per minute), not a component; components are material / fixed / percent.
+Amounts are per `per_pieces` (12 for dozen-basis styles). Cost sheets and costing are read only by
+`product_dev.cost` or `.approve`. The sample reminder is the bell + widget (no scheduled job).
+Public services added: `FactoryErp\Services\StyleCosting`, `Procurement\Services\Prices`,
+`ProductDev\Services\ApprovedCosts`. Merchandising does not show the approved price yet (MF-3b).
+
+**MF-3b — DONE (2026-11-19):** screens home, samples, sample, tech packs (styles), style (tech pack /
+samples / cost sheets tabs), cost sheets, cost sheet editor, costing vs actual, setup; `GET orders`
+added for the costing picker; `layers` menu icon mapped. Still open: the approved price beside a
+merchandising quotation (needs a small Merchandising change), PDF of the cost sheet (print works).
