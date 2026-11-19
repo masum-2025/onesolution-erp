@@ -44,6 +44,11 @@ const lays = useResource(() => api.cuttings(props.order.id));
 const markers = useResource(() => api.markers(props.order.id));
 const activeMarkers = computed(() => (markers.data.value?.data ?? []).filter((marker) => marker.status === 'active'));
 const markerCode = (id) => (markers.data.value?.data ?? []).find((marker) => marker.id === id)?.code ?? '';
+// The unit of a marker's material ("" for a lay by pieces or a marker without one).
+const markerUnit = (id) => {
+    const itemId = (markers.data.value?.data ?? []).find((marker) => marker.id === id)?.item_id;
+    return itemId ? setup.unitCode(itemId) : '';
+};
 const cut = computed(() => lays.data.value?.meta?.cut ?? {});
 const ordered = computed(() => Object.fromEntries((props.order.lines ?? []).map((line) => [line.variant_key, line.quantity])));
 const axes = computed(() => props.style.variant_values ?? []);
@@ -158,7 +163,7 @@ async function voidLay() {
                             <p class="text-[12px] text-muted">
                                 {{ day(lay.cut_on) }} · {{ lay.lines.map((line) => `${label(line.variant_key)} ${formatNumber(line.quantity)}`).join(' · ') }}
                                 <template v-if="lay.table_no"> · {{ t('factory_erp.lay.table_value', { table: lay.table_no }) }}</template>
-                                <template v-if="lay.used_milli !== null && lay.used_milli !== undefined"> · {{ t('factory_erp.lay.used_value', { quantity: formatMilli(lay.used_milli) }) }}</template>
+                                <template v-if="lay.used_milli !== null && lay.used_milli !== undefined"> · {{ t('factory_erp.lay.used_value', { quantity: formatMilli(lay.used_milli), unit: markerUnit(lay.marker_id) }) }}</template>
                                 <template v-if="!lay.voided_at && lay.bundles"> · {{ t('factory_erp.lay.bundles_value', { bundles: formatNumber(lay.bundles) }) }}</template>
                                 <template v-if="lay.note"> · {{ lay.note }}</template>
                             </p>

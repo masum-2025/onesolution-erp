@@ -73,6 +73,23 @@ final class VariantKey
         return $key === '' ? [] : explode(self::SEPARATOR, $key);
     }
 
+    /**
+     * Keys in the style's own order: by the first attribute's values as the
+     * style lists them (S, M, L, XL), then the next; a value the style no
+     * longer has goes last.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public static function sort(Style $style, array $keys): array
+    {
+        $positions = array_map(fn (array $axis) => array_flip(array_map('strval', $axis['values'] ?? [])), self::axes($style));
+        $rank = fn (string $key) => array_map(fn (string $value, int $index) => $positions[$index][$value] ?? PHP_INT_MAX, self::values($key), array_keys(self::values($key)));
+        usort($keys, fn (string $a, string $b) => $rank($a) <=> $rank($b));
+
+        return $keys;
+    }
+
     /** How people read a key: "M / Navy" ("" for a product without attributes). */
     public static function label(string $key): string
     {

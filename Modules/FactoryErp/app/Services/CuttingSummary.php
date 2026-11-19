@@ -44,7 +44,10 @@ class CuttingSummary
 
         $cut = $this->cuttings->cut($company, $order);
         $recut = $this->bundles->recutByVariant($company, $order);
-        $variants = $this->floor->query(OrderLine::class, $company)->where('order_id', $order->getKey())->get()
+        $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
+        $orderLines = $this->floor->query(OrderLine::class, $company)->where('order_id', $order->getKey())->get()->keyBy('variant_key');
+        // In the style's order (S, M, L, XL).
+        $variants = collect(VariantKey::sort($style, array_map('strval', $orderLines->keys()->all())))->map(fn (string $key) => $orderLines[$key])
             ->map(function (OrderLine $line) use ($cut, $recut, $allowanceBp) {
                 $allowed = intdiv($line->quantity * (10000 + $allowanceBp), 10000);
                 $done = $cut[$line->variant_key] ?? 0;
@@ -59,7 +62,6 @@ class CuttingSummary
         $lays = $this->floor->query(Cutting::class, $company)->where('order_id', $order->getKey())->whereNull('voided_at')->whereNotNull('marker_id')->get();
         $markers = $this->floor->query(Marker::class, $company)->whereIn('id', $lays->pluck('marker_id')->unique()->all())->get()->keyBy('id');
         $lines = $this->floor->query(CuttingLine::class, $company)->whereIn('cutting_id', $lays->modelKeys())->get()->groupBy('cutting_id');
-        $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
         $bom = $this->styles->bom($company, $style);
         $per = $style->consumption_basis === 'dozen' ? 12 : 1;
         $issued = $this->requirements->issued($company, $order);

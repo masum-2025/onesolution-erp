@@ -37,7 +37,7 @@ const groups = computed(() => {
     const rows = bundles.data.value?.data ?? [];
     return props.lays.filter((lay) => !lay.voided_at).map((lay) => ({ lay, bundles: rows.filter((row) => row.cutting_id === lay.id) })).filter((group) => group.bundles.length);
 });
-const plies = (bundle) => (bundle.ply_from ? t('factory_erp.bundles.plies', { from: formatNumber(bundle.ply_from), to: formatNumber(bundle.ply_to) }) : '');
+const plies = (bundle) => (bundle.ply_from ? `${formatNumber(bundle.ply_from)}–${formatNumber(bundle.ply_to)}` : '');
 
 const recutting = ref(null);
 function recutSaved() {
@@ -77,13 +77,31 @@ async function rebundle() {
         <div v-else class="divide-y divide-line">
             <div v-for="group in groups" :key="group.lay.id" class="px-5 py-3">
                 <div class="mb-2 flex flex-wrap items-center gap-2">
-                    <p class="min-w-0 flex-1 text-[13.5px] font-medium text-fg">
+                    <p class="min-w-0 basis-full text-[13.5px] font-medium text-fg sm:flex-1 sm:basis-auto">
                         {{ t('factory_erp.bundles.lay', { lay: formatNumber(group.lay.lay_number), bundles: formatNumber(group.bundles.length), pieces: formatNumber(group.lay.pieces) }) }}
                     </p>
                     <AppButton size="sm" variant="ghost" :icon="Printer" :to="{ name: 'fac-bundle-tickets', params: { id: order.id }, query: { cutting: group.lay.id } }">{{ t('factory_erp.bundles.print') }}</AppButton>
                     <AppButton v-if="canCut" size="sm" variant="ghost" :icon="RefreshCw" @click="rebundling = group.lay; size = ''">{{ t('factory_erp.bundles.again') }}</AppButton>
                 </div>
-                <div class="overflow-x-auto">
+                <!-- Phone: one card per bundle (pieces and re-cut always in view). -->
+                <ul class="divide-y divide-line sm:hidden">
+                    <li v-for="bundle in group.bundles" :key="bundle.id" class="flex items-center gap-3 py-2">
+                        <span class="tabular grid size-9 shrink-0 place-items-center rounded-xl bg-subtle text-[13px] font-bold">{{ formatNumber(bundle.number) }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[13.5px] font-medium text-fg">
+                                {{ variantLabel(bundle.variant_key) || t('factory_erp.sheet.pieces') }} · {{ t('factory_erp.tickets_print.pieces', { pieces: formatNumber(bundle.quantity) }) }}
+                                <AppBadge v-if="bundle.recut" tone="warn" class="ms-1">{{ t('factory_erp.bundles.recut', { pieces: formatNumber(bundle.recut) }) }}</AppBadge>
+                            </p>
+                            <p class="truncate text-[12px] text-muted">
+                                <span class="font-mono" dir="ltr">{{ bundle.code }}</span>
+                                <template v-if="bundle.shade"> · {{ t('factory_erp.tickets_print.shade', { shade: bundle.shade }) }}</template>
+                                <template v-if="bundle.ply_from"> · {{ t('factory_erp.bundles.plies', { from: formatNumber(bundle.ply_from), to: formatNumber(bundle.ply_to) }) }}</template>
+                            </p>
+                        </div>
+                        <AppButton v-if="canCut" size="sm" variant="ghost" :icon="RotateCcw" :aria-label="t('factory_erp.recut.title', { code: bundle.code })" @click="recutting = bundle" />
+                    </li>
+                </ul>
+                <div class="hidden overflow-x-auto sm:block">
                     <table class="w-full min-w-max text-[13px]">
                         <thead>
                             <tr class="text-[12px] text-muted">

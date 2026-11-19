@@ -987,7 +987,7 @@
         "saved": "Lay {lay} saved, {bundles} bundles tied.",
         "on_marker": "marker {code}, {plies} plies",
         "table_value": "table {table}",
-        "used_value": "used {quantity}",
+        "used_value": "used {quantity} {unit}",
         "bundles_value": "{bundles} bundles",
         "roll_plies": "{plies} plies"
     },

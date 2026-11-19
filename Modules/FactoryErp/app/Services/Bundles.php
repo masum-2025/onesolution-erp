@@ -18,6 +18,8 @@ use Modules\FactoryErp\Models\LayRoll;
 use Modules\FactoryErp\Models\Marker;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Recut;
+use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Support\VariantKey;
 
 /**
  * A lay's pieces tied into bundles: one variant and one shade each, at most
@@ -101,10 +103,14 @@ class Bundles
             ]));
         };
 
+        // Bundles numbered in the style's order (S, M, L, XL), whatever order the rows were stored in.
+        $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
         $marker = $cutting->marker_id === null ? null : $this->floor->query(Marker::class, $company)->whereKey($cutting->marker_id)->first();
         if ($marker !== null && $cutting->plies !== null) {
             $blocks = self::shadeBlocks($this->floor->query(LayRoll::class, $company)->where('cutting_id', $cutting->getKey())->orderBy('position')->get(), $cutting->plies);
-            foreach ($this->markers->ratioMap($company, $marker) as $key => $ratio) {
+            $ratios = $this->markers->ratioMap($company, $marker);
+            foreach (VariantKey::sort($style, array_map('strval', array_keys($ratios))) as $key) {
+                $ratio = $ratios[$key];
                 for ($copy = 0; $copy < $ratio; $copy++) {
                     foreach ($blocks as [$first, $last, $shade]) {
                         for ($from = $first; $from <= $last; $from += $size) {
@@ -115,9 +121,10 @@ class Bundles
                 }
             }
         } else {
-            foreach ($this->floor->query(CuttingLine::class, $company)->where('cutting_id', $cutting->getKey())->orderBy('variant_key')->get() as $line) {
-                for ($left = $line->quantity; $left > 0; $left -= $size) {
-                    $add($line->variant_key, min($size, $left), null, null, null);
+            $lines = $this->floor->query(CuttingLine::class, $company)->where('cutting_id', $cutting->getKey())->get()->keyBy('variant_key');
+            foreach (VariantKey::sort($style, array_map('strval', $lines->keys()->all())) as $key) {
+                for ($left = $lines[$key]->quantity; $left > 0; $left -= $size) {
+                    $add($key, min($size, $left), null, null, null);
                 }
             }
         }

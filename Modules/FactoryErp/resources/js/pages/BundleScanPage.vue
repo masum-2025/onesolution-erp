@@ -80,7 +80,7 @@ async function recutSaved() {
                 <div><dt class="text-muted">{{ t('factory_erp.bundles.cols.variant') }}</dt><dd class="font-medium">{{ variantLabel(found.variant_key) || t('factory_erp.sheet.pieces') }}</dd></div>
                 <div><dt class="text-muted">{{ t('factory_erp.bundles.cols.pieces') }}</dt><dd class="tabular font-medium">{{ formatNumber(found.quantity) }}</dd></div>
                 <div><dt class="text-muted">{{ t('factory_erp.bundles.cols.shade') }}</dt><dd class="font-medium">{{ found.shade || '—' }}</dd></div>
-                <div><dt class="text-muted">{{ t('factory_erp.bundles.cols.plies') }}</dt><dd class="tabular font-medium">{{ found.ply_from ? t('factory_erp.bundles.plies', { from: formatNumber(found.ply_from), to: formatNumber(found.ply_to) }) : '—' }}</dd></div>
+                <div><dt class="text-muted">{{ t('factory_erp.bundles.cols.plies') }}</dt><dd class="tabular font-medium">{{ found.ply_from ? `${formatNumber(found.ply_from)}–${formatNumber(found.ply_to)}` : '—' }}</dd></div>
             </dl>
             <AppButton v-if="setup.can('produce') && !found.voided" class="mt-4" variant="ghost" :icon="RotateCcw" @click="recutting = true">{{ t('factory_erp.recut.save') }}</AppButton>
         </section>

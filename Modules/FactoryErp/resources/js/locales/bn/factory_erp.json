@@ -987,7 +987,7 @@
         "saved": "লে {lay} সেভ হয়েছে, {bundles}টা বান্ডেল বাঁধা হয়েছে।",
         "on_marker": "মার্কার {code}, {plies} স্তর",
         "table_value": "টেবিল {table}",
-        "used_value": "লাগল {quantity}",
+        "used_value": "লাগল {quantity} {unit}",
         "bundles_value": "{bundles}টা বান্ডেল",
         "roll_plies": "{plies} স্তর"
     },

@@ -53,6 +53,8 @@ const note = ref('');
 const busy = ref(false);
 let opId = '';
 const emptyRoll = () => ({ roll_no: '', shade: '', width: '', used: '', plies: '', end_bit: '' });
+const rollFields = ['roll_no', 'shade', 'plies', 'used', 'width', 'end_bit'];
+const rollLabel = (key) => (key === 'used' ? t('factory_erp.lay.used', { unit: unit.value }) : t(`factory_erp.lay.${key}`));
 watch(() => props.open, (open) => {
     if (!open) return;
     mode.value = props.markers.length ? 'marker' : 'pieces';
@@ -167,14 +169,17 @@ async function save() {
                     <AppButton size="sm" variant="ghost" :icon="Plus" @click="rolls.push(emptyRoll())">{{ t('factory_erp.lay.add_roll') }}</AppButton>
                 </div>
                 <p v-if="!rolls.length" class="text-[12px] text-muted">{{ t('factory_erp.lay.rolls_text') }}</p>
-                <div v-for="(roll, index) in rolls" :key="index" class="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-line p-2 sm:grid-cols-7">
-                    <input v-model="roll.roll_no" class="field-input" maxlength="40" :aria-label="t('factory_erp.lay.roll_no')" :placeholder="t('factory_erp.lay.roll_no')" />
-                    <input v-model="roll.shade" class="field-input" maxlength="20" :aria-label="t('factory_erp.lay.shade')" :placeholder="t('factory_erp.lay.shade')" />
-                    <input v-model="roll.plies" class="field-input tabular" inputmode="numeric" :aria-label="t('factory_erp.lay.plies')" :placeholder="t('factory_erp.lay.plies')" />
-                    <input v-model="roll.used" class="field-input tabular" inputmode="decimal" :aria-label="t('factory_erp.lay.used', { unit })" :placeholder="t('factory_erp.lay.used', { unit })" />
-                    <input v-model="roll.width" class="field-input tabular" inputmode="decimal" :aria-label="t('factory_erp.lay.width')" :placeholder="t('factory_erp.lay.width')" />
-                    <input v-model="roll.end_bit" class="field-input tabular" inputmode="decimal" :aria-label="t('factory_erp.lay.end_bit')" :placeholder="t('factory_erp.lay.end_bit')" />
-                    <AppButton size="sm" variant="ghost" :icon="Trash2" :aria-label="t('factory_erp.lay.remove_roll')" @click="rolls.splice(index, 1)" />
+                <!-- Column names once on a wide screen; on a phone each box carries its own small label. -->
+                <div v-if="rolls.length" class="mt-2 hidden grid-cols-[repeat(6,minmax(0,1fr))_2.25rem] gap-2 px-2 text-[11.5px] font-medium text-muted sm:grid">
+                    <span v-for="key in rollFields" :key="key">{{ rollLabel(key) }}</span>
+                </div>
+                <div v-for="(roll, index) in rolls" :key="index" class="mt-1.5 grid grid-cols-2 gap-2 rounded-xl border border-line p-2 sm:grid-cols-[repeat(6,minmax(0,1fr))_2.25rem]">
+                    <label v-for="key in rollFields" :key="key" class="block">
+                        <span class="mb-0.5 block text-[11.5px] text-muted sm:sr-only">{{ rollLabel(key) }}</span>
+                        <input v-model="roll[key]" class="field-input" :class="key === 'roll_no' || key === 'shade' ? '' : 'tabular'" :maxlength="key === 'roll_no' ? 40 : 20"
+                            :inputmode="key === 'plies' ? 'numeric' : key === 'roll_no' || key === 'shade' ? 'text' : 'decimal'" />
+                    </label>
+                    <AppButton size="sm" variant="ghost" class="self-end" :icon="Trash2" :aria-label="t('factory_erp.lay.remove_roll')" @click="rolls.splice(index, 1)" />
                 </div>
                 <p v-if="rolls.length" class="mt-2 text-[12.5px]" :class="pliesMismatch || rollBad ? 'text-bad' : 'text-muted'" :role="pliesMismatch ? 'alert' : undefined">
                     {{ rollBad ? t('factory_erp.lay.roll_bad') : t('factory_erp.lay.roll_totals', { plies: formatNumber(totals.plies), of: formatNumber(pliesCount ?? 0), used: formatMilli(totals.used_milli), unit }) }}
