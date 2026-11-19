@@ -329,3 +329,8 @@ Procurement's late-PO reminder: shown, never sent, stops with the module), so no
 scheduled job and no `TnaTaskLate` event. The approver's "send back" step is
 `return`; the buyer's no is `reject`. Converting makes the TNA plan only when a
 template is given or the default-template rule is set.
+
+**MF-2b — DONE (2026-11-19):** screens home, inquiries, inquiry (+ quotation dialog,
+convert dialog with the variant grid), orders, order (amendments, TNA, booking), TNA,
+TNA templates; `lookups` got a buyer's styles, people and today (in the MF-2a commit,
+tested with the screens). Quotation print is the page's print/export (no PDF yet).

@@ -1,0 +1,353 @@
+{
+    "common": {
+        "any_status": "Any status",
+        "saved": "Saved.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Change"
+    },
+    "status": {
+        "open": "Open",
+        "quoted": "Price sent",
+        "won": "Won",
+        "lost": "Lost",
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "submitted": "Waiting for approval",
+        "approved": "Approved",
+        "sent": "Sent to the buyer",
+        "accepted": "Accepted by the buyer",
+        "rejected": "Rejected",
+        "superseded": "Replaced by a newer revision",
+        "pending": "Waiting for approval",
+        "applied": "Applied",
+        "ordered": "Ordered",
+        "closed": "Closed"
+    },
+    "order_status": {
+        "draft": "Draft",
+        "confirmed": "Confirmed",
+        "in_production": "In production",
+        "shipped": "Shipped",
+        "cancelled": "Cancelled"
+    },
+    "state": {
+        "late": "Late",
+        "due": "Due soon",
+        "waiting": "Waiting",
+        "done": "Done"
+    },
+    "steps": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "return": "Give back",
+        "send": "Mark as sent to the buyer",
+        "accept": "Buyer accepted",
+        "reject": "Buyer said no",
+        "revise": "New revision",
+        "convert": "Make the order",
+        "lose": "Mark as lost",
+        "cancel": "Cancel it",
+        "replan": "Move to the new ship date",
+        "reject_amendment": "Reject"
+    },
+    "fields": {
+        "number": "Number",
+        "buyer": "Buyer",
+        "style": "Style",
+        "title": "What the buyer wants",
+        "season": "Season",
+        "quantity": "Pieces",
+        "currency": "Currency",
+        "target_price": "Buyer's target price (per piece)",
+        "target_ship_on": "Wanted ship date",
+        "received_on": "Received on",
+        "merchandiser": "Merchandiser",
+        "note": "Note",
+        "status": "Status",
+        "revision": "Revision",
+        "unit_price": "Price per piece",
+        "total": "Total",
+        "incoterm": "Delivery term",
+        "payment_terms": "Payment terms",
+        "valid_until": "Price valid until",
+        "ship_on": "Ship date",
+        "po_number": "Buyer's PO number",
+        "tna_template": "TNA template"
+    },
+    "grid": {
+        "variant": "Variant",
+        "pieces": "Pieces",
+        "total": "Total",
+        "none": "Enter the pieces of at least one variant.",
+        "no_style": "Choose the style first; its sizes, colours or other variants show here."
+    },
+    "home": {
+        "title": "Merchandising",
+        "text": "Buyers' inquiries, prices given, and the TNA milestones that need attention.",
+        "to_price": "Inquiries to price",
+        "waiting_buyer": "Waiting for the buyer",
+        "late": "Late milestones",
+        "milestones": "Milestones late or due soon",
+        "no_milestones": "Nothing late or due soon.",
+        "empty": "No inquiries yet",
+        "empty_text": "Write down a buyer's first inquiry to start."
+    },
+    "inquiries": {
+        "title": "Inquiries",
+        "text": "What buyers asked for, and where each one stands.",
+        "new": "New inquiry",
+        "search": "Search number or title",
+        "pieces": "{count} pieces",
+        "target": "target {price}",
+        "ship": "ship {date}",
+        "empty": "No inquiries here",
+        "empty_text": "A new inquiry from a buyer shows here."
+    },
+    "inquiry": {
+        "text": "Who the buyer is, what they want, how many and by when.",
+        "not_found": "This inquiry was not found here.",
+        "choose_buyer": "Choose a buyer",
+        "no_buyers": "No buyers yet. Add the buyer in the factory's buyers first.",
+        "no_style_yet": "Not decided yet",
+        "title_hint": "e.g. Basic polo for spring",
+        "season_hint": "e.g. SS27",
+        "me": "Not chosen (you, on a new inquiry)",
+        "new_quotation": "Write a quotation",
+        "open_order": "Open the order",
+        "lost_because": "Lost: {reason}",
+        "confirm": {
+            "lose_title": "Mark this inquiry as lost?",
+            "lose_text": "Write why the buyer went elsewhere; it helps the next price.",
+            "cancel_title": "Cancel this inquiry?",
+            "cancel_text": "It stays in the list as cancelled."
+        },
+        "done": {
+            "lose": "Marked as lost.",
+            "cancel": "Inquiry cancelled."
+        }
+    },
+    "quotation": {
+        "title": "Quotations",
+        "none": "No price given yet.",
+        "revision": "revision {n}",
+        "price_line": "{price} × {count} = {total}",
+        "valid": "valid until {date}",
+        "waiting": "Waiting for someone else to approve this price.",
+        "given_back": "Given back: {reason}",
+        "buyer_said": "The buyer said: {reason}",
+        "dialog_new": "Write a quotation",
+        "dialog_edit": "Change the quotation",
+        "dialog_revise": "New revision",
+        "dialog_text": "The price per piece and its terms. A sent price is never changed; a change is a new revision.",
+        "payment_hint": "e.g. LC at sight",
+        "valid_hint": "Empty: valid for {days} days.",
+        "confirm": {
+            "submit_title": "Send this price for approval?",
+            "submit_text": "Someone else checks it before it goes to the buyer.",
+            "approve_title": "Approve this price?",
+            "approve_text": "The merchandiser can then send it to the buyer.",
+            "return_title": "Give this price back?",
+            "return_text": "Write what to change; it becomes a draft again.",
+            "send_title": "Mark as sent to the buyer?",
+            "send_text": "After this the price cannot change; a change is a new revision.",
+            "accept_title": "Did the buyer accept this price?",
+            "accept_text": "The inquiry is won and the order can be made.",
+            "reject_title": "Did the buyer say no?",
+            "reject_text": "Write the buyer's reason; you can send a new revision."
+        },
+        "done": {
+            "submit": "Sent for approval.",
+            "approve": "Price approved.",
+            "return": "Given back.",
+            "send": "Marked as sent.",
+            "accept": "Accepted. Now make the order.",
+            "reject": "Noted the buyer's no.",
+            "convert": "Order made."
+        }
+    },
+    "convert": {
+        "title": "Make the order",
+        "text": "The agreed price becomes the buyer's order in the factory. Enter the pieces per variant.",
+        "choose_style": "Choose the style",
+        "no_tna": "No TNA plan now"
+    },
+    "orders": {
+        "title": "Orders",
+        "text": "Buyers' orders with their TNA at a glance.",
+        "late": "{count} late",
+        "due": "{count} due soon",
+        "done": "{done} of {all} done",
+        "no_tna": "No TNA",
+        "empty": "No orders here",
+        "empty_text": "Orders made from accepted quotations, or written in the factory, show here."
+    },
+    "order": {
+        "title": "Order",
+        "not_found": "This order was not found here.",
+        "amend": "Buyer's change",
+        "amend_text": "Write the reason and what the buyer changed. Old and new values are kept.",
+        "reason": "Reason",
+        "reason_hint": "e.g. Buyer moved the vessel",
+        "change_pieces": "The pieces change too",
+        "needs_approval": "Someone else approves this change before the order changes.",
+        "amendments": "Buyer's changes",
+        "no_amendments": "No changes yet.",
+        "amendment_no": "Change {n}",
+        "rejected_because": "Rejected: {reason}",
+        "change": {
+            "ship_on": "Ship date",
+            "unit_price_minor": "Price per piece",
+            "currency": "Currency",
+            "po_number": "PO number",
+            "lines": "Pieces"
+        },
+        "plan": "Make the TNA plan",
+        "plan_text": "Milestones are counted from the ship date and the order date.",
+        "no_templates": "No TNA templates yet. Add one first:",
+        "no_tna": "No TNA plan yet.",
+        "ship_moved": "The plan counts from {plan}, the order now ships on {order}. Move the plan to the new date.",
+        "book": "Book materials",
+        "book_text": "Everything the style's bill of materials needs for all pieces is asked for as one requisition in Purchasing.",
+        "needed_by": "Needed by",
+        "materials": "Materials",
+        "not_booked": "Not booked yet.",
+        "booking_off": "Materials are booked through Purchasing, which is off here or not allowed to you.",
+        "booked_as": "Booked as requisition {number}",
+        "requisition_status": "Purchasing: {status}",
+        "booked_line": "Asked {asked}, ordered {ordered}",
+        "confirm": {
+            "approve_title": "Apply this change to the order?",
+            "approve_text": "The order changes now; open milestones move with a new ship date.",
+            "reject_title": "Reject this change?",
+            "reject_text": "Write why; the order stays as it is.",
+            "replan_title": "Move the plan to the new ship date?",
+            "replan_text": "Milestones not done yet are counted again from {date}; done ones keep their dates."
+        },
+        "done": {
+            "amend": "Change saved.",
+            "approve": "Change applied.",
+            "reject": "Change rejected.",
+            "plan": "TNA plan made.",
+            "replan": "Plan moved.",
+            "book": "Materials booked."
+        }
+    },
+    "tna": {
+        "title": "TNA",
+        "text": "Milestones of open orders that are late or due within {days} days, earliest first.",
+        "all": "Everyone's",
+        "mine": "Mine",
+        "whose": "Whose milestones",
+        "milestone": "Milestone",
+        "department": "Department",
+        "planned_on": "Planned date",
+        "actual_on": "Done on",
+        "actual_hint": "Empty: not done yet. Not a date ahead.",
+        "owner": "Who does it",
+        "no_owner": "Nobody yet",
+        "planned": "planned {date}",
+        "actual": "done {date}",
+        "critical": "critical",
+        "done_today": "Done today",
+        "marked_done": "Marked done.",
+        "edit_text": "When it was done, a note, who does it and when it is planned.",
+        "empty": "Nothing late or due soon",
+        "empty_text": "Milestones show here a few days before their date."
+    },
+    "templates": {
+        "title": "TNA templates",
+        "text": "The milestones an order goes through, counted from its ship date or order date.",
+        "new": "New template",
+        "edit": "Change template",
+        "dialog_text": "A code, a name and the milestones in order.",
+        "presets": "Ready-made lists",
+        "presets_text": "Add one and change it to fit your factory; your own templates stay.",
+        "add": "Add this list",
+        "added": "{count} template added.",
+        "had_it": "You already have this list.",
+        "empty": "No TNA templates yet. Add a ready-made list or make your own.",
+        "off": "Switched off",
+        "code": "Code",
+        "name": "Name",
+        "active": "In use",
+        "milestones": "Milestones",
+        "add_milestone": "Add a milestone",
+        "counts_from": "Counted from",
+        "ship_date": "Ship date",
+        "order_date": "Order date",
+        "direction": "Before or after",
+        "before": "Before",
+        "after": "After",
+        "days": "Days",
+        "critical": "Critical (watch closely)",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
+        "before_ship": "{days} days before shipping",
+        "after_ship": "{days} days after shipping",
+        "after_order": "{days} days after the order"
+    },
+    "guide": {
+        "home": {
+            "title": "How merchandising works",
+            "steps": {
+                "1": "Write down the buyer's inquiry: style, pieces, target price and ship date.",
+                "2": "Give a price in a quotation; when the buyer counters, make a new revision.",
+                "3": "When the buyer accepts, make the order and choose a TNA template.",
+                "4": "Watch the TNA: late milestones show in red and in the bell.",
+                "5": "Book the order's materials; Purchasing buys them."
+            },
+            "settings": "Approvals, delivery terms, price validity, warning days and the default TNA template are in Merchandising settings."
+        },
+        "inquiries": {
+            "title": "Working with inquiries",
+            "steps": {
+                "1": "Press \"New inquiry\" for each style a buyer asks about.",
+                "2": "Filter by status to see what still needs a price or an answer.",
+                "3": "Open one to write its quotation."
+            }
+        },
+        "inquiry": {
+            "title": "From inquiry to order",
+            "steps": {
+                "1": "Choose the buyer and, when known, their style.",
+                "2": "Write a quotation and mark it as sent (or send it for approval first).",
+                "3": "Record the buyer's answer: accepted, or no with their reason and a new revision.",
+                "4": "From the accepted price press \"Make the order\" and enter the pieces per variant."
+            }
+        },
+        "orders": {
+            "title": "Following orders",
+            "steps": {
+                "1": "Each order shows how many milestones are late, due soon and done.",
+                "2": "Open an order to change it, plan its TNA or book its materials."
+            }
+        },
+        "order": {
+            "title": "Looking after an order",
+            "steps": {
+                "1": "When the buyer changes something, press \"Buyer's change\" and write the reason.",
+                "2": "Mark milestones done as they happen; choose who does each one.",
+                "3": "When the ship date moves, open milestones move with it.",
+                "4": "Book the materials once; follow the requisition in Purchasing."
+            }
+        },
+        "tna": {
+            "title": "Keeping the TNA on time",
+            "steps": {
+                "1": "Late milestones are first; critical ones are marked.",
+                "2": "Choose \"Mine\" to see only what you do.",
+                "3": "Press \"Done today\" when a milestone is done."
+            }
+        },
+        "templates": {
+            "title": "Setting up TNA templates",
+            "steps": {
+                "1": "Add a ready-made list (garments, furniture or any product).",
+                "2": "Change the milestones and days to fit your factory.",
+                "3": "Set the default template in Merchandising settings so new orders get it."
+            }
+        }
+    }
+}

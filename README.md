@@ -4509,12 +4509,21 @@ source `merchandising/order/{id}`).
   `merchandising.materials.booked` (ids only). Dashboard widget "Late TNA milestones" and the bell
   (late milestones; mine due soon; quotations and amendments waiting for this approver) are the TNA
   reminder: shown, never sent, so they stop with the module.
+- **Screens (MF-2b,** `Modules/Merchandising/resources/js`, namespace `merchandising`): home
+  (inquiries to price, waiting for the buyer, late milestones), inquiries (filter, search, export),
+  inquiry (form; quotation revisions with their steps; "Make the order" dialog with pieces per
+  variant and a TNA template; print/export of the revisions), orders (TNA late / due / done
+  badges), order (buyer's changes with old → new, TNA milestones with "Done today" and an edit
+  dialog, re-plan when the ship date moved, material booking; print of the TNA), TNA (late and due
+  soon, everyone's or mine), TNA templates (ready-made lists, editor with before/after the ship
+  date or after the order date). `lookups` gives buyers, a buyer's styles (`?buyer_id=`), people,
+  terms and today. Every page in `PageFrame` with a "How to" guide; Bangla and English.
 
 ### Future expansion (Merchandising)
 
 - A new industry is a TNA preset file (or the company's own template); a new country or partner
   changes rules (incoterms, validity, approvals, prefixes) and translations only. No code change.
-  Later: screens (MF-2b), cost sheets behind a quotation (MF-3), several styles per inquiry.
+  Later: cost sheets behind a quotation (MF-3), several styles per inquiry, a PDF of the quotation.
 
 ## CRM module (business module 7: CRM-1 backend, CRM-2 screens, CRM-3 POS and demo)
 
