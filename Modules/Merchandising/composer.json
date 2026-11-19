@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/merchandising",
+    "description": "Buyer inquiries, quotations with revisions, order amendments and TNA milestone plans.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Merchandising\\": "app/"
+        }
+    }
+}

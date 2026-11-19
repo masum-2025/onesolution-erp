@@ -4463,6 +4463,59 @@ suppliers are Accounting vendors (`Bills::vendors`), a delivery is an Inventory 
   orders in a foreign currency (needs Inventory receipts in another currency), service lines that do
   not go into stock.
 
+## Merchandising (module `merchandising`, MF-2a backend)
+
+Between a buyer's first question and the goods leaving the factory: inquiry → quotation (revision
+1, 2, 3 … until the buyer agrees) → the factory order → the buyer's amendments → a TNA (time and
+action) plan → materials booked. `requires: ['factory_erp', 'crm']`, sector `factory`; uses
+`procurement` only when it is on. It keeps only ids and uses the other modules through their public
+services: buyers are CRM organizations tagged `buyer` (`Crm\Services\Organizations`), styles and
+orders are FactoryErp's (new `FactoryErp\Services\BuyerOrders`: style, create, amend, summary,
+list, needs), material booking is one requisition (`Procurement\Services\PurchaseRequests::raise`,
+source `merchandising/order/{id}`).
+
+- **Tables** (tenant, `organization_id` = the company, `unit_id` = branch or department):
+  `mer_inquiries` (buyer, style, pieces, target price + ship date, `factory_order_id` once won and
+  made), `mer_quotations` (number + revision, price per piece in its currency, incoterm, validity;
+  never changed once sent), `mer_amendments` (old/new per field, reason, the order version asked
+  at), `mer_tna_templates` (+ tasks: anchor `ship_on`/`order_on`, offset days, department,
+  critical), `mer_tna_plans` (+ tasks: planned, actual, owner, note), `mer_bookings`,
+  `mer_sequences`. Money in minor units with its currency; `version` everywhere, `op_id` on
+  inquiries, amendments and plans (making an order passes its op id to the factory).
+- **Statuses:** inquiry open → quoted → won / lost (reason) / cancelled; quotation draft → submitted
+  → approved → sent (approval only where the rule says) → accepted / rejected; sent or rejected →
+  revise = a new draft revision, the sent one `superseded`. One undecided quotation per inquiry. An
+  expired price cannot be accepted. Amendment pending → applied / rejected (or applied at once).
+- **TNA:** a milestone's state is worked out on reading: done, late, due (within the warning days),
+  waiting. When the ship date moves (amendment, or `tna/replan` after the factory changed it), the
+  milestones not done yet move with it. Presets in `Modules/Merchandising/database/data/tna/`:
+  garments, furniture, generic.
+- **Rules** (read at the record's unit): `merchandising.quote_approval` (off),
+  `merchandising.amendment_approval` (off), `merchandising.quote_validity_days` (30),
+  `merchandising.incoterms` (FOB, CIF, CFR, EXW, DDP; the first is the default),
+  `merchandising.tna_warning_days` (3), `merchandising.default_tna_template` (empty = choose each
+  time), `merchandising.number_prefixes` (INQ / QT).
+- **Permissions:** `merchandising.view`, `.manage` (merchandiser), `.approve` (quotations and
+  amendments; never one's own; separated from `manage`), `.tna` (mark milestones done and note them;
+  owner and planned date stay with `manage`).
+- **API** (`/api/organizations/{org}/merchandising`, `module:merchandising`): `inquiries` (+ `lose`,
+  `cancel`, `quotations`), `quotations/{id}` (PATCH draft; `submit`, `approve`, `return`, `send`,
+  `accept`, `reject`, `revise`; `convert` → factory order + TNA), `orders` (factory orders with TNA
+  counts; one order with amendments, TNA and booking), `orders/{id}/amendments`,
+  `amendments/{id}/approve|reject`, `orders/{id}/tna` (+ `/replan`), `orders/{id}/book-materials`,
+  `tna-templates` (+ `presets`, `presets/{key}/apply`), `tna-tasks/{id}`, `tna/due` (`?mine=1`),
+  `lookups`.
+- **Events:** `merchandising.quotation.accepted`, `merchandising.order.amended`,
+  `merchandising.materials.booked` (ids only). Dashboard widget "Late TNA milestones" and the bell
+  (late milestones; mine due soon; quotations and amendments waiting for this approver) are the TNA
+  reminder: shown, never sent, so they stop with the module.
+
+### Future expansion (Merchandising)
+
+- A new industry is a TNA preset file (or the company's own template); a new country or partner
+  changes rules (incoterms, validity, approvals, prefixes) and translations only. No code change.
+  Later: screens (MF-2b), cost sheets behind a quotation (MF-3), several styles per inquiry.
+
 ## CRM module (business module 7: CRM-1 backend, CRM-2 screens, CRM-3 POS and demo)
 
 Works alone (`requires: []`); uses Inventory items, Accounting VAT codes and invoices, and POS sales

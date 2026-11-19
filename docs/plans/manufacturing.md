@@ -246,3 +246,86 @@ tenant + partner isolation; op_id retry returns same GRN.
 Accounting's `Bills` got `vendors`, so procurement never reads their tables.
 Orders are in the company's currency (Inventory receipts are). Moved to MF-1b:
 the PO print (screen print, no PDF endpoint) and the late-PO reminder with the widget.
+
+## 11. MF-2a detail (new module `merchandising`, backend) — DONE (2026-11-19)
+
+**Business:** the merchandiser (any factory: garments, furniture, generic) gets a
+buyer's inquiry → prices it in a quotation to the buyer (revision 1, 2, 3 … until
+the buyer agrees) → accepted quotation becomes a factory order (FactoryErp) →
+buyer changes (quantity, ship date, price) are recorded as amendments with a
+reason → a TNA (time & action) plan counts milestones back from the ship date and
+warns before a task is late → materials for the order are booked as a purchase
+requisition (Procurement, if on). Roles: merchandiser (`manage`), merchandising
+head (`approve`), any department updating its own TNA task (`tna`).
+Differs by country/partner: currency, incoterms list, number prefixes, TNA
+templates, words (Buyer/Customer from `fac_terms`).
+
+**Reuse, not rebuild:**
+- Buyers = CRM organizations tagged `buyer` (same as FactoryErp styles/orders).
+- Styles, variants and orders stay in FactoryErp. New public service
+  `FactoryErp\Services\BuyerOrders` (create from a quotation, amend, summary,
+  material needs) so merchandising never reads `fac_*` tables.
+- Material booking = `Procurement\Services\PurchaseRequests::raise()` with source
+  `merchandising.order`; lines from FactoryErp's `Requirements::needs()` via BuyerOrders.
+- CRM quotes are not used (they are service/invoice quotes without revisions,
+  per-piece FOB price or incoterm).
+
+**Tables (tenant, ULID, `BelongsToOrganization`, `version`, `op_id`):**
+| Table | Main columns |
+|---|---|
+| `mer_inquiries` | number, unit_id, buyer_id, style_id?, title, season?, quantity, target_price_minor?, currency_code, target_ship_on?, received_on, merchandiser_id, status (open/quoted/won/lost/cancelled), lost_reason, factory_order_id?, note |
+| `mer_quotations` | inquiry_id, number, revision, currency_code, unit_price_minor, quantity, incoterm, payment_terms?, valid_until, status (draft/submitted/approved/sent/accepted/rejected/superseded), approved_by, sent_at, decided_at, note. Append-only after sent: a change = new revision, old one `superseded`. |
+| `mer_amendments` | factory_order_id, sequence, changes json (field → old/new), reason, status (pending/applied/rejected), requested_by, decided_by |
+| `mer_tna_templates` (+ `mer_tna_template_tasks`) | code, name json, is_active; tasks: code, name json, anchor (ship_on/order_on), offset_days, department?, is_critical, sort_order |
+| `mer_tna_plans` (+ `mer_tna_tasks`) | factory_order_id, template_id, ship_on used; tasks: code, name json, planned_on, actual_on?, owner_id?, note, sort_order, version (status late/due/done is computed, not stored) |
+| `mer_bookings` | factory_order_id, requisition_id, booked_by, booked_at |
+| `mer_sequences` | running numbers |
+
+**Rules (overridable down to branch):** `merchandising.number_prefixes`
+(json: inquiry, quotation), `merchandising.quote_validity_days` (30),
+`merchandising.incoterms` (list, default FOB, CIF, CFR, EXW, DDP),
+`merchandising.quote_approval` (bool, off; on = head approves before send — maker-checker),
+`merchandising.amendment_approval` (bool, off), `merchandising.tna_warning_days` (3),
+`merchandising.default_tna_template` (code).
+
+**Permissions:** `merchandising.view`, `.manage`, `.approve`, `.tna`. Nobody
+approves their own quotation or amendment.
+
+**Endpoints (`/api/merchandising`, `module:merchandising`):**
+inquiries CRUD + `lose` / `cancel`; `inquiries/{id}/quotations` (new revision);
+quotations `PATCH` (draft only) + `submit` / `approve` / `send` / `accept` / `reject`;
+`quotations/{id}/convert` (accepted → factory order: style, ship date, variant
+quantities; op_id); `orders/{factoryOrder}/amendments` + `approve` / `reject`;
+tna-templates CRUD + `presets/{key}/apply` (garments, furniture, generic);
+`orders/{factoryOrder}/tna` (create / read / re-plan after ship-date change);
+`tna-tasks/{id}` PATCH (actual date, owner, note; base_version);
+`tna/due` (late + due soon); `orders/{factoryOrder}/book-materials` (op_id; 422
+"Procurement is off" when off). PATCH/POST carry `op_id` + `base_version`.
+
+**Events:** `QuotationAccepted`, `OrderAmended`, `TnaTaskLate` (bell to owner),
+`MaterialsBooked`. Daily scheduled TNA reminder (skipped when module off).
+
+**Module:** requires `factory_erp`, `crm`; uses `procurement` only if on.
+Off → routes 403, menu hidden, reminder skipped, data kept.
+
+**Security:** org/buyer checked from context; policies (permission + org + module);
+Form Requests reject unknown fields; audit on quotation price/approval, amendments,
+TNA template changes and bookings; isolation tests (other company, other partner).
+
+**Tests (Pest):** inquiry → quote r1 → r2 → accept → convert → amend → TNA → book;
+validation; approval on/off + own-approval blocked; sent quote cannot be edited;
+403 permission; 403 module off; rule override at branch; tenant + partner
+isolation; op_id retry returns the same order/booking; procurement off → clear 422.
+
+**MF-2b screens:** inquiries list/detail, quotation with revision history (+ print),
+convert dialog, amendments, TNA board (order × milestones, red/amber/green), TNA
+templates, dashboard widget "TNA due this week".
+
+**Decided (2026-11-19):** one style per inquiry; own quotations (not CRM quotes);
+quotation and amendment approval off by default.
+
+**As built (MF-2a):** the TNA reminder is the bell + dashboard widget (like
+Procurement's late-PO reminder: shown, never sent, stops with the module), so no
+scheduled job and no `TnaTaskLate` event. The approver's "send back" step is
+`return`; the buyer's no is `reject`. Converting makes the TNA plan only when a
+template is given or the default-template rule is set.

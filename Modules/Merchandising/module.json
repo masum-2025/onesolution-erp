@@ -1,0 +1,11 @@
+{
+    "name": "Merchandising",
+    "alias": "merchandising",
+    "description": "Buyer inquiries, quotations with revisions, order amendments and TNA milestone plans.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Merchandising\\Providers\\MerchandisingServiceProvider"
+    ],
+    "files": []
+}
