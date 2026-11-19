@@ -115,7 +115,7 @@ before cancel/close; empty/loading/error via `PageFrame`.
 | MF-1b ✅ | `procurement` screens, lookups, late-PO widget + bell |
 | MF-2a/b | `merchandising` (inquiry, quotation, revisions, TNA) |
 | MF-3a/b ✅ | `product_dev` (samples, tech pack, cost sheet) |
-| MF-4a/b | `production_planning` (capacity, plan board, MRP) |
+| MF-4a/b ✅ | `production_planning` (capacity, plan board, MRP) |
 | MF-5a/b | Core cutting: marker/lay/bundles |
 | MF-6a/b | Core shop floor: stage WIP, bundle moves, downtime, subcontract |
 | MF-7a/b | Core QC: incoming/inline/CAPA |
@@ -426,3 +426,92 @@ Public services added: `FactoryErp\Services\StyleCosting`, `Procurement\Services
 samples / cost sheets tabs), cost sheets, cost sheet editor, costing vs actual, setup; `GET orders`
 added for the costing picker; `layers` menu icon mapped. Still open: the approved price beside a
 merchandising quotation (needs a small Merchandising change), PDF of the cost sheet (print works).
+
+## 13. MF-4a detail (new module `production_planning`, backend) — DONE (2026-11-19)
+
+**Business:** the planner (any factory) sees each line's / work centre's free capacity,
+puts confirmed orders on lines (plan board), and gets each plan's start and end date
+worked out from capacity, minutes per piece and a learning curve (a new style starts
+slow). The board warns when an order will finish after its ship date. **MRP** lists the
+materials the planned orders still need (need − issued − on hand − open purchase) with
+a "needed by" date, and can raise a purchase requisition. **Plan vs actual** compares
+the daily target with real output. Roles: planner (`plan`), production head
+(`manage`: capacity, calendar, curves), viewer (`view`). Differs by country/partner:
+week-off days (BD Friday), working minutes, holidays, efficiency, lead days.
+
+**Reuse, not rebuild:**
+- Work centre = existing FactoryErp line (`fac_lines`, unit = factory). Order, style,
+  SMV (`fac_operations`), needs, issued and output read through FactoryErp public
+  services (`BuyerOrders`, `StyleCosting`, `Requirements`, new small
+  `FactoryErp\Services\Produced::byLineDay()`) — planning never reads `fac_*` tables.
+- Stock on hand: `Inventory\Services\Stock::onHandAll()`. Open purchase + raising a
+  requisition: `Procurement\Services\Pending` / `PurchaseRequests::raise()`, only when
+  Procurement is on (off → column blank, button hidden, no error).
+
+**Tables (tenant, ULID, `BelongsToOrganization`, `version`, `op_id`):**
+| Table | Main columns |
+|---|---|
+| `pp_capacities` | unit_id, line_id, effective_from, operators, minutes_per_day, efficiency_bp, note (history: newest row on or before a day wins) |
+| `pp_calendar_days` | unit_id, line_id? (null = whole unit), day, kind (closed/short/overtime), minutes?, note |
+| `pp_learning_curves` | code, name json, steps json (day 1..n % of full efficiency, e.g. 50/70/85/100), is_active (preset: garments, furniture, generic flat 100) |
+| `pp_plans` | number, unit_id, line_id, order_id, style_id, quantity, smv_milli (snapshot), curve_id?, start_on, end_on, status (draft/firm/done/cancelled), sequence, note |
+| `pp_plan_days` | plan_id, line_id, day, minutes, target_qty (recomputed whenever the line is re-flowed) |
+| `pp_sequences` | running numbers |
+
+**Scheduling:** a line's day = minutes (capacity row, calendar change, week-off rule) ×
+operators × efficiency × curve step ÷ SMV → pieces. Plans on a line run in sequence; a
+plan starts in the minutes the previous one left on its last day. Adding, moving
+(another line / date / sequence) or resizing a plan re-flows the later *draft* plans on
+that line; a *firm* plan never moves by itself — if it would have to, the change is
+refused with a clear message. Over-booking is not possible by design (plans queue).
+
+**Rules:** `production_planning.minutes_per_day` (480), `.efficiency_bp` (6000),
+`.week_off_days` ([5] = Friday; country/company), `.ship_buffer_days` (3),
+`.material_lead_days` (7), `.horizon_days` (120), `.number_prefix` ("PP-").
+
+**Permissions:** `production_planning.view`, `.plan`, `.manage`.
+
+**Endpoints (`/api/production-planning`, `module:production_planning`):** lines +
+capacities CRUD; calendar days CRUD; curves CRUD + `presets/{key}/apply`; `board?unit&from&to`
+(lines × days with plans, load %, late flags); plans CRUD (POST/PATCH re-flow) + `firm` /
+`unfirm` / `cancel` / `done` / `split`; `orders/unplanned`; `mrp?unit&from&to` + `mrp/requisition`
+(rate-limited); `plans/{id}/vs-actual`; `late`. Writes carry `op_id` + `base_version`.
+
+**Events:** `PlanFirmed`, `PlanCancelled`. Bell + dashboard widget "plans ending after ship
+date" (shown, never sent, stops with the module — like MF-2/3).
+
+**Module:** requires `factory_erp`; uses `procurement` only if on. Off → routes 403, menu,
+widget, bell hidden, data kept.
+
+**Security:** unit/line/order checked against the company from context; policies
+(permission + org + module); Form Requests reject unknown fields; audit on capacity,
+calendar, curves, firm/cancel and requisitions raised; MRP requisition rate-limited;
+isolation tests (other company, other partner).
+
+**Tests (Pest):** capacity × curve × SMV → right daily targets and end date (week-off,
+closed day, short day, overtime); second plan starts in leftover minutes; move draft →
+later drafts re-flow; firm blocks a push (422); late flag vs ship date + buffer; split;
+MRP numbers (need − issued − on hand − open PO); procurement off → blank, no error;
+requisition raised once (op_id retry); plan vs actual from output; 403 permission;
+403 module off; rule override (week-off at branch); tenant + partner isolation.
+
+**MF-4b screens:** plan board (lines × days, drag to move, colour by load / late,
+mobile = list per line), unplanned orders, plan dialog, capacity + calendar setup,
+learning curves, MRP shortage list (+ raise requisition), plan vs actual, widget.
+
+**Decided (2026-11-19):** planning has its own calendar (no automatic link to Calendar holidays;
+an import button later); one stage is planned (the one that counts output); `production_planning`
+added to the starter plan.
+
+**As built (MF-4a):** no own minutes/efficiency rules: a line without a capacity row uses
+`factory_erp.shift_minutes` + `factory_erp.target_efficiency_bp` and one person per machine. Queue
+order is `sequence` (a new plan goes before the first plan starting after its earliest day, or at
+`position`); firming pins the earliest day to the start. A plan keeps the curve's steps it was
+planned with. The requisition is per order (source `production_planning/order/{id}`). Public
+services added: `FactoryErp\Services\PlanningFeed`, `Procurement\Services\Pending::incoming`,
+`PurchaseRequests::raisedFor`. Local dev DB NOT migrated for `pp_*` yet.
+
+**MF-4b — DONE (2026-11-19):** screens home, plan board (lines × days, load %, drag a draft plan,
+double-click a day to plan; phone = list per line), plans (all / late or tight / orders to plan),
+plan (steps, split, target vs made), material shortages (+ raise requisition), setup (capacity,
+calendar, curves, presets); menu icon `calendar-clock`. No screenshot taken yet (local DB not migrated).

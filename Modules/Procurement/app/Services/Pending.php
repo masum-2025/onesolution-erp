@@ -49,4 +49,27 @@ class Pending
             'late' => $toReceive->where('late', true)->pluck('order_id')->values()->all(),
         ];
     }
+
+    /**
+     * Thousandths of each item still coming, across the company: on purchase
+     * orders not yet received (ordered) and on requisitions submitted or
+     * approved but not yet ordered (requested). Items with nothing coming are left out.
+     *
+     * @param  list<string>  $itemIds
+     * @return array{ordered: array<string, int>, requested: array<string, int>}
+     */
+    public function incoming(Organization $company, array $itemIds): array
+    {
+        if ($itemIds === []) {
+            return ['ordered' => [], 'requested' => []];
+        }
+        $orders = $this->procurements->query(Order::class, $company)->whereIn('status', Order::RECEIVABLE)->pluck('id')->all();
+        $ordered = $this->procurements->query(OrderLine::class, $company)->whereIn('order_id', $orders)->whereIn('item_id', $itemIds)->get()
+            ->groupBy('item_id')->map(fn ($lines) => (int) $lines->sum(fn (OrderLine $line) => max(0, $line->quantity_milli - $line->received_milli)));
+        $requisitions = $this->procurements->query(Requisition::class, $company)->whereIn('status', ['submitted', 'approved'])->pluck('id')->all();
+        $requested = $this->procurements->query(RequisitionLine::class, $company)->whereIn('requisition_id', $requisitions)->whereIn('item_id', $itemIds)->get()
+            ->groupBy('item_id')->map(fn ($lines) => (int) $lines->sum(fn (RequisitionLine $line) => max(0, $line->quantity_milli - $line->ordered_milli)));
+
+        return ['ordered' => array_filter($ordered->all()), 'requested' => array_filter($requested->all())];
+    }
 }

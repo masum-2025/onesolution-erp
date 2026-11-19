@@ -4596,6 +4596,68 @@ Inventory's. Its own public service for other modules: `ProductDev\Services\Appr
   file kinds, prefixes) and translations only. No code change. Later: MF-3b screens, the approved
   price beside a merchandising quotation, a PDF of the cost sheet, buyer portal (MF-11).
 
+## Production planning (module `production_planning`, MF-4a backend)
+
+Plans of factory orders on lines (work centres) with their start, end and daily targets worked out,
+plans late for shipping, material shortages (MRP) and plan against actual. `requires:
+['factory_erp']`, sector `factory`; uses `procurement` only when it is on. It keeps only ids and
+uses the other modules through their public services: lines and output are FactoryErp's (new
+`FactoryErp\Services\PlanningFeed`: lines, produced), orders and needs `BuyerOrders`, minutes and
+issued material `StyleCosting`, stock `Inventory\Services\Stock::onHandAll`, still coming and
+requisitions Procurement's (new `Pending::incoming`, `PurchaseRequests::raisedFor`, and `raise`).
+
+- **Tables** (tenant, `organization_id` = the company, `unit_id` = the line's unit):
+  `pp_capacities` (line, from a day: people, minutes a day, efficiency bp; newest on or before a
+  day wins), `pp_calendar_days` (closed / short / overtime with minutes, for a unit or one line; the
+  line's own day wins), `pp_learning_curves` (steps = % of full speed on working day 1, 2, …),
+  `pp_plans` (number, line, order, pieces, minutes per piece, curve + its steps kept, earliest day,
+  queue `sequence`, start, end, status), `pp_plan_days` (capacity taken and target per day),
+  `pp_sequences`. `version` everywhere, `op_id` on plans.
+- **Scheduling** (`Services\Scheduler`, no database): a day's capacity = minutes × people ×
+  efficiency (thousandths of standard minutes; without a capacity row: rule
+  `factory_erp.shift_minutes`, `factory_erp.target_efficiency_bp` and one person per machine);
+  weekly days off from the rule unless a calendar day says otherwise. Plans on a line run in queue
+  order; one starts on its earliest day or in the minutes the plan before left; pieces a day =
+  capacity × curve step ÷ minutes per piece, whole pieces only. A new plan goes before the first
+  plan that starts after its earliest day (or at the `position` given).
+- **Statuses:** draft → firm (its start becomes its earliest day) → done (days after today given
+  back); firm → unfirm → draft; draft / firm → cancelled (reason). Only a draft is changed or
+  split. Planning that would push a firm plan later is refused (409 `firm_would_move`, names the
+  plan); capacity and calendar changes are facts and may move it. All plans of an order never have
+  more pieces than the order (422 `over_planned`).
+- **Late:** ending after the ship date = late, within rule `ship_buffer_days` before it = tight.
+- **MRP** (`mrp`): per planned order its BOM need less issued; on hand + ordered + requested goes to
+  the orders in the order they start; needed by = first start − rule `material_lead_days`.
+  `orders/{id}/requisition` raises one submitted requisition for the order's shortage (again =
+  the same one); purchasing off → only the store counts, 409 `procurement_off`.
+- **Rules:** `production_planning.week_off_days` ([5], by country, to branch), `.ship_buffer_days`
+  (3), `.material_lead_days` (7), `.horizon_days` (120, the MRP window), `.number_prefix` (PP).
+- **Permissions:** `production_planning.view` (board, plans, MRP), `.plan` (plans, requisitions),
+  `.manage` (capacity, calendar, curves, presets).
+- **API** (`/api/organizations/{org}/production-planning`, `module:production_planning`): `lookups`,
+  `setup`, `presets` (+ `{key}/apply`: garments, furniture, generic), `curves`, `capacities`,
+  `calendar-days` (DELETE needs `base_version`), `board?from&to` (max 92 days), `orders/unplanned`,
+  `late`, `mrp?from&to`, `plans` (+ `{id}`, PATCH draft, steps `firm`, `unfirm`, `done`, `cancel`,
+  `split`, `{id}/vs-actual`), `orders/{id}/requisition`. Writes rate-limited and audited.
+- **Events:** `production_planning.plan.firmed`, `production_planning.plan.cancelled` (ids only).
+  Widget "Plans late for shipping" and the bell: shown, never sent.
+- **Screens (MF-4b,** `Modules/ProductionPlanning/resources/js`, namespace `production_planning`):
+  home (late, tight, orders to plan, orders short of material), plan board (lines × days for 2/4/8
+  weeks: load percent with colour, plans per day with their target; drag a draft plan to another
+  line or day, double-click a day to plan there; on a phone each line's plans as a list), plans (all
+  by status and line / late or tight / orders to plan, with "Plan" from each), plan (details, change,
+  split, firm, unfirm, done, cancel with reason, target against made per day), material shortages
+  (totals and per order with "Raise requisition"), setup (line capacity rows, calendar days,
+  learning curves and ready-made lists). Every page in `PageFrame` with a "How to" guide; Bangla and
+  English.
+
+### Future expansion (Production planning)
+
+- A new industry is a preset file in `Modules/ProductionPlanning/database/data/presets/` (learning
+  curves); a new country or partner changes rules (weekly days off, buffer, lead days, prefix) and
+  translations only. No code change. Later: MF-4b screens, planning stages other than the one that
+  counts output (after MF-6), importing public holidays from the Calendar module.
+
 ## CRM module (business module 7: CRM-1 backend, CRM-2 screens, CRM-3 POS and demo)
 
 Works alone (`requires: []`); uses Inventory items, Accounting VAT codes and invoices, and POS sales

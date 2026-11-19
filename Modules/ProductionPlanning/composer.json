@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/production-planning",
+    "description": "Line capacity and calendar, a plan board that works out start and end dates, material shortages (MRP) and plan against actual.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\ProductionPlanning\\": "app/"
+        }
+    }
+}

@@ -57,5 +57,6 @@
     "Inpatient": true,
     "Procurement": true,
     "Merchandising": true,
-    "ProductDev": true
+    "ProductDev": true,
+    "ProductionPlanning": true
 }

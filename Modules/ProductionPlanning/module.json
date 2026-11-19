@@ -1,0 +1,11 @@
+{
+    "name": "ProductionPlanning",
+    "alias": "production_planning",
+    "description": "Line capacity and calendar, a plan board that works out start and end dates, material shortages (MRP) and plan against actual.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ProductionPlanning\\Providers\\ProductionPlanningServiceProvider"
+    ],
+    "files": []
+}

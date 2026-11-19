@@ -82,4 +82,23 @@ class PurchaseRequests
             ])->values()->all(),
         ];
     }
+
+    /**
+     * Requisitions already raised for some of a module's records, by the record's id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array{id: string, number: string|null, status: string}>
+     */
+    public function raisedFor(Organization $company, string $module, string $type, array $ids): array
+    {
+        if ($ids === [] || ! $this->available($company)) {
+            return [];
+        }
+
+        return $this->procurements->query(Requisition::class, $company)->where('source_module', $module)->where('source_type', $type)
+            ->whereIn('source_id', $ids)->get(['id', 'number', 'status', 'source_id'])
+            ->mapWithKeys(fn (Requisition $requisition) => [$requisition->source_id => [
+                'id' => $requisition->getKey(), 'number' => $requisition->number, 'status' => $requisition->status,
+            ]])->all();
+    }
 }
