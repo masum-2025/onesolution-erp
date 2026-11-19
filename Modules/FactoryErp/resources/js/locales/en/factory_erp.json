@@ -247,12 +247,10 @@
         "text": "{cut} of {ordered} pieces cut ({percent}%).",
         "new": "New lay",
         "new_title": "New lay for {number}",
-        "new_text": "Type the pieces cut in this lay. At most {percent}% above the order per size and colour.",
         "day": "Day cut",
         "note_hint": "e.g. marker, table, cutter",
         "too_many": "Too many for: {cells}. Keep them to what is left (with the allowance).",
         "save": "Save lay ({pieces} pcs)",
-        "saved": "Lay {lay} saved.",
         "lays": "Lays",
         "lay_pieces": "Lay {lay}: {pieces} pcs",
         "empty_title": "No lay cut yet",
@@ -264,7 +262,13 @@
         "void_hint": "e.g. wrong marker",
         "voided": "Lay {lay} voided.",
         "void_badge": "Voided",
-        "voided_because": "Voided: {reason}"
+        "voided_because": "Voided: {reason}",
+        "views": {
+            "lays": "Lays",
+            "markers": "Markers",
+            "bundles": "Bundles",
+            "summary": "Summary"
+        }
     },
     "sewing": {
         "title": "From cutting to the store",
@@ -878,6 +882,18 @@
                 "1": "A product's attribute set is fixed once an order has pieces: pick it before taking orders."
             },
             "settings": "Other factory settings, such as the cut allowance, are in the factory settings."
+        },
+        "bundles": {
+            "title": "How to scan bundles",
+            "steps": {
+                "1": "Point the scanner at the ticket's barcode, or type the code and press \"Find\".",
+                "2": "Check the order, variant, shade and pieces against the bundle in your hand.",
+                "3": "Damaged pieces? Press \"Cut pieces again\", write how many and why."
+            },
+            "tips": {
+                "1": "Tickets are printed from the order: Cutting → Bundles → Print tickets."
+            },
+            "settings": "The pieces in a bundle and the start of the code are in the factory settings."
         }
     },
     "product_setup": {
@@ -943,5 +959,149 @@
             "line": "Line"
         },
         "word_label": "Your word"
+    },
+    "lay": {
+        "text": "Cut from a marker (plies × its ratios) or type the pieces. At most {percent}% above the order per variant. Bundles are tied when you save.",
+        "mode": "How the lay is written",
+        "by_marker": "From a marker",
+        "by_pieces": "Pieces by hand",
+        "table": "Table",
+        "bundle_size": "Pieces in a bundle",
+        "bundle_size_hint": "Leave empty for the usual {size}.",
+        "whole_number": "Write a whole number above zero.",
+        "no_markers": "This order has no active marker yet. Make one on the \"Markers\" view, or write the pieces by hand.",
+        "marker": "Marker",
+        "plies": "Plies",
+        "planned": "should use about {quantity} {unit}",
+        "rolls": "Rolls spread",
+        "add_roll": "Add roll",
+        "rolls_text": "Optional: add each roll to keep its shade and how much it used. Bundles never mix shades.",
+        "roll_no": "Roll no.",
+        "shade": "Shade",
+        "used": "Used {unit}",
+        "width": "Width",
+        "end_bit": "End bit left",
+        "remove_roll": "Remove this roll",
+        "roll_bad": "Each roll needs plies (a whole number) and how much it used.",
+        "roll_totals": "Rolls: {plies} of {of} plies · used {used} {unit}. The plies must match.",
+        "saved": "Lay {lay} saved, {bundles} bundles tied.",
+        "on_marker": "marker {code}, {plies} plies",
+        "table_value": "table {table}",
+        "used_value": "used {quantity}",
+        "bundles_value": "{bundles} bundles",
+        "roll_plies": "{plies} plies"
+    },
+    "markers": {
+        "title": "Markers",
+        "text": "How the pieces are laid on the material: pieces of each variant per ply, length and efficiency.",
+        "new": "New marker",
+        "new_title": "New marker for {number}",
+        "edit_title": "Marker {code}",
+        "dialog_text": "Length and width are in the material's own unit. Write how many pieces of each variant one ply gives.",
+        "locked": "A lay was already cut on this marker: only the note can change. Make a new marker for a different layout.",
+        "code": "Code",
+        "code_hint": "Left empty: M1, M2 …",
+        "material": "Material",
+        "no_material": "No material",
+        "length": "Length ({unit})",
+        "width": "Width ({unit})",
+        "number_bad": "Write a number above zero with at most 3 decimals.",
+        "efficiency": "Efficiency %",
+        "efficiency_bad": "Write a percentage from 0.01 to 100.",
+        "low_hint": "Below {percent}%: this marker wastes material.",
+        "ratios": "Pieces per ply",
+        "ratios_text": "Only variants this order has. Leave a cell empty for none.",
+        "per_ply": "{pieces} pcs a ply",
+        "save": "Save marker",
+        "saved": "Marker {code} saved.",
+        "retired": "Marker {code} retired.",
+        "empty_title": "No marker yet",
+        "empty_text": "Make a marker to cut lays by plies. Lays can also be cut by typing pieces.",
+        "length_value": "{length} {unit} long",
+        "efficiency_value": "{percent}% efficient",
+        "low": "Wasteful",
+        "retired_badge": "Retired",
+        "used": "In use",
+        "edit": "Edit",
+        "retire": "Retire",
+        "retire_title": "Retire marker {code}?",
+        "retire_text": "No more lays can be cut on it. Lays already cut keep it."
+    },
+    "recut": {
+        "title": "Cut again: {code}",
+        "text": "{variant}, {pieces} pcs in the bundle. Pieces cut again replace damaged ones; the order's cut count stays the same.",
+        "quantity": "Pieces cut again",
+        "too_many": "The bundle holds {most} pieces: at most that many.",
+        "reason_hint": "e.g. hole in panel, shade band",
+        "save": "Cut pieces again",
+        "saved": "{pieces} pieces of {code} cut again.",
+        "short": "Re-cut"
+    },
+    "bundles": {
+        "title": "Bundles",
+        "text": "Each lay is tied into bundles of one variant and one shade, at most {size} pieces each, with a code to scan.",
+        "plies": "plies {from}–{to}",
+        "remade": "Lay {lay} bundled again: {bundles} bundles.",
+        "empty_title": "No bundles yet",
+        "empty_text": "Bundles are tied when a lay is cut.",
+        "lay": "Lay {lay}: {bundles} bundles, {pieces} pcs",
+        "print": "Print tickets",
+        "again": "Bundle again",
+        "again_title": "Bundle lay {lay} again?",
+        "again_text": "Its bundles are replaced with new ones (new numbers and codes). Throw away tickets already printed for it.",
+        "cols": {
+            "number": "No.",
+            "code": "Code",
+            "variant": "Variant",
+            "shade": "Shade",
+            "plies": "Plies",
+            "pieces": "Pieces"
+        },
+        "recut": "{pieces} re-cut"
+    },
+    "summary": {
+        "variants": "Cut by variant",
+        "cols": {
+            "ordered": "Ordered",
+            "allowed": "May cut",
+            "cut": "Cut",
+            "left": "Left",
+            "recut": "Re-cut",
+            "planned": "Should use",
+            "used": "Used",
+            "bom": "Bill allows",
+            "issued": "From store",
+            "per_piece": "Used a piece"
+        },
+        "materials": "Material used",
+        "materials_text": "Marker lays: what they should use (plies × length + end allowance) against what they used. Flagged above {percent}% more.",
+        "no_materials": "No marker lay with a material yet",
+        "no_materials_text": "Give a marker its material and cut lays on it to compare.",
+        "over": "{percent}% more than planned",
+        "within": "{percent}% against plan",
+        "lays": "{lays} lays, {plies} plies, {pieces} pcs",
+        "unrecorded": "{lays} lays without material used (left out of the comparison)"
+    },
+    "tickets_print": {
+        "title": "Bundle tickets · {number}",
+        "text": "Three across an A4 sheet. Stick or tie each ticket to its bundle.",
+        "print": "Print {count} tickets",
+        "back": "Back to the order",
+        "pieces": "{pieces} pcs",
+        "lay": "Lay {lay}",
+        "shade": "Shade {shade}"
+    },
+    "scan": {
+        "title": "Bundle scan",
+        "text": "Scan or type a bundle code to see its order, variant, shade and pieces.",
+        "code": "Bundle code",
+        "code_hint": "Scan the ticket or type the code",
+        "find": "Find",
+        "bundle": "Bundle {number}",
+        "voided": "Voided",
+        "order": "Order",
+        "recent": "Scanned this visit",
+        "empty_title": "Nothing scanned yet",
+        "empty_text": "Each bundle you scan stays listed here until you leave the page."
     }
 }

@@ -4426,6 +4426,15 @@ to change, `factory_erp.view` to read, all under `/api/organizations/{unit}/fact
   issued, `variance_bp`, `over` above rule `factory_erp.fabric_variance_warn_bp` (300), used per piece.
 - Audit: marker made / changed / retired, lay bundled again, pieces cut again. Tests:
   `tests/Feature/FactoryErp/CuttingRoomTest.php`.
+- **Screens (MF-5b)**: the order's Cutting tab has four views (`?cut=lays|markers|bundles|summary`):
+  lays (as before, now with marker, plies, rolls, table, bundles), markers (`components/cutting/MarkerDialog`,
+  ratios on the variant sheet, locked to the note once used, retire with confirmation), bundles (per lay; bundle
+  again, re-cut, print), summary (cut per variant; material planned / used / BOM / issued, flagged in words and an
+  icon). `LayDialog` writes a lay from a marker (plies → pieces, rolls must add up) or by pieces. Tickets:
+  `/factory/orders/:id/bundle-tickets?cutting=` (A4, three across, Code 128 from `@/lib/barcode`). Scan:
+  `/factory/bundles` (menu "Bundle scan", guide `factory_erp.guide.bundles`), re-cut from there. `setup` now
+  gives `bundle_size`, `lay_end_allowance_bp`, `marker_efficiency_warn_bp`, `fabric_variance_warn_bp`. Helpers
+  `markerPieces`, `rollTotals`, `plannedMilli`, `sheetToRatios` in `lib.js` (tested in `tests/js/factory-erp.test.js`).
 
 ### Future expansion (Factory ERP)
 

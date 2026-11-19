@@ -9,6 +9,7 @@ return [
     'menu_styles' => 'স্টাইল ও উপকরণ-তালিকা (BOM)',
     'menu_fields' => 'বাড়তি তথ্যের ঘর',
     'new_order' => 'নতুন অর্ডার',
+    'menu_bundles' => 'বান্ডেল স্ক্যান',
     'menu_output' => 'লাইনের উৎপাদন',
     'menu_lines' => 'সেলাই লাইন',
     'menu_qc' => 'মান যাচাই (QC)',

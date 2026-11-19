@@ -215,6 +215,31 @@ export function linesToApi(lines) {
     return lines.filter((line) => line.quantity > 0).map(({ variant, quantity }) => ({ variant, quantity }));
 }
 
+/** A marker lay's pieces per variant key: the marker's ratios × plies ({} without plies). */
+export function markerPieces(ratios = [], plies = 0) {
+    const count = Number.isInteger(plies) && plies > 0 ? plies : 0;
+    return Object.fromEntries(ratios.filter((row) => row.ratio > 0 && count > 0).map((row) => [row.variant_key, row.ratio * count]));
+}
+
+/** Rolls typed on a lay: plies and material used added up (rows with bad numbers left out). */
+export function rollTotals(rolls = []) {
+    return rolls.reduce((sum, roll) => ({
+        plies: sum.plies + (piecesOf(roll.plies) ?? 0),
+        used_milli: sum.used_milli + (quantityToMilli(roll.used) ?? 0),
+    }), { plies: 0, used_milli: 0 });
+}
+
+/** Material a marker lay should use, as the server works it out: ceil(plies × length × (10000 + end allowance) / 10000). */
+export function plannedMilli(plies, lengthMilli, endAllowanceBp = 0) {
+    if (!plies || !lengthMilli) return 0;
+    return Math.ceil((plies * lengthMilli * (10000 + endAllowanceBp)) / 10000);
+}
+
+/** A typed ratio sheet ({variantKey: text}) -> the API's ratios (whole numbers above zero). */
+export function sheetToRatios(sheet, axes = []) {
+    return sheetToLines(sheet, axes).filter((line) => line.quantity > 0).map(({ variant, quantity }) => ({ variant, ratio: quantity }));
+}
+
 /** Most pieces of a size and colour that may be cut: ordered plus the allowance (basis points), rounded down as the server does. */
 export function cutAllowed(ordered, allowanceBp) {
     return Math.floor((ordered * (10000 + allowanceBp)) / 10000);

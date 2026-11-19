@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aqlSample, cbmText, cutAllowed, lcFormToApi, lcToForm, linesToApi, nextCartonRun, variantKeys, variantLabel, variantLayout, variantOf, variantPattern, packingTotals, dhuBp, dhuText, efficiencyBp, fillQuantity, hourTarget, need, percentToBp, piecesOf, quantityToMilli, sewLeft, sheetToLines, sheetTotals, stagePercent, ticketAmount, orderTone } from '../../Modules/FactoryErp/resources/js/lib';
+import { aqlSample, markerPieces, plannedMilli, rollTotals, sheetToRatios, cbmText, cutAllowed, lcFormToApi, lcToForm, linesToApi, nextCartonRun, variantKeys, variantLabel, variantLayout, variantOf, variantPattern, packingTotals, dhuBp, dhuText, efficiencyBp, fillQuantity, hourTarget, need, percentToBp, piecesOf, quantityToMilli, sewLeft, sheetToLines, sheetTotals, stagePercent, ticketAmount, orderTone } from '../../Modules/FactoryErp/resources/js/lib';
 
 describe('factory', () => {
     it('works out a need exactly as the server does, rounded up', () => {
@@ -137,5 +137,20 @@ describe('factory', () => {
         expect(percentToBp('2.5')).toBe(250);
         expect(percentToBp('101')).toBeNull();
         expect(orderTone('in_production')).toBe('warn');
+    });
+
+    it('works out a marker lay as the server does: ratios × plies, rolls added up, material planned rounded up', () => {
+        const ratios = [{ variant_key: 'M|Navy', ratio: 2 }, { variant_key: 'XL|Red', ratio: 1 }, { variant_key: 'L|Navy', ratio: 0 }];
+        expect(markerPieces(ratios, 50)).toEqual({ 'M|Navy': 100, 'XL|Red': 50 });
+        expect(markerPieces(ratios, 0)).toEqual({});
+        expect(markerPieces(ratios, null)).toEqual({});
+        // Bangla digits are read; a bad row adds nothing.
+        expect(rollTotals([{ plies: '১৮', used: '120' }, { plies: '12', used: '50.5' }, { plies: 'x', used: '' }])).toEqual({ plies: 30, used_milli: 170500 });
+        // 50 plies × 4.000 m + 1%: 202.000 m; a part of a thousandth rounds up.
+        expect(plannedMilli(50, 4000, 100)).toBe(202000);
+        expect(plannedMilli(3, 1001, 100)).toBe(3034);
+        expect(plannedMilli(0, 4000, 100)).toBe(0);
+        const axes = [{ code: 'size', values: ['M', 'XL'] }, { code: 'color', values: ['Navy', 'Red'] }];
+        expect(sheetToRatios({ 'M|Navy': '2', 'XL|Red': '', 'XL|Navy': '0' }, axes)).toEqual([{ variant: { size: 'M', color: 'Navy' }, ratio: 2 }]);
     });
 });

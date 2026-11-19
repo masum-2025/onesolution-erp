@@ -9,6 +9,7 @@ return [
     'menu_styles' => 'Styles and BOM',
     'menu_fields' => 'Extra fields',
     'new_order' => 'New order',
+    'menu_bundles' => 'Bundle scan',
     'menu_output' => 'Line output',
     'menu_lines' => 'Sewing lines',
     'menu_qc' => 'Quality (QC)',

@@ -116,7 +116,7 @@ before cancel/close; empty/loading/error via `PageFrame`.
 | MF-2a/b ✅ | `merchandising` (inquiry, quotation, revisions, TNA) |
 | MF-3a/b ✅ | `product_dev` (samples, tech pack, cost sheet) |
 | MF-4a/b ✅ | `production_planning` (capacity, plan board, MRP) |
-| MF-5a ✅ / b | Core cutting: marker/lay/bundles |
+| MF-5a/b ✅ | Core cutting: marker/lay/bundles |
 | MF-6a/b | Core shop floor: stage WIP, bundle moves, downtime, subcontract |
 | MF-7a/b | Core QC: incoming/inline/CAPA |
 | MF-8a/b | Core finishing & packing (packing lists from cartons) |
@@ -532,3 +532,8 @@ Local dev DB NOT migrated for the new tables yet.
 
 **MF-5b (next):** cutting tab on the order page: markers (ratio sheet), lay form (marker + plies → pieces, rolls),
 bundle list + printable tickets with barcode, re-cut dialog, material summary with warnings; scan box.
+
+**MF-5b — DONE (2026-11-19):** cutting tab views lays / markers / bundles / summary (`?cut=`), lay dialog by
+marker (plies, rolls) or by pieces, marker dialog, bundle list + bundle again + re-cut, material summary,
+printable tickets (`/factory/orders/:id/bundle-tickets`, Code 128, own paper, no guide), bundle scan page
+(`/factory/bundles`, menu entry, guide). Decided: Code 128 only, no QR. No screenshot taken yet (local DB not migrated).

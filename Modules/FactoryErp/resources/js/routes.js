@@ -7,6 +7,10 @@ const meta = { context: 'organization', ns: ['factory_erp'], module: 'factory_er
 export default [
     { path: 'factory', name: 'fac-orders', component: () => import('./pages/OrdersPage.vue'), meta },
     { path: 'factory/orders/:id', name: 'fac-order', component: () => import('./pages/OrderPage.vue'), meta },
+    { path: 'factory/orders/:id/bundle-tickets', name: 'fac-bundle-tickets', component: () => import('./pages/BundleTicketsPage.vue'), meta },
+    { path: 'factory/bundles', name: 'fac-bundles', component: () => import('./pages/BundleScanPage.vue'), meta },
+    { path: 'factory/orders/:id/bundle-tickets', name: 'fac-bundle-tickets', component: () => import('./pages/BundleTicketsPage.vue'), meta },
+    { path: 'factory/bundles', name: 'fac-bundles', component: () => import('./pages/BundleScanPage.vue'), meta },
     { path: 'factory/styles', name: 'fac-styles', component: () => import('./pages/StylesPage.vue'), meta },
     { path: 'factory/styles/:id', name: 'fac-style', component: () => import('./pages/StylePage.vue'), meta },
     { path: 'factory/fields', name: 'fac-fields', component: () => import('./pages/FieldsPage.vue'), meta },
