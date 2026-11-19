@@ -53,12 +53,40 @@ class Quality
         }
         $this->floor->transaction($company, function () use ($company) {
             foreach (require module_path('FactoryErp', 'database/data/defect-types.php') as $order => $starter) {
-                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'sort_order' => $order]);
+                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'applies_to' => $starter['applies_to'], 'sort_order' => $order]);
                 $type->putTexts('name', $starter['name'])->save();
             }
         });
 
         return $this->floor->query(DefectType::class, $company)->orderBy('sort_order')->orderBy('code')->get();
+    }
+
+    /**
+     * The active kinds counted at a place: incoming material or the floor
+     * (sewing); kinds for "all" count at both. A company that started before
+     * incoming checks gets the starter kinds for material once (codes it
+     * already uses are left out).
+     *
+     * @param  'incoming'|'sewing'  $place
+     * @return Collection<int, DefectType>
+     */
+    public function defectTypesFor(Organization $company, string $place): Collection
+    {
+        $types = $this->defectTypes($company);
+        if ($place === 'incoming' && ! $types->contains('applies_to', 'incoming')) {
+            $this->floor->transaction($company, function () use ($company, $types) {
+                $order = (int) $types->max('sort_order');
+                foreach (require module_path('FactoryErp', 'database/data/defect-types.php') as $starter) {
+                    if ($starter['applies_to'] === 'incoming' && ! $types->contains('code', $starter['code'])) {
+                        $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $starter['code'], 'applies_to' => 'incoming', 'sort_order' => ++$order]);
+                        $type->putTexts('name', $starter['name'])->save();
+                    }
+                }
+            });
+            $types = $this->floor->query(DefectType::class, $company)->orderBy('sort_order')->orderBy('code')->get();
+        }
+
+        return $types->where('is_active', true)->whereIn('applies_to', [$place, 'all'])->values();
     }
 
     /**
@@ -72,10 +100,10 @@ class Quality
                 if ($type->version !== (int) $data['base_version']) {
                     throw FactoryException::versionConflict(['version' => $type->version]);
                 }
-                $type->fill(array_intersect_key($data, array_flip(['code', 'sort_order', 'is_active'])));
+                $type->fill(array_intersect_key($data, array_flip(['code', 'applies_to', 'sort_order', 'is_active'])));
                 $type->version++;
             } else {
-                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $data['code'], 'sort_order' => $data['sort_order'] ?? 100]);
+                $type = new DefectType(['organization_id' => $company->getKey(), 'code' => $data['code'], 'applies_to' => $data['applies_to'] ?? 'all', 'sort_order' => $data['sort_order'] ?? 100]);
             }
             $type->code = mb_strtoupper(trim($type->code));
             if (isset($data['name'])) {
@@ -146,7 +174,7 @@ class Quality
             $counts[$defect['defect_type_id']] = ($counts[$defect['defect_type_id']] ?? 0) + (int) $defect['count'];
         }
         $counts = array_filter($counts);
-        $known = $this->defectTypes($company)->where('is_active', true)->modelKeys();
+        $known = $this->defectTypesFor($company, 'sewing')->modelKeys();
         if (array_diff(array_keys($counts), $known) !== []) {
             throw FactoryException::notFound('defect_type');
         }

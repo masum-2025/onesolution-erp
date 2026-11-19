@@ -75,7 +75,7 @@ class Presets
             $order = (int) $this->floor->query(DefectType::class, $company)->max('sort_order');
             foreach ($preset['defect_types'] ?? [] as $defect) {
                 if (! $this->has(DefectType::class, $company, ['code' => $defect['code']])) {
-                    (new DefectType(['organization_id' => $company->getKey(), 'code' => $defect['code'], 'sort_order' => ++$order]))->putTexts('name', $defect['name'])->save();
+                    (new DefectType(['organization_id' => $company->getKey(), 'code' => $defect['code'], 'applies_to' => $defect['applies_to'] ?? 'all', 'sort_order' => ++$order]))->putTexts('name', $defect['name'])->save();
                     $made['defect_types']++;
                 }
             }

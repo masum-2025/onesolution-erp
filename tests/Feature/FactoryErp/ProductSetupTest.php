@@ -43,7 +43,7 @@ it('lists the presets and applies one: only what is missing, safe to apply again
 
     ($this->as)()->putJson(($this->fac)('terms'), ['buyer' => ['en' => 'Brand', 'bn' => 'ব্র্যান্ড']])->assertOk();
     ($this->as)()->postJson(($this->fac)('presets/garments/apply'))->assertOk()
-        ->assertJsonPath('data.made', ['attribute_sets' => 1, 'stage_templates' => 1, 'defect_types' => 5, 'downtime_reasons' => 8, 'terms' => 2]);
+        ->assertJsonPath('data.made', ['attribute_sets' => 1, 'stage_templates' => 1, 'defect_types' => 11, 'downtime_reasons' => 8, 'terms' => 2]);
     ($this->as)()->postJson(($this->fac)('presets/garments/apply'))->assertOk()
         ->assertJsonPath('data.made', ['attribute_sets' => 0, 'stage_templates' => 0, 'defect_types' => 0, 'downtime_reasons' => 0, 'terms' => 0]);
     // A second preset adds its own; shared defect codes are not made twice.

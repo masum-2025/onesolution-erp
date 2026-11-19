@@ -86,7 +86,7 @@ class QcController extends Controller
             'data' => $inspections->map(fn (Inspection $inspection) => $this->presenter->inspection($inspection, $defects[$inspection->getKey()] ?? collect()))->values(),
             'meta' => [
                 'date' => $day->toDateString(),
-                'defect_types' => $this->quality->defectTypes($company)->where('is_active', true)->map(fn (DefectType $type) => $this->presenter->defectType($type))->values(),
+                'defect_types' => $this->quality->defectTypesFor($company, 'sewing')->map(fn (DefectType $type) => $this->presenter->defectType($type))->values(),
                 'lines' => $this->lines->of($company, $unit, true)->map(fn ($line) => $this->presenter->line($line))->values(),
                 'orders' => $orders->map(fn (Order $order) => ['id' => $order->getKey(), 'number' => $order->number, 'status' => $order->status, 'style_code' => $styles[$order->style_id] ?? null])->values(),
                 'aql' => $aql,

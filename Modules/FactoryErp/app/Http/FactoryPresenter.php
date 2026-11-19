@@ -15,6 +15,9 @@ use Modules\FactoryErp\Models\Downtime;
 use Modules\FactoryErp\Models\DowntimeReason;
 use Modules\FactoryErp\Models\Field;
 use Modules\FactoryErp\Models\Inspection;
+use Modules\FactoryErp\Models\IncomingDefect;
+use Modules\FactoryErp\Models\IncomingInspection;
+use Modules\FactoryErp\Models\IncomingRoll;
 use Modules\FactoryErp\Models\InspectionDefect;
 use Modules\FactoryErp\Models\Issue;
 use Modules\FactoryErp\Models\LayRoll;
@@ -255,7 +258,7 @@ class FactoryPresenter
     /** @return array<string, mixed> */
     public function defectType(DefectType $type): array
     {
-        return ['id' => $type->getKey(), 'code' => $type->code, 'name' => $type->textIn('name'), 'names' => $type->texts('name'), ...$type->only(['sort_order', 'is_active', 'version'])];
+        return ['id' => $type->getKey(), 'code' => $type->code, 'name' => $type->textIn('name'), 'names' => $type->texts('name'), ...$type->only(['applies_to', 'sort_order', 'is_active', 'version'])];
     }
 
     /**
@@ -273,6 +276,46 @@ class FactoryPresenter
             'voided_at' => $inspection->voided_at?->toIso8601String(),
             'by_type' => $defects->map(fn (InspectionDefect $defect) => $defect->only(['defect_type_id', 'count']))->values(),
         ];
+    }
+
+    /**
+     * An incoming inspection; with its rolls and defects when given (the detail).
+     *
+     * @param  array<string, array<string, mixed>>  $items  Inventory items by id.
+     * @param  array<string, array<string, mixed>>  $suppliers  Vendors by id.
+     * @param  Collection<int, IncomingRoll>|null  $rolls
+     * @param  Collection<int, IncomingDefect>|null  $defects
+     * @return array<string, mixed>
+     */
+    public function incoming(IncomingInspection $inspection, array $items, array $suppliers, ?Collection $rolls = null, ?Collection $defects = null): array
+    {
+        $item = $items[$inspection->item_id] ?? null;
+        $supplier = $inspection->supplier_party_id !== null ? ($suppliers[$inspection->supplier_party_id] ?? null) : null;
+        $shown = [
+            'id' => $inspection->getKey(),
+            ...$inspection->only(['number', 'unit_id', 'item_id', 'supplier_party_id', 'receipt_id', 'receipt_number', 'lot_no', 'method', 'basis', 'lot_size', 'sample',
+                'aql', 'accept', 'points_max', 'defects', 'points', 'points_per_100_bp', 'result', 'decision', 'decision_note', 'decided_by', 'note', 'created_by',
+                'void_reason', 'version']),
+            'item' => $item === null ? null : ['id' => $item['id'], 'sku' => $item['sku'], 'name' => $item['name']],
+            'supplier' => $supplier === null ? null : ['id' => $supplier['id'], 'name' => $supplier['name']],
+            'inspected_on' => $inspection->inspected_on->toDateString(),
+            'decided_at' => $inspection->decided_at?->toIso8601String(),
+            'created_at' => $inspection->created_at?->toIso8601String(),
+            'voided_at' => $inspection->voided_at?->toIso8601String(),
+        ];
+        if ($rolls !== null && $defects !== null) {
+            $byRoll = $defects->groupBy(fn (IncomingDefect $defect) => $defect->roll_id ?? '');
+            $shown['rolls'] = $rolls->map(fn (IncomingRoll $roll) => [
+                'id' => $roll->getKey(),
+                ...$roll->only(['position', 'roll_no', 'shade', 'width_milli', 'length_milli', 'points', 'points_per_100_bp', 'result']),
+                'by_type' => ($byRoll[$roll->getKey()] ?? collect())->map(fn (IncomingDefect $defect) => $defect->only(['defect_type_id', 'count', 'points']))->values(),
+            ])->values();
+            $shown['by_type'] = $defects->groupBy('defect_type_id')
+                ->map(fn ($found, $typeId) => ['defect_type_id' => $typeId, 'count' => (int) $found->sum('count'), 'points' => $inspection->method === 'four_point' ? (int) $found->sum('points') : null])
+                ->sortByDesc('count')->values();
+        }
+
+        return $shown;
     }
 
     /** @return array<string, mixed> */

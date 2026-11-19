@@ -12,12 +12,14 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A kind of defect the company's QC counts (name in each language); switched off, never removed.
  */
-#[Fillable(['organization_id', 'code', 'sort_order', 'is_active', 'version'])]
+#[Fillable(['organization_id', 'code', 'applies_to', 'sort_order', 'is_active', 'version'])]
 class DefectType extends Model
 {
     use BelongsToOrganization, HasTranslatedTexts, HasUlids, UsesTenantDatabase;
 
-    protected $attributes = ['is_active' => true, 'version' => 1];
+    public const APPLIES_TO = ['incoming', 'sewing', 'all'];
+
+    protected $attributes = ['applies_to' => 'all', 'is_active' => true, 'version' => 1];
 
     /** @var list<string> */
     public array $translatable = ['name'];

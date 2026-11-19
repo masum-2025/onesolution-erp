@@ -435,7 +435,14 @@
         "name": "Name",
         "in_use_hint": "Off: not counted any more; past counts keep it.",
         "saved": "Kind of defect saved.",
-        "empty_title": "No kind of defect yet"
+        "empty_title": "No kind of defect yet",
+        "applies_to": "Counted at",
+        "applies_hint": "Incoming: only when material comes in. Floor: end-line and final checks. Both: everywhere.",
+        "applies": {
+            "all": "Both",
+            "sewing": "Floor (sewing)",
+            "incoming": "Incoming material"
+        }
     },
     "tickets": {
         "title": "Piece tickets",
@@ -932,6 +939,20 @@
                 "1": "Only pieces waiting at that stage can go out; pieces back move on to the next stage."
             },
             "settings": "The number start, the due warning and whether rejects are paid are in the factory settings."
+        },
+        "incoming": {
+            "title": "How to check material when it comes in",
+            "steps": {
+                "1": "Press \"New inspection\", pick the item and, if you buy through Procurement, the GRN (the supplier comes with it).",
+                "2": "Fabric: open each roll, write its width and length and tap the size of every defect (1–4 points). The roll shows pass or fail at once.",
+                "3": "Trims: choose \"AQL sample\", check the pieces shown and tap to count defects.",
+                "4": "Save. A passed lot is accepted; a failed lot waits: hold or reject it, or ask the factory manager to accept it with a deviation."
+            },
+            "tips": {
+                "1": "Rolls of a failed or rejected lot are flagged when the cutting room lays them.",
+                "2": "Without a network the inspection stays on the tablet and is sent once when back."
+            },
+            "settings": "The points limit, square yards or metres, when a lot fails, the share of rolls to check and the AQL are in the factory settings."
         }
     },
     "product_setup": {
@@ -1027,7 +1048,9 @@
         "table_value": "table {table}",
         "used_value": "used {quantity} {unit}",
         "bundles_value": "{bundles} bundles",
-        "roll_plies": "{plies} plies"
+        "roll_plies": "{plies} plies",
+        "failed_rolls_warn": "Rolls {rolls} failed incoming inspection (or are of a rejected lot). Check with QC before cutting them.",
+        "failed_rolls_block": "Rolls {rolls} failed incoming inspection (or are of a rejected lot); the company does not cut them. Take other rolls."
     },
     "markers": {
         "title": "Markers",
@@ -1358,5 +1381,126 @@
         "issued_by": "Issued by",
         "gate": "Gate / security",
         "received_by": "Received by (vendor)"
+    },
+    "incoming": {
+        "title": "Incoming inspection",
+        "text": "Material checked when it comes in: fabric rolls by the 4-point system, trims by an AQL sample, anything else by eye. Lots waiting for a decision come first.",
+        "form_text": "Pick the item and the lot, then check it. The result is worked out as you tap.",
+        "new": "New inspection",
+        "all": "All inspections",
+        "title_of": "Inspection {number}",
+        "tabs": {
+            "pending": "Waiting for a decision",
+            "all": "All",
+            "accept": "Accepted",
+            "deviation": "Used with deviation",
+            "hold": "On hold",
+            "reject": "Rejected"
+        },
+        "methods": {
+            "four_point": "4-point (rolls)",
+            "aql": "AQL sample",
+            "visual": "By eye"
+        },
+        "method_hint": {
+            "four_point": "For fabric rolls: each defect gives 1 to 4 points by its size (up to 3 inches 1 point, 3–6 inches 2, 6–9 inches 3, over 9 inches or a hole 4).",
+            "aql": "For trims and accessories: check the sample the AQL table gives for the lot and count the defects.",
+            "visual": "For anything else: write how many you looked at and say pass or fail."
+        },
+        "results": {
+            "pass": "Passed",
+            "fail": "Failed"
+        },
+        "decisions": {
+            "accept": "Accepted",
+            "reject": "Rejected",
+            "hold": "On hold",
+            "deviation": "Used with deviation"
+        },
+        "do": {
+            "accept": "Accept",
+            "reject": "Reject",
+            "hold": "Hold",
+            "deviation": "Use with deviation"
+        },
+        "do_text": {
+            "accept": "The lot goes to production.",
+            "reject": "The lot goes back to the supplier; its rolls are flagged in the cutting room.",
+            "hold": "The lot waits (for the supplier, the buyer or a re-check).",
+            "deviation": "The failed lot is used anyway, for example with the buyer's agreement. Write who agreed."
+        },
+        "decided": "Decision saved: {decision}.",
+        "waiting": "Waiting for a decision",
+        "pending_count": "{count} lots are waiting for a decision.",
+        "decide_hint": "What happens to this lot?",
+        "failed_manager_hint": "This lot failed. You can hold or reject it; only a factory manager can accept it or use it with deviation.",
+        "decision_because": "Decision note: {reason}",
+        "reason": "Reason",
+        "void": "Void inspection",
+        "void_text": "A wrong inspection stops counting and its rolls are no longer flagged. It stays in the list, crossed out. Write why.",
+        "voided": "Voided",
+        "voided_done": "Inspection voided.",
+        "empty_title": "No inspection here",
+        "empty_text": "Lots that failed and wait for a decision show here.",
+        "inspected_on": "Inspected on",
+        "today_hint": "Empty: today.",
+        "item": "Item",
+        "item_search": "Search by SKU, barcode or name",
+        "supplier": "Supplier",
+        "no_supplier": "No supplier",
+        "no_suppliers": "No suppliers yet: add vendors in Accounting.",
+        "supplier_from_receipt": "Supplier from the GRN: {name}",
+        "receipt": "Goods receipt (GRN)",
+        "no_receipt": "No GRN",
+        "no_receipts": "No GRN with this item in the last 90 days.",
+        "lot_no": "Lot / batch",
+        "lot_rolls": "Rolls in the lot",
+        "lot_pieces": "Pieces in the lot",
+        "rolls_due": "Check at least {due} rolls ({percent}% of the lot).",
+        "under_sampled": "{count} of {due} rolls checked",
+        "rule_line": "A roll over {max} points per {unit} fails.",
+        "basis": {
+            "sq_yd": "100 square yards",
+            "sq_m": "100 square metres"
+        },
+        "inches": "inches",
+        "yards": "yards",
+        "cm": "cm",
+        "metres": "metres",
+        "roll_n": "Roll {n}",
+        "roll_no": "Roll no.",
+        "shade": "Shade",
+        "width_in": "Width ({unit})",
+        "length_in": "Length ({unit})",
+        "points": "Points",
+        "points_n": "{n} points",
+        "per_100": "Points per 100",
+        "points_short": "{value} / {max} per 100",
+        "tap_hint": "Tap the size of each defect you find: 1, 2, 3 or 4 points.",
+        "tap_label": "{type}: {size} points",
+        "undo_tap": "Undo last tap {type}",
+        "remove_roll": "Remove roll",
+        "add_roll": "Add roll",
+        "lot_average": "All rolls together: {value} per 100",
+        "would_pass": "Will pass",
+        "would_fail": "Will fail",
+        "aql_line": "Check {sample} pieces; it passes with at most {accept} defects (AQL {aql}).",
+        "sample": "Checked",
+        "sample_checked": "Pieces checked",
+        "rolls_checked": "Rolls checked",
+        "of_lot": "{sample} of {lot}",
+        "less": "One less {type}",
+        "more": "One more {type}",
+        "counted": "{count} defects counted",
+        "defects": "Defects",
+        "defects_of": "{defects} defects in {sample}",
+        "defects_accept": "{defects} (at most {accept}, AQL {aql})",
+        "by_type": "Defects by kind",
+        "rolls": "Rolls",
+        "result": "Result",
+        "decision": "Decision",
+        "method": "Method",
+        "saved_pass": "{number} passed and is accepted.",
+        "saved_fail": "{number} failed: it waits for a decision."
     }
 }

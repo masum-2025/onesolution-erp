@@ -41,10 +41,10 @@ beforeEach(function () {
 });
 
 it('starts a company with common kinds of defect it can rename, add to and switch off', function () {
-    expect($this->types->keys()->all())->toBe(['SKIP', 'BROKEN', 'OPEN', 'SPOT', 'MEASURE'])
+    expect($this->types->keys()->all())->toBe(['SKIP', 'BROKEN', 'OPEN', 'SPOT', 'MEASURE', 'HOLE', 'SLUB', 'YARN', 'SHADE', 'BARRE', 'CREASE'])
         ->and($this->types['SKIP']['names']['en'])->toBe('Skip stitch')
         ->and(Normalizer::normalize($this->types['SKIP']['names']['bn']))->toBe(Normalizer::normalize('সেলাই বাদ পড়া'));
-    ($this->as)()->postJson(($this->fac)('defect-types'), ['code' => 'shade', 'name' => ['en' => 'Shade variation', 'bn' => 'রঙের তারতম্য']])->assertCreated()->assertJsonPath('data.code', 'SHADE');
+    ($this->as)()->postJson(($this->fac)('defect-types'), ['code' => 'pleat', 'name' => ['en' => 'Pleat', 'bn' => 'অনাকাঙ্ক্ষিত ভাঁজ']])->assertCreated()->assertJsonPath('data.code', 'PLEAT');
     ($this->as)()->postJson(($this->fac)('defect-types'), ['code' => 'SKIP', 'name' => ['en' => 'Again']])->assertUnprocessable()->assertJsonValidationErrors('code');
     ($this->as)($this->inspector)->postJson(($this->fac)('defect-types'), ['code' => 'X', 'name' => ['en' => 'Mine']])->assertForbidden();
     ($this->as)()->patchJson(($this->fac)("defect-types/{$this->types['SPOT']['id']}"), ['is_active' => false, 'base_version' => 1])->assertOk()->assertJsonPath('data.is_active', false);

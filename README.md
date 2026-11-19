@@ -4496,6 +4496,39 @@ Permission `factory_erp.subcontract` (read and write; rates are money); the bill
   `/factory/job-orders/:id` (per variant can send / sent / back / out, send and take back dialogs, rows with void,
   change rate, close, cancel, bill), `/factory/job-orders/:id/gate-pass/:pass` (own paper, print, signature lines).
 
+### Incoming inspection (MF-7 part 1, factory_erp 1.11.0)
+
+Read with `factory_erp.view`; write, decide and void with `factory_erp.qc`; taking a failed lot (accept or
+deviation) needs `factory_erp.manage` (403 `failed_lot_needs_manager`).
+
+- **Inspections** (`fac_incoming_inspections` + `fac_incoming_rolls` + `fac_incoming_defects`; `GET/POST incoming`,
+  `GET incoming/{id}`, `POST incoming/{id}/decide|void`): an Inventory item (`Stock::items`, else 404 `item_not_found`),
+  a lot (rolls or pieces), the supplier (an Accounting vendor in use, else 422 `not_a_supplier`) or a Procurement
+  GRN (`ReceivedGoods::find`, the supplier comes from it; the item must be on it, 422 `item_not_on_receipt`).
+  Number = rule `factory_erp.incoming_prefix` (IQC) + year + 5 digits. `op_id` per call; offline kind
+  `factory_erp.incoming`.
+- **Methods**: `four_point`: rolls (width × length in the basis units ×1000), defects tapped by size p1…p4; points per
+  100 sq yd (`points × 3600 ÷ (in × yd)`) or per 100 m² (`points × 10000 ÷ (cm × m)`), rule
+  `factory_erp.fabric_points_basis`, kept ×100 (`points_per_100_bp`); a roll over `factory_erp.fabric_points_max` (40)
+  fails, the lot by `factory_erp.fabric_lot_fail` (`any_roll` | `average`); rolls due = `fabric_sample_percent` (10%).
+  `aql`: sample and accept from `database/data/aql.php` at rule `factory_erp.incoming_aql`. `visual`: sample and
+  pass / fail said by the inspector.
+- **Decision**: a passed lot is accepted at once; a failed one waits (`?decision=pending`): reject / hold (reason
+  needed) by QC, accept / deviation by a manager. Events `factory_erp.incoming.inspected`, `.decided`. Audit:
+  inspected, decided, voided.
+- **Cutting room**: `GET incoming/roll-check?item_id=&rolls=A,B` lists rolls not to cut (last inspection rejected the
+  lot, or failed the roll and the lot was not taken); rule `factory_erp.failed_roll_in_lay` `warn` (the lay dialog
+  warns) or `block` (422 `failed_rolls` on the lay). Voided inspections stop counting.
+- **Defect kinds** gain `applies_to` (`incoming` | `sewing` | `all`); fabric starter kinds (hole, slub, yarn, shade,
+  barre, crease) are added once for companies that started before. End-line / final checks use sewing + all.
+- **Procurement** gains the public read service `ReceivedGoods` (`available`, `recent`, `find`); pickers
+  `GET incoming/items|suppliers|receipts`.
+- Tests: `tests/Feature/FactoryErp/IncomingQualityTest.php`.
+- **Screens**: `/factory/incoming` (waiting / all / by decision, export), `/factory/incoming/new` (mobile: item search,
+  GRN or supplier, a card per roll with 1–4 point tap buttons and undo, live points per 100 and pass / fail; AQL
+  tap-to-count; by eye; kept offline), `/factory/incoming/:id` (rolls, defects by kind, decide, void). The lay dialog
+  shows failed rolls; the defect kinds page picks where a kind is counted.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4508,6 +4541,10 @@ Permission `factory_erp.subcontract` (read and write; rates are money); the bill
   width may move into Inventory batches.
 - MF-6: a new industry's stages, stop reasons and words come from its preset; idle days and stage order are rules.
   No code change. Next: MF-6 part 2 job orders (subcontract), MF-10 links stops to real machines.
+- MF-7 part 1: another material (leather hides, timber, plastic granules) uses AQL or by-eye checks and its own defect
+  kinds; a buyer's points limit, sq yd or m², lot rule, sample share and AQL are rules. No code change. Next: inline
+  checks and major / minor in final AQL (part 2), CAPA and quality reports (part 3); Procurement may listen to
+  `factory_erp.incoming.decided` for supplier returns.
 
 ## Procurement (module `procurement`, MF-1a backend)
 

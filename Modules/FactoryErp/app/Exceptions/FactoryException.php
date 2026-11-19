@@ -371,4 +371,34 @@ class FactoryException extends TenancyException
     {
         return new self('reason_code_taken', 422, [], ['field' => 'code']);
     }
+
+    /** An incoming inspection's supplier must be a vendor of this company in use. */
+    public static function notASupplier(): self
+    {
+        return new self('not_a_supplier', 422, [], ['field' => 'supplier_party_id']);
+    }
+
+    /** The item checked is not on the goods receipt picked. */
+    public static function itemNotOnReceipt(): self
+    {
+        return new self('item_not_on_receipt', 422, [], ['field' => 'item_id']);
+    }
+
+    /** A lot of 4-point rolls cannot be smaller than the rolls looked at. */
+    public static function lotSmallerThanSample(int $sample): self
+    {
+        return new self('lot_smaller_than_sample', 422, ['sample' => $sample], ['field' => 'lot_size', 'sample' => $sample]);
+    }
+
+    /** Taking a failed lot (accept or use with deviation) needs factory_erp.manage. */
+    public static function failedLotNeedsManager(): self
+    {
+        return new self('failed_lot_needs_manager', 403);
+    }
+
+    /** Rolls that failed incoming inspection (or are of a rejected lot) laid where the company blocks it. */
+    public static function failedRolls(array $rollNos): self
+    {
+        return new self('failed_rolls', 422, ['rolls' => implode(', ', $rollNos)], ['field' => 'rolls', 'rolls' => array_values($rollNos)]);
+    }
 }

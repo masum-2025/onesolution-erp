@@ -43,6 +43,7 @@ class Cuttings
         private RuleContextFactory $contexts,
         private Markers $markers,
         private Bundles $bundles,
+        private IncomingQuality $incoming,
     ) {}
 
     /** @return Collection<int, Cutting> */
@@ -114,6 +115,13 @@ class Cuttings
         $rolls = array_values($data['rolls'] ?? []);
         if ($marker !== null && $rolls !== [] && array_sum(array_column($rolls, 'plies')) !== (int) $data['plies']) {
             throw FactoryException::rollPlies((int) $data['plies'], array_sum(array_column($rolls, 'plies')));
+        }
+        // Rolls that failed incoming inspection: the screen warns first; refused here where the company blocks them.
+        if ($marker?->item_id !== null && $rolls !== []) {
+            $bad = $this->incoming->badRolls($company, $marker->item_id, array_column($rolls, 'roll_no'));
+            if ($bad !== [] && $this->incoming->settings($unit)['failed_roll_in_lay'] === 'block') {
+                throw FactoryException::failedRolls($bad);
+            }
         }
         $used = $rolls !== [] ? array_sum(array_column($rolls, 'used_milli')) : ($data['used_milli'] ?? null);
         if ($cells === []) {

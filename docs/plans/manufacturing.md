@@ -622,3 +622,88 @@ permission `factory_erp.subcontract`, rules `job_order_prefix`, `job_overdue_war
 factory chart → 1152 WIP); events job.sent / job.received / job.billed. Statuses open / closed / cancelled (no
 draft); bill once after closing. Gate pass = job number + "/n" per sending. Job orders are office work, so no offline
 kind. Screens `/factory/job-orders`, `/factory/job-orders/:id`, gate pass print page. **Next: MF-7 QC.**
+
+## MF-7 plan — Core QC: incoming, inline, CAPA (FactoryErp 1.10.0 → 1.11.0)
+
+**Already there (kept):** `fac_defect_types`, `fac_inspections` (endline | final, AQL from
+`database/data/aql.php`, rule `final_aql`, `ship_needs_final_pass`), `fac_inspection_defects`, `/factory/qc`,
+order Quality panel, Quality-today widget.
+
+**Business:** QC inspector (`factory_erp.qc`) records; QC manager (`manage`) sets defect kinds and verifies CAPA;
+factory manager / buyer staff view. Any factory (garments, furniture, generic preset). Differs by buyer / company /
+partner (rules, no code): fabric points limit and basis, AQL for major and minor, inline sample and colour limits,
+CAPA due days, prefixes.
+
+**1. Incoming inspection (store / fabric):**
+- `fac_incoming_inspections`: number (rule prefix IQC), unit_id, item_id (Inventory item), supplier_party_id
+  (null), source_receipt_id (null: a Procurement GRN, read through Procurement's public service when that module
+  is on; else typed by hand), lot_no, method (`four_point` | `aql` | `visual`), lot_size, sample, accept, points_total,
+  result (pass | fail), decision (accept | reject | hold | deviation), note, created_by, voided_*, op_id, version.
+- `fac_incoming_rolls` (four_point only): roll_no, shade, width_milli, length_milli, points, points_per_100_bp, result.
+- `fac_incoming_defects`: inspection_id, roll_id (null), defect_type_id, count, points (1–4).
+- Points per 100 sq yd (or 100 m², rule) = points × area factor ÷ (width × length), integer math. A roll over the
+  limit fails; the lot fails by rule (`fabric_lot_fail`: any_roll | average).
+- Cutting (MF-5 lay rolls): a roll number from a failed/rejected lot warns or blocks (rule `failed_roll_in_lay`).
+
+**2. Inline checks (traffic light, floor tablet, offline):**
+- `fac_inline_checks`: unit_id, line_id, order_id, operation_id (null), employee_id (null, same pick as piece
+  tickets), checked_on, round, checked, defects, colour (green | yellow | red, from rules), defect counts in
+  `fac_inline_defects`, created_by, voided_*, op_id, version.
+- Board per line per day: operator × round colours; 2 reds in a row on one operator → suggest CAPA.
+
+**3. Inspections extended:** `fac_inspections` + `stage_id` (null; QC-point stages from MF-0a `is_qc_point`,
+kind `stage`), + `majors`, `minors`, `criticals`. `fac_defect_types` + `severity` (critical | major | minor,
+default major) + `applies_to` (incoming | sewing | all). Final pass = criticals 0, majors ≤ accept at `final_aql`,
+minors ≤ accept at new rule `final_aql_minor`. Old rows: all defects count as major (same result as today).
+
+**4. CAPA:**
+- `fac_capas`: number (prefix CAPA), unit_id, source_kind (incoming | inline | inspection | manual), source_id,
+  title, problem, root_cause, corrective, preventive, owner_id, due_on, status (open → done → closed | cancelled),
+  done_at, closed_by (verifier ≠ owner, maker-checker), close_note, version. Audited.
+- On a failed incoming lot / final / red inline: rule `capa_on_fail` (off | suggest | auto, suggest).
+- Overdue CAPA → bell + count on the QC page.
+
+**5. Reports:** defect Pareto (period, order, line, supplier), supplier incoming pass rate, DHU trend per line.
+
+**Rules (new):** `incoming_prefix` (IQC), `fabric_points_basis` (sq_yd | sq_m), `fabric_points_max` (40),
+`fabric_lot_fail` (any_roll), `failed_roll_in_lay` (warn | block, warn), `final_aql_minor` (4.0),
+`inline_sample_size` (7), `inline_yellow_at` (1), `inline_red_at` (2), `capa_prefix` (CAPA), `capa_due_days` (7),
+`capa_on_fail` (suggest).
+
+**Events:** `factory_erp.incoming.inspected` (Procurement may listen later for supplier returns),
+`factory_erp.inline.checked`, `factory_erp.capa.opened`, `factory_erp.capa.closed`.
+
+**API (module `factory_erp`, permission qc to write, view to read):** incoming CRUD + void + decision,
+`GET factory/incoming/receipts` (GRN pick, empty when Procurement is off); inline checks list/post/void +
+`GET factory/inline/board?line&day`; inspections accept stage_id + severities; capas list/post/patch +
+`/done`, `/close` (manage, not owner), `/cancel`; `GET factory/qc/reports/{pareto|suppliers|dhu}` (limiter
+exports). Offline kinds: `inline_check`, `incoming` (op_id + base_version).
+
+**Security:** org/unit from context, unit subtree check on every id; item / party / GRN must belong to this
+company; Form Requests reject unknown fields, server computes points, colour, result; audit on void, decision,
+CAPA close/cancel, defect kinds; isolation tests (other company, other partner).
+
+**Screens (b):** `/factory/qc` tabs: Incoming (list + form with roll grid: tap 1–4 points per defect, mobile),
+Inline (line board + tap-to-count), Inspections (existing + stage, major/minor), CAPA (list + detail), Reports.
+Defect kinds setup gets severity + applies-to. Bangla + English, PageFrame, show rule source.
+
+**Build split (by feature, backend + screens together):** part 1 incoming; part 2 inline + severity/stage
+inspections; part 3 CAPA + reports.
+
+**Open questions:** (1) Incoming lot picked from a Procurement GRN when Procurement is on, else typed? recommended
+yes. (2) failed roll in a lay: warn by default (rule can block)? recommended warn. (3) major/minor split in final
+AQL with severity on defect kinds? recommended yes. (4) Lab tests (shrinkage, colour fastness) later, not in MF-7?
+recommended later (MF-11 or own step). (5) CAPA close by `manage` and never by its owner? recommended yes.
+
+**Decided (2026-11-20):** all five MF-7 answers as recommended (GRN pick when Procurement is on; failed roll warns by
+default, rule can block; major/minor split in part 2; lab tests later; CAPA closed by `manage`, never its owner).
+
+**MF-7 part 1 — DONE (2026-11-20), as built:** FactoryErp 1.11.0. Tables `fac_incoming_inspections`,
+`fac_incoming_rolls`, `fac_incoming_defects`; `fac_defect_types` + `applies_to` (fabric starters added once for older
+companies; garments preset gets them too). Rules `incoming_prefix` (IQC), `fabric_points_basis`, `fabric_points_max`,
+`fabric_lot_fail`, plus `fabric_sample_percent` (10) and `incoming_aql` (2.5) not in the plan, and
+`failed_roll_in_lay` (warn). A passed lot is accepted at once; a failed one waits; reject/hold need a reason. Procurement
+gained public read service `ReceivedGoods`. Events incoming.inspected / incoming.decided; offline kind `incoming`.
+Roll check is a GET (`rolls` comma separated) used by the lay dialog; block mode is enforced in `Cuttings::record`.
+Screens `/factory/incoming`, `/factory/incoming/new`, `/factory/incoming/:id`; defect kinds page picks applies-to.
+**Next: MF-7 part 2** — inline checks (traffic light) + major/minor severity and stage inspections.

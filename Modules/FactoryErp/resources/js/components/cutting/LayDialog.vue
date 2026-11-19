@@ -77,6 +77,25 @@ const totals = computed(() => rollTotals(rolls.value));
 const rollBad = computed(() => rolls.value.some((roll) => piecesOf(roll.plies) === null || piecesOf(roll.plies) < 1 || quantityToMilli(roll.used) === null
     || (roll.width !== '' && quantityToMilli(roll.width) === null) || (roll.end_bit !== '' && quantityToMilli(roll.end_bit) === null)));
 const pliesMismatch = computed(() => rolls.value.length > 0 && totals.value.plies !== (pliesCount.value ?? 0));
+
+// Rolls that failed incoming inspection: a warning, or no lay where the company blocks them (the server checks again).
+const failedRolls = ref({ bad: [], mode: 'warn' });
+let rollTimer = null;
+watch(() => [marker.value?.item_id, rolls.value.map((roll) => roll.roll_no.trim()).filter(Boolean).join(',')], ([itemId, numbers]) => {
+    clearTimeout(rollTimer);
+    if (!itemId || !numbers) {
+        failedRolls.value = { bad: [], mode: 'warn' };
+        return;
+    }
+    rollTimer = setTimeout(async () => {
+        try {
+            failedRolls.value = (await api.rollCheck(itemId, numbers.split(','))).data;
+        } catch {
+            failedRolls.value = { bad: [], mode: 'warn' };
+        }
+    }, 400);
+});
+const rollsBlocked = computed(() => failedRolls.value.mode === 'block' && failedRolls.value.bad.length > 0);
 const planned = computed(() => plannedMilli(pliesCount.value ?? 0, marker.value?.length_milli ?? 0, setup.rules.value.lay_end_allowance_bp ?? 0));
 
 // Pieces per variant key, either way.
@@ -89,7 +108,7 @@ const sheetBad = computed(() => mode.value === 'pieces' && Object.values(sheet.v
 const sizeBad = computed(() => bundleSize.value !== '' && !(piecesOf(bundleSize.value) >= 1));
 const usedBad = computed(() => used.value !== '' && quantityToMilli(used.value) === null);
 const ready = computed(() => cutOn.value && pieces.value > 0 && !tooMany.value.length && !sheetBad.value && !sizeBad.value
-    && (mode.value === 'pieces' || (marker.value && pliesCount.value > 0 && !rollBad.value && !pliesMismatch.value && !usedBad.value)));
+    && (mode.value === 'pieces' || (marker.value && pliesCount.value > 0 && !rollBad.value && !pliesMismatch.value && !usedBad.value && !rollsBlocked.value)));
 
 async function save() {
     busy.value = true;
@@ -183,6 +202,9 @@ async function save() {
                 </div>
                 <p v-if="rolls.length" class="mt-2 text-[12.5px]" :class="pliesMismatch || rollBad ? 'text-bad' : 'text-muted'" :role="pliesMismatch ? 'alert' : undefined">
                     {{ rollBad ? t('factory_erp.lay.roll_bad') : t('factory_erp.lay.roll_totals', { plies: formatNumber(totals.plies), of: formatNumber(pliesCount ?? 0), used: formatMilli(totals.used_milli), unit }) }}
+                </p>
+                <p v-if="failedRolls.bad.length" class="mt-2 text-[12.5px]" :class="rollsBlocked ? 'text-bad' : 'text-warn-fg'" role="alert">
+                    {{ t(rollsBlocked ? 'factory_erp.lay.failed_rolls_block' : 'factory_erp.lay.failed_rolls_warn', { rolls: failedRolls.bad.join(', ') }) }}
                 </p>
                 <AppField v-else v-slot="{ id }" class="mt-2" :label="t('factory_erp.lay.used', { unit })" :error="usedBad ? t('factory_erp.markers.number_bad') : ''" optional>
                     <input :id="id" v-model="used" class="field-input tabular sm:w-48" inputmode="decimal" />

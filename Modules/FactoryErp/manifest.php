@@ -15,6 +15,7 @@ use Modules\FactoryErp\Dashboard\TodayOutput;
 use Modules\FactoryErp\Dashboard\WorkInProgress;
 use Modules\FactoryErp\Offline\BundleMoveSync;
 use Modules\FactoryErp\Offline\DowntimeSync;
+use Modules\FactoryErp\Offline\IncomingSync;
 use Modules\FactoryErp\Offline\OutputSync;
 use Modules\FactoryErp\Offline\StageMoveSync;
 
@@ -22,7 +23,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.10.0',
+    'version' => '1.11.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -319,6 +320,90 @@ return [
             'sort_order' => 140,
         ],
         [
+            'key' => 'factory_erp.incoming_prefix',
+            'type' => 'string',
+            // Start of an incoming inspection's number, then the year and a running number (IQC gives IQC-2026-00001).
+            'schema' => ['pattern' => '^[A-Z0-9]{1,8}$'],
+            'default' => 'IQC',
+            'label' => 'factory_erp::rules.incoming_prefix.label',
+            'description' => 'factory_erp::rules.incoming_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'quality',
+            'sort_order' => 141,
+        ],
+        [
+            'key' => 'factory_erp.fabric_points_basis',
+            'type' => 'enum',
+            // 4-point: points per 100 square yards (width in inches, length in yards) or per 100 m² (width in cm, length in metres).
+            'schema' => ['enum' => ['sq_yd', 'sq_m']],
+            'default' => 'sq_yd',
+            'label' => 'factory_erp::rules.fabric_points_basis.label',
+            'description' => 'factory_erp::rules.fabric_points_basis.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'quality',
+            'sort_order' => 142,
+        ],
+        [
+            'key' => 'factory_erp.fabric_points_max',
+            'type' => 'integer',
+            // A roll with more points than this per 100 area units fails (buyers commonly ask 40, some 28 or 20).
+            'schema' => ['minimum' => 1, 'maximum' => 1000],
+            'default' => 40,
+            'label' => 'factory_erp::rules.fabric_points_max.label',
+            'description' => 'factory_erp::rules.fabric_points_max.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 143,
+        ],
+        [
+            'key' => 'factory_erp.fabric_lot_fail',
+            'type' => 'enum',
+            // A 4-point lot fails on any failed roll, or only when all rolls together are over the limit.
+            'schema' => ['enum' => ['any_roll', 'average']],
+            'default' => 'any_roll',
+            'label' => 'factory_erp::rules.fabric_lot_fail.label',
+            'description' => 'factory_erp::rules.fabric_lot_fail.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 144,
+        ],
+        [
+            'key' => 'factory_erp.fabric_sample_percent',
+            'type' => 'integer',
+            // Share of a lot's rolls a 4-point inspection should look at (the screen says how many; fewer is allowed and shown).
+            'schema' => ['minimum' => 1, 'maximum' => 100],
+            'default' => 10,
+            'label' => 'factory_erp::rules.fabric_sample_percent.label',
+            'description' => 'factory_erp::rules.fabric_sample_percent.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 145,
+        ],
+        [
+            'key' => 'factory_erp.incoming_aql',
+            'type' => 'enum',
+            // The AQL of incoming checks by sample (trims, accessories), a column of database/data/aql.php.
+            'schema' => ['enum' => ['2.5', '4.0']],
+            'default' => '2.5',
+            'label' => 'factory_erp::rules.incoming_aql.label',
+            'description' => 'factory_erp::rules.incoming_aql.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 146,
+        ],
+        [
+            'key' => 'factory_erp.failed_roll_in_lay',
+            'type' => 'enum',
+            // A roll that failed incoming inspection (or is of a rejected lot) laid in the cutting room: warn, or refuse the lay.
+            'schema' => ['enum' => ['warn', 'block']],
+            'default' => 'warn',
+            'label' => 'factory_erp::rules.failed_roll_in_lay.label',
+            'description' => 'factory_erp::rules.failed_roll_in_lay.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 147,
+        ],
+        [
             'key' => 'factory_erp.dhu_warn_bp',
             'type' => 'integer',
             // A line's end-line DHU today at or above this rings the bell (500 = 5 defects per hundred pieces).
@@ -440,6 +525,7 @@ return [
                 ['key' => 'downtime', 'label' => 'factory_erp::module.menu_downtime', 'route' => '/factory/downtime', 'permission' => 'factory_erp.view'],
                 ['key' => 'job_orders', 'label' => 'factory_erp::module.menu_job_orders', 'route' => '/factory/job-orders', 'permission' => 'factory_erp.subcontract'],
                 ['key' => 'qc', 'label' => 'factory_erp::module.menu_qc', 'route' => '/factory/qc', 'permission' => 'factory_erp.view'],
+                ['key' => 'incoming', 'label' => 'factory_erp::module.menu_incoming', 'route' => '/factory/incoming', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
             ],
@@ -449,7 +535,7 @@ return [
         ['key' => 'order', 'label' => 'factory_erp::module.new_order', 'route' => '/factory?new=1', 'permission' => 'factory_erp.merchandise', 'icon' => 'factory'],
     ],
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
-        'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed'],
+        'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],
@@ -460,7 +546,7 @@ return [
     ],
     'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, LcWidgets::class],
     // Sewing output, stage entries, bundle scans and line stops written on a phone without a network (not money).
-    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class],
+    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class, IncomingSync::class],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => [

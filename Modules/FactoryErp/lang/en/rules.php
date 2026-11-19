@@ -98,6 +98,34 @@ return [
         'label' => 'Ship only after a passed final inspection',
         'description' => 'On: an order cannot be marked shipped until its last final inspection passed.',
     ],
+    'incoming_prefix' => [
+        'label' => 'Incoming inspection number start',
+        'description' => 'Letters before the year and running number of an incoming inspection (IQC gives IQC-2026-00001).',
+    ],
+    'fabric_points_basis' => [
+        'label' => '4-point: points per 100 of',
+        'description' => 'Square yards (width in inches, length in yards) or square metres (width in cm, length in metres). Rolls are measured in these units.',
+    ],
+    'fabric_points_max' => [
+        'label' => '4-point: most points per 100',
+        'description' => 'A roll with more points than this per 100 square yards (or metres) fails. Buyers commonly ask 40.',
+    ],
+    'fabric_lot_fail' => [
+        'label' => '4-point: when a lot fails',
+        'description' => 'Any roll: one failed roll fails the lot. Average: the lot fails only when all rolls together are over the limit.',
+    ],
+    'fabric_sample_percent' => [
+        'label' => '4-point: share of rolls to check (%)',
+        'description' => 'How many of a lot\'s rolls the inspector should look at. Fewer can be saved; the screen shows it.',
+    ],
+    'incoming_aql' => [
+        'label' => 'AQL of incoming sample checks',
+        'description' => 'For trims and accessories checked by sample: the sample size and the most defects allowed come from this column of the AQL table.',
+    ],
+    'failed_roll_in_lay' => [
+        'label' => 'Failed rolls in the cutting room',
+        'description' => 'Warn: the cutter sees a warning. Block: a lay with a roll that failed incoming inspection (or is of a rejected lot) is refused.',
+    ],
     'dhu_warn_bp' => [
         'label' => 'DHU that rings the bell',
         'description' => 'A line\'s end-line DHU today at or above this, in hundredths: 500 = 5 defects per hundred pieces.',

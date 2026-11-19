@@ -17,6 +17,7 @@ return [
     'menu_output' => 'লাইনের উৎপাদন',
     'menu_lines' => 'সেলাই লাইন',
     'menu_qc' => 'মান যাচাই (QC)',
+    'menu_incoming' => 'আসা মালের পরীক্ষা',
     'menu_defects' => 'ত্রুটির ধরন',
     'menu_setup' => 'পণ্য, ধাপ ও শব্দ',
     'menu_tickets' => 'পিস টিকিট',
