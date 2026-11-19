@@ -4406,6 +4406,53 @@ and the steps it goes through are the company's data.
 - MF-0a: a new industry (food, plastic, leather) is a preset file (attribute sets, stages, defects,
   words) or the company's own sets; a new country or partner changes rules and terms only. No code change.
 
+## Procurement (module `procurement`, MF-1a backend)
+
+Every sector buys: requisition → request for quotation (quotes compared, one awarded) → purchase
+order → goods received in parts → supplier bill. `requires: ['accounting', 'inventory']`; it keeps
+only links and quantities and uses the other modules through their public services:
+suppliers are Accounting vendors (`Bills::vendors`), a delivery is an Inventory goods receipt
+(`Stock::receiveGoods`, stock in against `inventory.grni`), the bill is Accounting's draft
+(`Stock::billGoods` → `Bills::draftFor`). Pharmacy keeps its own purchases.
+
+- **Tables** (tenant, `organization_id` = the company, `unit_id` = the branch or department; an order
+  belongs to its warehouse's unit): `pro_requisitions` (+ lines with `ordered_milli`), `pro_rfqs`
+  (+ lines), `pro_quotes` (+ lines, one per supplier, `chosen`), `pro_orders` (+ lines with received
+  and rejected), `pro_receipts` (+ lines; `inventory_document_id`, `grn_number`, `bill_id`),
+  `pro_supplier_profiles` (approved list, categories, notes), `pro_sequences`. Quantities in
+  thousandths, money in minor units of the company's currency; `version` everywhere, `op_id` on
+  requisitions, orders and receipts.
+- **Statuses:** requisition draft → submitted → approved (→ ordered when every line is on approved
+  orders) / rejected / closed / cancelled; order draft → submitted → approved → sent →
+  partly_received → received, or closed / cancelled; rejected orders go back to draft with the reason.
+- **Rules** (read at the record's unit): `procurement.requisition_approval` (on),
+  `procurement.po_approval_above` (money, empty = never), `procurement.min_quotes` +
+  `procurement.min_quotes_above` (quotes needed before a big order is submitted),
+  `procurement.over_receipt_percent` (0), `procurement.approved_suppliers_only` (off),
+  `procurement.number_prefixes` (PR / RFQ / PO). Branches may override where the manifest allows.
+- **Permissions:** `procurement.view`, `.request` (own requisitions), `.manage` (buyer: quotes,
+  orders, supplier notes), `.approve` (requisitions, orders, the approved supplier list), `.receive`.
+  `manage` and `approve` never in one role; nobody approves what they wrote, submitted or asked
+  for. Billing also needs `accounting.buy` at the company.
+- **API** (`/api/organizations/{org}/procurement`, `module:procurement`, writes throttled):
+  `requisitions` (+ `submit|approve|reject|cancel|close`), `rfqs` (+ `quotes`, `compare`,
+  `award|cancel`), `orders` (+ `submit|approve|reject|send|cancel|close`, `receive` with `op_id` +
+  `base_version`), `receipts/{id}/bill`, `suppliers` (list with orders, on-time % and rejected %,
+  `PATCH` profile), `pending` (to order, to receive, late). Every record answers 404 outside the
+  unit's subtree, the company and the partner.
+- **Events:** `procurement.requisition.approved`, `procurement.order.approved`,
+  `procurement.goods.received` (ids only). **Public service:**
+  `Procurement\Services\PurchaseRequests::raise($company, $source, $lines, $actor)` raises and
+  submits a requisition for another module's record once (merchandising, MF-2); `status()` follows it.
+- **Module off:** routes 403, menu hidden, data kept. Screens and the purchase order print come in MF-1b.
+
+### Future expansion (Procurement)
+
+- A new sector buys the same way; a new country or partner changes rules (limits, quotes, prefixes)
+  and translations only. No code change. Later: a late-order reminder and dashboard widget (MF-1b),
+  orders in a foreign currency (needs Inventory receipts in another currency), service lines that do
+  not go into stock.
+
 ## CRM module (business module 7: CRM-1 backend, CRM-2 screens, CRM-3 POS and demo)
 
 Works alone (`requires: []`); uses Inventory items, Accounting VAT codes and invoices, and POS sales

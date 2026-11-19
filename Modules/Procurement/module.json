@@ -1,0 +1,11 @@
+{
+    "name": "Procurement",
+    "alias": "procurement",
+    "description": "Requisitions, quotations, purchase orders and goods receipts.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Procurement\\Providers\\ProcurementServiceProvider"
+    ],
+    "files": []
+}

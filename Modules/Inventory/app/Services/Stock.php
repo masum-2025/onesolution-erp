@@ -2,6 +2,7 @@
 
 namespace Modules\Inventory\Services;
 
+use App\Models\User;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Modules\Inventory\Exceptions\InventoryException;
@@ -9,6 +10,7 @@ use Modules\Inventory\Models\Balance;
 use Modules\Inventory\Models\Batch;
 use Modules\Inventory\Models\BatchStock;
 use Modules\Inventory\Models\Category;
+use Modules\Inventory\Models\Document;
 use Modules\Inventory\Models\Item;
 use Modules\Inventory\Models\Move;
 use Modules\Inventory\Models\Unit;
@@ -231,5 +233,47 @@ class Stock
 
             return ['value_minor' => $valueMinor, 'moved' => true];
         });
+    }
+
+    /**
+     * Goods bought come into a warehouse (Procurement: a delivery against a
+     * purchase order): a goods receipt written and posted at the prices
+     * given, against goods received not billed, as if made on the Receipts
+     * screen. The op id makes it safe to ask again: the same receipt comes back.
+     *
+     * @param  list<array{item_id: string, quantity_milli: int, unit_cost_minor: int, batch_number?: string|null, expires_on?: string|null}>  $lines
+     * @param  array{date: string, op_id: string, counterparty?: string|null, reference?: string|null}  $details
+     * @return array{id: string, number: string, value_minor: int}
+     */
+    public function receiveGoods(Organization $company, string $warehouseId, array $lines, array $details, User $actor): array
+    {
+        $documents = app(Documents::class);
+
+        return $this->inventories->transaction($company, function () use ($company, $warehouseId, $lines, $details, $actor, $documents) {
+            $document = $documents->create($company, [
+                'type' => 'receipt', 'warehouse_id' => $warehouseId, 'document_date' => $details['date'], 'op_id' => $details['op_id'],
+                'counterparty' => isset($details['counterparty']) ? mb_substr($details['counterparty'], 0, 150) : null,
+                'reference' => isset($details['reference']) ? mb_substr($details['reference'], 0, 80) : null, 'lines' => $lines,
+            ], $actor);
+            if ($document->status === Document::DRAFT) {
+                $document = $documents->post($company, $document, $document->version, $actor);
+            }
+
+            return ['id' => $document->getKey(), 'number' => (string) $document->number, 'value_minor' => (int) $document->value_minor];
+        });
+    }
+
+    /**
+     * The supplier's draft bill (in Accounting) for a goods receipt made by
+     * receiveGoods(), once; asking again for a billed receipt is refused.
+     *
+     * @return array{bill_id: string}
+     */
+    public function billGoods(Organization $company, string $documentId, string $partyId, ?string $issueDate, User $actor): array
+    {
+        $document = $this->inventories->query(Document::class, $company)->whereKey($documentId)->first() ?? throw InventoryException::notFound('document');
+        $document = app(Documents::class)->bill($company, $document, $document->version, $partyId, $issueDate, $actor);
+
+        return ['bill_id' => (string) $document->bill_id];
     }
 }

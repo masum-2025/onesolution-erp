@@ -54,5 +54,6 @@
     "PatientBilling": true,
     "Diagnostics": true,
     "Outpatient": true,
-    "Inpatient": true
+    "Inpatient": true,
+    "Procurement": true
 }

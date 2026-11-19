@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/procurement",
+    "description": "Requisitions, quotations, purchase orders and goods receipts.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Procurement\\": "app/"
+        }
+    }
+}

@@ -42,6 +42,31 @@ class Bills
     }
 
     /**
+     * The company's vendors (Procurement buys from them): name, code, whether
+     * in use and their payment terms. Only the given ids when asked; a name or
+     * code to search for.
+     *
+     * @param  list<string>|null  $ids
+     * @return list<array{id: string, name: string, code: string|null, phone: string|null, email: string|null, payment_terms_days: int|null, is_active: bool}>
+     */
+    public function vendors(Organization $company, ?array $ids = null, ?string $search = null, int $limit = 500): array
+    {
+        $query = $this->books->query(Party::class, $company)->where('is_vendor', true)->orderBy('name')->limit($limit);
+        if ($ids !== null) {
+            $query->whereIn('id', $ids);
+        }
+        if ($search !== null && trim($search) !== '') {
+            $needle = '%'.str_replace(['%', '_'], ['\%', '\_'], trim($search)).'%';
+            $query->where(fn ($query) => $query->where('name', 'like', $needle)->orWhere('code', 'like', $needle));
+        }
+
+        return $query->get()->map(fn (Party $party) => [
+            'id' => $party->getKey(), 'name' => $party->name, 'code' => $party->code, 'phone' => $party->phone, 'email' => $party->email,
+            'payment_terms_days' => $party->payment_terms_days, 'is_active' => $party->is_active,
+        ])->values()->all();
+    }
+
+    /**
      * @param  array{party_id: string, issue_date: string, reference?: string|null, notes?: string|null, clearing_key: string, cost_centre_id?: string|null, lines: list<array{description: string, quantity_milli: int, unit_price_minor: int}>}  $data
      * @return array{id: string, status: string, total_minor: int}
      */

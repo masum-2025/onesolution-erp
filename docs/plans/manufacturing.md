@@ -111,7 +111,8 @@ before cancel/close; empty/loading/error via `PageFrame`.
 |---|---|
 | MF-0a ✅ | Core: attribute sets, variant key, stages, sector presets (garments + generic), data migration |
 | MF-0b ✅ | Core screens: attribute sets, stage templates, preset picker; existing screens use variants |
-| MF-1a/b | `procurement` |
+| MF-1a ✅ | `procurement` backend (requisitions, RFQ + quotes, POs, GRN via Inventory, bill via Accounting) |
+| MF-1b | `procurement` screens |
 | MF-2a/b | `merchandising` (inquiry, quotation, revisions, TNA) |
 | MF-3a/b | `product_dev` (samples, tech pack, cost sheet) |
 | MF-4a/b | `production_planning` (capacity, plan board, MRP) |
@@ -182,3 +183,66 @@ tests (another company / partner cannot read or apply).
 
 **Screens:** the existing screens still speak size + colour, so MF-0a and MF-0b are
 committed together (main never has a broken factory screen).
+
+## 10. MF-1a detail (new module `procurement`, backend) — DONE (2026-11-19)
+
+**Business:** every sector buys. Store keeper / any department raises a
+requisition → head approves → buyer asks suppliers for quotes, compares, picks →
+purchase order (approved above a limit) → goods arrive at a warehouse (GRN) →
+supplier bill. Differs by country/partner: currency, tax, number prefixes,
+approval limits, terminology. Pharmacy keeps its own purchases.
+
+**Reuse, not rebuild (found in code):**
+- Suppliers = Accounting parties of type vendor (no second supplier list).
+- GRN = an Inventory *receipt* document, created and posted through
+  `Inventory\Services\Documents` (stock in, against `inventory.grni`).
+- Bill = the existing `Documents::bill()` of Inventory → draft bill in Accounting.
+- Procurement only stores the links and the received quantities.
+
+**Tables (tenant DB, ULID, `BelongsToOrganization`, `version`, `op_id`):**
+| Table | Main columns |
+|---|---|
+| `pro_requisitions` (+ `_lines`) | number, unit_id (branch), department, needed_by, status (draft/submitted/approved/rejected/ordered/closed/cancelled), source_type/source_id (later: merchandising order), requested_by, approved_by; lines: item_id, quantity_milli, est_unit_cost_minor, ordered_milli |
+| `pro_rfqs` (+ `pro_quotes`, `pro_quote_lines`) | number, requisition_id?, due_date, status; quote: party_id, valid_until, lead_days, chosen; lines: item_id, quantity_milli, unit_price_minor |
+| `pro_orders` (+ `_lines`) | number, party_id, warehouse_id, currency_code, order_date, expected_date, terms, status (draft/submitted/approved/sent/partly_received/received/closed/cancelled), total_minor, quote_id?; lines: item_id, requisition_line_id?, quantity_milli, unit_price_minor, received_milli, rejected_milli |
+| `pro_receipts` (+ `_lines`) | order_id, inventory_document_id, received_on, bill_requested; lines: order_line_id, quantity_milli, rejected_milli |
+| `pro_supplier_profiles` | party_id, approved (approved supplier list), categories json, notes |
+| `pro_sequences` | per-type running numbers |
+
+**Rules:** `procurement.requisition_approval` (bool, default on),
+`procurement.po_approval_above` (money, empty = never),
+`procurement.min_quotes` + `procurement.min_quotes_above` (quotes needed before a big PO),
+`procurement.over_receipt_percent` (0–100, default 0),
+`procurement.approved_suppliers_only` (bool, default off),
+`procurement.number_prefix.{requisition,rfq,order}`. Overridable down to branch where it makes sense.
+
+**Permissions:** `procurement.view`, `.request`, `.manage` (buyer), `.approve`,
+`.receive`. Separation of duties: `manage` ≠ `approve`; nobody approves their own.
+
+**Endpoints (`/api/procurement`, `module:procurement`):** requisitions CRUD +
+submit/approve/reject/cancel; rfqs CRUD + quotes + `compare` + `award` (→ draft PO);
+orders CRUD + submit/approve/reject/send/cancel/close + `pdf` (signed URL);
+`orders/{id}/receive` (GRN, op_id + base_version) + `receipts/{id}/bill`;
+suppliers (vendor list + profile + on-time % / rejection %); `pending` (to order,
+to receive, late).
+
+**Events / contracts:** `RequisitionApproved`, `PurchaseOrderApproved`,
+`GoodsReceived`; public service `PurchaseRequests::raise(company, source, lines)`
+so merchandising (MF-2) books material without touching `pro_*` tables.
+
+**Module off:** routes 403, menu hidden, scheduled "late PO" reminder skipped; data kept.
+Inventory/Accounting off → procurement cannot be turned on (requires).
+
+**Tests (Pest):** full flow req → rfq → PO → partial GRN → second GRN → bill;
+validation; over-receipt rule; PO approval limit + own-approval blocked;
+min-quotes rule; 403 permission; 403 module off; rule override at branch;
+tenant + partner isolation; op_id retry returns same GRN.
+
+**MF-1b screens:** requisitions, RFQ + quote comparison grid, purchase orders
+(+ print), receive goods (mobile-first), suppliers, dashboard widget "late POs".
+
+**As built (MF-1a):** prefixes are one json rule `procurement.number_prefixes`
+(like Inventory). Inventory's `Stock` got `receiveGoods` / `billGoods` and
+Accounting's `Bills` got `vendors`, so procurement never reads their tables.
+Orders are in the company's currency (Inventory receipts are). Moved to MF-1b:
+the PO print (screen print, no PDF endpoint) and the late-PO reminder with the widget.
