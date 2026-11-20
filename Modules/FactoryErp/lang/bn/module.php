@@ -26,4 +26,5 @@ return [
     'menu_setup' => 'পণ্য, ধাপ ও শব্দ',
     'menu_tickets' => 'পিস টিকিট',
     'menu_lcs' => 'এলসি (L/C)',
+    'menu_btb_lcs' => 'BTB এলসি',
 ];

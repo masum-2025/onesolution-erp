@@ -21,4 +21,6 @@ return [
     'attention_dhu' => 'আজ DHU বেশি এমন লাইন',
     'attention_capa' => 'সময় পেরোনো সংশোধনী ব্যবস্থা',
     'attention_lc_expiring' => 'মেয়াদ শেষ হতে আসা এলসি',
+    'attention_btb_maturing' => 'শিগগির পরিশোধের BTB এলসি',
+    'attention_lc_amendments' => 'অনুমোদনের অপেক্ষায় এলসি সংশোধন',
 ];

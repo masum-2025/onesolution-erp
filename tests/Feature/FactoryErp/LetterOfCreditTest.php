@@ -110,7 +110,8 @@ it('ships under the order\'s L/C, asking again for discrepancies unless the comp
     expect($shipped['discrepancies'])->toBe(['lc_late']);
     expect(($this->as)()->getJson(($this->fac)("lcs/{$lc['id']}"))->json('data.usage'))->toMatchArray(['shipped' => 102000, 'left' => 210000 - 102000]);
 
-    // Above the amount with the tolerance, and parts not allowed.
+    // Above the amount with the tolerance, and parts not allowed (changed directly: the company asks for no amendment approval).
+    orgRule($this->w->c1, 'factory_erp.lc_amend_needs_approval', false);
     ($this->as)()->patchJson(($this->fac)("lcs/{$lc['id']}"), ['latest_ship_on' => '2026-11-30', 'amount_minor' => 150000, 'tolerance_bp' => 0, 'partial_allowed' => false, 'base_version' => 1])->assertOk();
     $more = ($this->shipment)(['cartons' => [['from_no' => 21, 'to_no' => 30, 'variant' => ['size' => 'M', 'color' => 'Navy'], 'pieces_each' => 12]]])->assertCreated()->json('data');
     $codes = ($this->as)($this->keeper)->postJson(($this->fac)("shipments/{$more['id']}/ship"), ['base_version' => 1])->assertUnprocessable()->json('discrepancies');

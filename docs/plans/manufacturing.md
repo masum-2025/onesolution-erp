@@ -805,3 +805,86 @@ rules) and `POST packing-lists/preview`; carton numbers run on across an order's
 `fac_shipment_cartons` + `packing_list_id`, `shares_carton` (several variants in one carton); shipments take
 `packing_list_ids` (or `[]` / typed cartons to let go; there is no draft-shipment cancel, so that is how lists are
 freed); rule `ship_from_packing_list`; ship → lists shipped, cartons loaded. **MF-8 is complete. Next: MF-9 export.**
+
+## MF-9 plan — Core export: BTB LC, document sets, realisation (FactoryErp 1.15.0 → 1.18.0) — PLAN (2026-11-20)
+
+**Already there (kept):** `fac_lcs` (master export L/C: amount + tolerance, latest ship / expiry, documents json,
+payment days), `fac_lc_orders`, shipment has `lc_id`, `export_permit_no/on` (EXP), discrepancies, and on ship a
+draft invoice to the buyer (`Customers::draftInvoice`) + cost-of-sales journal.
+
+**Business:** commercial officer opens BTB L/Cs, makes and submits document sets, records realisation; factory
+manager / accounts approve amendments and see what is due; buyer staff see their document status (portal in
+MF-11). Any exporter (furniture, leather, food), not only garments. Differs by country / bank / partner (rules):
+BTB limit %, which permits a country needs (BD: UD, UP, EXP), document list, retention (ERQ) %, cash incentive %,
+prefixes, days to warn before maturity / expiry.
+
+**Part 1 — BTB L/Cs, amendments, permits**
+- `fac_btb_lcs`: master lc_id, number, opened_on, bank, supplier_id (CRM contact), currency, amount_minor,
+  purpose (fabric | trims | accessories | other, translatable list), usance_days, expires_on, status (open →
+  accepted → paid → closed | cancelled), accepted_on, maturity_on (accepted_on + usance), paid_on, paid_minor,
+  version. `fac_btb_lc_pos`: purchase orders it pays for — through Procurement's public service when that module
+  is on, a typed reference when off.
+- Limit check: open BTB total ≤ master value × rule `btb_limit_percent` (75); rule `btb_over_limit` (warn | block,
+  warn). Amounts in other currencies are compared through the shipment rate rule already used (no float).
+- `fac_lc_amendments` (master and BTB): what changes (amount, tolerance, latest ship, expiry, ports, partial),
+  old → new, reason; status pending → approved | rejected; **maker-checker**: a different user approves; rule
+  `lc_amend_needs_approval` (on). Applied on approve, audited.
+- `fac_lc_permits` (UD, UP, EXP-type papers per L/C): type key from rule `export_permit_types` (country preset,
+  BD = ud, up), number, issued_on, value_minor, file (outside public, signed URL, pdf/jpg/png, size rule).
+- Bell + widget: BTB maturing within rule `btb_maturity_warn_days` (7), master L/C expiring / last ship date near.
+
+**Part 2 — export document sets + bank submission**
+- `fac_export_docs`: number (rule prefix `export_doc_prefix`, ED), lc_id, shipments (`fac_export_doc_shipments`,
+  same L/C), invoice value_minor (server sum of shipments), status draft → submitted → accepted | discrepant →
+  realised | cancelled; submitted_on, bank_ref (FDBC no), accepted_on, due_on (accepted_on + L/C payment days),
+  discrepancies (list, accepted by buyer y/n).
+- `fac_export_doc_items`: checklist built from the L/C's `documents` (commercial invoice, packing list, B/L / AWB,
+  certificate of origin, GSP, inspection cert …): ref no, date, file, done. Submit is blocked until every required
+  item is done (rule `export_docs_complete_to_submit`, on).
+- Prints: commercial invoice and bill of exchange (PageFrame print), packing list reuses MF-8 print.
+- Checks: shipped only, not on another set, inside L/C latest ship date / expiry (warn with the date), value inside
+  L/C amount + tolerance less earlier sets.
+
+**Part 3 — realisation + cash incentive**
+- `fac_realisations` (append-only; a mistake is a reversal row): doc set, received_on, currency, amount_minor,
+  rate_micro, bank_charges_minor, short_minor (buyer deduction + reason), retention (ERQ) minor from rule
+  `erq_percent` (0), BTB margin / adjustments taken by the bank (links to BTB rows → paid). Posts through
+  `Customers::receiveFor` against the shipment invoice(s) when the company keeps books; charges and short go to
+  accounts named by rules (`export_bank_charge_account`, `export_short_account`).
+- `fac_incentive_claims`: doc set(s), rule `cash_incentive_percent` (0, country preset BD sets it), base value,
+  claimed_minor, filed_on, received_on, received_minor, status filed → received | rejected.
+- Report: L/C position (value, shipped, submitted, realised, BTB used / left %), dues by date.
+
+**Permission:** new `factory_erp.commercial` (L/C, BTB, documents, realisation) with the same on/off rule pattern
+as MF-8 (`commercial_needs_own_permission`, on: only `commercial`; off: `manage` may too); approve amendments needs
+`manage` and a different user. **Events:** `factory_erp.btb.opened`, `.btb.matured` (daily job, module-aware),
+`.lc.amended`, `.export_docs.submitted`, `.export.realised`, `.incentive.received`. Role template
+`commercial_officer`.
+
+**Security:** org/unit from context; L/C, supplier, PO, shipment, invoice of this company; server computes all
+totals, due dates, ERQ and incentive; money integer + currency, realisation append-only; audit on BTB, amendments,
+submission, realisation, incentive; files signed URLs; isolation tests (other company, other partner); module off
+403; maker-checker test (same user cannot approve).
+
+**Screens (each part with its backend):** `/factory/lcs/:id` gains tabs BTB, amendments, permits, position;
+`/factory/btb-lcs` (list, maturity colours); `/factory/export-docs` (+ `/new`, `/:id` checklist, submit, accept,
+print); `/factory/realisations` + form on the doc set; `/factory/incentives`. Bangla + English, PageFrame, rule
+source shown, mobile-friendly.
+
+**Open questions:** (1) BD papers (UD, UP, EXP) as a country preset of rule `export_permit_types`, not code?
+recommended yes. (2) BTB linked to Procurement POs through its public service (typed ref when off)? recommended
+yes. (3) Realisation posts to Accounting via `Customers::receiveFor` (charges / short by rule accounts)?
+recommended yes. (4) New permission `commercial` + on/off rule like `pack`? recommended yes. (5) Amendments always
+maker-checker, with rule to turn it off for small companies? recommended yes (default on).
+
+**Decided (2026-11-20), MF-9 Q1–Q5:** all as recommended (user said "GO").
+
+**MF-9 part 1 — DONE (2026-11-20), as built:** FactoryErp 1.16.0. Tables `fac_btb_lcs`, `fac_btb_lc_pos`,
+`fac_lc_amendments`, `fac_lc_permits`. Permission `factory_erp.commercial` + rule `commercial_needs_own_permission`
+(off: `merchandise` may too; the plan said `manage`, but L/Cs were already a merchandiser's work); role template
+`commercial_officer`. A BTB L/C is in its master's currency (no cross-currency limit); BTB L/Cs not cancelled (closed
+too) count against the limit. Procurement got a public `PurchaseOrderLookup` (approved POs). A master L/C's terms are
+locked for amendment only once in use (shipped under it or BTB against it); BTB terms always when the rule is on.
+Rules: `btb_limit_percent` (75), `btb_over_limit` (warn), `btb_maturity_warn_days` (7), `lc_amend_needs_approval`
+(on), `export_permit_types` (default other; BD ud, up, other), `permit_file_max_kb` (5120). BTB payment is not posted
+to Accounting (the supplier's bill is). **Next: MF-9 part 2** — export document sets + bank submission.

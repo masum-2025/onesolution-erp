@@ -4630,6 +4630,36 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
 - **Screens**: the packing list page gets the floor part (progress, scan box with pallet, offline keep, unpack, put on
   a pallet); the shipment page gets "From packing lists" (pick, use, take off; typed rows locked while lists are on).
 
+### BTB L/Cs, L/C amendments and permits (MF-9 part 1, factory_erp 1.16.0)
+
+- **Who:** new permission `factory_erp.commercial` (role template `commercial_officer`); rule
+  `factory_erp.commercial_needs_own_permission` (on) — off lets `merchandise` do it too (`CommercialAccess`). Buyers'
+  L/Cs are kept by `merchandise` or `commercial`. Amendments are approved or rejected by `factory_erp.manage`, never
+  by the person who asked (403 `own_amendment`).
+- **BTB L/Cs** (`fac_btb_lcs`, `fac_btb_lc_pos`): `GET|POST btb-lcs`, `GET|PATCH btb-lcs/{id}`, `GET btb-lcs/options`
+  (suppliers = Accounting vendors, purposes, Procurement's approved POs of a supplier, rules); steps
+  `POST btb-lcs/{id}/accept` (date, value ≤ amount; maturity = accepted + usance days), `/pay` (≤ accepted), `/close`
+  (paid → closed), `/cancel` (open only; frees its POs). Against an open master L/C (409 `master_lc_not_open`) in its
+  currency (422 `btb_currency`). Limit: all BTB L/Cs not cancelled ≤ master amount × `factory_erp.btb_limit_percent`
+  (75); `factory_erp.btb_over_limit` warn (422 `btb_over_limit` until `accept_over_limit`) | block
+  (`btb_over_limit_blocked`). POs through Procurement's new public `PurchaseOrderLookup` (approved, of the supplier,
+  one BTB per PO: 422 `btb_purchase_order`; Procurement off: typed references only, `procurement_off`). Event
+  `factory_erp.btb.opened`; every step audited. Bell `factory_erp.btb_maturing` (`btb_maturity_warn_days`, 7).
+- **Amendments** (`fac_lc_amendments`, master or BTB): `POST lcs/{id}/amendments`, `POST btb-lcs/{id}/amendments`
+  (`changes` of the kind's terms, `reason`), `GET lc-amendments` (waiting), `POST lc-amendments/{id}/approve|reject|cancel`.
+  One waiting per L/C (409 `amendment_pending`); approving checks the terms did not move (409 `amendment_stale`) and
+  runs the same checks as saving. Rule `factory_erp.lc_amend_needs_approval` (on): a master L/C in use (shipped under
+  it or BTB L/Cs against it) and any BTB L/C change their terms only this way (409 `lc_needs_amendment` on PATCH); off:
+  applied at once. Event `factory_erp.lc.amended`; bell `factory_erp.lc_amendments_waiting` for managers.
+- **Permits** (`fac_lc_permits`): `POST lcs/{id}/permits` (multipart: type from `factory_erp.export_permit_types` —
+  Bangladesh UD, UP in rule-values —, number, date, value, scan PDF/JPG/PNG up to `factory_erp.permit_file_max_kb`),
+  `DELETE lcs/{id}/permits/{permit}`, `GET …/link` (5-minute signed link, `files/factory/{org}/permits/{id}`, audited).
+- Tests: `BackToBackLcTest` (limit warn/block, steps, bell, POs, maker-checker, at once, stale, permits, permissions,
+  module off, other company and partner); `LetterOfCreditTest` adjusted (direct change with the rule off).
+- **Screens**: `/factory/btb-lcs` (running / by status, export, "Amendments waiting" tab, new BTB dialog; `?lc=` opens
+  it for one L/C), `/factory/btb-lcs/:id` (limit use, terms, POs, accept / pay / close / cancel, amendments); the L/C
+  page gets BTB L/Cs with the limit bar, amendments and permits.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4640,6 +4670,8 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
 - MF-5a: leather, furniture or sheet metal use the same markers (a "layout"), plies (sheets) and bundles;
   bundle size, code prefix, end allowance and warning levels are rules. No code change. Later: roll shade and
   width may move into Inventory batches.
+- MF-9 part 1: another country's papers are values of `export_permit_types` (rule-values, by country); a bank's or
+  partner's BTB limit, over-limit handling, maturity warning and maker-checker are rules. No code change.
 - MF-6: a new industry's stages, stop reasons and words come from its preset; idle days and stage order are rules.
   No code change. Next: MF-6 part 2 job orders (subcontract), MF-10 links stops to real machines.
 - MF-7 part 1: another material (leather hides, timber, plastic granules) uses AQL or by-eye checks and its own defect

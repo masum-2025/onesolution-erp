@@ -38,6 +38,8 @@ export default [
     { path: 'factory/shipments/:id', name: 'fac-shipment', component: () => import('./pages/ShipmentPage.vue'), meta },
     { path: 'factory/lcs', name: 'fac-lcs', component: () => import('./pages/LcsPage.vue'), meta },
     { path: 'factory/lcs/:id', name: 'fac-lc', component: () => import('./pages/LcPage.vue'), meta },
+    { path: 'factory/btb-lcs', name: 'fac-btb-lcs', component: () => import('./pages/BtbLcsPage.vue'), meta },
+    { path: 'factory/btb-lcs/:id', name: 'fac-btb-lc', component: () => import('./pages/BtbLcPage.vue'), meta },
     { path: 'factory/defects', name: 'fac-defects', component: () => import('./pages/DefectTypesPage.vue'), meta },
     { path: 'factory/setup', name: 'fac-setup', component: () => import('./pages/ProductSetupPage.vue'), meta },
 ];

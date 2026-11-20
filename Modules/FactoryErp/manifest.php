@@ -26,7 +26,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.15.0',
+    'version' => '1.16.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -34,7 +34,7 @@ return [
     'requires' => ['inventory', 'accounting', 'crm'],
     'sectors' => ['factory'],
     'plans' => ['*'],
-    'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.manage'],
+    'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.commercial', 'factory_erp.manage'],
     'rules' => [
         [
             'key' => 'factory_erp.consumption_basis',
@@ -666,6 +666,86 @@ return [
             'category' => 'packing',
             'sort_order' => 230,
         ],
+        [
+            'key' => 'factory_erp.commercial_needs_own_permission',
+            'type' => 'boolean',
+            // On: only people with the commercial permission handle BTB L/Cs, amendments and permits. Off: merchandisers may too.
+            'default' => true,
+            'label' => 'factory_erp::rules.commercial_needs_own_permission.label',
+            'description' => 'factory_erp::rules.commercial_needs_own_permission.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 192,
+        ],
+        [
+            'key' => 'factory_erp.btb_limit_percent',
+            'type' => 'integer',
+            // Back-to-back L/Cs against one buyer's L/C may come to this share of its amount.
+            'schema' => ['minimum' => 0, 'maximum' => 100],
+            'default' => 75,
+            'label' => 'factory_erp::rules.btb_limit_percent.label',
+            'description' => 'factory_erp::rules.btb_limit_percent.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 194,
+        ],
+        [
+            'key' => 'factory_erp.btb_over_limit',
+            'type' => 'enum',
+            // Warn: going over the limit needs a tick. Block: refused.
+            'schema' => ['enum' => ['warn', 'block']],
+            'default' => 'warn',
+            'label' => 'factory_erp::rules.btb_over_limit.label',
+            'description' => 'factory_erp::rules.btb_over_limit.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 196,
+        ],
+        [
+            'key' => 'factory_erp.btb_maturity_warn_days',
+            'type' => 'integer',
+            'schema' => ['minimum' => 1, 'maximum' => 60],
+            'default' => 7,
+            'label' => 'factory_erp::rules.btb_maturity_warn_days.label',
+            'description' => 'factory_erp::rules.btb_maturity_warn_days.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'export',
+            'sort_order' => 198,
+        ],
+        [
+            'key' => 'factory_erp.lc_amend_needs_approval',
+            'type' => 'boolean',
+            // On: amount, dates and terms of an L/C in use change only by an amendment another person approves (maker-checker).
+            'default' => true,
+            'label' => 'factory_erp::rules.lc_amend_needs_approval.label',
+            'description' => 'factory_erp::rules.lc_amend_needs_approval.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 200,
+        ],
+        [
+            'key' => 'factory_erp.export_permit_types',
+            'type' => 'multi_enum',
+            // Papers kept per L/C. Country values (Bangladesh: UD, UP) are data in rule-values.
+            'schema' => ['items' => ['enum' => ['ud', 'up', 'ip', 'ep', 'gsp', 'other']]],
+            'default' => ['other'],
+            'label' => 'factory_erp::rules.export_permit_types.label',
+            'description' => 'factory_erp::rules.export_permit_types.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 202,
+        ],
+        [
+            'key' => 'factory_erp.permit_file_max_kb',
+            'type' => 'integer',
+            'schema' => ['minimum' => 100, 'maximum' => 20480],
+            'default' => 5120,
+            'label' => 'factory_erp::rules.permit_file_max_kb.label',
+            'description' => 'factory_erp::rules.permit_file_max_kb.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 204,
+        ],
     ],
     'menu' => [
         [
@@ -689,6 +769,7 @@ return [
                 ['key' => 'incoming', 'label' => 'factory_erp::module.menu_incoming', 'route' => '/factory/incoming', 'permission' => 'factory_erp.view'],
                 ['key' => 'packing', 'label' => 'factory_erp::module.menu_packing', 'route' => '/factory/packing', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
+                ['key' => 'btb_lcs', 'label' => 'factory_erp::module.menu_btb_lcs', 'route' => '/factory/btb-lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
             ],
         ],
@@ -699,7 +780,7 @@ return [
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
         'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
         'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed', 'factory_erp.packing.confirmed',
-        'factory_erp.carton.packed', 'factory_erp.packing.shipped'],
+        'factory_erp.carton.packed', 'factory_erp.packing.shipped', 'factory_erp.btb.opened', 'factory_erp.lc.amended'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],

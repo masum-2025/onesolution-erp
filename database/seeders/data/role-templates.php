@@ -96,6 +96,12 @@ return [
         'permissions' => ['factory_erp.view', 'factory_erp.pack', 'offline_mode.use'],
     ],
     [
+        'key' => 'commercial_officer',
+        'sector' => 'factory',
+        // Export desk: buyers' L/Cs, BTB L/Cs for suppliers (Accounting vendors), amendments, permits.
+        'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.commercial', 'crm.view', 'procurement.view', 'accounting.view'],
+    ],
+    [
         'key' => 'cashier',
         'sector' => null,
         'permissions' => ['pos.view', 'pos.sell', 'inventory.view'],

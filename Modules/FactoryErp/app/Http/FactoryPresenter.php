@@ -5,6 +5,10 @@ namespace Modules\FactoryErp\Http;
 use Illuminate\Support\Collection;
 use Modules\FactoryErp\Models\Attribute;
 use Modules\FactoryErp\Models\AttributeSet;
+use Modules\FactoryErp\Models\BackToBackLc;
+use Modules\FactoryErp\Models\BtbPurchaseOrder;
+use Modules\FactoryErp\Models\LcAmendment;
+use Modules\FactoryErp\Models\LcPermit;
 use Modules\FactoryErp\Models\BomLine;
 use Modules\FactoryErp\Models\Bundle;
 use Modules\FactoryErp\Models\BundleMove;
@@ -221,6 +225,43 @@ class FactoryPresenter
             'issued_on' => $lc->issued_on->toDateString(), 'latest_ship_on' => $lc->latest_ship_on->toDateString(), 'expires_on' => $lc->expires_on->toDateString(),
             'ceiling_minor' => $lc->ceiling(),
             ...($usage === null ? [] : ['usage' => $usage]),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, BtbPurchaseOrder>|null  $orders
+     * @return array<string, mixed>
+     */
+    public function btb(BackToBackLc $btb, ?Collection $orders = null): array
+    {
+        return [
+            'id' => $btb->getKey(),
+            ...$btb->only(['unit_id', 'lc_id', 'number', 'bank', 'supplier_id', 'currency', 'amount_minor', 'purpose', 'usance_days', 'status',
+                'accepted_minor', 'paid_minor', 'note', 'version']),
+            'opened_on' => $btb->opened_on->toDateString(), 'expires_on' => $btb->expires_on->toDateString(),
+            'accepted_on' => $btb->accepted_on?->toDateString(), 'maturity_on' => $btb->maturity_on?->toDateString(), 'paid_on' => $btb->paid_on?->toDateString(),
+            ...($orders === null ? [] : ['purchase_orders' => $orders->where('btb_lc_id', $btb->getKey())
+                ->map(fn (BtbPurchaseOrder $po) => ['po_id' => $po->po_id, 'reference' => $po->reference])->values()->all()]),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function amendment(LcAmendment $amendment): array
+    {
+        return [
+            'id' => $amendment->getKey(),
+            ...$amendment->only(['lc_kind', 'lc_id', 'number', 'changes', 'reason', 'status', 'requested_by', 'decided_by', 'decision_note', 'version']),
+            'asked_at' => $amendment->created_at?->toIso8601String(), 'decided_at' => $amendment->decided_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function permit(LcPermit $permit): array
+    {
+        return [
+            'id' => $permit->getKey(),
+            ...$permit->only(['lc_id', 'type', 'number', 'value_minor', 'note', 'mime', 'size_bytes']),
+            'issued_on' => $permit->issued_on->toDateString(), 'has_file' => $permit->file_path !== null,
         ];
     }
 

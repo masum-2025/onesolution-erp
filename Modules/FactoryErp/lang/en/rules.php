@@ -214,6 +214,34 @@ return [
         'label' => 'Ship from packing lists',
         'description' => 'Optional: a shipment takes cartons from packing lists or has them typed in. Required: a shipment leaves only with packing lists.',
     ],
+    'commercial_needs_own_permission' => [
+        'label' => 'Commercial work needs its own permission',
+        'description' => 'On: only people with the commercial permission open BTB L/Cs, ask for amendments and keep permits. Off: merchandisers may do it too (small companies).',
+    ],
+    'btb_limit_percent' => [
+        'label' => 'BTB limit (% of the buyer\'s L/C)',
+        'description' => 'Back-to-back L/Cs against one buyer\'s L/C may come to at most this share of its amount.',
+    ],
+    'btb_over_limit' => [
+        'label' => 'Going over the BTB limit',
+        'description' => 'Warn: allowed after the person ticks that they accept it. Block: refused.',
+    ],
+    'btb_maturity_warn_days' => [
+        'label' => 'Days ahead to warn of BTB payments',
+        'description' => 'Accepted BTB L/Cs maturing within this many days (or already due) ring the bell.',
+    ],
+    'lc_amend_needs_approval' => [
+        'label' => 'L/C amendments need approval',
+        'description' => 'On: once an L/C is in use, its amount, dates and terms change only by an amendment another person approves. Off: applied at once.',
+    ],
+    'export_permit_types' => [
+        'label' => 'Permits kept per L/C',
+        'description' => 'Papers the country wants for an export L/C (Bangladesh: UD and UP).',
+    ],
+    'permit_file_max_kb' => [
+        'label' => 'Largest permit scan (KB)',
+        'description' => 'PDF, JPG or PNG scans of permits up to this size.',
+    ],
     'categories' => [
         'materials' => 'Materials',
         'orders' => 'Orders',

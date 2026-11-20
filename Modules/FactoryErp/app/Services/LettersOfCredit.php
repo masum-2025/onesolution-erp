@@ -14,6 +14,7 @@ use Modules\FactoryErp\Models\LcOrder;
 use Modules\FactoryErp\Models\LetterOfCredit;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Shipment;
+use Modules\FactoryErp\Support\LcTerms;
 
 /**
  * Buyers' letters of credit: the amount and currency with a tolerance,
@@ -30,7 +31,17 @@ use Modules\FactoryErp\Models\Shipment;
  */
 class LettersOfCredit
 {
-    public function __construct(private Floor $floor, private Organizations $buyers, private AuditLogger $audit) {}
+    public function __construct(private Floor $floor, private Organizations $buyers, private AuditLogger $audit, private BackToBackLcs $btbs) {}
+
+    /**
+     * In use: shipped under it or BTB L/Cs opened against it. Then its terms (LcTerms::MASTER) change only
+     * through an amendment where the company asks for approval (rule factory_erp.lc_amend_needs_approval).
+     */
+    public function inUse(Organization $company, LetterOfCredit $lc): bool
+    {
+        return $this->floor->query(Shipment::class, $company)->where('lc_id', $lc->getKey())->where('status', 'shipped')->exists()
+            || $this->btbs->hasLive($company, $lc);
+    }
 
     /** @return Collection<int, LetterOfCredit> */
     public function of(Organization $company, Organization $unit, ?string $status = null): Collection
@@ -83,6 +94,10 @@ class LettersOfCredit
                 $lc = $this->floor->query(LetterOfCredit::class, $company)->whereKey($lc->getKey())->lockForUpdate()->firstOrFail();
                 if ($lc->version !== (int) $data['base_version']) {
                     throw FactoryException::versionConflict(['version' => $lc->version]);
+                }
+                $changes = LcTerms::diff($lc, $data, LcTerms::MASTER);
+                if ($changes !== [] && $this->btbs->amendsOnly($unit) && $this->inUse($company, $lc)) {
+                    throw FactoryException::needsAmendment(array_keys($changes));
                 }
                 $old = $this->terms($lc);
                 $lc->fill(array_intersect_key($data, array_flip(self::FIELDS)));

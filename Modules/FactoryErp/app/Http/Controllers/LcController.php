@@ -11,7 +11,16 @@ use Modules\FactoryErp\Exceptions\FactoryException;
 use Modules\FactoryErp\Http\Controllers\Concerns\FindsFactory;
 use Modules\FactoryErp\Http\FactoryPresenter;
 use Modules\FactoryErp\Http\Requests\LetterOfCreditRequest;
+use App\Platform\Tenancy\Models\Organization;
+use Modules\FactoryErp\Models\BackToBackLc;
+use Modules\FactoryErp\Models\LcAmendment;
+use Modules\FactoryErp\Models\LcPermit;
 use Modules\FactoryErp\Models\LetterOfCredit;
+use Modules\FactoryErp\Services\BackToBackLcs;
+use Modules\FactoryErp\Services\Capas;
+use Modules\FactoryErp\Services\CommercialAccess;
+use Modules\FactoryErp\Services\LcAmendments;
+use Modules\FactoryErp\Services\LcPermits;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Services\Floor;
@@ -52,7 +61,7 @@ class LcController extends Controller
     public function store(LetterOfCreditRequest $request, string $organization): JsonResponse
     {
         [$unit, $company] = $this->workplace($organization);
-        Gate::authorize('factory_erp.merchandise', $unit);
+        $this->authorizeWrite($unit);
 
         return $this->answer($company, $this->lcs->save($company, $unit, null, $request->validated(), $request->user()), 201);
     }
@@ -61,9 +70,41 @@ class LcController extends Controller
     {
         [$unit, $company] = $this->workplace($organization);
         $found = $this->lcIn($unit, $company, $lc);
-        Gate::authorize('factory_erp.merchandise', $unit);
+        $this->authorizeWrite($unit);
 
         return $this->answer($company, $this->lcs->save($company, $unit, $found, $request->validated(), $request->user()));
+    }
+
+    /** Merchandisers keep buyers' L/Cs; the commercial desk may too. */
+    private function authorizeWrite($unit): void
+    {
+        if (! app(CommercialAccess::class)->allows($unit)) {
+            Gate::authorize('factory_erp.merchandise', $unit);
+        }
+    }
+
+    /** Its BTB L/Cs and how much of its limit they use, its amendments and permits, and who may do what. */
+    private function exportMeta($company, LetterOfCredit $lc): array
+    {
+        $unit = Organization::query()->find($lc->unit_id) ?? $company;
+        $btbs = app(BackToBackLcs::class);
+        $list = $btbs->of($company, $unit, ['lc_id' => $lc->getKey()]);
+        $amendments = app(LcAmendments::class)->of($company, 'master', $lc->getKey());
+        $permits = app(LcPermits::class);
+
+        return [
+            'btb_lcs' => $list->map(fn (BackToBackLc $btb) => $this->presenter->btb($btb))->values(),
+            'btb_suppliers' => (object) collect($list->isEmpty() ? [] : $btbs->suppliers($company, $list->pluck('supplier_id')->unique()->values()->all()))->pluck('name', 'id')->all(),
+            'btb_position' => $btbs->position($company, $lc),
+            'amendments' => $amendments->map(fn (LcAmendment $amendment) => $this->presenter->amendment($amendment))->values(),
+            'people' => (object) app(Capas::class)->names($amendments->pluck('requested_by')->merge($amendments->pluck('decided_by'))->filter()->unique()->values()->all()),
+            'permits' => $permits->of($company, $lc->getKey())->map(fn (LcPermit $permit) => $this->presenter->permit($permit))->values(),
+            'permit_types' => $permits->types($unit),
+            'permit_max_kb' => $permits->maxKb($unit),
+            'in_use' => $this->lcs->inUse($company, $lc),
+            'amend_needs_approval' => $btbs->amendsOnly($unit),
+            'can' => ['commercial' => app(CommercialAccess::class)->allows($unit), 'approve' => Gate::allows('factory_erp.manage', $unit)],
+        ];
     }
 
     private function lcIn($unit, $company, string $id): LetterOfCredit
@@ -88,6 +129,7 @@ class LcController extends Controller
                     'ship_on' => $order->ship_on->toDateString(), 'on_lc' => in_array($order->getKey(), $orderIds, true)])->values(),
                 'shipments' => $shipments->map(fn (Shipment $shipment) => $this->presenter->shipment($shipment))->values(),
                 'documents' => LetterOfCredit::DOCUMENTS,
+                ...$this->exportMeta($company, $lc),
             ],
         ], $status);
     }

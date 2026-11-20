@@ -2,6 +2,7 @@
 
 namespace Modules\FactoryErp\Exceptions;
 
+use App\Platform\Support\MoneyText;
 use App\Platform\Tenancy\Exceptions\TenancyException;
 use Illuminate\Support\Number;
 use Modules\FactoryErp\Support\VariantKey;
@@ -448,5 +449,79 @@ class FactoryException extends TenancyException
     public static function cartonTooFull(int $pieces, int $max): self
     {
         return new self('carton_too_full', 422, ['pieces' => Number::format($pieces, locale: app()->getLocale()), 'max' => Number::format($max, locale: app()->getLocale())], ['field' => 'carton_type_id']);
+    }
+
+    /** A BTB L/C is opened only against an open master L/C that has not expired. */
+    public static function masterLcNotOpen(): self
+    {
+        return new self('master_lc_not_open', 409, [], ['field' => 'lc_id']);
+    }
+
+    /** A BTB L/C is in its master L/C's currency (its limit is a share of the master). */
+    public static function btbCurrency(string $currency): self
+    {
+        return new self('btb_currency', 422, ['currency' => $currency], ['field' => 'currency']);
+    }
+
+    /** Open BTB L/Cs would pass the share of the master L/C allowed (rule factory_erp.btb_limit_percent). */
+    public static function btbOverLimit(int $limit, int $total, string $currency, bool $blocked): self
+    {
+        $locale = app()->getLocale();
+
+        return new self($blocked ? 'btb_over_limit_blocked' : 'btb_over_limit', 422,
+            ['limit' => MoneyText::shown($limit, $currency, $locale), 'total' => MoneyText::shown($total, $currency, $locale)],
+            ['field' => 'amount_minor', 'limit_minor' => $limit, 'total_minor' => $total]);
+    }
+
+    /** A BTB L/C's supplier is one of Accounting's vendors of the company. */
+    public static function notABtbSupplier(): self
+    {
+        return new self('not_a_btb_supplier', 422, [], ['field' => 'supplier_id']);
+    }
+
+    /** Purchase orders are picked from Procurement only while it is on (else type the reference). */
+    public static function procurementOff(): self
+    {
+        return new self('procurement_off', 422, [], ['field' => 'purchase_orders']);
+    }
+
+    /** A purchase order not found, not approved, of another supplier, or already on another BTB L/C. */
+    public static function btbPurchaseOrder(string $number): self
+    {
+        return new self('btb_purchase_order', 422, ['number' => $number], ['field' => 'purchase_orders']);
+    }
+
+    /**
+     * The company changes these terms only through an amendment (rule factory_erp.lc_amend_needs_approval).
+     *
+     * @param  list<string>  $fields
+     */
+    public static function needsAmendment(array $fields): self
+    {
+        return new self('lc_needs_amendment', 409, [], ['fields' => $fields]);
+    }
+
+    /** One amendment at a time per L/C: decide the waiting one first. */
+    public static function amendmentPending(): self
+    {
+        return new self('amendment_pending', 409);
+    }
+
+    /** An amendment that changes nothing. */
+    public static function amendmentNoChange(): self
+    {
+        return new self('amendment_no_change', 422, [], ['field' => 'changes']);
+    }
+
+    /** Maker-checker: the person who asked for an amendment does not approve it. */
+    public static function ownAmendment(): self
+    {
+        return new self('own_amendment', 403);
+    }
+
+    /** The L/C's terms changed after the amendment was asked for. */
+    public static function amendmentStale(): self
+    {
+        return new self('amendment_stale', 409);
     }
 }

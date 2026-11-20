@@ -75,6 +75,23 @@ export function factoryApi(organizationId) {
         lc: (id) => api(`${base}/lcs/${id}`),
         createLc: (body) => api(`${base}/lcs`, { method: 'POST', body }),
         updateLc: (id, body) => api(`${base}/lcs/${id}`, { method: 'PATCH', body }),
+        btbLcs: (query = {}) => api(`${base}/btb-lcs`, { query }),
+        btbOptions: (query = {}) => api(`${base}/btb-lcs/options`, { query }),
+        btbLc: (id) => api(`${base}/btb-lcs/${id}`),
+        createBtbLc: (body) => api(`${base}/btb-lcs`, { method: 'POST', body }),
+        updateBtbLc: (id, body) => api(`${base}/btb-lcs/${id}`, { method: 'PATCH', body }),
+        btbStep: (id, step, body) => api(`${base}/btb-lcs/${id}/${step}`, { method: 'POST', body }),
+        amendLc: (kind, id, body) => api(`${base}/${kind === 'btb' ? 'btb-lcs' : 'lcs'}/${id}/amendments`, { method: 'POST', body }),
+        amendments: () => api(`${base}/lc-amendments`),
+        decideAmendment: (id, step, body) => api(`${base}/lc-amendments/${id}/${step}`, { method: 'POST', body }),
+        addPermit: (lcId, fields, file) => {
+            const body = new FormData();
+            Object.entries(fields).forEach(([key, value]) => { if (value !== null && value !== '') body.append(key, value); });
+            if (file) body.append('file', file);
+            return api(`${base}/lcs/${lcId}/permits`, { method: 'POST', body });
+        },
+        removePermit: (lcId, id) => api(`${base}/lcs/${lcId}/permits/${id}`, { method: 'DELETE' }),
+        permitLink: (lcId, id) => api(`${base}/lcs/${lcId}/permits/${id}/link`),
         shipments: (orderId) => api(`${base}/orders/${orderId}/shipments`),
         shipment: (id) => api(`${base}/shipments/${id}`),
         createShipment: (body) => api(`${base}/shipments`, { method: 'POST', body }),

@@ -21,4 +21,6 @@ return [
     'attention_dhu' => 'Lines with a high DHU today',
     'attention_capa' => 'Corrective actions past due',
     'attention_lc_expiring' => 'Letters of credit expiring soon',
+    'attention_btb_maturing' => 'BTB L/C payments due soon',
+    'attention_lc_amendments' => 'L/C amendments waiting for approval',
 ];

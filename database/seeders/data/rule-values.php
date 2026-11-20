@@ -61,6 +61,12 @@ return [
         'reason' => 'Bangladesh Bank calls the export permit the EXP form.',
     ],
     [
+        'key' => 'factory_erp.export_permit_types',
+        'country' => 'BD',
+        'value' => ['ud', 'up', 'other'],
+        'reason' => 'Bangladesh: BGMEA/BKMEA issue the Utilization Declaration (UD) and Utilization Permission (UP) against an export L/C for duty-free imports under bond.',
+    ],
+    [
         'key' => 'education_exams.default_grading_scheme',
         'country' => 'BD',
         'value' => 'bd_school_gpa5',

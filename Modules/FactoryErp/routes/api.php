@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\FactoryErp\Http\Controllers\BtbLcController;
 use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
 use Modules\FactoryErp\Http\Controllers\CapaController;
@@ -68,6 +69,11 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('shipments/{shipment}', [ShipmentController::class, 'show']);
         Route::get('lcs', [LcController::class, 'index']);
         Route::get('lcs/{lc}', [LcController::class, 'show']);
+        Route::get('lcs/{lc}/permits/{permit}/link', [BtbLcController::class, 'permitLink']);
+        Route::get('btb-lcs', [BtbLcController::class, 'index']);
+        Route::get('btb-lcs/options', [BtbLcController::class, 'options']);
+        Route::get('btb-lcs/{btb}', [BtbLcController::class, 'show']);
+        Route::get('lc-amendments', [BtbLcController::class, 'waiting']);
         Route::get('inspections', [QcController::class, 'inspections']);
         Route::get('orders/{order}/quality', [QcController::class, 'orderQuality']);
         Route::get('inline', [InlineQcController::class, 'index']);
@@ -156,6 +162,19 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::post('packing-lists/{list}/pallet', [PackingController::class, 'pallet']);
             Route::post('packing-lists/{list}/cartons/{carton}/unpack', [PackingController::class, 'unpack']);
             Route::post('carton-types', [PackingController::class, 'storeCartonType']);
+            Route::post('btb-lcs', [BtbLcController::class, 'store']);
+            Route::patch('btb-lcs/{btb}', [BtbLcController::class, 'update']);
+            Route::post('btb-lcs/{btb}/accept', [BtbLcController::class, 'accept']);
+            Route::post('btb-lcs/{btb}/pay', [BtbLcController::class, 'pay']);
+            Route::post('btb-lcs/{btb}/close', [BtbLcController::class, 'close']);
+            Route::post('btb-lcs/{btb}/cancel', [BtbLcController::class, 'cancel']);
+            Route::post('btb-lcs/{btb}/amendments', [BtbLcController::class, 'amendBtb']);
+            Route::post('lcs/{lc}/amendments', [BtbLcController::class, 'amendLc']);
+            Route::post('lc-amendments/{amendment}/approve', [BtbLcController::class, 'approve']);
+            Route::post('lc-amendments/{amendment}/reject', [BtbLcController::class, 'reject']);
+            Route::post('lc-amendments/{amendment}/cancel', [BtbLcController::class, 'cancelAmendment']);
+            Route::post('lcs/{lc}/permits', [BtbLcController::class, 'addPermit']);
+            Route::delete('lcs/{lc}/permits/{permit}', [BtbLcController::class, 'removePermit']);
             Route::patch('carton-types/{type}', [PackingController::class, 'updateCartonType']);
 
             Route::post('capas', [CapaController::class, 'store']);

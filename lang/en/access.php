@@ -105,6 +105,10 @@ return [
             'name' => 'Packing supervisor',
             'description' => 'Makes packing lists, packs cartons and prints their labels.',
         ],
+        'commercial_officer' => [
+            'name' => 'Commercial officer',
+            'description' => 'Handles buyers\' L/Cs, opens back-to-back L/Cs for suppliers, asks for amendments and keeps export permits.',
+        ],
         'doctor' => [
             'name' => 'Doctor',
             'description' => 'Sees patients, writes prescriptions and round notes, orders tests.',

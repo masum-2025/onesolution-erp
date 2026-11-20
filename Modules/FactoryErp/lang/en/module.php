@@ -26,4 +26,5 @@ return [
     'menu_setup' => 'Products, stages and words',
     'menu_tickets' => 'Piece tickets',
     'menu_lcs' => 'Letters of credit',
+    'menu_btb_lcs' => 'BTB L/Cs',
 ];
