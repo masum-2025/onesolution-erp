@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\FactoryErp\Http\Controllers\BtbLcController;
 use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
 use Modules\FactoryErp\Http\Controllers\ExportDocController;
+use Modules\FactoryErp\Http\Controllers\RealisationController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
 use Modules\FactoryErp\Http\Controllers\CapaController;
 use Modules\FactoryErp\Http\Controllers\IncomingQcController;
@@ -79,6 +80,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('export-docs/shipments', [ExportDocController::class, 'freeShipments']);
         Route::get('export-docs/{doc}', [ExportDocController::class, 'show']);
         Route::get('export-docs/{doc}/items/{item}/link', [ExportDocController::class, 'link']);
+        Route::get('realisations', [RealisationController::class, 'index']);
+        Route::get('export-dues', [RealisationController::class, 'dues']);
+        Route::get('lcs/{lc}/position', [RealisationController::class, 'position']);
+        Route::get('incentives', [RealisationController::class, 'incentives']);
         Route::get('inspections', [QcController::class, 'inspections']);
         Route::get('orders/{order}/quality', [QcController::class, 'orderQuality']);
         Route::get('inline', [InlineQcController::class, 'index']);
@@ -190,6 +195,11 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::post('export-docs/{doc}/discrepant', [ExportDocController::class, 'discrepant']);
             Route::post('export-docs/{doc}/accept', [ExportDocController::class, 'accept']);
             Route::post('export-docs/{doc}/cancel', [ExportDocController::class, 'cancel']);
+            Route::post('export-docs/{doc}/realisations', [RealisationController::class, 'store']);
+            Route::post('realisations/{realisation}/reverse', [RealisationController::class, 'reverse']);
+            Route::post('incentives', [RealisationController::class, 'fileIncentive']);
+            Route::post('incentives/{claim}/receive', [RealisationController::class, 'receiveIncentive']);
+            Route::post('incentives/{claim}/reject', [RealisationController::class, 'rejectIncentive']);
             Route::patch('carton-types/{type}', [PackingController::class, 'updateCartonType']);
 
             Route::post('capas', [CapaController::class, 'store']);

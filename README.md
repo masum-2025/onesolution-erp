@@ -4683,6 +4683,36 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
   `/factory/export-docs/:id` (shipments, checklist with scans, discrepancies, send / discrepant / accepted / cancel,
   printed covering letter and bill of exchange for the whole set in the paper's language); the L/C page lists its sets.
 
+### Export realisation and cash incentive (MF-9 part 3a, factory_erp 1.18.0)
+
+- **Realisations** (`fac_realisations`, `fac_realisation_btbs`, append-only): `POST export-docs/{id}/realisations`
+  (accepted sets only; paid, short with a reason, bank charges, `btbs[]` the bank paid from the proceeds (accepted
+  BTB L/Cs of the same master, marked paid), `exchange_rate` when not the company's currency, `op_id`: the same
+  entry twice is one). Retention = `factory_erp.erq_percent` of the paid amount; net = paid − charges − BTB −
+  retention (server). Paid + short above what is left: 422 `realisation_over`; the set becomes `realised` when they
+  reach its value. `GET realisations?export_doc_id=|lc_id=` (with `reversed`), `POST realisations/{id}/reverse`
+  (`manage` only, reason; a row with the amounts negated; Accounting receipts voided, journal turned round, BTB
+  L/Cs accepted again, the set accepted again; 409 when the set is on a live incentive claim or a receipt still
+  waits for approval).
+- **Books** (when the company keeps them): the buyer's invoices of the set's shipments must be posted (422
+  `invoices_not_posted`); each is received through `Customers::receiveFor` on posting key
+  `factory_erp.export_proceeds` (all of what is owed when the set completes, else as far as the money goes), and one
+  journal moves short (`export_short`), charges (`export_bank_charges`) and retention (`erq`) off proceeds and books
+  the exchange difference against the shipment rate (`export_fx`). The factory chart maps them to 1120, 4190, 5800,
+  1125 (new) and 4910 (new). BTB payments are not posted here (the supplier's bill is paid in Accounting).
+  Accounting's `Customers` gained `posting_key` on `receiveFor` and `voidReceipt()`.
+- **Reports**: `GET lcs/{id}/position` (value, ceiling, shipped, presented, accepted, realised, short, charges,
+  retention, outstanding, BTB used / paid / left and used %), `GET export-dues` (accepted sets still to be paid,
+  by due date, with what is left).
+- **Cash incentive** (`fac_incentive_claims`, `fac_incentive_claim_docs`): `GET incentives` (claims, claimable
+  realised sets with their base), `POST incentives` (sets realised, one live claim each; base = realised in the
+  company's currency; percent from `factory_erp.cash_incentive_percent` when filed, 0 = 422 `incentive_off`; number
+  `incentive_prefix` CI), `POST incentives/{id}/receive|reject`. Events `factory_erp.export.realised`,
+  `factory_erp.incentive.received`. Rules `erq_percent` and `cash_incentive_percent` are sensitive (maker-checker),
+  default 0, country-specific. Everything audited.
+- Tests: `RealisationTest` (parts, retention, charges, short, BTB paid, receipts and journal, exchange gain,
+  idempotency, reversal, position and dues, incentive claim, permissions, module off, other company and partner).
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4697,6 +4727,9 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
   partner's BTB limit, over-limit handling, maturity warning and maker-checker are rules. No code change.
 - MF-9 part 2: a bank's or country's presentation days, set prefix and the "all documents first" check are rules;
   the documents come from each L/C. No code change.
+- MF-9 part 3: a country's retention (ERQ) and cash incentive are values of `erq_percent` and
+  `cash_incentive_percent` (rule-values by country, or set by a partner or company); which accounts they post to is
+  the company's posting map. No code change.
 - MF-6: a new industry's stages, stop reasons and words come from its preset; idle days and stage order are rules.
   No code change. Next: MF-6 part 2 job orders (subcontract), MF-10 links stops to real machines.
 - MF-7 part 1: another material (leather hides, timber, plastic granules) uses AQL or by-eye checks and its own defect

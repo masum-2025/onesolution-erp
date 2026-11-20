@@ -9,6 +9,8 @@ use Modules\FactoryErp\Models\BackToBackLc;
 use Modules\FactoryErp\Models\BtbPurchaseOrder;
 use Modules\FactoryErp\Models\ExportDoc;
 use Modules\FactoryErp\Models\ExportDocItem;
+use Modules\FactoryErp\Models\IncentiveClaim;
+use Modules\FactoryErp\Models\Realisation;
 use Modules\FactoryErp\Models\LcAmendment;
 use Modules\FactoryErp\Models\LcPermit;
 use Modules\FactoryErp\Models\BomLine;
@@ -265,6 +267,35 @@ class FactoryPresenter
             ...$doc->only(['unit_id', 'lc_id', 'number', 'currency', 'value_minor', 'status', 'bank_ref', 'buyer_waived', 'note', 'version']),
             'discrepancies' => $doc->discrepancies ?? [], 'bank_notes' => $doc->bank_notes ?? [],
             'submitted_on' => $doc->submitted_on?->toDateString(), 'accepted_on' => $doc->accepted_on?->toDateString(), 'due_on' => $doc->due_on?->toDateString(),
+        ];
+    }
+
+    /**
+     * @param  list<array{btb_lc_id: string, amount_minor: int}>  $btbs
+     * @return array<string, mixed>
+     */
+    public function realisation(Realisation $real, array $btbs = [], bool $reversed = false): array
+    {
+        return [
+            'id' => $real->getKey(),
+            ...$real->only(['unit_id', 'export_doc_id', 'lc_id', 'reverses_id', 'currency', 'amount_minor', 'short_minor', 'short_reason', 'bank_charges_minor', 'btb_minor',
+                'erq_minor', 'net_minor', 'rate_micro', 'own_currency', 'own_amount_minor', 'own_short_minor', 'own_charges_minor', 'own_erq_minor', 'own_fx_minor',
+                'journal_id', 'bank_ref', 'note']),
+            'received_on' => $real->received_on->toDateString(), 'receipts' => $real->receipts ?? [], 'btbs' => $btbs, 'reversed' => $reversed,
+            'created_at' => $real->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @param  list<array{export_doc_id: string, base_minor: int}>  $docs
+     * @return array<string, mixed>
+     */
+    public function incentiveClaim(IncentiveClaim $claim, array $docs = []): array
+    {
+        return [
+            'id' => $claim->getKey(),
+            ...$claim->only(['unit_id', 'number', 'currency', 'base_minor', 'percent_bp', 'claimed_minor', 'status', 'received_minor', 'bank_ref', 'reject_reason', 'note', 'version']),
+            'filed_on' => $claim->filed_on->toDateString(), 'received_on' => $claim->received_on?->toDateString(), 'docs' => $docs,
         ];
     }
 

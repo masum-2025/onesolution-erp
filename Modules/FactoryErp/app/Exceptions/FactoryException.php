@@ -541,6 +541,58 @@ class FactoryException extends TenancyException
         return new self('shipment_not_free', 422, ['number' => $number], ['field' => 'shipment_ids']);
     }
 
+    /** Paid + short would pass what is left of the set's value. */
+    public static function realisationOver(int $left, string $currency): self
+    {
+        return new self('realisation_over', 422, ['left' => MoneyText::shown($left, $currency, app()->getLocale())], ['field' => 'amount_minor', 'left_minor' => $left]);
+    }
+
+    /** A BTB L/C paid from proceeds must be accepted (not open, paid, closed or cancelled). */
+    public static function btbNotPayable(string $number): self
+    {
+        return new self('btb_not_payable', 422, ['number' => $number], ['field' => 'btbs']);
+    }
+
+    /** A BTB L/C closed since the realisation paid it: its payment cannot be taken back. */
+    public static function btbNotUnpaid(string $number): self
+    {
+        return new self('btb_not_unpaid', 409, ['number' => $number]);
+    }
+
+    /**
+     * The buyer's invoices for these shipments are still drafts in Accounting.
+     *
+     * @param  list<string>  $shipments
+     */
+    public static function invoicesNotPosted(array $shipments): self
+    {
+        return new self('invoices_not_posted', 422, ['shipments' => implode(', ', $shipments)], ['shipments' => $shipments]);
+    }
+
+    /** A receipt of this realisation waits for approval in Accounting. */
+    public static function receiptPending(): self
+    {
+        return new self('receipt_pending', 409);
+    }
+
+    /** The set is on a cash incentive claim that is not rejected. */
+    public static function realisationClaimed(string $number): self
+    {
+        return new self('realisation_claimed', 409, ['number' => $number]);
+    }
+
+    /** No cash incentive percent set for the company (rule factory_erp.cash_incentive_percent). */
+    public static function incentiveOff(): self
+    {
+        return new self('incentive_off', 422);
+    }
+
+    /** A set not realised, at another unit, or already on a live claim. */
+    public static function exportDocNotClaimable(string $number): self
+    {
+        return new self('export_doc_not_claimable', 422, ['number' => $number], ['field' => 'export_doc_ids']);
+    }
+
     /** The L/C's terms changed after the amendment was asked for. */
     public static function amendmentStale(): self
     {

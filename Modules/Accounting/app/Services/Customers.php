@@ -8,6 +8,7 @@ use App\Platform\Tenancy\Models\Organization;
 use Modules\Accounting\Enums\AccountType;
 use Modules\Accounting\Enums\DocumentStatus;
 use Modules\Accounting\Enums\DocumentType;
+use Modules\Accounting\Enums\SettlementStatus;
 use Modules\Accounting\Enums\SettlementType;
 use Modules\Accounting\Exceptions\AccountingException;
 use Modules\Accounting\Models\Account;
@@ -15,6 +16,7 @@ use Modules\Accounting\Models\Document;
 use Modules\Accounting\Models\DocumentLine;
 use Modules\Accounting\Models\Party;
 use Modules\Accounting\Models\PostingAccount;
+use Modules\Accounting\Models\Settlement;
 
 /**
  * Accounting's public service for modules that sell on credit (CRM): the
@@ -60,8 +62,11 @@ class Customers
     /**
      * A receipt against one sales invoice, by the company's own rules (posted
      * at once, or waiting for approval above the company's amount). The same
-     * op_id twice is one receipt.
+     * op_id twice is one receipt. The money account is given by id, or by a
+     * posting key the module declares (FactoryErp: export proceeds), mapped by
+     * the company in its posting accounts.
      *
+     * @param  array{account_id?: string, posting_key?: string, amount_minor: int, settled_on: string, reference?: string|null, memo?: string|null, op_id: string}  $data
      * @return array{id: string, status: string, amount_minor: int}
      */
     public function receiveFor(Organization $company, string $invoiceId, array $data, User $actor): array
@@ -69,9 +74,11 @@ class Customers
         $this->assertAvailable($company);
         $invoice = $this->books->query(Document::class, $company)->whereKey($invoiceId)->where('type', DocumentType::Invoice->value)->first()
             ?? throw AccountingException::documentNotFound();
+        $account = $data['account_id'] ?? $this->books->query(PostingAccount::class, $company)->where('posting_key', $data['posting_key'] ?? '')->value('account_id')
+            ?? throw AccountingException::postingAccountMissing((string) ($data['posting_key'] ?? ''));
         $receipt = $this->settlements->record($company, SettlementType::Receipt, [
             'party_id' => $invoice->party_id,
-            'account_id' => $data['account_id'],
+            'account_id' => $account,
             'amount_minor' => $data['amount_minor'],
             'settled_on' => $data['settled_on'],
             'reference' => $data['reference'] ?? null,
@@ -81,6 +88,27 @@ class Customers
         ], $actor);
 
         return ['id' => $receipt->getKey(), 'status' => $receipt->status->value, 'amount_minor' => (int) $receipt->amount_minor];
+    }
+
+    /**
+     * Cancel a posted receipt a module made (its journal reversed today, the
+     * invoice owed again). False when it is not posted (waiting for approval:
+     * an accountant rejects it in Accounting).
+     */
+    public function voidReceipt(Organization $company, string $receiptId, string $reason, User $actor): bool
+    {
+        $this->assertAvailable($company);
+        $receipt = $this->books->query(Settlement::class, $company)->whereKey($receiptId)->where('type', SettlementType::Receipt->value)->first()
+            ?? throw AccountingException::documentNotFound();
+        if ($receipt->status === SettlementStatus::Void) {
+            return true;
+        }
+        if ($receipt->status !== SettlementStatus::Posted) {
+            return false;
+        }
+        $this->settlements->void($company, $receipt, $receipt->version, mb_substr($reason, 0, 500), $actor);
+
+        return true;
     }
 
     /** Whether the company keeps books now: Accounting on and set up. */

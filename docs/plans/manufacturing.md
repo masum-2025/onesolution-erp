@@ -895,3 +895,17 @@ to Accounting (the supplier's bill is). **Next: MF-9 part 2** — export documen
 in the set), `export_due_warn_days` (7). Scans reuse the permit checks (`permit_file_max_kb`). Prints: covering
 letter and bill of exchange for the whole set; per-shipment invoice and packing list stay on the shipment page.
 **Next: MF-9 part 3** — realisation (Accounting receipt, charges, short, ERQ) + cash incentive + L/C position report.
+
+**MF-9 part 3a — DONE (2026-11-20), as built (backend):** FactoryErp 1.18.0. Tables `fac_realisations` (append-only;
+reversal row with `reverses_id`, amounts negated), `fac_realisation_btbs`, `fac_incentive_claims`,
+`fac_incentive_claim_docs`. Realisation in parts on accepted sets; set `realised` when paid + short reach its value;
+`op_id` idempotent; reversal by `manage` only. Books: posted buyer invoices required, received through
+`Customers::receiveFor` on posting key `factory_erp.export_proceeds`; one journal for short / charges / ERQ /
+exchange difference — **posting keys** (`export_short`, `export_bank_charges`, `erq`, `export_fx`) instead of the
+planned account rules, so accounts are mapped where all other module postings are. Accounting `Customers` got
+`posting_key` and `voidReceipt()`; factory chart maps 1120 / 4190 / 5800 / 1125 (new ERQ) / 4910 (new FX). BTB
+paid from proceeds: marked paid (reversal: accepted again), not posted. Rules `erq_percent`, `cash_incentive_percent`
+(decimal, sensitive, default 0, no BD preset yet: exact BD rates to be confirmed), `incentive_prefix` (CI).
+Endpoints `realisations`, `export-dues`, `lcs/{id}/position`, `incentives`. `RealisationTest` 3 green.
+**Next: MF-9 part 3b** — screens (realisation form on the set, `/factory/realisations`, `/factory/incentives`,
+position tab on the L/C page, menu, bn/en).

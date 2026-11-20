@@ -258,6 +258,18 @@ return [
         'label' => 'Days ahead to warn of export payments',
         'description' => 'Accepted document sets due within this many days (or past due) ring the bell.',
     ],
+    'erq_percent' => [
+        'label' => 'Retention quota (ERQ) %',
+        'description' => 'Share of each export realisation kept in the foreign currency account. Set by the country or bank; 0 keeps none.',
+    ],
+    'cash_incentive_percent' => [
+        'label' => 'Cash incentive %',
+        'description' => 'Government cash incentive on realised export value. 0 = the company does not claim one.',
+    ],
+    'incentive_prefix' => [
+        'label' => 'Incentive claim number prefix',
+        'description' => 'Start of a cash incentive claim number, then the year and a running number (CI gives CI-2026-00001).',
+    ],
     'categories' => [
         'materials' => 'Materials',
         'orders' => 'Orders',

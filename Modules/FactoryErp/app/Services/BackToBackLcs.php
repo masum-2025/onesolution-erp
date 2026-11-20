@@ -190,6 +190,18 @@ class BackToBackLcs
         });
     }
 
+    /** A payment taken back (the realisation that paid it was reversed): accepted again, if not closed since. */
+    public function unpay(Organization $company, BackToBackLc $btb, string $reason, User $actor): void
+    {
+        $btb = $this->floor->query(BackToBackLc::class, $company)->whereKey($btb->getKey())->lockForUpdate()->firstOrFail();
+        if ($btb->status !== 'paid') {
+            throw FactoryException::btbNotUnpaid($btb->number);
+        }
+        $old = ['status' => 'paid', 'paid_minor' => $btb->paid_minor, 'paid_on' => $btb->paid_on?->toDateString()];
+        $btb->forceFill(['status' => 'accepted', 'paid_on' => null, 'paid_minor' => null, 'version' => $btb->version + 1])->save();
+        $this->audit->record('factory_erp.btb_lc_unpaid', $btb, old: $old, new: ['status' => 'accepted', 'reason' => $reason], actor: $actor, organizationId: $company->getKey());
+    }
+
     /** Paid → closed (nothing more under it). */
     public function close(Organization $company, BackToBackLc $btb, int $baseVersion, User $actor): BackToBackLc
     {

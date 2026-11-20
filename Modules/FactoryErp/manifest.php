@@ -26,7 +26,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.17.0',
+    'version' => '1.18.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -792,6 +792,45 @@ return [
             'category' => 'export',
             'sort_order' => 212,
         ],
+        [
+            'key' => 'factory_erp.erq_percent',
+            'type' => 'decimal',
+            // Share of each realisation the bank keeps in the exporter's foreign currency account (ERQ); a country or bank sets it.
+            'schema' => ['pattern' => '^\d{1,2}(\.\d{1,2})?$'],
+            'default' => '0',
+            'sensitive' => true,
+            'label' => 'factory_erp::rules.erq_percent.label',
+            'description' => 'factory_erp::rules.erq_percent.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'country_specific' => true,
+            'category' => 'export',
+            'sort_order' => 214,
+        ],
+        [
+            'key' => 'factory_erp.cash_incentive_percent',
+            'type' => 'decimal',
+            // Government cash incentive on realised export value; 0 = the company does not claim one.
+            'schema' => ['pattern' => '^\d{1,2}(\.\d{1,2})?$'],
+            'default' => '0',
+            'sensitive' => true,
+            'label' => 'factory_erp::rules.cash_incentive_percent.label',
+            'description' => 'factory_erp::rules.cash_incentive_percent.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'country_specific' => true,
+            'category' => 'export',
+            'sort_order' => 216,
+        ],
+        [
+            'key' => 'factory_erp.incentive_prefix',
+            'type' => 'string',
+            'schema' => ['pattern' => '^[A-Z0-9]{1,8}$'],
+            'default' => 'CI',
+            'label' => 'factory_erp::rules.incentive_prefix.label',
+            'description' => 'factory_erp::rules.incentive_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 218,
+        ],
     ],
     'menu' => [
         [
@@ -828,7 +867,8 @@ return [
         'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
         'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed', 'factory_erp.packing.confirmed',
         'factory_erp.carton.packed', 'factory_erp.packing.shipped', 'factory_erp.btb.opened', 'factory_erp.lc.amended',
-        'factory_erp.export_docs.submitted', 'factory_erp.export_docs.accepted'],
+        'factory_erp.export_docs.submitted', 'factory_erp.export_docs.accepted',
+        'factory_erp.export.realised', 'factory_erp.incentive.received'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],
@@ -836,6 +876,12 @@ return [
         'factory_erp.export_sales' => ['label' => 'factory_erp::factory.posting_keys.export_sales', 'type' => 'income'],
         // Job work a vendor did: the vendor's bill puts it on this account (work in progress by default).
         'factory_erp.job_work' => ['label' => 'factory_erp::factory.posting_keys.job_work', 'type' => 'asset', 'cleared_by' => 'bills'],
+        // Export realisation (MF-9): proceeds come into this bank account; short, charges and retention move off it; the exchange difference against the invoices.
+        'factory_erp.export_proceeds' => ['label' => 'factory_erp::factory.posting_keys.export_proceeds', 'type' => 'asset'],
+        'factory_erp.export_bank_charges' => ['label' => 'factory_erp::factory.posting_keys.export_bank_charges', 'type' => 'expense'],
+        'factory_erp.export_short' => ['label' => 'factory_erp::factory.posting_keys.export_short', 'type' => 'income'],
+        'factory_erp.erq' => ['label' => 'factory_erp::factory.posting_keys.erq', 'type' => 'asset'],
+        'factory_erp.export_fx' => ['label' => 'factory_erp::factory.posting_keys.export_fx', 'type' => 'income'],
     ],
     'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, CapaOverdue::class, LcWidgets::class],
     // Sewing output, stage entries, bundle scans and line stops written on a phone without a network (not money).
