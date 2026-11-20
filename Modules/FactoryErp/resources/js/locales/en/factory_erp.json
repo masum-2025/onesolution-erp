@@ -479,18 +479,43 @@
         "log_opened": "Opened by {who}, {when}",
         "log_done": "Marked done by {who}, {when}",
         "log_closed": "Closed by {who}, {when}",
-        "tabs": { "open": "Open", "overdue": "Overdue", "done": "To check", "closed": "Closed", "cancelled": "Cancelled", "all": "All" },
-        "statuses": { "open": "Open", "overdue": "Overdue", "done": "Done, to check", "closed": "Closed", "cancelled": "Cancelled" },
-        "sources": { "incoming": "incoming inspection", "inline": "inline check", "inspection": "inspection", "manual": "written by hand" }
+        "tabs": {
+            "open": "Open",
+            "overdue": "Overdue",
+            "done": "To check",
+            "closed": "Closed",
+            "cancelled": "Cancelled",
+            "all": "All"
+        },
+        "statuses": {
+            "open": "Open",
+            "overdue": "Overdue",
+            "done": "Done, to check",
+            "closed": "Closed",
+            "cancelled": "Cancelled"
+        },
+        "sources": {
+            "incoming": "incoming inspection",
+            "inline": "inline check",
+            "inspection": "inspection",
+            "manual": "written by hand"
+        }
     },
     "qc_reports": {
         "title": "Quality reports",
         "text": "Which defects matter most, which suppliers fail, and how each line's DHU moves.",
-        "tabs": { "pareto": "Defect Pareto", "suppliers": "Suppliers", "dhu": "DHU trend" },
+        "tabs": {
+            "pareto": "Defect Pareto",
+            "suppliers": "Suppliers",
+            "dhu": "DHU trend"
+        },
         "from": "From",
         "to": "To",
         "place": "Where",
-        "places": { "floor": "Floor (sewing, finishing)", "incoming": "Incoming material" },
+        "places": {
+            "floor": "Floor (sewing, finishing)",
+            "incoming": "Incoming material"
+        },
         "all_lines": "All lines",
         "period": "{from} – {to}",
         "total": "{count} defects in the period",
@@ -515,7 +540,11 @@
         "whole_line": "Whole line",
         "round": "Round",
         "colour": "Light",
-        "colours": { "green": "Green", "yellow": "Yellow", "red": "Red" },
+        "colours": {
+            "green": "Green",
+            "yellow": "Yellow",
+            "red": "Red"
+        },
         "checked_bad": "Write a whole number of pieces, or leave it empty for the usual sample.",
         "limit_sample": "{count} pieces per round",
         "limit_yellow": "yellow from {count} defects",
@@ -568,7 +597,11 @@
         },
         "severity_label": "Severity",
         "severity_hint": "Final inspection: one critical fails the lot; majors and minors each have their own AQL limit.",
-        "severity": { "critical": "Critical", "major": "Major", "minor": "Minor" }
+        "severity": {
+            "critical": "Critical",
+            "major": "Major",
+            "minor": "Minor"
+        }
     },
     "tickets": {
         "title": "Piece tickets",
@@ -1115,6 +1148,19 @@
                 "2": "Without a network the inspection stays on the tablet and is sent once when back."
             },
             "settings": "The points limit, square yards or metres, when a lot fails, the share of rolls to check and the AQL are in the factory settings."
+        },
+        "packing": {
+            "title": "How to make a packing list",
+            "steps": {
+                "1": "Press \"New packing list\" and pick a confirmed order.",
+                "2": "Pick the carton type and how to pack: solid, ratio or assorted, and fill in the pieces.",
+                "3": "Press Preview, check the cartons and weights, then Save draft.",
+                "4": "Confirm it when the cartons are right, then print the list and the carton labels."
+            },
+            "tips": {
+                "1": "Carton numbers run on across all lists of an order."
+            },
+            "settings": "Part cartons, how much more than ordered, the number start, the label size and who may pack are in the factory settings."
         }
     },
     "product_setup": {
@@ -1664,5 +1710,143 @@
         "method": "Method",
         "saved_pass": "{number} passed and is accepted.",
         "saved_fail": "{number} failed: it waits for a decision."
+    },
+    "packing": {
+        "title": "Packing lists",
+        "text": "Cartons of each order: what is in every carton, weights and size, ready for labels and the shipment.",
+        "new": "New packing list",
+        "tabs": {
+            "all": "All",
+            "draft": "Drafts",
+            "confirmed": "Confirmed",
+            "shipped": "Shipped",
+            "cancelled": "Cancelled"
+        },
+        "statuses": {
+            "draft": "Draft",
+            "confirmed": "Confirmed",
+            "shipped": "Shipped",
+            "cancelled": "Cancelled"
+        },
+        "methods": {
+            "solid": "Solid",
+            "ratio": "Ratio",
+            "assorted": "Assorted"
+        },
+        "method_hint": {
+            "solid": "One size and colour per carton. Give how many pieces to pack and how many go in each carton.",
+            "ratio": "The same mix in every carton, for example M 2 and L 1. Leave the carton count empty to pack as many as fit.",
+            "assorted": "Make each kind of carton by hand and say how many of it."
+        },
+        "part": {
+            "allow": "part cartons allowed",
+            "leave": "pieces that do not fill a carton stay for another list"
+        },
+        "rules_now": "Company settings: {part}; at most {over}% more than ordered.",
+        "empty_title": "No packing lists yet",
+        "empty_text": "Make one for a confirmed order: pick how to pack, preview the cartons and save.",
+        "empty_text_view": "Packing lists made by the packing team show here.",
+        "order": "Order",
+        "po": "Buyer PO",
+        "po_of": "PO {po}",
+        "buyer": "Buyer",
+        "style": "Style",
+        "method": "How to pack",
+        "cartons": "Cartons",
+        "pieces": "Pieces",
+        "status": "Status",
+        "net_kg": "Net kg",
+        "gross_kg": "Gross kg",
+        "cbm": "CBM",
+        "kg": "{kg} kg",
+        "weights": "Net / gross",
+        "net_gross": "{net} / {gross} kg",
+        "cartons_pieces": "{cartons} cartons · {pieces} pcs",
+        "gross_of": "{kg} kg gross",
+        "form_text": "Pick the order and how to pack. Press Preview to see the cartons before saving.",
+        "edit_title": "Change {number}",
+        "pick_order": "Pick an order",
+        "no_orders": "No confirmed order to pack. Confirm an order first.",
+        "box": "Carton type",
+        "no_box": "No carton type",
+        "no_boxes": "No carton types yet: a factory manager adds them under Carton types.",
+        "net_each": "Net grams per piece",
+        "net_each_hint": "Used for net and gross weights. Leave 0 if not known.",
+        "left": "{pieces} left to pack",
+        "quantity": "Pieces",
+        "per_carton": "Per carton",
+        "in_carton": "In each carton",
+        "carton_count": "How many cartons",
+        "carton_count_hint": "Empty: as many as fit in what is left.",
+        "box_count": "How many",
+        "add_box": "Add a carton kind",
+        "remove_box": "Remove this carton kind",
+        "note": "Note",
+        "preview": "Preview",
+        "preview_first": "Preview the cartons first, then save.",
+        "preview_title": "Cartons this makes",
+        "summary": "{cartons} cartons, {pieces} pieces, net {net} kg, gross {gross} kg, {cbm} CBM.",
+        "rest": "Not packed, stays for another list: {rest}.",
+        "more_cartons": "…and {count} more cartons.",
+        "save_draft": "Save draft",
+        "saved": "Packing list {number} saved.",
+        "one_title": "Packing list {number}",
+        "one_text": "Order {order}",
+        "back": "All packing lists",
+        "back_to_list": "Back to the list",
+        "change": "Change",
+        "confirm": "Confirm",
+        "confirm_title": "Confirm {number}?",
+        "confirm_text": "{cartons} cartons and {pieces} pieces will be locked for shipping. A manager can still cancel it.",
+        "cancel_list": "Cancel list",
+        "cancel_title": "Cancel {number}?",
+        "cancel_draft_text": "The draft is kept but its pieces are free for another list.",
+        "cancel_confirmed_text": "This list is confirmed. Write why it is cancelled; its pieces become free for another list.",
+        "reason": "Reason",
+        "keep": "Keep it",
+        "cancelled_why": "Cancelled: {reason}",
+        "done": {
+            "confirm": "{number} confirmed.",
+            "cancel": "{number} cancelled."
+        },
+        "per_variant": "Pieces per size and colour",
+        "carton_no": "Carton",
+        "contents": "Contents",
+        "code": "Code",
+        "print": "Packing list",
+        "labels": "Carton labels",
+        "print_title": "Packing list {number}",
+        "labels_title": "Carton labels of {number}",
+        "print_text": "Print from the browser. Labels carry each carton’s code as a barcode.",
+        "print_now": "Print",
+        "paper_title": "Packing list",
+        "carton_of": "Carton {no} of {last}",
+        "pcs": "{pieces} pcs",
+        "nw_gw": "N.W. {net} kg · G.W. {gross} kg",
+        "total": "Total",
+        "cartons_count": "{count} cartons"
+    },
+    "cartons": {
+        "title": "Carton types",
+        "text": "The boxes the company packs in: size, empty weight and how many pieces fit.",
+        "new": "New carton type",
+        "edit": "Change carton type",
+        "edit_of": "Change {code}",
+        "dialog_text": "Sizes are the outer size in millimetres. The empty weight is added to every carton’s gross weight.",
+        "empty_title": "No carton types yet",
+        "empty_text": "Add the boxes you pack in, so packing lists can work out weights and CBM.",
+        "code": "Code",
+        "name": "Name",
+        "length": "Length mm",
+        "width": "Width mm",
+        "height": "Height mm",
+        "tare": "Empty box grams",
+        "tare_hint": "Weight of the empty box.",
+        "max_pieces": "At most pieces",
+        "max_hint": "Empty: no limit.",
+        "line": "{size} mm · {cbm} CBM · box {kg} kg",
+        "max": "at most {pieces} pcs",
+        "in_use_hint": "Switched off boxes are not offered for new lists; old lists keep them.",
+        "saved": "Carton type saved."
     }
 }

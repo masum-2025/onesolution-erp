@@ -4584,6 +4584,34 @@ Read with `factory_erp.view`; open, change and mark done with `factory_erp.qc`; 
   `/factory/qc-reports` (Pareto bars, supplier table, DHU bars per day; export). A red banner on the QC, inline and
   incoming screens offers or links the CAPA after a failure.
 
+### Finishing and packing (MF-8 part 1, factory_erp 1.14.0)
+
+Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft with **`factory_erp.pack`**; when rule
+`factory_erp.pack_needs_own_permission` (default on) is off, `factory_erp.produce` may do it too (`PackAccess`, also
+`setup` → `can.pack`). Carton types and cancelling a confirmed list with `factory_erp.manage`. Role template
+`packing_supervisor` (view, pack, offline).
+
+- **Carton types** (`fac_carton_types`; `GET/POST carton-types`, `PATCH carton-types/{id}`): code (upper case, unique),
+  name, outer size mm, empty box grams, at most pieces (null: any), on / off; volume in cm³. Audited.
+- **Packing lists** (`fac_packing_lists`, `fac_packing_cartons` one row per carton, `fac_packing_carton_lines`):
+  `GET packing-lists?status&order_id`, `GET packing-lists/start?order_id` (left per variant, boxes, rules),
+  `POST packing-lists/preview` (nothing stored), `POST packing-lists` (`op_id`), `GET/PATCH packing-lists/{id}`,
+  `POST packing-lists/{id}/confirm|cancel`. Methods: `solid` (`lines`: variant_key, quantity, per_carton), `ratio`
+  (`ratio`: variant_key, pieces in every carton; `cartons` or as many as fit), `assorted` (`boxes`: count + lines).
+  Only a confirmed / running order (409 `packing_order_status`). Server works out cartons, code
+  `{number}-{carton no 4 digits}` (label barcode, pack scan), net = pieces × `net_grams_each`, gross = net + box,
+  volume, totals. Carton numbers run on across the order's lists that are not cancelled.
+- Rules: `packing_prefix` (PL), `pack_part_carton` (allow | leave: the rest stays for another list, in `rest`),
+  `pack_over_percent` (0: each variant at most the order quantity + %, less other lists; 422 `over_packed` with
+  `left`), `pack_needs_own_permission` (on), `carton_label_size` (`a4_4` | `label_100x150`). A carton over the box's
+  most pieces: 422 `carton_too_full`; a variant not on the order: 404 `variant_not_found`.
+- draft → confirmed (checked again, audited, event `factory_erp.packing.confirmed`) → shipped (part 2); cancel a draft
+  (packer) or a confirmed list not on a shipment (manager, reason required); cancelled pieces are free again.
+- Tests: `tests/Feature/FactoryErp/PackingTest.php`.
+- **Screens**: `/factory/packing` (tabs, export), `/factory/packing/new` and `/:id/edit` (order, box, net grams,
+  method tabs, preview, save draft), `/factory/packing/:id` (totals per variant, cartons, confirm / cancel),
+  `/factory/packing/:id/print` (packing list paper; `?view=labels` carton labels with Code 128), `/factory/carton-types`.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4606,6 +4634,9 @@ Read with `factory_erp.view`; open, change and mark done with `factory_erp.qc`; 
 - MF-7 part 3: any industry's corrective actions work the same; days to finish, numbering and auto / suggest / off are
   rules. No code change. Later: lab tests (shrinkage, colour fastness), CAPA effectiveness checks after N days,
   supplier returns from Procurement listening to `factory_erp.capa.opened` for incoming lots.
+- MF-8 part 1: furniture (one item per box) or food (N per case) pack the same way with their own carton types;
+  numbering, part cartons, over-pack, label size and who may pack are rules. No code change. Next (part 2): pack scan,
+  pallets, shipment from packing lists; later GS1 SSCC codes.
 
 ## Procurement (module `procurement`, MF-1a backend)
 

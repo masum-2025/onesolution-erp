@@ -9,6 +9,7 @@ use Modules\FactoryErp\Http\Controllers\InlineQcController;
 use Modules\FactoryErp\Http\Controllers\JobOrderController;
 use Modules\FactoryErp\Http\Controllers\LcController;
 use Modules\FactoryErp\Http\Controllers\OrderController;
+use Modules\FactoryErp\Http\Controllers\PackingController;
 use Modules\FactoryErp\Http\Controllers\PieceController;
 use Modules\FactoryErp\Http\Controllers\QcReportController;
 use Modules\FactoryErp\Http\Controllers\ProductSetupController;
@@ -79,6 +80,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('incoming/receipts', [IncomingQcController::class, 'receipts']);
         Route::get('incoming/roll-check', [IncomingQcController::class, 'rollCheck']);
         Route::get('incoming/{inspection}', [IncomingQcController::class, 'show']);
+        Route::get('packing-lists', [PackingController::class, 'index']);
+        Route::get('packing-lists/start', [PackingController::class, 'start']);
+        Route::get('packing-lists/{list}', [PackingController::class, 'show']);
+        Route::get('carton-types', [PackingController::class, 'cartonTypes']);
 
         // A scanner may fire fast: bundle scans have their own limit.
         Route::post('bundles/move', [ShopFloorController::class, 'moveBundle'])->middleware('throttle:factory-scans');
@@ -142,6 +147,14 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::post('inspections', [QcController::class, 'storeInspection']);
             Route::post('inspections/{inspection}/void', [QcController::class, 'voidInspection']);
             Route::post('inline', [InlineQcController::class, 'store']);
+            Route::post('packing-lists/preview', [PackingController::class, 'preview']);
+            Route::post('packing-lists', [PackingController::class, 'store']);
+            Route::patch('packing-lists/{list}', [PackingController::class, 'update']);
+            Route::post('packing-lists/{list}/confirm', [PackingController::class, 'confirm']);
+            Route::post('packing-lists/{list}/cancel', [PackingController::class, 'cancel']);
+            Route::post('carton-types', [PackingController::class, 'storeCartonType']);
+            Route::patch('carton-types/{type}', [PackingController::class, 'updateCartonType']);
+
             Route::post('capas', [CapaController::class, 'store']);
             Route::patch('capas/{capa}', [CapaController::class, 'update']);
             Route::post('capas/{capa}/done', [CapaController::class, 'done']);

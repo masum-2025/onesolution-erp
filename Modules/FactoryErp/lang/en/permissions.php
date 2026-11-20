@@ -9,4 +9,5 @@ return [
     'manage' => 'Set up the factory: own fields on styles and orders',
     'qc' => 'Check pieces at the end of lines and do final inspections',
     'subcontract' => 'Give pieces to outside vendors (job work), take them back and bill them',
+    'pack' => 'Make packing lists, pack cartons and print their labels',
 ];

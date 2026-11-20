@@ -124,6 +124,8 @@ const PAGES_WITHOUT_GUIDE = [
     'Modules/FixedAssets/resources/js/pages/LabelsPage.vue',
     // Bundle tickets (MF-5b): a ticket sheet to print.
     'Modules/FactoryErp/resources/js/pages/BundleTicketsPage.vue', 'Modules/FactoryErp/resources/js/pages/GatePassPage.vue',
+    // Packing list paper and carton labels (MF-8): sheets to print.
+    'Modules/FactoryErp/resources/js/pages/PackingPrintPage.vue',
 ];
 
 it('gives every framed page a "How to" guide, except the reviewed printed papers', function () {

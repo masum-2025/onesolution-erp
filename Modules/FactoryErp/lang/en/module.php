@@ -19,6 +19,7 @@ return [
     'menu_qc' => 'Quality (QC)',
     'menu_inline' => 'Inline checks',
     'menu_capas' => 'Corrective actions',
+    'menu_packing' => 'Packing lists',
     'menu_qc_reports' => 'Quality reports',
     'menu_incoming' => 'Incoming inspection',
     'menu_defects' => 'Kinds of defect',

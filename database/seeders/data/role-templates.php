@@ -75,7 +75,7 @@ return [
     [
         'key' => 'production_manager',
         'sector' => 'factory',
-        'permissions' => ['factory_erp.view', 'factory_erp.produce', 'factory_erp.subcontract', 'factory_erp.manage', 'inventory.view', 'hrm.view', 'attendance.view'],
+        'permissions' => ['factory_erp.view', 'factory_erp.produce', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.manage', 'inventory.view', 'hrm.view', 'attendance.view'],
     ],
     [
         'key' => 'line_supervisor',
@@ -88,6 +88,12 @@ return [
         'sector' => 'factory',
         // Checks pieces at the end of lines and does final inspections.
         'permissions' => ['factory_erp.view', 'factory_erp.qc'],
+    ],
+    [
+        'key' => 'packing_supervisor',
+        'sector' => 'factory',
+        // Makes packing lists, packs and labels cartons (finishing), from a tablet on the floor too.
+        'permissions' => ['factory_erp.view', 'factory_erp.pack', 'offline_mode.use'],
     ],
     [
         'key' => 'cashier',

@@ -723,3 +723,79 @@ source. Auto mode is called from the services (so offline writes open one too); 
 the write (and on the incoming detail). Reports under `GET factory/qc/reports/{pareto|suppliers|dhu}` with limiter
 `factory-reports`. Screens `/factory/capas`, `/factory/capas/:id`, `/factory/qc-reports` (own menu entries); red
 banner on QC / inline / incoming detail. **MF-7 is complete. Next: MF-8 finishing & packing.**
+
+## MF-8 plan — Core finishing & packing (FactoryErp 1.13.0 → 1.14.0) — PLAN (2026-11-20)
+
+**Already there (kept):** `fac_shipments` + `fac_shipment_cartons` (runs from-to, one variant each, typed by hand
+on the shipment); shipment checks pieces ≤ received finished goods − shipped; Code 128 from MF-5b.
+
+**Business:** finishing / packing supervisor makes and packs packing lists; commercial officer makes the shipment
+from confirmed lists; factory manager and buyer staff view (buyer portal in MF-11). Any factory: garments (solid,
+ratio, assorted), furniture (one item per box), generic (N per box). Differs by buyer / company / partner (rules):
+prefix, part carton allowed, over-pack limit, label fields, whether a shipment must come from a packing list.
+
+**1. Carton types (setup):** `fac_carton_types`: code, name, length/width/height mm, tare grams, max_pieces (null),
+active. CBM computed (integer, mm³ → cm³).
+
+**2. Packing lists:** `fac_packing_lists`: number (rule prefix PL), unit_id, order_id, method (`solid` | `ratio` |
+`assorted`), carton_type_id, status (draft → confirmed → shipped | cancelled), shipment_id (null), totals (cartons,
+pieces, net/gross grams, volume_cm3), note, created_by, op_id, version.
+- `fac_packing_cartons`: one row per carton: list_id, carton_no, carton_type_id, net_grams, gross_grams,
+  pallet_no (null), status (planned | packed | loaded), packed_at/by, code (barcode: list number + carton no).
+- `fac_packing_carton_lines`: carton_id, variant_key, pieces (an assorted carton has many lines).
+- **Generator** (server-side, integer): solid = pieces per carton per variant → full cartons + part carton (rule);
+  ratio = one ratio per carton (e.g. S1 M2 L2 XL1) → N cartons + leftovers; assorted = cartons by hand. Weights:
+  net per piece × pieces + tare = gross. Draft is editable; confirm locks it.
+- Check on confirm: pieces per variant ≤ order qty × (1 + rule `pack_over_percent`) − already in other confirmed
+  lists. (Not against finished goods, because packing comes before the store receipt; shipment keeps its own check.)
+
+**3. Pack scan (floor tablet, offline):** scan a carton code → packed (kind `carton_pack`, op_id + base_version);
+pallet number by scan or bulk; loaded is set when the shipment ships. Rate limited (bulk scans).
+
+**4. Shipment from packing list:** shipment save takes `packing_list_ids` (same order, confirmed, not on another
+shipment); its cartons are built from the lists (`fac_shipment_cartons` + `packing_list_id`, same carton run may
+hold several variants when from a list). Typed cartons still work. Rule `ship_from_packing_list` (optional |
+required, optional). Shipped → lists `shipped`, cartons `loaded`. Cancel a draft shipment frees its lists.
+
+**5. Print:** packing list (PageFrame export + print: carton no, variant × pieces, weights, CBM, totals per
+variant) and carton labels (shipping mark: buyer, PO, style, carton X of N, variant × qty, net/gross, size,
+Code 128), A4 2/4/6 per page and 100×150 mm.
+
+**Rules (new):** `packing_prefix` (PL), `pack_part_carton` (allow | separate_list | block, allow),
+`pack_over_percent` (0), `ship_from_packing_list` (optional), `carton_label_size` (a6, a4_4).
+
+**Events:** `factory_erp.packing.confirmed`, `factory_erp.carton.packed`, `factory_erp.packing.shipped`.
+
+**Permission:** new `factory_erp.pack` (make / pack lists); `manage` for carton types and cancelling a confirmed list.
+
+**API:** carton types CRUD; packing lists list/post/patch/`/generate`/`/confirm`/`/cancel`; `POST
+factory/packing/scan` (code, pallet_no); `GET factory/packing-lists/{id}/print`, `/labels`; shipments accept
+`packing_list_ids`.
+
+**Security:** org/unit from context, unit subtree on every id; order / carton type / shipment of this company;
+server computes all totals and codes; Form Requests reject unknown fields; audit on confirm, cancel, carton type
+changes; isolation tests (other company, other partner); module off 403.
+
+**Screens (b):** `/factory/packing` (list), `/factory/packing/new` (order → method → generator preview grid,
+mobile), `/factory/packing/:id` (cartons, scan mode, pallets, print/labels), `/factory/carton-types`; shipment form
+gets "from packing list". Bangla + English, PageFrame, rule source shown.
+
+**Build split (backend + screens together):** part 1 carton types + packing lists + generator + confirm + print/labels;
+part 2 pack scan + pallets + shipment from packing list.
+
+**Open questions:** (1) New permission `pack`, or reuse `produce`? recommended new `pack`. (2) Packing check against
+order qty + over-percent (not finished goods)? recommended yes. (3) One row per carton (for barcode scan) instead of
+runs? recommended yes. (4) Pallets as a number on the carton, no pallet table? recommended yes. (5) GS1 SSCC codes
+later (own barcode now)? recommended later.
+
+**Decided (2026-11-20), Q1:** new permission `factory_erp.pack` plus an on/off rule `pack_needs_own_permission`
+(boolean, default on, company level and above). On: only `pack` may make / pack lists. Off: `produce` may do it too
+(small factories where one person does both). The policy reads the rule; tests cover both settings.
+
+**MF-8 part 1 — DONE (2026-11-20), as built:** FactoryErp 1.14.0. Tables `fac_carton_types`, `fac_packing_lists`,
+`fac_packing_cartons`, `fac_packing_carton_lines`. Permission `factory_erp.pack` + rule `pack_needs_own_permission`
+(`PackAccess`); role template `packing_supervisor`. `pack_part_carton` is allow | leave (not `separate_list`);
+label size values `a4_4` | `label_100x150`. Added beyond the plan: `GET packing-lists/start` (left per variant, boxes,
+rules) and `POST packing-lists/preview`; carton numbers run on across an order's lists. Print and labels are a screen
+(`/factory/packing/:id/print`, `?view=labels`), no server print endpoint. `ship_from_packing_list` moves to part 2.
+**Next: MF-8 part 2** — pack scan (offline `carton_pack`), pallets, shipment from packing lists, `ship_from_packing_list`.

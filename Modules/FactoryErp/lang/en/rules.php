@@ -190,6 +190,26 @@ return [
         'label' => 'Name of the export permit',
         'description' => 'What the country calls it, shown on the shipment and its papers (EXP in Bangladesh).',
     ],
+    'packing_prefix' => [
+        'label' => 'Packing list number start',
+        'description' => 'Letters before the year and running number of a packing list (PL gives PL-2026-00001).',
+    ],
+    'pack_part_carton' => [
+        'label' => 'Part cartons',
+        'description' => 'Solid packing: Allow — pieces that do not fill a carton go in one part carton; Leave — they stay for another packing list.',
+    ],
+    'pack_over_percent' => [
+        'label' => 'Pack more than ordered (%)',
+        'description' => 'How much more than the order quantity of each variant may be packed, in percent. 0 means never more than ordered.',
+    ],
+    'pack_needs_own_permission' => [
+        'label' => 'Packing needs its own permission',
+        'description' => 'On: only people with the packing permission make and pack lists. Off: people who write production can do it too (small factories).',
+    ],
+    'carton_label_size' => [
+        'label' => 'Carton label size',
+        'description' => 'One 100 × 150 mm label per page (label printers) or four labels on an A4 sheet.',
+    ],
     'categories' => [
         'materials' => 'Materials',
         'orders' => 'Orders',
@@ -198,5 +218,6 @@ return [
         'quality' => 'Quality',
         'pay' => 'Pay',
         'export' => 'Export',
+        'packing' => 'Packing',
     ],
 ];

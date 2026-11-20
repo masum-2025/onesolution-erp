@@ -17,6 +17,7 @@ use Modules\FactoryErp\Models\Field;
 use Modules\FactoryErp\Services\Fields;
 use Modules\FactoryErp\Services\ProductSetup;
 use Modules\FactoryErp\Services\Floor;
+use Modules\FactoryErp\Services\PackAccess;
 use Modules\FactoryErp\Services\Styles;
 use Modules\Inventory\Services\Stock;
 
@@ -55,6 +56,7 @@ class SetupController extends Controller
                 'produce' => Gate::allows('factory_erp.produce', $unit),
                 'qc' => Gate::allows('factory_erp.qc', $unit),
                 'subcontract' => Gate::allows('factory_erp.subcontract', $unit),
+                'pack' => app(PackAccess::class)->allows($unit),
                 'manage' => Gate::allows('factory_erp.manage', $company),
                 'crm' => Gate::allows('crm.view', $company),
             ],

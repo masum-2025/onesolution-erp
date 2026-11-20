@@ -25,7 +25,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.13.0',
+    'version' => '1.14.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -33,7 +33,7 @@ return [
     'requires' => ['inventory', 'accounting', 'crm'],
     'sectors' => ['factory'],
     'plans' => ['*'],
-    'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.subcontract', 'factory_erp.manage'],
+    'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.manage'],
     'rules' => [
         [
             'key' => 'factory_erp.consumption_basis',
@@ -594,6 +594,65 @@ return [
             'category' => 'export',
             'sort_order' => 210,
         ],
+        [
+            'key' => 'factory_erp.packing_prefix',
+            'type' => 'string',
+            // Start of a packing list's number, then the year and a running number (PL gives PL-2026-00001).
+            'schema' => ['pattern' => '^[A-Z0-9]{1,8}$'],
+            'default' => 'PL',
+            'label' => 'factory_erp::rules.packing_prefix.label',
+            'description' => 'factory_erp::rules.packing_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'packing',
+            'sort_order' => 220,
+        ],
+        [
+            'key' => 'factory_erp.pack_part_carton',
+            'type' => 'enum',
+            // Solid packing: the pieces that do not fill a carton go in one part carton, or stay for another list.
+            'schema' => ['enum' => ['allow', 'leave']],
+            'default' => 'allow',
+            'label' => 'factory_erp::rules.pack_part_carton.label',
+            'description' => 'factory_erp::rules.pack_part_carton.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'packing',
+            'sort_order' => 222,
+        ],
+        [
+            'key' => 'factory_erp.pack_over_percent',
+            'type' => 'integer',
+            // How much more than the order's quantity of a variant may be packed, in percent (buyers often take a little extra).
+            'schema' => ['minimum' => 0, 'maximum' => 20],
+            'default' => 0,
+            'label' => 'factory_erp::rules.pack_over_percent.label',
+            'description' => 'factory_erp::rules.pack_over_percent.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'packing',
+            'sort_order' => 224,
+        ],
+        [
+            'key' => 'factory_erp.pack_needs_own_permission',
+            'type' => 'boolean',
+            // On: only people with the packing permission make and pack lists. Off: people who write production may too.
+            'default' => true,
+            'label' => 'factory_erp::rules.pack_needs_own_permission.label',
+            'description' => 'factory_erp::rules.pack_needs_own_permission.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'packing',
+            'sort_order' => 226,
+        ],
+        [
+            'key' => 'factory_erp.carton_label_size',
+            'type' => 'enum',
+            // Carton labels: one 100 × 150 mm label per page (label printers) or four on an A4 sheet.
+            'schema' => ['enum' => ['label_100x150', 'a4_4']],
+            'default' => 'a4_4',
+            'label' => 'factory_erp::rules.carton_label_size.label',
+            'description' => 'factory_erp::rules.carton_label_size.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'packing',
+            'sort_order' => 228,
+        ],
     ],
     'menu' => [
         [
@@ -615,6 +674,7 @@ return [
                 ['key' => 'capas', 'label' => 'factory_erp::module.menu_capas', 'route' => '/factory/capas', 'permission' => 'factory_erp.view'],
                 ['key' => 'qc_reports', 'label' => 'factory_erp::module.menu_qc_reports', 'route' => '/factory/qc-reports', 'permission' => 'factory_erp.view'],
                 ['key' => 'incoming', 'label' => 'factory_erp::module.menu_incoming', 'route' => '/factory/incoming', 'permission' => 'factory_erp.view'],
+                ['key' => 'packing', 'label' => 'factory_erp::module.menu_packing', 'route' => '/factory/packing', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
             ],
@@ -625,7 +685,7 @@ return [
     ],
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
         'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
-        'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed'],
+        'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed', 'factory_erp.packing.confirmed'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],

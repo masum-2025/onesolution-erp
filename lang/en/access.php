@@ -101,6 +101,10 @@ return [
             'name' => 'QC inspector',
             'description' => 'Checks pieces at the end of lines and does final inspections.',
         ],
+        'packing_supervisor' => [
+            'name' => 'Packing supervisor',
+            'description' => 'Makes packing lists, packs cartons and prints their labels.',
+        ],
         'doctor' => [
             'name' => 'Doctor',
             'description' => 'Sees patients, writes prescriptions and round notes, orders tests.',

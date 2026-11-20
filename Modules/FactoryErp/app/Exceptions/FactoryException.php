@@ -413,4 +413,22 @@ class FactoryException extends TenancyException
     {
         return new self('failed_rolls', 422, ['rolls' => implode(', ', $rollNos)], ['field' => 'rolls', 'rolls' => array_values($rollNos)]);
     }
+
+    /** A packing list without a single carton. */
+    public static function packingEmpty(): self
+    {
+        return new self('packing_empty', 422, extra: ['field' => 'lines']);
+    }
+
+    /** Only a confirmed or running order is packed. */
+    public static function packingOrderStatus(): self
+    {
+        return new self('packing_order_status', 409);
+    }
+
+    /** More pieces in a carton than its box takes. */
+    public static function cartonTooFull(int $pieces, int $max): self
+    {
+        return new self('carton_too_full', 422, ['pieces' => Number::format($pieces, locale: app()->getLocale()), 'max' => Number::format($max, locale: app()->getLocale())], ['field' => 'carton_type_id']);
+    }
 }

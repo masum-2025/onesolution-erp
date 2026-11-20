@@ -135,6 +135,20 @@ export function dhuText(bp) {
 
 /** Sample size and most defects accepted for a lot, from the AQL rows the server sends ([{up_to, sample, accept}]). */
 /** Badge tone of a CAPA: overdue and open red, done brand, closed green, cancelled grey. */
+export function packingTone(status) {
+    return { draft: 'warn', confirmed: 'brand', shipped: 'ok', cancelled: 'neutral' }[status] ?? 'neutral';
+}
+
+/** Grams as kilograms with up to 2 decimals ("12.5"). */
+export function kilograms(grams) {
+    return Math.round((grams ?? 0) / 10) / 100;
+}
+
+/** Cubic centimetres as cubic metres with 3 decimals (CBM). */
+export function cubicMetres(cm3) {
+    return Math.round((cm3 ?? 0) / 1000) / 1000;
+}
+
 export function capaTone(capa) {
     if (capa.overdue) return 'bad';
     return { open: 'warn', done: 'brand', closed: 'ok', cancelled: 'neutral' }[capa.status] ?? 'neutral';
