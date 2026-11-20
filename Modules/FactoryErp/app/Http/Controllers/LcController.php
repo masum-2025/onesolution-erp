@@ -13,12 +13,14 @@ use Modules\FactoryErp\Http\FactoryPresenter;
 use Modules\FactoryErp\Http\Requests\LetterOfCreditRequest;
 use App\Platform\Tenancy\Models\Organization;
 use Modules\FactoryErp\Models\BackToBackLc;
+use Modules\FactoryErp\Models\ExportDoc;
 use Modules\FactoryErp\Models\LcAmendment;
 use Modules\FactoryErp\Models\LcPermit;
 use Modules\FactoryErp\Models\LetterOfCredit;
 use Modules\FactoryErp\Services\BackToBackLcs;
 use Modules\FactoryErp\Services\Capas;
 use Modules\FactoryErp\Services\CommercialAccess;
+use Modules\FactoryErp\Services\ExportDocs;
 use Modules\FactoryErp\Services\LcAmendments;
 use Modules\FactoryErp\Services\LcPermits;
 use Modules\FactoryErp\Models\Order;
@@ -101,6 +103,7 @@ class LcController extends Controller
             'permits' => $permits->of($company, $lc->getKey())->map(fn (LcPermit $permit) => $this->presenter->permit($permit))->values(),
             'permit_types' => $permits->types($unit),
             'permit_max_kb' => $permits->maxKb($unit),
+            'export_docs' => app(ExportDocs::class)->of($company, $unit, ['lc_id' => $lc->getKey()])->map(fn (ExportDoc $doc) => $this->presenter->exportDoc($doc))->values(),
             'in_use' => $this->lcs->inUse($company, $lc),
             'amend_needs_approval' => $btbs->amendsOnly($unit),
             'can' => ['commercial' => app(CommercialAccess::class)->allows($unit), 'approve' => Gate::allows('factory_erp.manage', $unit)],

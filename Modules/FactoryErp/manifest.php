@@ -26,7 +26,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.16.0',
+    'version' => '1.17.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -746,6 +746,52 @@ return [
             'category' => 'export',
             'sort_order' => 204,
         ],
+        [
+            'key' => 'factory_erp.export_doc_prefix',
+            'type' => 'string',
+            // Start of an export document set number, then the year and a running number (ED gives ED-2026-00001).
+            'schema' => ['pattern' => '^[A-Z0-9]{1,8}$'],
+            'default' => 'ED',
+            'label' => 'factory_erp::rules.export_doc_prefix.label',
+            'description' => 'factory_erp::rules.export_doc_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 206,
+        ],
+        [
+            'key' => 'factory_erp.export_docs_complete_to_submit',
+            'type' => 'boolean',
+            // On: a set goes to the bank only when every document the L/C asks for is ticked done.
+            'default' => true,
+            'label' => 'factory_erp::rules.export_docs_complete_to_submit.label',
+            'description' => 'factory_erp::rules.export_docs_complete_to_submit.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 208,
+        ],
+        [
+            'key' => 'factory_erp.presentation_days',
+            'type' => 'integer',
+            // Days after the last shipment the documents may reach the bank (UCP 600 art. 14 c: 21 unless the L/C says otherwise).
+            'schema' => ['minimum' => 1, 'maximum' => 180],
+            'default' => 21,
+            'label' => 'factory_erp::rules.presentation_days.label',
+            'description' => 'factory_erp::rules.presentation_days.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'export',
+            'sort_order' => 210,
+        ],
+        [
+            'key' => 'factory_erp.export_due_warn_days',
+            'type' => 'integer',
+            'schema' => ['minimum' => 1, 'maximum' => 60],
+            'default' => 7,
+            'label' => 'factory_erp::rules.export_due_warn_days.label',
+            'description' => 'factory_erp::rules.export_due_warn_days.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'export',
+            'sort_order' => 212,
+        ],
     ],
     'menu' => [
         [
@@ -770,6 +816,7 @@ return [
                 ['key' => 'packing', 'label' => 'factory_erp::module.menu_packing', 'route' => '/factory/packing', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'btb_lcs', 'label' => 'factory_erp::module.menu_btb_lcs', 'route' => '/factory/btb-lcs', 'permission' => 'factory_erp.view'],
+                ['key' => 'export_docs', 'label' => 'factory_erp::module.menu_export_docs', 'route' => '/factory/export-docs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
             ],
         ],
@@ -780,7 +827,8 @@ return [
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
         'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
         'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed', 'factory_erp.packing.confirmed',
-        'factory_erp.carton.packed', 'factory_erp.packing.shipped', 'factory_erp.btb.opened', 'factory_erp.lc.amended'],
+        'factory_erp.carton.packed', 'factory_erp.packing.shipped', 'factory_erp.btb.opened', 'factory_erp.lc.amended',
+        'factory_erp.export_docs.submitted', 'factory_erp.export_docs.accepted'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],

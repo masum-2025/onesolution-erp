@@ -10,6 +10,7 @@ use App\Platform\Tenancy\Context\CurrentContext;
 use Illuminate\Support\Facades\Gate;
 use Modules\FactoryErp\Services\BackToBackLcs;
 use Modules\FactoryErp\Services\CommercialAccess;
+use Modules\FactoryErp\Services\ExportDocs;
 use Modules\FactoryErp\Services\LcAmendments;
 use Modules\FactoryErp\Services\LettersOfCredit;
 
@@ -45,6 +46,11 @@ final class LcWidgets implements AttentionProvider
             $count = app(BackToBackLcs::class)->maturingCount($place[0], $place[1], $days);
             if ($count > 0) {
                 $items[] = new AttentionItem('factory_erp.btb_maturing', __('factory_erp::dashboard.attention_btb_maturing'), $count, '/factory/btb-lcs?status=accepted', 'warn');
+            }
+            $days = (int) $rules->get('factory_erp.export_due_warn_days', $ruleContext);
+            $count = app(ExportDocs::class)->dueCount($place[0], $place[1], $days);
+            if ($count > 0) {
+                $items[] = new AttentionItem('factory_erp.export_due', __('factory_erp::dashboard.attention_export_due'), $count, '/factory/export-docs?status=accepted', 'warn');
             }
         }
         if (Gate::allows('factory_erp.manage', $unit)) {

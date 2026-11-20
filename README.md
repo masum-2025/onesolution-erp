@@ -4660,6 +4660,29 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
   it for one L/C), `/factory/btb-lcs/:id` (limit use, terms, POs, accept / pay / close / cancel, amendments); the L/C
   page gets BTB L/Cs with the limit bar, amendments and permits.
 
+### Export document sets and bank submission (MF-9 part 2, factory_erp 1.17.0)
+
+- **Sets** (`fac_export_docs`, `fac_export_doc_shipments`, `fac_export_doc_items`): `GET|POST export-docs`,
+  `GET|PATCH export-docs/{id}` (draft: shipments, note), `GET export-docs/shipments?lc_id=` (free shipped shipments).
+  Number `export_doc_prefix` (ED) + year + running number. Shipped shipments of the L/C in its currency, one live set
+  each (422 `shipment_not_free`); value is the server sum. Checklist built from the L/C's `documents`;
+  `POST …/items` adds one (not required), `PATCH|DELETE …/items/{item}` (reference, date, done; only added ones
+  are removed), `POST …/items/{item}/file` (scan, same checks as permits) and `GET …/link` (5-minute signed link,
+  `files/factory/{org}/export-docs/{item}`, audited).
+- **Bank**: `POST …/submit` (date not in the future, bank reference such as the FDBC no.; required documents done
+  unless `factory_erp.export_docs_complete_to_submit` is off: 422 `export_docs_incomplete` with `documents`),
+  `/discrepant` (the bank's notes), `/accept` (due = accepted + the L/C's payment days; `buyer_waived` after
+  discrepant), `/cancel` (draft by the commercial desk; at the bank only `manage`; frees the shipments).
+  Discrepancy codes the system keeps: the shipments' own, `lc_over` (live sets above the L/C ceiling),
+  `presented_late` (after the L/C expiry or later than `factory_erp.presentation_days`, 21 by UCP 600, after the
+  earliest shipment). Events `factory_erp.export_docs.submitted|accepted`; bell `factory_erp.export_due`
+  (`export_due_warn_days`, 7). Every step audited.
+- Tests: `ExportDocTest` (set and checklist, submit rules, late presentation, discrepant, acceptance and bell,
+  scans, permissions, module off, other company and partner).
+- **Screens**: `/factory/export-docs` (by status, export, new set; `?lc=` from the L/C page) and
+  `/factory/export-docs/:id` (shipments, checklist with scans, discrepancies, send / discrepant / accepted / cancel,
+  printed covering letter and bill of exchange for the whole set in the paper's language); the L/C page lists its sets.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4672,6 +4695,8 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
   width may move into Inventory batches.
 - MF-9 part 1: another country's papers are values of `export_permit_types` (rule-values, by country); a bank's or
   partner's BTB limit, over-limit handling, maturity warning and maker-checker are rules. No code change.
+- MF-9 part 2: a bank's or country's presentation days, set prefix and the "all documents first" check are rules;
+  the documents come from each L/C. No code change.
 - MF-6: a new industry's stages, stop reasons and words come from its preset; idle days and stage order are rules.
   No code change. Next: MF-6 part 2 job orders (subcontract), MF-10 links stops to real machines.
 - MF-7 part 1: another material (leather hides, timber, plastic granules) uses AQL or by-eye checks and its own defect

@@ -138,6 +138,11 @@ return [
         'amendment_not_found' => 'This amendment was not found. Reload the page.',
         'btb_lc_not_found' => 'This BTB L/C was not found. It may be at another unit.',
         'permit_not_found' => 'This permit was not found. Reload the page.',
+        'export_docs_empty' => 'Pick at least one shipped shipment for this document set first.',
+        'export_docs_incomplete' => ':count documents the L/C asks for are not done yet. Tick them done (with their reference) before sending the set to the bank.',
+        'shipment_not_free' => 'Shipment :number cannot go in this set: it must be shipped under this L/C, in its currency, and in no other document set.',
+        'export_doc_not_found' => 'This document set was not found. It may be at another unit.',
+        'export_doc_item_not_found' => 'This document was not found in the set. Reload the page.',
     ],
     'counts_as' => [
         'cut' => 'cutting (lays)',
@@ -190,6 +195,7 @@ return [
         'lc_amount_below_used' => 'The new amount with its tolerance is less than already shipped (:used). Ask for a bigger amount.',
         'permit_type' => 'Pick a permit type the company uses (set in the module settings).',
         'permit_file' => 'Attach a PDF, JPG or PNG of at most :max KB.',
+        'export_accepted_dates' => 'The bank accepts on or after the day the set was presented. Check the date.',
         'amend_field' => 'These terms cannot be amended on this kind of L/C: :fields. Remove them.',
     ],
     'narration' => [

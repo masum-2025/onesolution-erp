@@ -92,6 +92,21 @@ export function factoryApi(organizationId) {
         },
         removePermit: (lcId, id) => api(`${base}/lcs/${lcId}/permits/${id}`, { method: 'DELETE' }),
         permitLink: (lcId, id) => api(`${base}/lcs/${lcId}/permits/${id}/link`),
+        exportDocs: (query = {}) => api(`${base}/export-docs`, { query }),
+        exportFreeShipments: (lcId) => api(`${base}/export-docs/shipments`, { query: { lc_id: lcId } }),
+        exportDoc: (id) => api(`${base}/export-docs/${id}`),
+        createExportDoc: (body) => api(`${base}/export-docs`, { method: 'POST', body }),
+        updateExportDoc: (id, body) => api(`${base}/export-docs/${id}`, { method: 'PATCH', body }),
+        exportDocStep: (id, step, body) => api(`${base}/export-docs/${id}/${step}`, { method: 'POST', body }),
+        addExportItem: (id, document) => api(`${base}/export-docs/${id}/items`, { method: 'POST', body: { document } }),
+        updateExportItem: (id, itemId, body) => api(`${base}/export-docs/${id}/items/${itemId}`, { method: 'PATCH', body }),
+        removeExportItem: (id, itemId) => api(`${base}/export-docs/${id}/items/${itemId}`, { method: 'DELETE' }),
+        attachExportItem: (id, itemId, file) => {
+            const body = new FormData();
+            body.append('file', file);
+            return api(`${base}/export-docs/${id}/items/${itemId}/file`, { method: 'POST', body });
+        },
+        exportItemLink: (id, itemId) => api(`${base}/export-docs/${id}/items/${itemId}/link`),
         shipments: (orderId) => api(`${base}/orders/${orderId}/shipments`),
         shipment: (id) => api(`${base}/shipments/${id}`),
         createShipment: (body) => api(`${base}/shipments`, { method: 'POST', body }),

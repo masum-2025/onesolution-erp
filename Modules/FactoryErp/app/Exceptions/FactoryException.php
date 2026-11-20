@@ -519,6 +519,28 @@ class FactoryException extends TenancyException
         return new self('own_amendment', 403);
     }
 
+    /** An export document set needs at least one shipment before it goes to the bank. */
+    public static function exportDocsEmpty(): self
+    {
+        return new self('export_docs_empty', 422, [], ['field' => 'shipment_ids']);
+    }
+
+    /**
+     * Documents the L/C asks for that are not done yet (rule factory_erp.export_docs_complete_to_submit).
+     *
+     * @param  list<string>  $documents
+     */
+    public static function exportDocsIncomplete(array $documents): self
+    {
+        return new self('export_docs_incomplete', 422, ['count' => count($documents)], ['documents' => $documents]);
+    }
+
+    /** A shipment not shipped, not under this L/C, in another currency, or already in another document set. */
+    public static function shipmentNotFree(string $number): self
+    {
+        return new self('shipment_not_free', 422, ['number' => $number], ['field' => 'shipment_ids']);
+    }
+
     /** The L/C's terms changed after the amendment was asked for. */
     public static function amendmentStale(): self
     {

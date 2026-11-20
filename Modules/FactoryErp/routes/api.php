@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\FactoryErp\Http\Controllers\BtbLcController;
 use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
+use Modules\FactoryErp\Http\Controllers\ExportDocController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
 use Modules\FactoryErp\Http\Controllers\CapaController;
 use Modules\FactoryErp\Http\Controllers\IncomingQcController;
@@ -74,6 +75,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('btb-lcs/options', [BtbLcController::class, 'options']);
         Route::get('btb-lcs/{btb}', [BtbLcController::class, 'show']);
         Route::get('lc-amendments', [BtbLcController::class, 'waiting']);
+        Route::get('export-docs', [ExportDocController::class, 'index']);
+        Route::get('export-docs/shipments', [ExportDocController::class, 'freeShipments']);
+        Route::get('export-docs/{doc}', [ExportDocController::class, 'show']);
+        Route::get('export-docs/{doc}/items/{item}/link', [ExportDocController::class, 'link']);
         Route::get('inspections', [QcController::class, 'inspections']);
         Route::get('orders/{order}/quality', [QcController::class, 'orderQuality']);
         Route::get('inline', [InlineQcController::class, 'index']);
@@ -175,6 +180,16 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::post('lc-amendments/{amendment}/cancel', [BtbLcController::class, 'cancelAmendment']);
             Route::post('lcs/{lc}/permits', [BtbLcController::class, 'addPermit']);
             Route::delete('lcs/{lc}/permits/{permit}', [BtbLcController::class, 'removePermit']);
+            Route::post('export-docs', [ExportDocController::class, 'store']);
+            Route::patch('export-docs/{doc}', [ExportDocController::class, 'update']);
+            Route::post('export-docs/{doc}/items', [ExportDocController::class, 'addItem']);
+            Route::patch('export-docs/{doc}/items/{item}', [ExportDocController::class, 'updateItem']);
+            Route::delete('export-docs/{doc}/items/{item}', [ExportDocController::class, 'removeItem']);
+            Route::post('export-docs/{doc}/items/{item}/file', [ExportDocController::class, 'attach']);
+            Route::post('export-docs/{doc}/submit', [ExportDocController::class, 'submit']);
+            Route::post('export-docs/{doc}/discrepant', [ExportDocController::class, 'discrepant']);
+            Route::post('export-docs/{doc}/accept', [ExportDocController::class, 'accept']);
+            Route::post('export-docs/{doc}/cancel', [ExportDocController::class, 'cancel']);
             Route::patch('carton-types/{type}', [PackingController::class, 'updateCartonType']);
 
             Route::post('capas', [CapaController::class, 'store']);

@@ -1189,6 +1189,23 @@
                 "3": "For a new amount, expiry or usance, press \"Ask for an amendment\"; another person approves it.",
                 "4": "A BTB L/C the bank never accepted can be cancelled; its purchase orders are freed."
             }
+        },
+        "export_docs": {
+            "title": "How to keep export document sets",
+            "steps": {
+                "1": "After shipping under an L/C, press \"New document set\", pick the L/C and its shipped shipments.",
+                "2": "The list shows each set at the bank, discrepant, or with its due date once accepted.",
+                "3": "Amber means the money is due soon, red that it is past due."
+            }
+        },
+        "export_doc": {
+            "title": "How to send one set to the bank",
+            "steps": {
+                "1": "Under \"Documents\" type each document's reference and date, attach its scan and tick it done.",
+                "2": "Print the covering letter and the bill of exchange, then press \"Send to the bank\" with the date and the bank's reference.",
+                "3": "When the bank answers, press \"Bank found discrepancies\" (one per line) or \"Accepted\": the due date follows from the L/C's payment days.",
+                "4": "Discrepancies the system sees (late shipment or presentation, over the amount) show in amber at the top."
+            }
         }
     },
     "product_setup": {
@@ -2064,5 +2081,101 @@
         "value": "Value",
         "file": "Scan",
         "note": "Note"
+    },
+    "export_docs": {
+        "title": "Export documents",
+        "text": "Document sets for shipments under an L/C: checklist, bank submission, acceptance and the due date.",
+        "new": "New document set",
+        "new_text": "Pick the L/C, then its shipped shipments not in another set.",
+        "made": "Document set made. Fill in the checklist.",
+        "saved": "Document set saved.",
+        "not_found": "This document set was not found.",
+        "filters": {
+            "all": "All",
+            "draft": "Draft",
+            "submitted": "At the bank",
+            "discrepant": "Discrepant",
+            "accepted": "Accepted",
+            "realised": "Realised",
+            "cancelled": "Cancelled"
+        },
+        "statuses": {
+            "draft": "Draft",
+            "submitted": "At the bank",
+            "discrepant": "Discrepant",
+            "accepted": "Accepted",
+            "realised": "Realised",
+            "cancelled": "Cancelled"
+        },
+        "due": "Due {date}",
+        "empty_title": "No document set here",
+        "empty_text": "After shipping under an L/C, gather its documents in a set and send it to the bank.",
+        "with_discrepancies": "Discrepancies",
+        "submitted_on": "Presented on",
+        "bank_ref": "Bank reference",
+        "bank_ref_hint": "The bank's number for the set (FDBC no. in Bangladesh)",
+        "due_on": "Due on",
+        "shipments": "Shipments in the set",
+        "no_free": "Every shipped shipment of this L/C is already in a set.",
+        "total": "Set value: {value}",
+        "presented": "{value} presented of {ceiling}",
+        "value": "Set value",
+        "accepted_text": "Accepted {date}, paid {days} days later",
+        "discrepancies": "Discrepancies",
+        "codes": {
+            "lc_closed": "The L/C was closed",
+            "lc_expired": "The L/C had expired",
+            "lc_late": "Shipped after the last day to ship",
+            "lc_over": "More than the L/C's amount with its tolerance",
+            "lc_partial": "A part shipment where parts are not allowed",
+            "presented_late": "Presented late (after the L/C's expiry or the days allowed after shipment)"
+        },
+        "bank_says": "Bank: {note}",
+        "buyer_waived": "The buyer accepted the discrepancies.",
+        "no_shipments": "No shipment in this set.",
+        "drop_shipment": "Take {number} out of the set",
+        "free_text": "Shipped shipments of this L/C not in a set yet:",
+        "checklist": "Documents",
+        "missing": "{count} documents the L/C asks for are not done yet.",
+        "all_done": "Every document the L/C asks for is done.",
+        "may_submit": "This company lets incomplete sets go to the bank.",
+        "add_item": "Add a document",
+        "item_added": "Document added.",
+        "extra": "Added",
+        "ref_no": "Reference no.",
+        "attach": "Attach a scan (PDF, JPG or PNG, up to {max} KB)",
+        "file_added": "Scan attached.",
+        "remove_item": "Remove {name}?",
+        "remove_item_text": "Its scan is deleted too.",
+        "no_items": "The L/C asks for no documents. Add the ones the bank needs.",
+        "submit": "Send to the bank",
+        "discrepant": "Bank found discrepancies",
+        "accept": "Accepted",
+        "cancel": "Cancel set",
+        "submit_title": "Send the set to the bank",
+        "submit_text": "Documents not done: {count}. The date is the day the bank received the set.",
+        "discrepant_title": "The bank found discrepancies",
+        "discrepant_text": "Write each discrepancy the bank listed on its own line. The buyer may still accept them.",
+        "accept_title": "The set was accepted",
+        "accept_text": "The money is due {days} days after acceptance.",
+        "done_submit": "Set sent to the bank.",
+        "done_discrepant": "Discrepancies saved.",
+        "done_accept": "Acceptance saved. The due date is set.",
+        "done_cancel": "Set cancelled; its shipments are free again.",
+        "cancel_title": "Cancel {number}?",
+        "cancel_text": "Its shipments go back to \"not in a set\".",
+        "bank_notes": "The bank's discrepancies",
+        "bank_notes_hint": "One per line",
+        "print_letter": "Covering letter to the bank",
+        "print_bill": "Bill of exchange (whole set)",
+        "none_on_lc": "No document set for this L/C yet.",
+        "paper": {
+            "letter_title": "Covering letter",
+            "bill_title": "Bill of exchange",
+            "letter_body": "We present the documents below under letter of credit {lc} of {date} issued by {issuer}, for {value}, drawn on {buyer}, and ask you to examine them and send them to the issuing bank.",
+            "document": "Document",
+            "shipments": "Shipments: {list}",
+            "letter_close": "Please credit the proceeds to our account when paid ({days} days after acceptance)."
+        }
     }
 }

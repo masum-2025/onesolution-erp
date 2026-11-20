@@ -7,6 +7,8 @@ use Modules\FactoryErp\Models\Attribute;
 use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\BackToBackLc;
 use Modules\FactoryErp\Models\BtbPurchaseOrder;
+use Modules\FactoryErp\Models\ExportDoc;
+use Modules\FactoryErp\Models\ExportDocItem;
 use Modules\FactoryErp\Models\LcAmendment;
 use Modules\FactoryErp\Models\LcPermit;
 use Modules\FactoryErp\Models\BomLine;
@@ -252,6 +254,27 @@ class FactoryPresenter
             'id' => $amendment->getKey(),
             ...$amendment->only(['lc_kind', 'lc_id', 'number', 'changes', 'reason', 'status', 'requested_by', 'decided_by', 'decision_note', 'version']),
             'asked_at' => $amendment->created_at?->toIso8601String(), 'decided_at' => $amendment->decided_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function exportDoc(ExportDoc $doc): array
+    {
+        return [
+            'id' => $doc->getKey(),
+            ...$doc->only(['unit_id', 'lc_id', 'number', 'currency', 'value_minor', 'status', 'bank_ref', 'buyer_waived', 'note', 'version']),
+            'discrepancies' => $doc->discrepancies ?? [], 'bank_notes' => $doc->bank_notes ?? [],
+            'submitted_on' => $doc->submitted_on?->toDateString(), 'accepted_on' => $doc->accepted_on?->toDateString(), 'due_on' => $doc->due_on?->toDateString(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function exportDocItem(ExportDocItem $item): array
+    {
+        return [
+            'id' => $item->getKey(),
+            ...$item->only(['document', 'required', 'ref_no', 'done', 'note', 'mime', 'size_bytes']),
+            'issued_on' => $item->issued_on?->toDateString(), 'has_file' => $item->file_path !== null,
         ];
     }
 

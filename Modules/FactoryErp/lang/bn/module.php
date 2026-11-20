@@ -27,4 +27,5 @@ return [
     'menu_tickets' => 'পিস টিকিট',
     'menu_lcs' => 'এলসি (L/C)',
     'menu_btb_lcs' => 'BTB এলসি',
+    'menu_export_docs' => 'রপ্তানির কাগজ',
 ];

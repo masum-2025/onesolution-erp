@@ -239,8 +239,24 @@ return [
         'description' => 'Papers the country wants for an export L/C (Bangladesh: UD and UP).',
     ],
     'permit_file_max_kb' => [
-        'label' => 'Largest permit scan (KB)',
-        'description' => 'PDF, JPG or PNG scans of permits up to this size.',
+        'label' => 'Largest scan (KB)',
+        'description' => 'PDF, JPG or PNG scans of permits and export documents up to this size.',
+    ],
+    'export_doc_prefix' => [
+        'label' => 'Export document set prefix',
+        'description' => 'Start of a document set number, then the year and a running number (ED gives ED-2026-00001).',
+    ],
+    'export_docs_complete_to_submit' => [
+        'label' => 'All documents done before the bank',
+        'description' => 'On: a set goes to the bank only when every document the L/C asks for is ticked done.',
+    ],
+    'presentation_days' => [
+        'label' => 'Days to present documents',
+        'description' => 'Days after the last shipment the documents may reach the bank (21 under UCP 600 unless the L/C says otherwise). Later is shown as a discrepancy.',
+    ],
+    'export_due_warn_days' => [
+        'label' => 'Days ahead to warn of export payments',
+        'description' => 'Accepted document sets due within this many days (or past due) ring the bell.',
     ],
     'categories' => [
         'materials' => 'Materials',

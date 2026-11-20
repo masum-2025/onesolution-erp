@@ -107,8 +107,8 @@ class LcPermits
         $this->audit->record('factory_erp.lc_permit_opened', $permit, new: ['lc_id' => $permit->lc_id, 'type' => $permit->type], actor: $actor, organizationId: $permit->organization_id);
     }
 
-    /** The file's kind: name and content both PDF, JPG or PNG, and not too big. */
-    private function checkFile(Organization $unit, UploadedFile $file): string
+    /** The file's kind: name and content both PDF, JPG or PNG, and not too big (also for export document scans). */
+    public function checkFile(Organization $unit, UploadedFile $file): string
     {
         $maxKb = $this->maxKb($unit);
         $kind = mb_strtolower($file->getClientOriginalExtension());

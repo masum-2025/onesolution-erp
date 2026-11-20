@@ -888,3 +888,10 @@ locked for amendment only once in use (shipped under it or BTB against it); BTB 
 Rules: `btb_limit_percent` (75), `btb_over_limit` (warn), `btb_maturity_warn_days` (7), `lc_amend_needs_approval`
 (on), `export_permit_types` (default other; BD ud, up, other), `permit_file_max_kb` (5120). BTB payment is not posted
 to Accounting (the supplier's bill is). **Next: MF-9 part 2** — export document sets + bank submission.
+
+**MF-9 part 2 — DONE (2026-11-20), as built:** FactoryErp 1.17.0. Tables `fac_export_docs`, `fac_export_doc_shipments`,
+`fac_export_doc_items`. Statuses draft → submitted → (discrepant →) accepted → realised (part 3) | cancelled. Rules
+`export_doc_prefix` (ED), `export_docs_complete_to_submit` (on), `presentation_days` (21, from the earliest shipment
+in the set), `export_due_warn_days` (7). Scans reuse the permit checks (`permit_file_max_kb`). Prints: covering
+letter and bill of exchange for the whole set; per-shipment invoice and packing list stay on the shipment page.
+**Next: MF-9 part 3** — realisation (Accounting receipt, charges, short, ERQ) + cash incentive + L/C position report.

@@ -23,4 +23,5 @@ return [
     'attention_lc_expiring' => 'মেয়াদ শেষ হতে আসা এলসি',
     'attention_btb_maturing' => 'শিগগির পরিশোধের BTB এলসি',
     'attention_lc_amendments' => 'অনুমোদনের অপেক্ষায় এলসি সংশোধন',
+    'attention_export_due' => 'শিগগির পাওনা রপ্তানির টাকা',
 ];

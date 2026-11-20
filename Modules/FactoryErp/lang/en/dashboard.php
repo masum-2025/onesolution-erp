@@ -23,4 +23,5 @@ return [
     'attention_lc_expiring' => 'Letters of credit expiring soon',
     'attention_btb_maturing' => 'BTB L/C payments due soon',
     'attention_lc_amendments' => 'L/C amendments waiting for approval',
+    'attention_export_due' => 'Export payments due soon',
 ];

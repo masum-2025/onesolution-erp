@@ -230,6 +230,24 @@ const toggleOrder = (id) => {
                 </ul>
             </section>
 
+            <section class="card mb-5">
+                <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+                    <h2 class="text-[14px] font-semibold text-fg">{{ t('factory_erp.export_docs.title') }}</h2>
+                    <AppButton v-if="can.commercial" size="sm" :icon="Plus" :to="{ name: 'fac-export-docs', query: { lc: lc.id } }">{{ t('factory_erp.export_docs.new') }}</AppButton>
+                </header>
+                <EmptyState v-if="!(meta.export_docs ?? []).length" compact :icon="FileText" :title="t('factory_erp.export_docs.none_on_lc')" />
+                <ul v-else class="divide-y divide-line">
+                    <li v-for="item in meta.export_docs" :key="item.id">
+                        <RouterLink :to="{ name: 'fac-export-doc', params: { id: item.id } }" class="flex flex-wrap items-center gap-3 px-5 py-3 hover:bg-subtle/60">
+                            <span class="font-mono text-[13px] font-semibold" dir="ltr">{{ item.number }}</span>
+                            <AppBadge :tone="item.status === 'accepted' || item.status === 'realised' ? 'ok' : item.status === 'discrepant' ? 'bad' : 'neutral'" dot>{{ t(`factory_erp.export_docs.statuses.${item.status}`) }}</AppBadge>
+                            <span class="min-w-0 flex-1 text-[12.5px] text-muted">{{ item.due_on ? t('factory_erp.export_docs.due', { date: day(item.due_on) }) : '' }}</span>
+                            <span class="tabular font-semibold">{{ money(item.value_minor) }}</span>
+                        </RouterLink>
+                    </li>
+                </ul>
+            </section>
+
             <section class="card">
                 <header class="border-b border-line px-5 py-3"><h2 class="text-[14px] font-semibold text-fg">{{ t('factory_erp.shipments.title') }}</h2></header>
                 <EmptyState v-if="!(meta.shipments ?? []).length" compact :icon="Landmark" :title="t('factory_erp.lcs.no_shipments')" />
