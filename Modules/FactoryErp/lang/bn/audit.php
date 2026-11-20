@@ -52,6 +52,8 @@ return [
     'packing_confirmed' => 'প্যাকিং লিস্ট কনফার্ম',
     'packing_cancelled' => 'প্যাকিং লিস্ট বাতিল',
     'carton_type_saved' => 'কার্টনের ধরন সেভ',
+    'carton_unpacked' => 'কার্টন আবার প্যাক-না-করা',
+    'packing_shipped' => 'প্যাকিং লিস্ট শিপ হয়েছে',
     'piece_ticket_written' => 'পিস টিকিট লেখা',
     'piece_ticket_voided' => 'পিস টিকিট বাতিল',
     'shipment_created' => 'শিপমেন্ট তৈরি',

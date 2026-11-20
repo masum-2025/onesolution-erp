@@ -148,6 +148,38 @@ it('changes a draft, confirms it (audited, event) and lets only a manager cancel
     ($this->solid)()->assertCreated();
 });
 
+it('packs cartons by scanning their code, once, on pallets, and takes one back by mistake', function () {
+    Event::fake([\Modules\FactoryErp\Events\CartonPacked::class]);
+    $list = ($this->solid)()->assertCreated()->json('data');
+    $code = $list['cartons_list'][0]['code'];
+    $scan = fn (array $data, ?string $token = null) => ($this->as)($token ?? $this->packer)->postJson(($this->fac)('packing/scan'), $data);
+    // Not while the list is a draft; unknown codes and other people refused.
+    $scan(['code' => $code])->assertStatus(409)->assertJsonPath('code', 'carton_list_draft');
+    $list = ($this->act)($list, 'confirm')->assertOk()->json('data');
+    $scan(['code' => 'PL-2026-99999-0001'])->assertNotFound()->assertJsonPath('code', 'carton_not_found');
+    $scan(['code' => $code], $this->viewer)->assertForbidden();
+
+    $first = $scan(['code' => strtolower($code), 'pallet_no' => 'P1', 'op_id' => 'scan-1'])->assertOk();
+    expect($first->json('data'))->toMatchArray(['carton_no' => 1, 'status' => 'packed', 'pallet_no' => 'P1'])
+        ->and($first->json('meta'))->toMatchArray(['already' => false])->and($first->json('meta.list.packed'))->toBe(1);
+    $scan(['code' => $code])->assertOk()->assertJsonPath('meta.already', true)->assertJsonPath('data.pallet_no', 'P1');
+    Event::assertDispatchedTimes(\Modules\FactoryErp\Events\CartonPacked::class, 1);
+
+    // Cartons 2–4 on pallet P2, then carton 1 taken back.
+    $detail = ($this->as)($this->packer)->postJson(($this->fac)("packing-lists/{$list['id']}/pallet"), ['from_no' => 2, 'to_no' => 4, 'pallet_no' => 'P2'])->assertOk();
+    expect($detail->json('meta.changed'))->toBe(3)->and(array_column($detail->json('data.cartons_list'), 'pallet_no'))->toBe(['P1', 'P2', 'P2', 'P2', null, null])
+        ->and($detail->json('data.packed'))->toBe(1);
+    $carton = $detail->json('data.cartons_list.0.id');
+    $back = ($this->as)($this->packer)->postJson(($this->fac)("packing-lists/{$list['id']}/cartons/{$carton}/unpack"))->assertOk()->json('data');
+    expect($back['packed'])->toBe(0)->and($back['cartons_list'][0]['status'])->toBe('planned');
+    ($this->as)($this->packer)->postJson(($this->fac)("packing-lists/{$list['id']}/cartons/{$carton}/unpack"))->assertStatus(409);
+    expect(AuditLog::query()->where('action', 'factory_erp.carton_unpacked')->count())->toBe(1);
+
+    // Another company's packer cannot scan it.
+    $c2 = orgToken(staffWithRoles($this->w->c2, makeRole($this->w->c2, ['factory_erp.view', 'factory_erp.pack'], 'Elsewhere')), $this->w->c2);
+    ($this->as)($c2)->postJson(($this->fac)('packing/scan', $this->w->c2), ['code' => $code])->assertNotFound();
+});
+
 it('lets producers pack only when the company turns its own permission off', function () {
     ($this->solid)([], $this->viewer)->assertForbidden();
     ($this->solid)([], $this->producer)->assertForbidden();

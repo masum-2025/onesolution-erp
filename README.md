@@ -4612,6 +4612,24 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
   method tabs, preview, save draft), `/factory/packing/:id` (totals per variant, cartons, confirm / cancel),
   `/factory/packing/:id/print` (packing list paper; `?view=labels` carton labels with Code 128), `/factory/carton-types`.
 
+### Pack scan, pallets and shipping from packing lists (MF-8 part 2, factory_erp 1.15.0)
+
+- **Pack scan** `POST packing/scan` (`code`, `pallet_no`, `op_id`; limiter `factory-scans`; pack permission): a carton of
+  a confirmed list at the actor's units goes planned → packed (who, when; event `factory_erp.carton.packed`). Scanning
+  it again changes only the pallet (`meta.already`); 409 `carton_list_draft|shipped|cancelled`, 404 `carton_not_found`.
+  Offline kind `factory_erp.carton_pack` (a replay counts once). `POST packing-lists/{id}/cartons/{carton}/unpack`
+  takes one back (audited). List detail: `packed`, `shipment_number`, carton `status`, `pallet_no`, `packed_at`.
+- **Pallets** `POST packing-lists/{id}/pallet` (`from_no`, `to_no`, `pallet_no` or null) on a draft or confirmed list.
+- **Shipments** accept `packing_list_ids` (instead of `cartons`): confirmed lists of the order on no other shipment
+  (409 `packing_not_free`); the cartons are built from them (`fac_shipment_cartons.packing_list_id`; same-variant
+  cartons in a row become one run; an assorted carton is one row per variant, weights and size on the first, the
+  others `shares_carton`). `[]` or typed cartons let the lists go. Shipment `meta.packing_lists` (on it, or free) and
+  `meta.ship_from_packing_list`. Rule `factory_erp.ship_from_packing_list` (optional | required: 422
+  `ship_needs_packing`). Shipped → lists `shipped` (audited, event `factory_erp.packing.shipped`), cartons `loaded`.
+- Tests: `PackingTest` (scan, pallets, unpack), `ShipmentTest` (shipment from packing lists).
+- **Screens**: the packing list page gets the floor part (progress, scan box with pallet, offline keep, unpack, put on
+  a pallet); the shipment page gets "From packing lists" (pick, use, take off; typed rows locked while lists are on).
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4635,8 +4653,9 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
   rules. No code change. Later: lab tests (shrinkage, colour fastness), CAPA effectiveness checks after N days,
   supplier returns from Procurement listening to `factory_erp.capa.opened` for incoming lots.
 - MF-8 part 1: furniture (one item per box) or food (N per case) pack the same way with their own carton types;
-  numbering, part cartons, over-pack, label size and who may pack are rules. No code change. Next (part 2): pack scan,
-  pallets, shipment from packing lists; later GS1 SSCC codes.
+  numbering, part cartons, over-pack, label size and who may pack are rules. No code change.
+- MF-8 part 2: any exporter scans, palletises and ships from packing lists the same way; whether a shipment must come
+  from packing lists is a rule. No code change. Later: GS1 SSCC codes, a carton weight check from a scale.
 
 ## Procurement (module `procurement`, MF-1a backend)
 

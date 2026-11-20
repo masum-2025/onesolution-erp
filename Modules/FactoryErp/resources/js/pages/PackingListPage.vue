@@ -1,7 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { ArrowLeft, Ban, CheckCircle2, Pencil, Printer, Tags } from 'lucide-vue-next';
+import { ArrowLeft, Ban, CheckCircle2, Layers, Pencil, Printer, RotateCcw, ScanLine, Tags } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -10,6 +10,8 @@ import AppField from '@/components/AppField.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { confirmAction } from '@/lib/dialogs';
+import { enqueueOffline, offline } from '@/lib/offline';
+import { newOpId } from '@/lib/billing';
 import { formatNumber } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
@@ -63,6 +65,67 @@ async function cancelList() {
 }
 const canCancel = computed(() => list.value && ((list.value.status === 'draft' && list.value.can.pack) || (list.value.status === 'confirmed' && !list.value.shipment_id && list.value.can.manage)));
 const lineText = (lines) => lines.map((line) => `${variantLabel(line.variant_key) || '—'} × ${formatNumber(line.pieces)}`).join(', ');
+
+// Pack scan: a barcode reader types the carton's code and presses Enter. Without a network the scan is kept (Offline mode).
+const canScan = computed(() => list.value?.status === 'confirmed' && list.value.can.pack);
+const scanCode = ref('');
+const scanPallet = ref('');
+const lastScan = ref(null);
+const scanInput = ref(null);
+async function scan() {
+    const code = scanCode.value.trim();
+    if (!code) return;
+    scanCode.value = '';
+    try {
+        const { data, meta } = await api.packingScan({ code, ...(scanPallet.value.trim() ? { pallet_no: scanPallet.value.trim() } : {}), op_id: newOpId() });
+        lastScan.value = { ok: true, text: t(meta.already ? 'factory_erp.packing.scan_again' : 'factory_erp.packing.scan_ok', { no: formatNumber(data.carton_no), packed: formatNumber(meta.list.packed), cartons: formatNumber(meta.list.cartons) }) };
+        view.reload();
+    } catch (error) {
+        if (error.code === 'network' && offline.enabled) {
+            await enqueueOffline('factory_erp.carton_pack', 'create', { code, ...(scanPallet.value.trim() ? { pallet_no: scanPallet.value.trim() } : {}) });
+            lastScan.value = { ok: true, text: t('factory_erp.packing.scan_kept', { code }) };
+        } else {
+            lastScan.value = { ok: false, text: error.message };
+        }
+    } finally {
+        scanInput.value?.focus();
+    }
+}
+const packedShare = computed(() => (list.value?.cartons ? Math.round((list.value.packed / list.value.cartons) * 100) : 0));
+
+async function unpack(carton) {
+    const yes = await confirmAction({ title: t('factory_erp.packing.unpack_title', { no: carton.carton_no }), message: t('factory_erp.packing.unpack_text'), confirmLabel: t('factory_erp.packing.unpack') });
+    if (!yes) return;
+    try {
+        await api.unpackCarton(list.value.id, carton.id);
+        view.reload();
+    } catch (error) {
+        toast.error(error.message);
+    }
+}
+
+// Cartons from–to on a pallet (empty pallet: taken off).
+const palleting = ref(false);
+const pallet = reactive({ from_no: '', to_no: '', pallet_no: '' });
+function openPallet() {
+    const numbers = list.value.cartons_list.map((carton) => carton.carton_no);
+    Object.assign(pallet, { from_no: String(numbers[0] ?? 1), to_no: String(numbers.at(-1) ?? 1), pallet_no: '' });
+    palleting.value = true;
+}
+async function savePallet() {
+    busy.value = true;
+    try {
+        const { meta } = await api.packingPallet(list.value.id, { from_no: Number.parseInt(pallet.from_no, 10), to_no: Number.parseInt(pallet.to_no, 10), pallet_no: pallet.pallet_no.trim() || null });
+        toast.success(t('factory_erp.packing.pallet_saved', { count: formatNumber(meta.changed) }));
+        palleting.value = false;
+        view.reload();
+    } catch (error) {
+        toast.error(error.message);
+    } finally {
+        busy.value = false;
+    }
+}
+const cartonTone = (status) => ({ planned: 'neutral', packed: 'brand', loaded: 'ok' }[status] ?? 'neutral');
 </script>
 
 <template>
@@ -111,7 +174,31 @@ const lineText = (lines) => lines.map((line) => `${variantLabel(line.variant_key
                 </ul>
             </section>
 
+            <section v-if="list.status !== 'draft'" class="card mt-4 grid gap-3 p-5">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="flex-1 text-[15px] font-semibold text-fg">{{ t('factory_erp.packing.packed_title') }}</h2>
+                    <span class="text-[13px] text-muted">{{ t('factory_erp.packing.packed_count', { packed: formatNumber(list.packed), cartons: formatNumber(list.cartons) }) }}</span>
+                    <span v-if="list.shipment_number" class="text-[13px] text-muted">{{ t('factory_erp.packing.on_shipment', { number: list.shipment_number }) }}</span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-subtle" role="progressbar" :aria-valuenow="packedShare" aria-valuemin="0" aria-valuemax="100">
+                    <div class="h-full bg-brand" :style="{ inlineSize: `${packedShare}%` }" />
+                </div>
+                <form v-if="canScan" class="grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end" @submit.prevent="scan">
+                    <AppField v-slot="{ id }" :label="t('factory_erp.packing.scan_label')" :hint="t('factory_erp.packing.scan_hint')">
+                        <input :id="id" ref="scanInput" v-model="scanCode" class="field-input font-mono" dir="ltr" autocomplete="off" autofocus maxlength="48" />
+                    </AppField>
+                    <AppField v-slot="{ id }" :label="t('factory_erp.packing.pallet')">
+                        <input :id="id" v-model="scanPallet" class="field-input" maxlength="20" />
+                    </AppField>
+                    <AppButton type="submit" variant="primary" :icon="ScanLine" :disabled="!scanCode.trim()">{{ t('factory_erp.packing.scan') }}</AppButton>
+                </form>
+                <p v-if="lastScan" class="text-[13px]" :class="lastScan.ok ? 'text-ok' : 'text-bad'" aria-live="polite">{{ lastScan.text }}</p>
+            </section>
+
             <section class="card mt-4 overflow-x-auto">
+                <div v-if="list.can.pack && ['draft', 'confirmed'].includes(list.status)" class="flex justify-end px-4 pt-3">
+                    <AppButton size="sm" variant="ghost" :icon="Layers" @click="openPallet">{{ t('factory_erp.packing.set_pallet') }}</AppButton>
+                </div>
                 <table class="w-full text-[13px]">
                     <thead class="text-start text-muted">
                         <tr>
@@ -119,6 +206,8 @@ const lineText = (lines) => lines.map((line) => `${variantLabel(line.variant_key
                             <th class="px-4 py-2 text-start">{{ t('factory_erp.packing.contents') }}</th>
                             <th class="px-4 py-2 text-end">{{ t('factory_erp.packing.pieces') }}</th>
                             <th class="px-4 py-2 text-end">{{ t('factory_erp.packing.gross_kg') }}</th>
+                            <th class="px-4 py-2 text-start">{{ t('factory_erp.packing.pallet') }}</th>
+                            <th class="px-4 py-2 text-start">{{ t('factory_erp.packing.status') }}</th>
                             <th class="hidden px-4 py-2 text-start sm:table-cell">{{ t('factory_erp.packing.code') }}</th>
                         </tr>
                     </thead>
@@ -128,12 +217,31 @@ const lineText = (lines) => lines.map((line) => `${variantLabel(line.variant_key
                             <td class="px-4 py-1.5">{{ lineText(carton.lines) }}</td>
                             <td class="px-4 py-1.5 text-end">{{ formatNumber(carton.pieces) }}</td>
                             <td class="px-4 py-1.5 text-end">{{ formatNumber(kilograms(carton.gross_grams)) }}</td>
+                            <td class="px-4 py-1.5">{{ carton.pallet_no ?? '—' }}</td>
+                            <td class="px-4 py-1.5">
+                                <span class="inline-flex items-center gap-1">
+                                    <AppBadge :tone="cartonTone(carton.status)" dot>{{ t(`factory_erp.packing.carton_statuses.${carton.status}`) }}</AppBadge>
+                                    <AppButton v-if="carton.status === 'packed' && canScan" size="sm" variant="ghost" :icon="RotateCcw" :aria-label="t('factory_erp.packing.unpack_title', { no: carton.carton_no })" @click="unpack(carton)" />
+                                </span>
+                            </td>
                             <td class="hidden px-4 py-1.5 font-mono text-[12px] text-muted sm:table-cell" dir="ltr">{{ carton.code }}</td>
                         </tr>
                     </tbody>
                 </table>
             </section>
         </template>
+
+        <AppDialog :open="palleting" :icon="Layers" :title="t('factory_erp.packing.set_pallet')" :description="t('factory_erp.packing.pallet_text')" @close="palleting = false">
+            <form class="grid grid-cols-3 gap-3" @submit.prevent="savePallet">
+                <AppField v-slot="{ id }" :label="t('factory_erp.packing.from_no')"><input :id="id" v-model="pallet.from_no" class="field-input" type="number" inputmode="numeric" min="1" /></AppField>
+                <AppField v-slot="{ id }" :label="t('factory_erp.packing.to_no')"><input :id="id" v-model="pallet.to_no" class="field-input" type="number" inputmode="numeric" min="1" /></AppField>
+                <AppField v-slot="{ id }" :label="t('factory_erp.packing.pallet')"><input :id="id" v-model="pallet.pallet_no" class="field-input" maxlength="20" /></AppField>
+            </form>
+            <template #footer>
+                <AppButton variant="ghost" @click="palleting = false">{{ t('factory_erp.cancel') }}</AppButton>
+                <AppButton variant="primary" :loading="busy" @click="savePallet">{{ t('factory_erp.save') }}</AppButton>
+            </template>
+        </AppDialog>
 
         <AppDialog :open="cancelling" :icon="Ban" :title="t('factory_erp.packing.cancel_title', { number: list?.number ?? '' })" :description="list?.status === 'confirmed' ? t('factory_erp.packing.cancel_confirmed_text') : t('factory_erp.packing.cancel_draft_text')" @close="cancelling = false">
             <AppField v-slot="{ id }" :label="t('factory_erp.packing.reason')">

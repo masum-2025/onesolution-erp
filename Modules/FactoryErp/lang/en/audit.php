@@ -52,6 +52,8 @@ return [
     'packing_confirmed' => 'Packing list confirmed',
     'packing_cancelled' => 'Packing list cancelled',
     'carton_type_saved' => 'Carton type saved',
+    'carton_unpacked' => 'Carton taken back to not packed',
+    'packing_shipped' => 'Packing list shipped',
     'piece_ticket_written' => 'Piece ticket written',
     'piece_ticket_voided' => 'Piece ticket voided',
     'shipment_created' => 'Shipment made',

@@ -15,6 +15,7 @@ use Modules\FactoryErp\Http\FactoryPresenter;
 use Modules\FactoryErp\Http\Requests\ShipmentRequest;
 use Modules\FactoryErp\Models\LetterOfCredit;
 use Modules\FactoryErp\Models\Order;
+use Modules\FactoryErp\Models\PackingList;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Models\Style;
 use Modules\FactoryErp\Services\Floor;
@@ -123,6 +124,12 @@ class ShipmentController extends Controller
                     'label' => (string) $this->rules->get('factory_erp.export_permit_label', $this->contexts->forOrganization($company)),
                 ],
                 'company_currency' => rescue(fn () => $this->floor->currency($company), null, false),
+                // Packing lists on this shipment, and (a draft) the order's confirmed ones it may take.
+                'packing_lists' => $this->floor->query(PackingList::class, $company)->where('order_id', $order->getKey())->where(fn ($query) => $query->where('shipment_id', $shipment->getKey())
+                    ->orWhere(fn ($free) => $free->whereNull('shipment_id')->where('status', 'confirmed')))->when($shipment->status !== 'draft', fn ($query) => $query->where('shipment_id', $shipment->getKey()))
+                    ->orderBy('number')->get()->map(fn (PackingList $list) => ['id' => $list->getKey(), 'number' => $list->number, 'status' => $list->status, 'cartons' => $list->cartons, 'pieces' => $list->pieces,
+                        'on_this' => $list->shipment_id === $shipment->getKey()])->values(),
+                'ship_from_packing_list' => (string) $this->rules->get('factory_erp.ship_from_packing_list', $this->contexts->forOrganization($company)),
             ],
         ], $status);
     }

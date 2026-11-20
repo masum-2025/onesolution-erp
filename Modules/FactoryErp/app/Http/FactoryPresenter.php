@@ -240,7 +240,7 @@ class FactoryPresenter
             'discrepancies' => $shipment->discrepancies ?? [],
             'exchange_rate' => Shipments::rateText($shipment->rate_micro),
             ...($cartons === null ? [] : ['cartons' => $cartons->map(fn (ShipmentCarton $carton) => [
-                ...$carton->only(['from_no', 'to_no', 'variant_key', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm']),
+                ...$carton->only(['packing_list_id', 'shares_carton', 'from_no', 'to_no', 'variant_key', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm']),
                 'cartons' => $carton->cartonCount(), 'pieces' => $carton->totalPieces(),
             ])->values()]),
         ];

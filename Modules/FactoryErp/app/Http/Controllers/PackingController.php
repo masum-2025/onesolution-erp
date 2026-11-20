@@ -17,6 +17,7 @@ use Modules\FactoryErp\Models\CartonType;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\PackingCarton;
 use Modules\FactoryErp\Models\PackingList;
+use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Models\Style;
 use Modules\FactoryErp\Services\CartonTypes;
 use Modules\FactoryErp\Services\Floor;
@@ -151,6 +152,60 @@ class PackingController extends Controller
         return response()->json(['data' => $this->detail($unit, $company, $this->lists->cancel($company, $found, (int) $data['base_version'], $reason === '' ? null : $reason, $request->user()))]);
     }
 
+    /** A carton's code scanned (a barcode reader types it and presses Enter): packed, on a pallet when given. */
+    public function scan(Request $request, string $organization): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        $this->access->authorize($unit);
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:48'],
+            'pallet_no' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'op_id' => ['sometimes', 'nullable', 'string', 'max:64'],
+        ]);
+        $done = $this->lists->scan($company, $unit, $data['code'], $data['pallet_no'] ?? null, $request->user());
+        $counts = $this->lists->packedCounts($company, [$done['list']->getKey()])[$done['list']->getKey()] ?? ['packed' => 0, 'loaded' => 0];
+
+        return response()->json([
+            'data' => [
+                'id' => $done['carton']->getKey(),
+                ...$done['carton']->only(['carton_no', 'code', 'pieces', 'pallet_no', 'status']),
+                'lines' => $this->lists->lines($company, $done['list'])[$done['carton']->getKey()] ?? [],
+            ],
+            'meta' => [
+                'already' => $done['already'],
+                'list' => ['id' => $done['list']->getKey(), 'number' => $done['list']->number, 'cartons' => $done['list']->cartons, 'packed' => $counts['packed'] + $counts['loaded']],
+            ],
+        ]);
+    }
+
+    public function unpack(Request $request, string $organization, string $list, string $carton): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        $found = $this->find($unit, $company, $list);
+        $this->access->authorize($unit);
+        if ($found->status !== 'confirmed') {
+            throw FactoryException::wrongStatus();
+        }
+        $this->lists->unpack($company, $found, $carton, $request->user());
+
+        return response()->json(['data' => $this->detail($unit, $company, $found)]);
+    }
+
+    public function pallet(Request $request, string $organization, string $list): JsonResponse
+    {
+        [$unit, $company] = $this->workplace($organization);
+        $found = $this->find($unit, $company, $list);
+        $this->access->authorize($unit);
+        $data = $request->validate([
+            'from_no' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'to_no' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'pallet_no' => ['present', 'nullable', 'string', 'max:20'],
+        ]);
+        $count = $this->lists->pallet($company, $found, (int) $data['from_no'], (int) $data['to_no'], $data['pallet_no']);
+
+        return response()->json(['data' => $this->detail($unit, $company, $found), 'meta' => ['changed' => $count]]);
+    }
+
     public function cartonTypes(Request $request, string $organization): JsonResponse
     {
         [$unit, $company] = $this->workplace($organization);
@@ -228,9 +283,12 @@ class PackingController extends Controller
             'cartons_list' => $this->lists->cartons($company, $list)->map(fn (PackingCarton $carton) => [
                 'id' => $carton->getKey(),
                 ...$carton->only(['carton_no', 'code', 'pieces', 'net_grams', 'gross_grams', 'pallet_no', 'status']),
+                'packed_at' => $carton->packed_at?->toIso8601String(),
                 'lines' => $lines[$carton->getKey()] ?? [],
             ])->values(),
             'totals' => array_map(fn (string $key) => ['variant_key' => $key, 'pieces' => $totals[$key]], $keys),
+            'packed' => array_sum($this->lists->packedCounts($company, [$list->getKey()])[$list->getKey()] ?? []),
+            'shipment_number' => $list->shipment_id ? $this->floor->query(Shipment::class, $company)->whereKey($list->shipment_id)->value('number') : null,
             'left' => $list->status === 'draft' ? $this->lists->left($company, $unit, $order, $list->getKey()) : null,
             'carton_label_size' => (string) $this->rules->get('factory_erp.carton_label_size', $context),
             'can' => [

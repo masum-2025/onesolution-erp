@@ -799,3 +799,9 @@ label size values `a4_4` | `label_100x150`. Added beyond the plan: `GET packing-
 rules) and `POST packing-lists/preview`; carton numbers run on across an order's lists. Print and labels are a screen
 (`/factory/packing/:id/print`, `?view=labels`), no server print endpoint. `ship_from_packing_list` moves to part 2.
 **Next: MF-8 part 2** — pack scan (offline `carton_pack`), pallets, shipment from packing lists, `ship_from_packing_list`.
+
+**MF-8 part 2 — DONE (2026-11-20), as built:** FactoryErp 1.15.0. `POST packing/scan` (offline kind
+`carton_pack`; natural idempotency: a packed carton stays packed, so no op table), unpack (audited), pallet from–to;
+`fac_shipment_cartons` + `packing_list_id`, `shares_carton` (several variants in one carton); shipments take
+`packing_list_ids` (or `[]` / typed cartons to let go; there is no draft-shipment cancel, so that is how lists are
+freed); rule `ship_from_packing_list`; ship → lists shipped, cartons loaded. **MF-8 is complete. Next: MF-9 export.**

@@ -73,7 +73,26 @@ const rowBad = (row) => {
     const value = toApi(row);
     return axes.value.some((axis) => !value.variant[axis.code]) || !(value.from_no > 0) || !(value.to_no >= value.from_no) || !(value.pieces_each > 0) || Object.values(value).some((part) => part === null);
 };
-const cartons = computed(() => (draft.value ? rows.value.filter((row) => !rowBad(row)).map(toApi) : (shipment.value?.cartons ?? [])));
+// Cartons from packing lists (MF-8): read only here; typed rows only when no list is on the shipment.
+const packingLists = computed(() => meta.value.packing_lists ?? []);
+const fromLists = computed(() => packingLists.value.some((list) => list.on_this));
+const typing = computed(() => canEdit.value && !fromLists.value && meta.value.ship_from_packing_list !== 'required');
+const picked = ref([]);
+watch(packingLists, (lists) => (picked.value = lists.filter((list) => list.on_this).map((list) => list.id)), { immediate: true });
+async function useLists(ids) {
+    busy.value = true;
+    try {
+        await api.updateShipment(shipment.value.id, { packing_list_ids: ids, base_version: shipment.value.version });
+        toast.success(t(ids.length ? 'factory_erp.shipments.lists_used' : 'factory_erp.shipments.lists_freed'));
+        view.reload();
+    } catch (error) {
+        toast.error(error.code === 'version_conflict' ? t('factory_erp.conflict') : error.message);
+        if (error.code === 'version_conflict') view.reload();
+    } finally {
+        busy.value = false;
+    }
+}
+const cartons = computed(() => (draft.value && !fromLists.value ? rows.value.filter((row) => !rowBad(row)).map(toApi) : (shipment.value?.cartons ?? [])));
 const totals = computed(() => packingTotals(cartons.value));
 const add = (count) => rows.value.push(nextCartonRun(rows.value, count));
 const ready = computed(() => canEdit.value && !rows.value.some(rowBad) && (!foreign.value || form.exchange_rate.trim()));
@@ -86,7 +105,7 @@ async function save() {
             carrier: form.carrier.trim() || null, transport_ref: form.transport_ref.trim() || null, destination: form.destination.trim() || null,
             is_last: form.is_last, note: form.note.trim() || null, ...(foreign.value ? { exchange_rate: form.exchange_rate.trim() } : {}),
             lc_id: form.lc_id || null, export_permit_no: form.export_permit_no.trim() || null, export_permit_on: form.export_permit_on || null,
-            cartons: rows.value.map(toApi), base_version: shipment.value.version,
+            ...(fromLists.value || !typing.value ? {} : { cartons: rows.value.map(toApi) }), base_version: shipment.value.version,
         });
         toast.success(t('factory_erp.shipments.saved'));
         view.reload();
@@ -228,6 +247,25 @@ const invoiceRows = computed(() => {
                 </label>
             </section>
 
+            <section v-if="packingLists.length || (draft && meta.ship_from_packing_list === 'required')" class="card mb-5 p-5 print:hidden">
+                <h2 class="text-[14px] font-semibold text-fg">{{ t('factory_erp.shipments.from_lists') }}</h2>
+                <p class="mt-1 text-[12.5px] text-muted">{{ t(meta.ship_from_packing_list === 'required' ? 'factory_erp.shipments.from_lists_required' : 'factory_erp.shipments.from_lists_text') }}</p>
+                <p v-if="!packingLists.length" class="mt-2 text-[13px] text-warn">{{ t('factory_erp.shipments.no_lists') }}</p>
+                <ul class="mt-3 grid gap-2">
+                    <li v-for="list in packingLists" :key="list.id">
+                        <label class="flex items-center gap-3 text-[13px]">
+                            <input v-model="picked" type="checkbox" class="size-4 accent-brand" :value="list.id" :disabled="!canEdit" />
+                            <RouterLink :to="{ name: 'fac-packing-one', params: { id: list.id } }" class="font-mono font-semibold text-brand" dir="ltr">{{ list.number }}</RouterLink>
+                            <span class="text-muted">{{ t('factory_erp.packing.cartons_pieces', { cartons: formatNumber(list.cartons), pieces: formatNumber(list.pieces) }) }}</span>
+                        </label>
+                    </li>
+                </ul>
+                <div v-if="canEdit && packingLists.length" class="mt-3 flex flex-wrap gap-2">
+                    <AppButton size="sm" variant="primary" :loading="busy" :disabled="!picked.length" @click="useLists(picked)">{{ t('factory_erp.shipments.use_lists') }}</AppButton>
+                    <AppButton v-if="fromLists" size="sm" variant="ghost" :disabled="busy" @click="useLists([])">{{ t('factory_erp.shipments.free_lists') }}</AppButton>
+                </div>
+            </section>
+
             <section class="card mb-5 print:hidden">
                 <header class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
                     <div class="min-w-0 flex-1">
@@ -237,8 +275,8 @@ const invoiceRows = computed(() => {
                         </p>
                     </div>
                     <template v-if="canEdit">
-                        <AppButton size="sm" :icon="Plus" @click="add(1)">{{ t('factory_erp.shipments.add_row') }}</AppButton>
-                        <AppButton size="sm" :icon="CopyPlus" :disabled="!rows.length" @click="add(10)">{{ t('factory_erp.shipments.ten_more') }}</AppButton>
+                        <AppButton v-if="typing" size="sm" :icon="Plus" @click="add(1)">{{ t('factory_erp.shipments.add_row') }}</AppButton>
+                        <AppButton v-if="typing" size="sm" :icon="CopyPlus" :disabled="!rows.length" @click="add(10)">{{ t('factory_erp.shipments.ten_more') }}</AppButton>
                         <AppButton size="sm" variant="primary" :icon="Save" :loading="busy" :disabled="!ready" @click="save">{{ t('factory_erp.save') }}</AppButton>
                     </template>
                 </header>
@@ -253,36 +291,36 @@ const invoiceRows = computed(() => {
                                 <th scope="col" class="px-2 py-2 text-end font-medium">{{ t('factory_erp.shipments.net') }}</th>
                                 <th scope="col" class="px-2 py-2 text-end font-medium">{{ t('factory_erp.shipments.gross') }}</th>
                                 <th scope="col" class="px-2 py-2 text-center font-medium">{{ t('factory_erp.shipments.measure') }}</th>
-                                <th v-if="canEdit" scope="col" class="w-10" />
+                                <th v-if="typing" scope="col" class="w-10" />
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
-                            <tr v-for="(row, index) in rows" :key="index" :class="canEdit && rowBad(row) ? 'bg-bad-soft/40' : ''">
+                            <tr v-for="(row, index) in rows" :key="index" :class="typing && rowBad(row) ? 'bg-bad-soft/40' : ''">
                                 <td class="px-3 py-1.5">
                                     <span class="inline-flex items-center gap-1">
-                                        <input v-model="row.from_no" inputmode="numeric" class="field-input tabular w-16 text-center" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.from_no')" />–
-                                        <input v-model="row.to_no" inputmode="numeric" class="field-input tabular w-16 text-center" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.to_no')" />
+                                        <input v-model="row.from_no" inputmode="numeric" class="field-input tabular w-16 text-center" :disabled="!typing" :aria-label="t('factory_erp.shipments.from_no')" />–
+                                        <input v-model="row.to_no" inputmode="numeric" class="field-input tabular w-16 text-center" :disabled="!typing" :aria-label="t('factory_erp.shipments.to_no')" />
                                     </span>
                                 </td>
                                 <td class="px-2 py-1.5">
                                     <span class="inline-flex gap-1">
-                                        <select v-for="axis in axes" :key="axis.code" v-model="row.variant[axis.code]" class="field-input w-24" :disabled="!canEdit" :aria-label="names[axis.code] || axis.code">
+                                        <select v-for="axis in axes" :key="axis.code" v-model="row.variant[axis.code]" class="field-input w-24" :disabled="!typing" :aria-label="names[axis.code] || axis.code">
                                             <option v-for="choice in axis.values" :key="choice" :value="choice">{{ choice }}</option>
                                         </select>
                                         <span v-if="!axes.length" class="text-muted">{{ t('factory_erp.sheet.pieces') }}</span>
                                     </span>
                                 </td>
-                                <td class="px-2 py-1.5 text-end"><input v-model="row.pieces_each" inputmode="numeric" class="field-input tabular w-16 text-end" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.each')" /></td>
-                                <td class="px-2 py-1.5 text-end"><input v-model="row.net" inputmode="decimal" class="field-input tabular w-20 text-end" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.net')" /></td>
-                                <td class="px-2 py-1.5 text-end"><input v-model="row.gross" inputmode="decimal" class="field-input tabular w-20 text-end" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.gross')" /></td>
+                                <td class="px-2 py-1.5 text-end"><input v-model="row.pieces_each" inputmode="numeric" class="field-input tabular w-16 text-end" :disabled="!typing" :aria-label="t('factory_erp.shipments.each')" /></td>
+                                <td class="px-2 py-1.5 text-end"><input v-model="row.net" inputmode="decimal" class="field-input tabular w-20 text-end" :disabled="!typing" :aria-label="t('factory_erp.shipments.net')" /></td>
+                                <td class="px-2 py-1.5 text-end"><input v-model="row.gross" inputmode="decimal" class="field-input tabular w-20 text-end" :disabled="!typing" :aria-label="t('factory_erp.shipments.gross')" /></td>
                                 <td class="px-2 py-1.5 text-center">
                                     <span class="inline-flex items-center gap-1 text-muted">
-                                        <input v-model="row.length" inputmode="decimal" class="field-input tabular w-14 text-center" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.length')" />×
-                                        <input v-model="row.width" inputmode="decimal" class="field-input tabular w-14 text-center" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.width')" />×
-                                        <input v-model="row.height" inputmode="decimal" class="field-input tabular w-14 text-center" :disabled="!canEdit" :aria-label="t('factory_erp.shipments.height')" />
+                                        <input v-model="row.length" inputmode="decimal" class="field-input tabular w-14 text-center" :disabled="!typing" :aria-label="t('factory_erp.shipments.length')" />×
+                                        <input v-model="row.width" inputmode="decimal" class="field-input tabular w-14 text-center" :disabled="!typing" :aria-label="t('factory_erp.shipments.width')" />×
+                                        <input v-model="row.height" inputmode="decimal" class="field-input tabular w-14 text-center" :disabled="!typing" :aria-label="t('factory_erp.shipments.height')" />
                                     </span>
                                 </td>
-                                <td v-if="canEdit" class="px-2 py-1.5"><AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('factory_erp.shipments.remove_row')" @click="rows.splice(index, 1)" /></td>
+                                <td v-if="typing" class="px-2 py-1.5"><AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('factory_erp.shipments.remove_row')" @click="rows.splice(index, 1)" /></td>
                             </tr>
                         </tbody>
                     </table>

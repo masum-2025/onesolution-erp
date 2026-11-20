@@ -34,7 +34,10 @@ class ShipmentRequest extends StrictFormRequest
             'exchange_rate' => ['sometimes', 'nullable', 'string', 'max:20'],
             'is_last' => ['sometimes', 'boolean'],
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'cartons' => ['sometimes', 'array', 'max:500'],
+            'cartons' => ['sometimes', 'array', 'max:500', 'prohibits:packing_list_ids'],
+            // Cartons from confirmed packing lists of the order instead (an empty list lets them go).
+            'packing_list_ids' => ['sometimes', 'array', 'max:50'],
+            'packing_list_ids.*' => ['required', 'string', 'size:26', 'distinct'],
             'cartons.*.from_no' => ['required', 'integer', 'min:1', 'max:1000000'],
             'cartons.*.to_no' => ['required', 'integer', 'min:1', 'max:1000000'],
             'cartons.*.variant' => ['sometimes', 'array', 'max:3'],

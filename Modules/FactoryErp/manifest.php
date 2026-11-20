@@ -15,6 +15,7 @@ use Modules\FactoryErp\Dashboard\TodayOutput;
 use Modules\FactoryErp\Dashboard\CapaOverdue;
 use Modules\FactoryErp\Dashboard\WorkInProgress;
 use Modules\FactoryErp\Offline\BundleMoveSync;
+use Modules\FactoryErp\Offline\CartonPackSync;
 use Modules\FactoryErp\Offline\DowntimeSync;
 use Modules\FactoryErp\Offline\IncomingSync;
 use Modules\FactoryErp\Offline\InlineCheckSync;
@@ -25,7 +26,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.14.0',
+    'version' => '1.15.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -653,6 +654,18 @@ return [
             'category' => 'packing',
             'sort_order' => 228,
         ],
+        [
+            'key' => 'factory_erp.ship_from_packing_list',
+            'type' => 'enum',
+            // Optional: a shipment's cartons come from packing lists or are typed on it. Required: a shipment leaves only with packing lists.
+            'schema' => ['enum' => ['optional', 'required']],
+            'default' => 'optional',
+            'label' => 'factory_erp::rules.ship_from_packing_list.label',
+            'description' => 'factory_erp::rules.ship_from_packing_list.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'packing',
+            'sort_order' => 230,
+        ],
     ],
     'menu' => [
         [
@@ -685,7 +698,8 @@ return [
     ],
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
         'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
-        'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed', 'factory_erp.packing.confirmed'],
+        'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed', 'factory_erp.packing.confirmed',
+        'factory_erp.carton.packed', 'factory_erp.packing.shipped'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],
@@ -696,7 +710,7 @@ return [
     ],
     'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, CapaOverdue::class, LcWidgets::class],
     // Sewing output, stage entries, bundle scans and line stops written on a phone without a network (not money).
-    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class, IncomingSync::class, InlineCheckSync::class],
+    'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class, IncomingSync::class, InlineCheckSync::class, CartonPackSync::class],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => [

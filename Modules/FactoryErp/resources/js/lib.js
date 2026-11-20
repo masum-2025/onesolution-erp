@@ -172,8 +172,10 @@ export function ticketAmount(pieces, rateMinor, per) {
 export function packingTotals(cartons) {
     return cartons.reduce((sum, row) => {
         const count = Math.max(0, row.to_no - row.from_no + 1);
+        // Another variant in a carton already counted (from a packing list): pieces only.
+        const boxes = row.shares_carton ? 0 : count;
         return {
-            cartons: sum.cartons + count,
+            cartons: sum.cartons + boxes,
             pieces: sum.pieces + count * row.pieces_each,
             net: sum.net + count * (row.net_grams_each ?? 0),
             gross: sum.gross + count * (row.gross_grams_each ?? 0),

@@ -1,5 +1,6 @@
 <?php
 
+use App\Platform\Audit\AuditLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\FactoryErp\Services\Shipments;
@@ -135,4 +136,50 @@ it('keeps shipments to the right people, the company, and the module being on', 
 
     toggles()->disable($this->w->c1, 'factory_erp', 'Test');
     ($this->as)()->getJson(($this->fac)("shipments/{$made['id']}"))->assertForbidden();
+});
+
+it('builds a shipment from confirmed packing lists, lets them go again, and ships them with their cartons loaded', function () {
+    $packer = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['factory_erp.view', 'factory_erp.pack'], 'Packer')), $this->w->c1);
+    $box = ($this->as)()->postJson(($this->fac)('carton-types'), ['code' => 'CTN', 'name' => 'Carton', 'length_mm' => 600, 'width_mm' => 400, 'height_mm' => 300, 'tare_grams' => 600])->assertCreated()->json('data');
+    [$m, $l] = array_column(($this->as)($packer)->getJson(($this->fac)('packing-lists/start?order_id='.$this->order['id']))->assertOk()->json('data.variants'), 'variant_key');
+    $make = fn (array $plan) => ($this->as)($packer)->postJson(($this->fac)('packing-lists'), ['order_id' => $this->order['id'], 'carton_type_id' => $box['id'], 'net_grams_each' => 200, ...$plan])
+        ->assertCreated()->json('data');
+    // Solid: M 2 × 20 (one run 1–2); assorted: 2 cartons of M 10 + L 5 (3 and 4).
+    $solid = $make(['method' => 'solid', 'lines' => [['variant_key' => $m, 'quantity' => 40, 'per_carton' => 20]]]);
+    $mixed = $make(['method' => 'assorted', 'boxes' => [['count' => 2, 'lines' => [['variant_key' => $m, 'pieces' => 10], ['variant_key' => $l, 'pieces' => 5]]]]]);
+    $base = ['order_id' => $this->order['id'], 'ship_on' => '2026-11-02', 'mode' => 'sea', 'warehouse_id' => $this->store['id'], 'exchange_rate' => '110.5'];
+
+    ($this->as)()->postJson(($this->fac)('shipments'), [...$base, 'packing_list_ids' => [$solid['id']]])->assertStatus(409)->assertJsonPath('code', 'packing_not_free');
+    $solid = ($this->as)($packer)->postJson(($this->fac)("packing-lists/{$solid['id']}/confirm"), ['base_version' => 1])->assertOk()->json('data');
+    $mixed = ($this->as)($packer)->postJson(($this->fac)("packing-lists/{$mixed['id']}/confirm"), ['base_version' => 1])->assertOk()->json('data');
+    ($this->as)()->postJson(($this->fac)('shipments'), [...$base, 'packing_list_ids' => [$solid['id']], 'cartons' => [['from_no' => 1, 'to_no' => 1, 'variant' => ['size' => 'M', 'color' => 'Navy'], 'pieces_each' => 1]]])
+        ->assertUnprocessable();
+
+    $made = ($this->as)()->postJson(($this->fac)('shipments'), [...$base, 'packing_list_ids' => [$solid['id'], $mixed['id']]])->assertCreated();
+    $shipment = $made->json('data');
+    expect($shipment['pieces'])->toBe(70)
+        ->and(array_map(fn (array $row) => [$row['from_no'], $row['to_no'], $row['pieces_each'], $row['shares_carton'], $row['gross_grams_each']], $shipment['cartons']))->toBe([
+            [1, 2, 20, false, 4600], [3, 3, 10, false, 3600], [3, 3, 5, true, 0], [4, 4, 10, false, 3600], [4, 4, 5, true, 0],
+        ])
+        ->and(collect($made->json('meta.packing_lists'))->where('on_this', true)->count())->toBe(2);
+    // Another shipment cannot take a list that is taken.
+    ($this->as)()->postJson(($this->fac)('shipments'), [...$base, 'packing_list_ids' => [$mixed['id']]])->assertStatus(409)->assertJsonPath('code', 'packing_not_free');
+
+    // Let the mixed one go: only the solid list's 40 pieces stay.
+    $shipment = ($this->as)()->patchJson(($this->fac)("shipments/{$shipment['id']}"), ['base_version' => $shipment['version'], 'packing_list_ids' => [$solid['id']]])->assertOk()->json('data');
+    expect($shipment['pieces'])->toBe(40);
+    ($this->as)()->getJson(($this->fac)("packing-lists/{$mixed['id']}"))->assertJsonPath('data.shipment_id', null);
+
+    // Rule: ship only from packing lists.
+    orgRule($this->w->c1, 'factory_erp.ship_from_packing_list', 'required');
+    ($this->passFinal)();
+    $typed = ($this->shipment)()->assertCreated()->json('data');
+    ($this->as)($this->keeper)->postJson(($this->fac)("shipments/{$typed['id']}/ship"), ['base_version' => 1])->assertUnprocessable()->assertJsonPath('code', 'ship_needs_packing');
+
+    ($this->as)($this->keeper)->postJson(($this->fac)("shipments/{$shipment['id']}/ship"), ['base_version' => $shipment['version']])->assertOk()->assertJsonPath('data.status', 'shipped');
+    $after = ($this->as)()->getJson(($this->fac)("packing-lists/{$solid['id']}"))->assertOk()->json('data');
+    expect($after['status'])->toBe('shipped')->and(array_unique(array_column($after['cartons_list'], 'status')))->toBe(['loaded'])
+        ->and($after['shipment_number'])->toBe($shipment['number']);
+    ($this->as)($packer)->postJson(($this->fac)('packing/scan'), ['code' => $after['cartons_list'][0]['code']])->assertStatus(409)->assertJsonPath('code', 'carton_list_shipped');
+    expect(AuditLog::query()->where('action', 'factory_erp.packing_shipped')->count())->toBe(1);
 });

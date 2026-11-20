@@ -708,7 +708,15 @@
         "permit_no": "{permit} no.",
         "permit_on": "{permit} date",
         "permit_needed": "Needed before shipping.",
-        "print": "Print"
+        "print": "Print",
+        "from_lists": "From packing lists",
+        "from_lists_text": "Pick confirmed packing lists of this order: their cartons become this shipment’s cartons. Or type cartons below instead.",
+        "from_lists_required": "This company ships only from packing lists. Pick the confirmed packing lists of this order.",
+        "no_lists": "No confirmed packing list of this order is free. Confirm one under Packing lists.",
+        "use_lists": "Use these lists",
+        "free_lists": "Take the lists off",
+        "lists_used": "Cartons taken from the packing lists.",
+        "lists_freed": "Packing lists taken off; type the cartons instead."
     },
     "lcs": {
         "title": "Letters of credit",
@@ -1158,7 +1166,8 @@
                 "4": "Confirm it when the cartons are right, then print the list and the carton labels."
             },
             "tips": {
-                "1": "Carton numbers run on across all lists of an order."
+                "1": "Carton numbers run on across all lists of an order.",
+                "2": "On a tablet, open a confirmed list and scan each carton’s label as it is closed; without a network the scans wait on the device."
             },
             "settings": "Part cartons, how much more than ordered, the number start, the label size and who may pack are in the factory settings."
         }
@@ -1824,7 +1833,30 @@
         "pcs": "{pieces} pcs",
         "nw_gw": "N.W. {net} kg · G.W. {gross} kg",
         "total": "Total",
-        "cartons_count": "{count} cartons"
+        "cartons_count": "{count} cartons",
+        "packed_title": "Packing on the floor",
+        "packed_count": "{packed} of {cartons} cartons packed",
+        "on_shipment": "On shipment {number}",
+        "scan_label": "Carton code",
+        "scan_hint": "Scan the label’s barcode or type the code, then press Enter.",
+        "scan": "Packed",
+        "scan_ok": "Carton {no} packed. {packed} of {cartons} done.",
+        "scan_again": "Carton {no} was already packed. {packed} of {cartons} done.",
+        "scan_kept": "No network: carton {code} is kept on this device and sent when it is back.",
+        "pallet": "Pallet",
+        "set_pallet": "Put on a pallet",
+        "pallet_text": "Cartons from–to go on this pallet. Leave the pallet empty to take them off.",
+        "pallet_saved": "{count} cartons changed.",
+        "from_no": "From carton",
+        "to_no": "To carton",
+        "unpack": "Not packed",
+        "unpack_title": "Carton {no} not packed?",
+        "unpack_text": "The carton goes back to not packed. Scan it again when it is really packed.",
+        "carton_statuses": {
+            "planned": "Not packed",
+            "packed": "Packed",
+            "loaded": "Loaded"
+        }
     },
     "cartons": {
         "title": "Carton types",

@@ -87,6 +87,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
 
         // A scanner may fire fast: bundle scans have their own limit.
         Route::post('bundles/move', [ShopFloorController::class, 'moveBundle'])->middleware('throttle:factory-scans');
+        Route::post('packing/scan', [PackingController::class, 'scan'])->middleware('throttle:factory-scans');
 
         Route::middleware('throttle:factory-writes')->group(function () {
             Route::post('stage-moves', [ShopFloorController::class, 'storeStageMove']);
@@ -152,6 +153,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::patch('packing-lists/{list}', [PackingController::class, 'update']);
             Route::post('packing-lists/{list}/confirm', [PackingController::class, 'confirm']);
             Route::post('packing-lists/{list}/cancel', [PackingController::class, 'cancel']);
+            Route::post('packing-lists/{list}/pallet', [PackingController::class, 'pallet']);
+            Route::post('packing-lists/{list}/cartons/{carton}/unpack', [PackingController::class, 'unpack']);
             Route::post('carton-types', [PackingController::class, 'storeCartonType']);
             Route::patch('carton-types/{type}', [PackingController::class, 'updateCartonType']);
 

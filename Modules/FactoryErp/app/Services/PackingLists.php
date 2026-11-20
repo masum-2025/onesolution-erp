@@ -9,7 +9,9 @@ use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use Modules\FactoryErp\Events\CartonPacked;
 use Modules\FactoryErp\Events\PackingConfirmed;
+use Modules\FactoryErp\Events\PackingShipped;
 use Modules\FactoryErp\Exceptions\FactoryException;
 use Modules\FactoryErp\Models\CartonType;
 use Modules\FactoryErp\Models\Order;
@@ -166,6 +168,187 @@ class PackingLists
 
             return $list;
         });
+    }
+
+    /**
+     * A carton's code scanned on the floor: planned → packed (who, when),
+     * on a pallet when one is given. Scanning a packed carton again changes
+     * nothing but the pallet (the same scan twice, or an offline replay,
+     * counts once). Only cartons of confirmed lists at the actor's units.
+     *
+     * @return array{carton: PackingCarton, list: PackingList, already: bool}
+     */
+    public function scan(Organization $company, Organization $unit, string $code, ?string $pallet, User $actor): array
+    {
+        return $this->floor->transaction($company, function () use ($company, $unit, $code, $pallet, $actor) {
+            $carton = $this->floor->query(PackingCarton::class, $company)->where('code', strtoupper(trim($code)))->lockForUpdate()->first()
+                ?? throw FactoryException::notFound('carton');
+            $list = $this->floor->query(PackingList::class, $company)->whereKey($carton->packing_list_id)->whereIn('unit_id', $this->floor->subtreeIds($unit))->first()
+                ?? throw FactoryException::notFound('carton');
+            if ($list->status !== 'confirmed') {
+                throw FactoryException::cartonNotPackable($list->status);
+            }
+            $already = $carton->status !== 'planned';
+            if (! $already) {
+                $carton->forceFill(['status' => 'packed', 'packed_at' => now(), 'packed_by' => $actor->getKey()]);
+            }
+            if ($pallet !== null && trim($pallet) !== '') {
+                $carton->pallet_no = trim($pallet);
+            }
+            $carton->save();
+            if (! $already) {
+                CartonPacked::dispatch($company->getKey(), $list->getKey(), $carton->getKey());
+            }
+
+            return ['carton' => $carton, 'list' => $list, 'already' => $already];
+        });
+    }
+
+    /** A carton packed by mistake goes back to planned (not once it is loaded). */
+    public function unpack(Organization $company, PackingList $list, string $cartonId, User $actor): PackingCarton
+    {
+        return $this->floor->transaction($company, function () use ($company, $list, $cartonId, $actor) {
+            $carton = $this->floor->query(PackingCarton::class, $company)->whereKey($cartonId)->where('packing_list_id', $list->getKey())->lockForUpdate()->first()
+                ?? throw FactoryException::notFound('carton');
+            if ($carton->status !== 'packed') {
+                throw FactoryException::wrongStatus();
+            }
+            $carton->forceFill(['status' => 'planned', 'packed_at' => null, 'packed_by' => null])->save();
+            $this->audit->record('factory_erp.carton_unpacked', $list, new: ['carton_no' => $carton->carton_no, 'code' => $carton->code], actor: $actor, organizationId: $company->getKey());
+
+            return $carton;
+        });
+    }
+
+    /** Cartons from-to of a draft or confirmed list put on a pallet (null: taken off). Returns how many. */
+    public function pallet(Organization $company, PackingList $list, int $from, int $to, ?string $pallet): int
+    {
+        if (! in_array($list->status, ['draft', 'confirmed'], true)) {
+            throw FactoryException::wrongStatus();
+        }
+        if ($to < $from) {
+            throw FactoryException::cartonRun($from, $to);
+        }
+
+        return $this->floor->query(PackingCarton::class, $company)->where('packing_list_id', $list->getKey())->whereBetween('carton_no', [$from, $to])
+            ->update(['pallet_no' => $pallet === null || trim($pallet) === '' ? null : trim($pallet), 'updated_at' => now()]);
+    }
+
+    /** @return array{packed: int, loaded: int} by list id */
+    public function packedCounts(Organization $company, array $listIds): array
+    {
+        $counts = [];
+        if ($listIds === []) {
+            return $counts;
+        }
+        foreach ($this->floor->query(PackingCarton::class, $company)->whereIn('packing_list_id', $listIds)->where('status', '!=', 'planned')->get(['packing_list_id', 'status']) as $carton) {
+            $counts[$carton->packing_list_id] ??= ['packed' => 0, 'loaded' => 0];
+            $counts[$carton->packing_list_id][$carton->status]++;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Confirmed lists of the order that may go on a shipment (none taken by
+     * another one); locked. Called inside the shipment's transaction.
+     *
+     * @param  list<string>  $ids
+     * @return Collection<int, PackingList>
+     */
+    public function takeForShipment(Organization $company, string $orderId, string $shipmentId, array $ids): Collection
+    {
+        $lists = $this->floor->query(PackingList::class, $company)->whereKey($ids)->lockForUpdate()->get();
+        if ($lists->count() !== count(array_unique($ids))) {
+            throw FactoryException::notFound('packing_list');
+        }
+        foreach ($lists as $list) {
+            if ($list->order_id !== $orderId || $list->status !== 'confirmed' || ($list->shipment_id !== null && $list->shipment_id !== $shipmentId)) {
+                throw FactoryException::packingNotFree($list->number);
+            }
+        }
+        $this->floor->query(PackingList::class, $company)->whereKey($ids)->update(['shipment_id' => $shipmentId, 'updated_at' => now()]);
+
+        return $lists->sortBy('number')->values();
+    }
+
+    /** The shipment lets go of its lists (cartons typed instead, or other lists picked). */
+    public function releaseFromShipment(Organization $company, string $shipmentId): void
+    {
+        $this->floor->query(PackingList::class, $company)->where('shipment_id', $shipmentId)->where('status', 'confirmed')->update(['shipment_id' => null, 'updated_at' => now()]);
+    }
+
+    /**
+     * The shipment's carton rows from its lists: cartons in a row with the
+     * same single variant, pieces, weights and box become one run; a
+     * carton with several variants is one row per variant, weights and size
+     * on its first row (the others share the carton).
+     *
+     * @param  Collection<int, PackingList>  $lists
+     * @return list<array<string, mixed>>
+     */
+    public function shipmentCartons(Organization $company, Collection $lists): array
+    {
+        $types = $this->floor->query(CartonType::class, $company)->whereKey($lists->pluck('carton_type_id')->filter()->unique()->values()->all())->get()->keyBy('id');
+        $rows = [];
+        foreach ($lists as $list) {
+            $type = $list->carton_type_id ? ($types[$list->carton_type_id] ?? null) : null;
+            $size = ['length_mm' => $type?->length_mm ?? 0, 'width_mm' => $type?->width_mm ?? 0, 'height_mm' => $type?->height_mm ?? 0];
+            $lines = $this->lines($company, $list);
+            $run = null;
+            foreach ($this->cartons($company, $list) as $carton) {
+                $parts = $lines[$carton->getKey()] ?? [];
+                if (count($parts) === 1) {
+                    $row = ['packing_list_id' => $list->getKey(), 'shares_carton' => false, 'variant_key' => $parts[0]['variant_key'], 'pieces_each' => $parts[0]['pieces'],
+                        'net_grams_each' => $carton->net_grams, 'gross_grams_each' => $carton->gross_grams, ...$size];
+                    if ($run !== null && $run['to_no'] === $carton->carton_no - 1 && array_diff_key($run, ['from_no' => 1, 'to_no' => 1]) === $row) {
+                        $run['to_no'] = $carton->carton_no;
+
+                        continue;
+                    }
+                    if ($run !== null) {
+                        $rows[] = $run;
+                    }
+                    $run = ['from_no' => $carton->carton_no, 'to_no' => $carton->carton_no, ...$row];
+
+                    continue;
+                }
+                if ($run !== null) {
+                    $rows[] = $run;
+                    $run = null;
+                }
+                foreach ($parts as $index => $part) {
+                    $first = $index === 0;
+                    $rows[] = ['from_no' => $carton->carton_no, 'to_no' => $carton->carton_no, 'packing_list_id' => $list->getKey(), 'shares_carton' => ! $first,
+                        'variant_key' => $part['variant_key'], 'pieces_each' => $part['pieces'],
+                        'net_grams_each' => $first ? $carton->net_grams : 0, 'gross_grams_each' => $first ? $carton->gross_grams : 0,
+                        'length_mm' => $first ? $size['length_mm'] : 0, 'width_mm' => $first ? $size['width_mm'] : 0, 'height_mm' => $first ? $size['height_mm'] : 0];
+                }
+            }
+            if ($run !== null) {
+                $rows[] = $run;
+            }
+        }
+
+        return $rows;
+    }
+
+    /** The shipment left: its lists shipped and their cartons loaded. Called inside the shipment's transaction. */
+    public function shipped(Organization $company, string $shipmentId, User $actor): void
+    {
+        $lists = $this->floor->query(PackingList::class, $company)->where('shipment_id', $shipmentId)->where('status', 'confirmed')->get();
+        foreach ($lists as $list) {
+            $list->forceFill(['status' => 'shipped', 'version' => $list->version + 1])->save();
+            $this->floor->query(PackingCarton::class, $company)->where('packing_list_id', $list->getKey())->update(['status' => 'loaded', 'updated_at' => now()]);
+            $this->audit->record('factory_erp.packing_shipped', $list, old: ['status' => 'confirmed'], new: ['status' => 'shipped', 'shipment_id' => $shipmentId], actor: $actor, organizationId: $company->getKey());
+            PackingShipped::dispatch($company->getKey(), $list->getKey(), $shipmentId);
+        }
+    }
+
+    /** @return bool whether the shipment has packing lists */
+    public function onShipment(Organization $company, string $shipmentId): bool
+    {
+        return $this->floor->query(PackingList::class, $company)->where('shipment_id', $shipmentId)->exists();
     }
 
     /**

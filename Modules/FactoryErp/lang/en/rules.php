@@ -210,6 +210,10 @@ return [
         'label' => 'Carton label size',
         'description' => 'One 100 × 150 mm label per page (label printers) or four labels on an A4 sheet.',
     ],
+    'ship_from_packing_list' => [
+        'label' => 'Ship from packing lists',
+        'description' => 'Optional: a shipment takes cartons from packing lists or has them typed in. Required: a shipment leaves only with packing lists.',
+    ],
     'categories' => [
         'materials' => 'Materials',
         'orders' => 'Orders',

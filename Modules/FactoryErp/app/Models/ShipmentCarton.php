@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A run of cartons of a shipment (numbers from-to), each with pieces of one variant (variant_key: "M|Navy"), weights in grams, size in mm.
  */
-#[Fillable(['organization_id', 'shipment_id', 'order_id', 'from_no', 'to_no', 'variant_key', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm', 'sort_order'])]
+#[Fillable(['organization_id', 'shipment_id', 'order_id', 'packing_list_id', 'shares_carton', 'from_no', 'to_no', 'variant_key', 'pieces_each', 'net_grams_each', 'gross_grams_each', 'length_mm', 'width_mm', 'height_mm', 'sort_order'])]
 class ShipmentCarton extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;
@@ -21,7 +21,7 @@ class ShipmentCarton extends Model
     protected function casts(): array
     {
         return [
-            'from_no' => 'integer', 'to_no' => 'integer', 'pieces_each' => 'integer', 'net_grams_each' => 'integer', 'gross_grams_each' => 'integer',
+            'shares_carton' => 'boolean', 'from_no' => 'integer', 'to_no' => 'integer', 'pieces_each' => 'integer', 'net_grams_each' => 'integer', 'gross_grams_each' => 'integer',
             'length_mm' => 'integer', 'width_mm' => 'integer', 'height_mm' => 'integer', 'sort_order' => 'integer',
         ];
     }

@@ -51,6 +51,7 @@ class Shipments
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
         private LettersOfCredit $lcs,
+        private PackingLists $packing,
     ) {}
 
     /** What a shipment's form may set (the order, currency and number are fixed on making). */
@@ -125,9 +126,10 @@ class Shipments
         }
         $style = $this->floor->query(Style::class, $company)->whereKey($order->style_id)->firstOrFail();
         $cartons = isset($data['cartons']) ? $this->checkedCartons($style, $data['cartons']) : null;
+        $lists = array_key_exists('packing_list_ids', $data) ? array_values(array_unique($data['packing_list_ids'] ?? [])) : null;
         $context = $this->contexts->forOrganization($unit);
 
-        return $this->floor->transaction($company, function () use ($company, $unit, $shipment, $order, $data, $rate, $cartons, $context, $actor) {
+        return $this->floor->transaction($company, function () use ($company, $unit, $shipment, $order, $data, $rate, $cartons, $lists, $context, $actor) {
             $order = $this->floor->query(Order::class, $company)->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
             if ($order->status !== 'in_production') {
                 throw FactoryException::wrongStatus();
@@ -160,6 +162,15 @@ class Shipments
             // An L/C the order is paid under (the buyer's, in the order's currency).
             if ($shipment->lc_id !== null && ! in_array($order->getKey(), $this->lcs->orderIds($company, $this->floor->query(LetterOfCredit::class, $company)->findOrFail($shipment->lc_id)), true)) {
                 throw FactoryException::lcNotForOrder($order->number);
+            }
+            // Cartons from packing lists (picked again, or none), or typed by hand (the lists are let go).
+            if ($lists !== null) {
+                $shipment->save();
+                $this->packing->releaseFromShipment($company, $shipment->getKey());
+                $taken = $lists === [] ? collect() : $this->packing->takeForShipment($company, $order->getKey(), $shipment->getKey(), $lists);
+                $cartons = $this->packing->shipmentCartons($company, $taken);
+            } elseif ($cartons !== null && $shipment->exists) {
+                $this->packing->releaseFromShipment($company, $shipment->getKey());
             }
             if ($cartons !== null) {
                 $this->assertAvailable($company, $order, $cartons);
@@ -202,6 +213,10 @@ class Shipments
             $cartons = $this->cartons($company, $shipment);
             if ($cartons->isEmpty()) {
                 throw FactoryException::noPieces();
+            }
+            if ((string) $this->rules->get('factory_erp.ship_from_packing_list', $this->contexts->forOrganization(Organization::query()->find($shipment->unit_id) ?? $company)) === 'required'
+                && ! $this->packing->onShipment($company, $shipment->getKey())) {
+                throw FactoryException::shipNeedsPacking();
             }
             if ($this->rules->get('factory_erp.ship_needs_final_pass', $this->contexts->forOrganization($company))
                 && $this->quality->lastFinal($company, $order)?->result !== 'pass') {
@@ -246,6 +261,7 @@ class Shipments
             $this->audit->record('factory_erp.shipment_shipped', $shipment,
                 new: ['number' => $shipment->number, 'order' => $order->number, 'pieces' => $shipment->pieces, 'value_minor' => $shipment->value_minor, 'currency' => $shipment->currency,
                     'cost_minor' => $cost, 'invoice_id' => $invoice, 'lc_id' => $shipment->lc_id, 'discrepancies_accepted' => $discrepancies], actor: $actor, organizationId: $company->getKey());
+            $this->packing->shipped($company, $shipment->getKey(), $actor);
             if ($shipment->is_last) {
                 $order->forceFill(['status' => 'shipped', 'version' => $order->version + 1])->save();
                 $this->audit->record('factory_erp.order_shipped', $order, old: ['status' => 'in_production'], new: ['status' => 'shipped'], actor: $actor, organizationId: $company->getKey());

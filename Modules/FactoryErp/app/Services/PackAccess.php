@@ -2,6 +2,7 @@
 
 namespace Modules\FactoryErp\Services;
 
+use App\Models\User;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;
@@ -17,13 +18,14 @@ class PackAccess
 {
     public function __construct(private RuleResolver $rules, private RuleContextFactory $contexts) {}
 
-    public function allows(Organization $unit): bool
+    public function allows(Organization $unit, ?User $user = null): bool
     {
-        if (Gate::allows('factory_erp.pack', $unit)) {
+        $gate = $user === null ? Gate::getFacadeRoot() : Gate::forUser($user);
+        if ($gate->allows('factory_erp.pack', $unit)) {
             return true;
         }
 
-        return ! (bool) $this->rules->get('factory_erp.pack_needs_own_permission', $this->contexts->forOrganization($unit)) && Gate::allows('factory_erp.produce', $unit);
+        return ! (bool) $this->rules->get('factory_erp.pack_needs_own_permission', $this->contexts->forOrganization($unit)) && $gate->allows('factory_erp.produce', $unit);
     }
 
     public function authorize(Organization $unit): void

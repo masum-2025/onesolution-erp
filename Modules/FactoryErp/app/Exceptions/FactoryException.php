@@ -426,6 +426,24 @@ class FactoryException extends TenancyException
         return new self('packing_order_status', 409);
     }
 
+    /** A carton is packed only once its list is confirmed (not a draft, not shipped or cancelled). */
+    public static function cartonNotPackable(string $status): self
+    {
+        return new self("carton_list_{$status}", 409, extra: ['status' => $status]);
+    }
+
+    /** A packing list that is not confirmed, of another order, or on another shipment. */
+    public static function packingNotFree(string $number): self
+    {
+        return new self('packing_not_free', 409, ['number' => $number], ['field' => 'packing_list_ids']);
+    }
+
+    /** The company ships only from packing lists. */
+    public static function shipNeedsPacking(): self
+    {
+        return new self('ship_needs_packing', 422, extra: ['field' => 'packing_list_ids']);
+    }
+
     /** More pieces in a carton than its box takes. */
     public static function cartonTooFull(int $pieces, int $max): self
     {
