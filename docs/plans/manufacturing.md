@@ -909,3 +909,9 @@ paid from proceeds: marked paid (reversal: accepted again), not posted. Rules `e
 Endpoints `realisations`, `export-dues`, `lcs/{id}/position`, `incentives`. `RealisationTest` 3 green.
 **Next: MF-9 part 3b** — screens (realisation form on the set, `/factory/realisations`, `/factory/incentives`,
 position tab on the L/C page, menu, bn/en).
+
+**MF-9 part 3b — DONE (2026-11-20), as built (screens):** `RealisationPanel` on the document set page (accepted /
+realised: parts, record dialog with BTB lines, ERQ / net preview, manager reversal), `/factory/realisations` (Due |
+Received tabs), `/factory/incentives` (file, receive, reject; rule % shown with a settings link), `LcPosition` card on
+the L/C page (a card, like the other L/C sections, not a tab); menu `realisations`, `incentives`; bn/en.
+**MF-9 is complete. Next: MF-10 maintenance.**

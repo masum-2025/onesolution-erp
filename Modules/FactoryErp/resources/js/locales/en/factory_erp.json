@@ -1206,6 +1206,22 @@
                 "3": "When the bank answers, press \"Bank found discrepancies\" (one per line) or \"Accepted\": the due date follows from the L/C's payment days.",
                 "4": "Discrepancies the system sees (late shipment or presentation, over the amount) show in amber at the top."
             }
+        },
+        "realisations": {
+            "title": "How to follow export money",
+            "steps": {
+                "1": "\"Due\" lists accepted document sets the bank has not fully paid, by due date: amber is soon, red is past due.",
+                "2": "Open a set and press \"Record money received\" for each part the bank pays.",
+                "3": "\"Received\" lists every part paid, with short, charges, BTB paid, retention (ERQ) and net."
+            }
+        },
+        "incentives": {
+            "title": "How to claim cash incentive",
+            "steps": {
+                "1": "Set the incentive percent in the module settings (it is 0 until you set it).",
+                "2": "Press \"New claim\", tick the realised sets and the filing date; the claim is worked out for you.",
+                "3": "When the bank pays, press \"Received\" with the amount; if refused, press \"Rejected\" with the reason."
+            }
         }
     },
     "product_setup": {
@@ -2177,5 +2193,117 @@
             "shipments": "Shipments: {list}",
             "letter_close": "Please credit the proceeds to our account when paid ({days} days after acceptance)."
         }
+    },
+    "realisations": {
+        "title": "Export money received",
+        "text": "What the banks still owe on accepted document sets, and what they paid.",
+        "tabs": {
+            "due": "Due",
+            "received": "Received"
+        },
+        "total_due": "Still to come: {value}",
+        "total_received": "Received: {value}",
+        "empty_due": "Nothing is due",
+        "empty_due_text": "Accepted document sets that are not fully paid show here.",
+        "empty_received": "No money received yet",
+        "empty_received_text": "Open an accepted document set and press \"Record money received\".",
+        "outstanding": "Still to come",
+        "of_value": "of {value}",
+        "set": "Document set",
+        "on_set": "Money received",
+        "left_text": "Settled {settled} of {value} · still to come {left}",
+        "loading": "Loading…",
+        "none_on_set": "No money recorded for this set yet",
+        "record": "Record money received",
+        "record_title": "Money received for {number}",
+        "record_text": "Type what the bank paid now. Still to come: {left}. Retention and net are worked out for you.",
+        "received_on": "Received on",
+        "amount": "Amount paid",
+        "amount_hint": "Before charges and BTB, in the set's currency.",
+        "over": "Paid and short together are more than is left ({left}).",
+        "short": "Short (buyer deducted)",
+        "short_hint": "Leave empty when the buyer paid in full.",
+        "short_reason": "Why short",
+        "charges": "Bank charges",
+        "rate_hint": "The rate the bank used for this payment.",
+        "note": "Note",
+        "btbs": "BTB L/Cs paid from it",
+        "btbs_hint": "BTB L/Cs under this L/C the bank paid out of this money (accepted ones only).",
+        "btb_amount": "Amount for {number}",
+        "btb_drop": "Remove {number}",
+        "no_btbs": "No accepted BTB L/C under this L/C.",
+        "erq": "Retention (ERQ) {percent}%",
+        "erq_short": "Retention (ERQ)",
+        "erq_source": "The retention percent comes from the module settings (rule \"ERQ percent\").",
+        "net": "Net to your account",
+        "net_below_zero": "Charges, BTB and retention are more than the amount paid. Check the figures.",
+        "breakdown": "Charges {charges} · BTB {btb} · ERQ {erq} · net {net}",
+        "short_line": "short {short} ({reason})",
+        "recorded": "Money received saved.",
+        "reversal": "Reversal",
+        "taken_back": "Taken back",
+        "reverse": "Take back",
+        "reverse_title": "Take back this payment?",
+        "reverse_text": "A reversal row is added (nothing is deleted); the books and any BTB paid from it are put back.",
+        "reason": "Reason",
+        "reversed": "Payment taken back."
+    },
+    "incentives": {
+        "title": "Cash incentive",
+        "text": "Claims on realised export sets: filed, received or rejected.",
+        "filters": {
+            "all": "All",
+            "filed": "Filed",
+            "received": "Received",
+            "rejected": "Rejected"
+        },
+        "statuses": {
+            "filed": "Filed",
+            "received": "Received",
+            "rejected": "Rejected"
+        },
+        "rule": "Claims are worked out at {percent}% of the realised value.",
+        "rule_zero": "The incentive percent is 0: set it before filing a claim.",
+        "rule_link": "Module settings",
+        "new": "New claim",
+        "new_text": "Tick the realised document sets to claim on. The base and the claim are worked out for you.",
+        "empty_title": "No claims yet",
+        "empty_text": "{count} realised set(s) can be claimed now.",
+        "number": "Claim no.",
+        "filed_on": "Filed on",
+        "sets": "Document sets",
+        "base": "Base",
+        "claimed": "Claimed",
+        "received": "Received",
+        "received_on": "Received on",
+        "line": "Filed {date} · {sets} · {percent}% of {base}",
+        "received_line": "Received {value} on {date}",
+        "preview": "Base {base} × {percent}% = claim {claim}",
+        "filed_done": "Claim filed.",
+        "receive": "Received",
+        "reject": "Rejected",
+        "receive_title": "Money received for {number}",
+        "receive_text": "Claimed {value}. Type what the bank paid.",
+        "reject_title": "Rejected: {number}",
+        "reject_text": "Claimed {value}. Say why it was refused; the sets can be claimed again.",
+        "receive_done": "Claim marked received.",
+        "reject_done": "Claim marked rejected."
+    },
+    "position": {
+        "title": "L/C position",
+        "dues_link": "All dues",
+        "failed": "The position could not be loaded. Reload the page.",
+        "shipped": "Shipped",
+        "presented": "Sent to the bank",
+        "accepted": "Accepted by the bank",
+        "realised": "Money received",
+        "value_text": "L/C value {value} (up to {ceiling} with tolerance)",
+        "outstanding": "Still to come",
+        "short": "Short",
+        "charges": "Bank charges",
+        "erq": "Retention (ERQ)",
+        "btb_used": "BTB used",
+        "btb_left": "BTB left",
+        "btb_paid": "BTB paid"
     }
 }

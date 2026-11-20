@@ -4713,6 +4713,15 @@ Read with `factory_erp.view`. Make, preview, change, confirm and cancel a draft 
 - Tests: `RealisationTest` (parts, retention, charges, short, BTB paid, receipts and journal, exchange gain,
   idempotency, reversal, position and dues, incentive claim, permissions, module off, other company and partner).
 
+**Screens (MF-9 part 3b):** on an accepted / realised document set, "Money received" lists each part (charges,
+BTB, ERQ, net, short with reason, reversals) and records a part (date, amount, short, charges, rate when the set is
+in another currency, accepted BTB L/Cs of the L/C paid from it; ERQ and net previewed, the server's figures kept;
+one `op_id` per dialog); a manager takes a part back with a reason. `/factory/realisations` has two tabs: Due (by
+due date, amber soon / red past) and Received. `/factory/incentives` files a claim on ticked realised sets (preview
+base × rule %, link to the rule), then received (amount, bank ref) or rejected (reason). The L/C page shows the
+position (shipped → presented → accepted → realised bars, still to come, short, charges, ERQ, BTB used / left /
+paid). Menu items `realisations` and `incentives`; bn/en.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,

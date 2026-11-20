@@ -856,6 +856,8 @@ return [
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'btb_lcs', 'label' => 'factory_erp::module.menu_btb_lcs', 'route' => '/factory/btb-lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'export_docs', 'label' => 'factory_erp::module.menu_export_docs', 'route' => '/factory/export-docs', 'permission' => 'factory_erp.view'],
+                ['key' => 'realisations', 'label' => 'factory_erp::module.menu_realisations', 'route' => '/factory/realisations', 'permission' => 'factory_erp.view'],
+                ['key' => 'incentives', 'label' => 'factory_erp::module.menu_incentives', 'route' => '/factory/incentives', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
             ],
         ],

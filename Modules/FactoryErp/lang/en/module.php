@@ -28,4 +28,6 @@ return [
     'menu_lcs' => 'Letters of credit',
     'menu_btb_lcs' => 'BTB L/Cs',
     'menu_export_docs' => 'Export documents',
+    'menu_realisations' => 'Export money received',
+    'menu_incentives' => 'Cash incentive',
 ];

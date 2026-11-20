@@ -28,4 +28,6 @@ return [
     'menu_lcs' => 'এলসি (L/C)',
     'menu_btb_lcs' => 'BTB এলসি',
     'menu_export_docs' => 'রপ্তানির কাগজ',
+    'menu_realisations' => 'রপ্তানির টাকা আদায়',
+    'menu_incentives' => 'নগদ প্রণোদনা',
 ];

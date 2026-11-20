@@ -19,6 +19,7 @@ import { toast } from '@/lib/toast';
 import { direction, i18n, languageName, loadNamespaces, t, tIn } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
+import RealisationPanel from '../components/RealisationPanel.vue';
 
 /**
  * One export document set: its L/C and shipments (changed while a draft),
@@ -204,6 +205,8 @@ async function print(which) {
                 </ul>
                 <p v-if="doc.buyer_waived" class="mt-1 text-muted">{{ t('factory_erp.export_docs.buyer_waived') }}</p>
             </section>
+
+            <RealisationPanel v-if="['accepted', 'realised'].includes(doc.status)" :doc="doc" :can-record="!!can.commercial" :can-reverse="!!can.manage" @changed="view.reload()" />
 
             <section class="card mb-5 print:hidden">
                 <header class="border-b border-line px-5 py-3"><h2 class="text-[14px] font-semibold text-fg">{{ t('factory_erp.export_docs.shipments') }}</h2></header>

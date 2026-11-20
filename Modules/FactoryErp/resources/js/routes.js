@@ -42,6 +42,8 @@ export default [
     { path: 'factory/btb-lcs/:id', name: 'fac-btb-lc', component: () => import('./pages/BtbLcPage.vue'), meta },
     { path: 'factory/export-docs', name: 'fac-export-docs', component: () => import('./pages/ExportDocsPage.vue'), meta },
     { path: 'factory/export-docs/:id', name: 'fac-export-doc', component: () => import('./pages/ExportDocPage.vue'), meta },
+    { path: 'factory/realisations', name: 'fac-realisations', component: () => import('./pages/RealisationsPage.vue'), meta },
+    { path: 'factory/incentives', name: 'fac-incentives', component: () => import('./pages/IncentivesPage.vue'), meta },
     { path: 'factory/defects', name: 'fac-defects', component: () => import('./pages/DefectTypesPage.vue'), meta },
     { path: 'factory/setup', name: 'fac-setup', component: () => import('./pages/ProductSetupPage.vue'), meta },
 ];

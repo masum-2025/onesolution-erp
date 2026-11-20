@@ -20,6 +20,7 @@ import { useFactorySetup } from '../setup';
 import { lcFormToApi, lcToForm, stagePercent } from '../lib';
 import LcForm from '../components/LcForm.vue';
 import AmendmentPanel from '../components/AmendmentPanel.vue';
+import LcPosition from '../components/LcPosition.vue';
 
 /**
  * One letter of credit: what it has paid for against its amount (with the
@@ -229,6 +230,8 @@ const toggleOrder = (id) => {
                     </li>
                 </ul>
             </section>
+
+            <LcPosition class="mb-5" :lc-id="lc.id" :version="lc.version" />
 
             <section class="card mb-5">
                 <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
