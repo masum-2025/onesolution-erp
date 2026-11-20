@@ -15,6 +15,7 @@ use Modules\FactoryErp\Http\Requests\IncomingInspectionRequest;
 use Modules\FactoryErp\Models\DefectType;
 use Modules\FactoryErp\Models\IncomingInspection;
 use Modules\FactoryErp\Services\Floor;
+use Modules\FactoryErp\Services\Capas;
 use Modules\FactoryErp\Services\IncomingQuality;
 use Modules\FactoryErp\Services\Quality;
 use Modules\Inventory\Services\Stock;
@@ -37,6 +38,7 @@ class IncomingQcController extends Controller
         private Quality $quality,
         private Stock $stock,
         private Bills $bills,
+        private Capas $capas,
         private ReceivedGoods $receivedGoods,
         private FactoryPresenter $presenter,
     ) {}
@@ -67,7 +69,8 @@ class IncomingQcController extends Controller
         $found = $this->incoming->find($company, $unit, $inspection);
         Gate::authorize('factory_erp.view', $unit);
 
-        return response()->json(['data' => $this->detail($company, $found), 'meta' => $this->meta($company, $unit)]);
+        return response()->json(['data' => $this->detail($company, $found), 'meta' => [...$this->meta($company, $unit),
+            'capa' => $found->voided_at === null ? $this->capas->hint($company, $unit, 'incoming', $found->getKey(), $found->result === 'fail') : null]]);
     }
 
     public function store(IncomingInspectionRequest $request, string $organization): JsonResponse
@@ -76,7 +79,8 @@ class IncomingQcController extends Controller
         Gate::authorize('factory_erp.qc', $unit);
         $inspection = $this->incoming->record($company, $unit, $request->validated(), $request->user());
 
-        return response()->json(['data' => $this->detail($company, $inspection)], $inspection->wasRecentlyCreated ? 201 : 200);
+        return response()->json(['data' => $this->detail($company, $inspection),
+            'meta' => ['capa' => $this->capas->hint($company, $unit, 'incoming', $inspection->getKey(), $inspection->result === 'fail')]], $inspection->wasRecentlyCreated ? 201 : 200);
     }
 
     public function decide(IncomingDecisionRequest $request, string $organization, string $inspection): JsonResponse

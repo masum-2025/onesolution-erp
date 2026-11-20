@@ -15,6 +15,7 @@ import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { formatMilli } from '../lib';
 import { useFactorySetup } from '../setup';
+import CapaHint from '../components/qc/CapaHint.vue';
 import { decisionTone, per100 } from '../incoming';
 
 /**
@@ -91,6 +92,9 @@ async function voidIt() {
             </template>
         </template>
         <template v-if="row">
+            <CapaHint v-if="meta?.capa" class="mb-5" :hint="meta.capa"
+                :source="{ kind: 'incoming', id: row.id, title: t('factory_erp.capas.suggest_incoming', { number: row.number, item: row.item?.name ?? '' }),
+                    problem: t('factory_erp.capas.suggest_incoming_problem', { defects: row.defects, sample: row.sample, supplier: row.supplier?.name ?? t('factory_erp.incoming.no_supplier') }) }" />
             <section class="card p-5">
                 <dl class="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-3">
                     <div><dt class="text-muted">{{ t('factory_erp.incoming.method') }}</dt><dd class="font-medium text-fg">{{ t(`factory_erp.incoming.methods.${row.method}`) }}</dd></div>

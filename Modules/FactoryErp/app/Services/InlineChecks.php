@@ -39,6 +39,7 @@ class InlineChecks
         private RuleContextFactory $contexts,
         private ModuleResolver $modules,
         private EmployeeDirectory $employees,
+        private Capas $capas,
     ) {}
 
     /**
@@ -116,7 +117,7 @@ class InlineChecks
         $limits = $this->limits($unit);
         $defects = array_sum($counts);
 
-        return $this->floor->transaction($company, function () use ($company, $line, $order, $operationId, $employeeId, $on, $data, $counts, $defects, $limits, $actor) {
+        $check = $this->floor->transaction($company, function () use ($company, $line, $order, $operationId, $employeeId, $on, $data, $counts, $defects, $limits, $actor) {
             $round = $data['round'] ?? 1 + (int) $this->floor->query(InlineCheck::class, $company)->where('line_id', $line->getKey())->where('checked_on', $on->toDateString())
                 ->where('employee_id', $employeeId)->where('operation_id', $operationId)->whereNull('voided_at')->max('round');
             $check = $this->floor->query(InlineCheck::class, $company)->create([
@@ -134,6 +135,25 @@ class InlineChecks
 
             return $check;
         });
+        if ($this->secondRed($company, $check)) {
+            $this->capas->afterFailure($company, $unit, 'inline', $check->getKey(), __('factory_erp::factory.capa.auto.inline', ['line' => $line->code, 'round' => $check->round]),
+                __('factory_erp::factory.capa.auto.inline_problem', ['defects' => $check->defects, 'checked' => $check->checked]), $actor);
+        }
+
+        return $check;
+    }
+
+    /** This check and the round before it (same line, day, operator and operation; not voided) are both red. */
+    public function secondRed(Organization $company, InlineCheck $check): bool
+    {
+        if ($check->colour !== 'red' || $check->voided_at !== null) {
+            return false;
+        }
+        $before = $this->floor->query(InlineCheck::class, $company)->where('line_id', $check->line_id)->where('checked_on', $check->checked_on->toDateString())
+            ->where('employee_id', $check->employee_id)->where('operation_id', $check->operation_id)->whereNull('voided_at')->whereKeyNot($check->getKey())
+            ->where('round', '<', $check->round)->orderByDesc('round')->first();
+
+        return $before?->colour === 'red';
     }
 
     /** A wrong check stops counting. */

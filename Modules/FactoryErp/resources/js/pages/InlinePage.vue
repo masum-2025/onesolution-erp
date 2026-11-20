@@ -18,6 +18,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
+import CapaHint from '../components/qc/CapaHint.vue';
 
 /**
  * Inline checks (the traffic light), made for a tablet on the line: pick
@@ -80,6 +81,7 @@ const look = {
 const tone = { green: 'ok', yellow: 'warn', red: 'bad' };
 
 const saving = ref(false);
+const capaHint = ref(null);
 let opId = newOpId();
 function reset() {
     counts.value = {};
@@ -97,7 +99,11 @@ async function save() {
         ...(form.note.trim() ? { note: form.note.trim() } : {}),
     };
     try {
-        const { data } = await api.createInlineCheck(body);
+        const { data, meta } = await api.createInlineCheck(body);
+        const lineCode = state.lines.find((line) => line.id === data.line_id)?.code ?? '';
+        capaHint.value = meta?.capa ? { hint: meta.capa, source: { kind: 'inline', id: data.id,
+            title: t('factory_erp.capas.suggest_inline', { line: lineCode, who: who(data) }),
+            problem: t('factory_erp.capas.suggest_inline_problem', { defects: data.defects, checked: data.checked, round: data.round }) } } : null;
         toast.success(t(`factory_erp.inline.saved_${data.colour}`, { round: formatNumber(data.round) }));
         reset();
         await load();
@@ -190,6 +196,7 @@ const exported = computed(() => (state.items.length ? {
                 </p>
             </section>
 
+            <CapaHint v-if="capaHint" class="mb-5" :hint="capaHint.hint" :source="capaHint.source" />
             <section v-if="canCheck" class="card mb-5 p-4">
                 <h2 class="mb-3 text-[14px] font-semibold text-fg">{{ t('factory_erp.inline.new') }}</h2>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">

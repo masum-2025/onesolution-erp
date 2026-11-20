@@ -12,6 +12,7 @@ use Modules\FactoryErp\Dashboard\LineOutput;
 use Modules\FactoryErp\Dashboard\QualityToday;
 use Modules\FactoryErp\Dashboard\ShippingSoon;
 use Modules\FactoryErp\Dashboard\TodayOutput;
+use Modules\FactoryErp\Dashboard\CapaOverdue;
 use Modules\FactoryErp\Dashboard\WorkInProgress;
 use Modules\FactoryErp\Offline\BundleMoveSync;
 use Modules\FactoryErp\Offline\DowntimeSync;
@@ -24,7 +25,7 @@ return [
     'key' => 'factory_erp',
     'name' => 'factory_erp::module.name',
     'description' => 'factory_erp::module.description',
-    'version' => '1.12.0',
+    'version' => '1.13.0',
     'category' => 'business',
     // Materials come from Inventory (its Stock service), buyers are CRM organization
     // contacts (its Organizations service); materials on the floor post to Accounting
@@ -453,6 +454,42 @@ return [
             'sort_order' => 147,
         ],
         [
+            'key' => 'factory_erp.capa_prefix',
+            'type' => 'string',
+            // Start of a corrective action's number, then the year and a running number (CAPA gives CAPA-2026-00001).
+            'schema' => ['pattern' => '^[A-Z0-9]{1,8}$'],
+            'default' => 'CAPA',
+            'label' => 'factory_erp::rules.capa_prefix.label',
+            'description' => 'factory_erp::rules.capa_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'quality',
+            'sort_order' => 150,
+        ],
+        [
+            'key' => 'factory_erp.capa_due_days',
+            'type' => 'integer',
+            // A new corrective action is due this many days after it is opened.
+            'schema' => ['minimum' => 1, 'maximum' => 365],
+            'default' => 7,
+            'label' => 'factory_erp::rules.capa_due_days.label',
+            'description' => 'factory_erp::rules.capa_due_days.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 150,
+        ],
+        [
+            'key' => 'factory_erp.capa_on_fail',
+            'type' => 'enum',
+            // After a failed incoming lot, final inspection or two inline reds in a row: nothing, offer one, or open one at once.
+            'schema' => ['enum' => ['off', 'suggest', 'auto']],
+            'default' => 'suggest',
+            'label' => 'factory_erp::rules.capa_on_fail.label',
+            'description' => 'factory_erp::rules.capa_on_fail.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'quality',
+            'sort_order' => 150,
+        ],
+        [
             'key' => 'factory_erp.dhu_warn_bp',
             'type' => 'integer',
             // A line's end-line DHU today at or above this rings the bell (500 = 5 defects per hundred pieces).
@@ -575,6 +612,8 @@ return [
                 ['key' => 'job_orders', 'label' => 'factory_erp::module.menu_job_orders', 'route' => '/factory/job-orders', 'permission' => 'factory_erp.subcontract'],
                 ['key' => 'qc', 'label' => 'factory_erp::module.menu_qc', 'route' => '/factory/qc', 'permission' => 'factory_erp.view'],
                 ['key' => 'inline', 'label' => 'factory_erp::module.menu_inline', 'route' => '/factory/inline', 'permission' => 'factory_erp.view'],
+                ['key' => 'capas', 'label' => 'factory_erp::module.menu_capas', 'route' => '/factory/capas', 'permission' => 'factory_erp.view'],
+                ['key' => 'qc_reports', 'label' => 'factory_erp::module.menu_qc_reports', 'route' => '/factory/qc-reports', 'permission' => 'factory_erp.view'],
                 ['key' => 'incoming', 'label' => 'factory_erp::module.menu_incoming', 'route' => '/factory/incoming', 'permission' => 'factory_erp.view'],
                 ['key' => 'lcs', 'label' => 'factory_erp::module.menu_lcs', 'route' => '/factory/lcs', 'permission' => 'factory_erp.view'],
                 ['key' => 'tickets', 'label' => 'factory_erp::module.menu_tickets', 'route' => '/factory/tickets', 'permission' => 'factory_erp.produce'],
@@ -586,7 +625,7 @@ return [
     ],
     'events' => ['factory_erp.lay.cut', 'factory_erp.bundles.created', 'factory_erp.stage.moved', 'factory_erp.bundle.moved', 'factory_erp.downtime.recorded',
         'factory_erp.job.sent', 'factory_erp.job.received', 'factory_erp.job.billed', 'factory_erp.incoming.inspected', 'factory_erp.incoming.decided',
-        'factory_erp.inline.checked'],
+        'factory_erp.inline.checked', 'factory_erp.capa.opened', 'factory_erp.capa.closed'],
     // Materials on the floor until finished goods come in (Accounting maps it to an account).
     'ledger_accounts' => [
         'factory_erp.wip' => ['label' => 'factory_erp::factory.posting_keys.wip', 'type' => 'asset'],
@@ -595,7 +634,7 @@ return [
         // Job work a vendor did: the vendor's bill puts it on this account (work in progress by default).
         'factory_erp.job_work' => ['label' => 'factory_erp::factory.posting_keys.job_work', 'type' => 'asset', 'cleared_by' => 'bills'],
     ],
-    'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, LcWidgets::class],
+    'attention' => [FactoryWidgets::class, TodayOutput::class, QualityToday::class, CapaOverdue::class, LcWidgets::class],
     // Sewing output, stage entries, bundle scans and line stops written on a phone without a network (not money).
     'sync_records' => [OutputSync::class, StageMoveSync::class, BundleMoveSync::class, DowntimeSync::class, IncomingSync::class, InlineCheckSync::class],
     'is_core' => false,

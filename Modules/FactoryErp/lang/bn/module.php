@@ -18,6 +18,8 @@ return [
     'menu_lines' => 'সেলাই লাইন',
     'menu_qc' => 'মান যাচাই (QC)',
     'menu_inline' => 'ইনলাইন চেক',
+    'menu_capas' => 'সংশোধনী ব্যবস্থা (CAPA)',
+    'menu_qc_reports' => 'মান রিপোর্ট',
     'menu_incoming' => 'আসা মালের পরীক্ষা',
     'menu_defects' => 'ত্রুটির ধরন',
     'menu_setup' => 'পণ্য, ধাপ ও শব্দ',

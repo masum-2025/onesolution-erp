@@ -142,6 +142,18 @@ return [
         'label' => 'Inline check: red from',
         'description' => 'A round with this many defects or more shows red (stop and fix). Two reds in a row on one operator suggest a corrective action.',
     ],
+    'capa_prefix' => [
+        'label' => 'Corrective action number start',
+        'description' => 'The start of a corrective action\'s number, then the year and a running number (CAPA gives CAPA-2026-00001).',
+    ],
+    'capa_due_days' => [
+        'label' => 'Days to finish a corrective action',
+        'description' => 'A new corrective action is due this many days after it is opened (the owner can be given another day).',
+    ],
+    'capa_on_fail' => [
+        'label' => 'Corrective action after a failure',
+        'description' => 'After a failed incoming lot, a failed final inspection or two reds in a row: Off — nothing; Suggest — the screen offers to open one, filled in; Auto — one is opened at once, owned by the checker.',
+    ],
     'dhu_warn_bp' => [
         'label' => 'DHU that rings the bell',
         'description' => 'A line\'s end-line DHU today at or above this, in hundredths: 500 = 5 defects per hundred pieces.',

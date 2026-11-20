@@ -58,6 +58,7 @@ class IncomingQuality
         private AuditLogger $audit,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private Capas $capas,
     ) {}
 
     /** Points per 100 square yards or metres ×100 (rounded) for points on an area of width × length (each ×1000). */
@@ -199,6 +200,11 @@ class IncomingQuality
             return $inspection;
         });
         IncomingInspected::dispatch($company->getKey(), $inspection->getKey(), $inspection->item_id, $inspection->receipt_id, $inspection->result, $inspection->decision);
+        if ($inspection->wasRecentlyCreated && $inspection->result === 'fail') {
+            $this->capas->afterFailure($company, $unit, 'incoming', $inspection->getKey(),
+                __('factory_erp::factory.capa.auto.incoming', ['number' => $inspection->number, 'lot' => $inspection->lot_no ?? '—']),
+                __('factory_erp::factory.capa.auto.incoming_problem', ['defects' => $inspection->defects, 'points' => $inspection->points]), $actor);
+        }
 
         return $inspection;
     }

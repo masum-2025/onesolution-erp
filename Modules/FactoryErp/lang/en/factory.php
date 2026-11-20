@@ -97,6 +97,11 @@ return [
         'lc_discrepancy_blocked' => 'This shipment does not keep its L/C\'s terms, and the company does not ship with discrepancies. Amend the L/C or the shipment first.',
         'export_permit_needed' => 'Write the :permit number before shipping: this country needs it on every export shipment.',
         'inline_check_not_found' => 'That inline check does not exist here. Reload the page.',
+        'capa_not_found' => 'That corrective action does not exist here. Reload the page.',
+        'capa_source_not_found' => 'The check this corrective action is about is not at this factory. Open it from the check itself.',
+        'report_not_found' => 'There is no such quality report. Choose one from the list.',
+        'capa_owner_cannot_close' => 'You own this corrective action, so another manager must check and close it.',
+        'capa_exists' => 'This problem already has corrective action :number. Open that one instead.',
         'incoming_not_found' => 'That incoming inspection does not exist here. Reload the page.',
         'item_not_found' => 'Pick an item that is in use in the store (Inventory).',
         'receipt_not_found' => 'That goods receipt (GRN) is not found here. Pick one from the list, or leave it empty and pick the supplier.',
@@ -114,7 +119,21 @@ return [
     'words' => [
         'this_product' => 'this product',
     ],
+    'capa' => [
+        'auto' => [
+            'incoming' => 'Incoming lot :number (:lot) failed',
+            'incoming_problem' => 'Incoming inspection failed: :defects defects, :points points.',
+            'final' => 'Final inspection of :order failed',
+            'final_problem' => 'Final inspection failed: critical :critical, major :major, minor :minor in a sample of :sample.',
+            'inline' => 'Two reds in a row on line :line (round :round)',
+            'inline_problem' => 'Inline check red twice in a row: :defects defects in :checked pieces.',
+        ],
+    ],
     'validation' => [
+        'capa_due_past' => 'The due day cannot be in the past. Pick today or later.',
+        'capa_needs_fix' => 'Write the root cause and the corrective action before marking it done.',
+        'capa_owner' => 'Choose an owner who is a member of this company.',
+        'report_period' => 'Choose a period of at most a year, with the start before the end.',
         'list_empty' => 'Give at least one.',
         'not_an_attribute' => 'This product\'s attribute set has no such attribute.',
         'code_twice' => 'Each code once: two have the same code.',

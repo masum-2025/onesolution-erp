@@ -8,6 +8,7 @@ use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\BomLine;
 use Modules\FactoryErp\Models\Bundle;
 use Modules\FactoryErp\Models\BundleMove;
+use Modules\FactoryErp\Models\Capa;
 use Modules\FactoryErp\Models\Cutting;
 use Modules\FactoryErp\Models\CuttingLine;
 use Modules\FactoryErp\Models\DefectType;
@@ -293,6 +294,28 @@ class FactoryPresenter
             'created_at' => $check->created_at?->toIso8601String(),
             'voided_at' => $check->voided_at?->toIso8601String(),
             'by_type' => $defects->map(fn (InlineDefect $defect) => $defect->only(['defect_type_id', 'count']))->values(),
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $names  User names by id.
+     * @return array<string, mixed>
+     */
+    public function capa(Capa $capa, array $names, bool $overdue): array
+    {
+        return [
+            'id' => $capa->getKey(),
+            ...$capa->only(['unit_id', 'number', 'source_kind', 'source_id', 'title', 'problem', 'root_cause', 'corrective', 'preventive', 'owner_id', 'status',
+                'done_by', 'closed_by', 'close_note', 'cancel_reason', 'created_by', 'version']),
+            'owner_name' => $names[$capa->owner_id] ?? null,
+            'created_by_name' => $names[$capa->created_by] ?? null,
+            'done_by_name' => $capa->done_by ? ($names[$capa->done_by] ?? null) : null,
+            'closed_by_name' => $capa->closed_by ? ($names[$capa->closed_by] ?? null) : null,
+            'due_on' => $capa->due_on->toDateString(),
+            'overdue' => $overdue,
+            'done_at' => $capa->done_at?->toIso8601String(),
+            'closed_at' => $capa->closed_at?->toIso8601String(),
+            'created_at' => $capa->created_at?->toIso8601String(),
         ];
     }
 

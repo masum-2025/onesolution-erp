@@ -19,6 +19,7 @@ use Modules\FactoryErp\Models\Inspection;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Stage;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Services\Capas;
 use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\Lines;
 use Modules\FactoryErp\Services\Quality;
@@ -40,6 +41,7 @@ class QcController extends Controller
         private FactoryPresenter $presenter,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private Capas $capas,
     ) {}
 
     public function defectTypes(string $organization): JsonResponse
@@ -97,6 +99,7 @@ class QcController extends Controller
                 'orders' => $orders->map(fn (Order $order) => ['id' => $order->getKey(), 'number' => $order->number, 'status' => $order->status, 'style_code' => $styles[$order->style_id] ?? null,
                     'qc_stages' => ($qcStages[$templates[$order->style_id] ?? ''] ?? collect())->map(fn (Stage $stage) => ['id' => $stage->getKey(), 'code' => $stage->code, 'name' => $stage->textIn('name')])->values()])->values(),
                 'aql_minor' => $aqlMinor,
+                'capa_overdue' => $this->capas->overdueCount($company, $units),
                 'aql' => $aql,
                 'aql_levels' => array_map(fn (array $level) => ['up_to' => $level[0], 'sample' => $level[1], 'accept' => $level[2][$aql] ?? null, 'accept_minor' => $level[2][$aqlMinor] ?? null],
                     (require module_path('FactoryErp', 'database/data/aql.php'))['levels']),
@@ -110,7 +113,8 @@ class QcController extends Controller
         Gate::authorize('factory_erp.qc', $unit);
         $inspection = $this->quality->record($company, $unit, $request->validated(), $request->user());
 
-        return response()->json(['data' => $this->presenter->inspection($inspection, $this->quality->defectsOf($company, [$inspection->getKey()])[$inspection->getKey()] ?? collect())],
+        return response()->json(['data' => $this->presenter->inspection($inspection, $this->quality->defectsOf($company, [$inspection->getKey()])[$inspection->getKey()] ?? collect()),
+            'meta' => ['capa' => $this->capas->hint($company, $unit, 'inspection', $inspection->getKey(), $inspection->kind === 'final' && $inspection->result === 'fail')]],
             $inspection->wasRecentlyCreated ? 201 : 200);
     }
 

@@ -17,6 +17,7 @@ use Modules\FactoryErp\Models\InlineCheck;
 use Modules\FactoryErp\Models\Operation;
 use Modules\FactoryErp\Models\Order;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Services\Capas;
 use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\InlineChecks;
 use Modules\FactoryErp\Services\Lines;
@@ -42,6 +43,7 @@ class InlineQcController extends Controller
         private FactoryPresenter $presenter,
         private ModuleResolver $modules,
         private EmployeeDirectory $employees,
+        private Capas $capas,
     ) {}
 
     public function index(Request $request, string $organization): JsonResponse
@@ -93,7 +95,8 @@ class InlineQcController extends Controller
         Gate::authorize('factory_erp.qc', $unit);
         $check = $this->inline->record($company, $unit, $request->validated(), $request->user());
 
-        return response()->json(['data' => $this->presenter->inlineCheck($check, $this->inline->defectsOf($company, [$check->getKey()])[$check->getKey()] ?? collect())],
+        return response()->json(['data' => $this->presenter->inlineCheck($check, $this->inline->defectsOf($company, [$check->getKey()])[$check->getKey()] ?? collect()),
+            'meta' => ['capa' => $this->capas->hint($company, $unit, 'inline', $check->getKey(), $this->inline->secondRed($company, $check))]],
             $check->wasRecentlyCreated ? 201 : 200);
     }
 

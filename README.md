@@ -4556,6 +4556,34 @@ Read with `factory_erp.view`; write and void with `factory_erp.qc`.
   `/factory/qc` gains the stage check and the critical / major / minor split with both limits; the defect kinds page
   picks the severity.
 
+### Corrective actions and quality reports (MF-7 part 3, factory_erp 1.13.0)
+
+Read with `factory_erp.view`; open, change and mark done with `factory_erp.qc`; close, reopen and cancel with
+`factory_erp.manage`.
+
+- **CAPA** (`fac_capas`; `GET/POST capas`, `GET/PATCH capas/{id}`, `POST capas/{id}/done|close|reopen|cancel`): number =
+  rule `factory_erp.capa_prefix` (CAPA) + year + 5 digits; title, problem, root cause, corrective, preventive; owner =
+  an active member of the company (else 422 `owner_id`); due day = today + `factory_erp.capa_due_days` (7) when left
+  out, never in the past. Source `incoming` | `inline` | `inspection` (the record must be at the actor's units, else
+  404 `capa_source_not_found`) or `manual`; one CAPA per source that is not cancelled (409 `capa_exists` with
+  `capa_id`). open → done (root cause and corrective needed) → closed by a manager who is **not the owner** (403
+  `capa_owner_cannot_close`) or reopened with a note; cancel with a reason from open or done. Audit on open, owner /
+  due change, done, close, reopen, cancel; events `factory_erp.capa.opened`, `.closed`; `op_id` on open.
+- **After a failure** (failed incoming lot, failed final, the second red in a row on one operator inline), rule
+  `factory_erp.capa_on_fail`: `off`; `suggest` (default: the write response's `meta.capa` = `{mode, capa_id, number}`
+  and the screen offers a filled-in CAPA); `auto` (opened at once, owned by the checker; offline writes too).
+- **Overdue** = open past its due day: list `?status=overdue`, `meta.overdue`, `GET inspections` `meta.capa_overdue`,
+  bell `factory_erp.capa_overdue` for QC.
+- **Reports** (`GET qc/reports/{pareto|suppliers|dhu}?from&to`, at most a year, default the last 30 days; limiter
+  `factory-reports` 30/min): Pareto by kind with share and running share (bp) on the floor (inspections + inline;
+  `order_id`, `line_id`) or `place=incoming` (`supplier_party_id`); supplier lots / passed / failed / rejected / pass
+  rate; end-line DHU per line per day. Voided records left out; sums in the database.
+- Tests: `tests/Feature/FactoryErp/CapaAndReportsTest.php`.
+- **Screens**: `/factory/capas` (tabs open / overdue / to check / closed / cancelled, new dialog, prefilled from a
+  failed check), `/factory/capas/:id` (cause, fix, prevention, done, close / send back / cancel, who and when),
+  `/factory/qc-reports` (Pareto bars, supplier table, DHU bars per day; export). A red banner on the QC, inline and
+  incoming screens offers or links the CAPA after a failure.
+
 ### Future expansion (Factory ERP)
 
 - FAC-2 cutting and sewing lines (materials issued through `Stock::take`, daily output, rejects,
@@ -4575,6 +4603,9 @@ Read with `factory_erp.view`; write and void with `factory_erp.qc`.
 - MF-7 part 2: another industry checks inline the same way (operators or work stations); sample size, yellow / red
   limits, minor AQL and each kind's severity are rules or data, a QC point is a flag on a stage. No code change. Next:
   CAPA (opened from two reds, a failed lot or a failed final) and quality reports (part 3).
+- MF-7 part 3: any industry's corrective actions work the same; days to finish, numbering and auto / suggest / off are
+  rules. No code change. Later: lab tests (shrinkage, colour fastness), CAPA effectiveness checks after N days,
+  supplier returns from Procurement listening to `factory_erp.capa.opened` for incoming lots.
 
 ## Procurement (module `procurement`, MF-1a backend)
 

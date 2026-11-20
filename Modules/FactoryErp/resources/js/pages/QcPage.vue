@@ -18,6 +18,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
 import { useFactorySetup } from '../setup';
+import CapaHint from '../components/qc/CapaHint.vue';
 import { aqlSample, currentHour, dhuBp, dhuText, piecesOf } from '../lib';
 
 /**
@@ -33,13 +34,14 @@ const canCheck = computed(() => setup.can('qc'));
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
 const hourText = (hour) => `${formatNumber(hour).padStart(2, formatNumber(0))}:${formatNumber(0)}${formatNumber(0)}`;
 
-const day = reactive({ loading: true, error: null, items: [], types: [], lines: [], orders: [], allOrders: [], levels: [], aql: '', aqlMinor: '' });
+const day = reactive({ loading: true, error: null, items: [], types: [], lines: [], orders: [], allOrders: [], levels: [], aql: '', aqlMinor: '', capaOverdue: 0 });
+const capaHint = ref(null);
 async function load() {
     day.loading = true;
     day.error = null;
     try {
         const { data, meta } = await api.inspections();
-        Object.assign(day, { items: data, types: meta.defect_types, lines: meta.lines, allOrders: meta.orders, orders: meta.orders.filter((order) => order.status === 'in_production'), levels: meta.aql_levels, aql: meta.aql, aqlMinor: meta.aql_minor });
+        Object.assign(day, { items: data, types: meta.defect_types, lines: meta.lines, allOrders: meta.orders, orders: meta.orders.filter((order) => order.status === 'in_production'), levels: meta.aql_levels, aql: meta.aql, aqlMinor: meta.aql_minor, capaOverdue: meta.capa_overdue ?? 0 });
     } catch (error) {
         day.error = error;
     } finally {
@@ -89,7 +91,10 @@ async function save() {
         ...(form.note.trim() ? { note: form.note.trim() } : {}),
     };
     try {
-        const { data } = await api.createInspection(body);
+        const { data, meta } = await api.createInspection(body);
+        capaHint.value = meta?.capa ? { hint: meta.capa, source: { kind: 'inspection', id: data.id,
+            title: t('factory_erp.capas.suggest_final', { order: orderNumber(data.order_id) }),
+            problem: t('factory_erp.capas.suggest_final_problem', { critical: data.criticals, major: data.majors, minor: data.minors, sample: data.checked }) } } : null;
         toast.success(kind.value === 'final' ? t(`factory_erp.qc.final_${data.result}`) : t('factory_erp.qc.saved', { dhu: formatDecimal(dhuText(data.dhu_bp)) }));
         counts.value = {};
         Object.assign(form, { checked: '', lot: '', note: '' });
@@ -153,6 +158,10 @@ const exported = computed(() => (day.items.length ? {
         <ErrorState v-else-if="day.error" :error="day.error" @retry="load()" />
         <section v-else-if="!day.orders.length" class="card"><EmptyState :icon="ShieldCheck" :title="t('factory_erp.output.no_orders_title')" :text="t('factory_erp.output.no_orders_text')" /></section>
         <template v-else>
+            <RouterLink v-if="day.capaOverdue" :to="{ name: 'fac-capas', query: { status: 'overdue' } }" class="mb-4 block rounded-xl bg-bad-soft px-4 py-2 text-[13px] font-medium text-bad">
+                {{ t('factory_erp.capas.overdue_count', { count: formatNumber(day.capaOverdue) }) }}
+            </RouterLink>
+            <CapaHint v-if="capaHint" class="mb-5" :hint="capaHint.hint" :source="capaHint.source" />
             <section v-if="canCheck" class="card mb-5 p-4">
                 <AppSegmented v-model="kind" :options="kinds" class="mb-4" />
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">

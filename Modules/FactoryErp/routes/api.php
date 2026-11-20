@@ -3,12 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
+use Modules\FactoryErp\Http\Controllers\CapaController;
 use Modules\FactoryErp\Http\Controllers\IncomingQcController;
 use Modules\FactoryErp\Http\Controllers\InlineQcController;
 use Modules\FactoryErp\Http\Controllers\JobOrderController;
 use Modules\FactoryErp\Http\Controllers\LcController;
 use Modules\FactoryErp\Http\Controllers\OrderController;
 use Modules\FactoryErp\Http\Controllers\PieceController;
+use Modules\FactoryErp\Http\Controllers\QcReportController;
 use Modules\FactoryErp\Http\Controllers\ProductSetupController;
 use Modules\FactoryErp\Http\Controllers\QcController;
 use Modules\FactoryErp\Http\Controllers\SetupController;
@@ -68,6 +70,9 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
         Route::get('inspections', [QcController::class, 'inspections']);
         Route::get('orders/{order}/quality', [QcController::class, 'orderQuality']);
         Route::get('inline', [InlineQcController::class, 'index']);
+        Route::get('capas', [CapaController::class, 'index']);
+        Route::get('capas/{capa}', [CapaController::class, 'show']);
+        Route::get('qc/reports/{report}', [QcReportController::class, 'show'])->middleware('throttle:factory-reports');
         Route::get('incoming', [IncomingQcController::class, 'index']);
         Route::get('incoming/items', [IncomingQcController::class, 'items']);
         Route::get('incoming/suppliers', [IncomingQcController::class, 'suppliers']);
@@ -137,6 +142,12 @@ Route::middleware(['auth:sanctum', 'org', 'module:factory_erp'])
             Route::post('inspections', [QcController::class, 'storeInspection']);
             Route::post('inspections/{inspection}/void', [QcController::class, 'voidInspection']);
             Route::post('inline', [InlineQcController::class, 'store']);
+            Route::post('capas', [CapaController::class, 'store']);
+            Route::patch('capas/{capa}', [CapaController::class, 'update']);
+            Route::post('capas/{capa}/done', [CapaController::class, 'done']);
+            Route::post('capas/{capa}/close', [CapaController::class, 'close']);
+            Route::post('capas/{capa}/reopen', [CapaController::class, 'reopen']);
+            Route::post('capas/{capa}/cancel', [CapaController::class, 'cancel']);
             Route::post('inline/{check}/void', [InlineQcController::class, 'void']);
             Route::post('incoming', [IncomingQcController::class, 'store']);
             Route::post('incoming/{inspection}/decide', [IncomingQcController::class, 'decide']);

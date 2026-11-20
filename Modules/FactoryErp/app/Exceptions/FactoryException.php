@@ -397,6 +397,18 @@ class FactoryException extends TenancyException
     }
 
     /** Rolls that failed incoming inspection (or are of a rejected lot) laid where the company blocks it. */
+    /** A CAPA is closed by a manager who is not its owner (maker-checker). */
+    public static function capaOwnerCannotClose(): self
+    {
+        return new self('capa_owner_cannot_close', 403);
+    }
+
+    /** The problem already has a CAPA that is not cancelled. */
+    public static function capaExists(string $id, string $number): self
+    {
+        return new self('capa_exists', 409, ['number' => $number], ['capa_id' => $id]);
+    }
+
     public static function failedRolls(array $rollNos): self
     {
         return new self('failed_rolls', 422, ['rolls' => implode(', ', $rollNos)], ['field' => 'rolls', 'rolls' => array_values($rollNos)]);

@@ -118,7 +118,7 @@ before cancel/close; empty/loading/error via `PageFrame`.
 | MF-4a/b ✅ | `production_planning` (capacity, plan board, MRP) |
 | MF-5a/b ✅ | Core cutting: marker/lay/bundles |
 | MF-6a/b | Core shop floor: stage WIP, bundle moves, downtime, subcontract |
-| MF-7a/b | Core QC: incoming/inline/CAPA |
+| MF-7a/b ✅ | Core QC: incoming/inline/CAPA |
 | MF-8a/b | Core finishing & packing (packing lists from cartons) |
 | MF-9a/b | Core export: BTB LC, document sets, realisation |
 | MF-10a/b | `maintenance` |
@@ -716,3 +716,10 @@ instead of a separate `/inline/board`. Round = next per line/day/operator/operat
 `inline.checked`; offline kind `inline_check`. Screens `/factory/inline` (own menu entry, like incoming) instead of a
 tab on `/factory/qc`; `/factory/qc` gains the stage kind and severity split; defect kinds page gains severity.
 **Next: MF-7 part 3** — CAPA (`capa_prefix`, `capa_due_days`, `capa_on_fail`) + reports (Pareto, supplier pass rate, DHU trend).
+
+**MF-7 part 3 — DONE (2026-11-20), as built:** FactoryErp 1.13.0. Table `fac_capas` (also `done_by`, `closed_at`,
+`cancel_reason`). Added beyond the plan: `reopen` (a manager sends a done CAPA back with a note) and one CAPA per
+source. Auto mode is called from the services (so offline writes open one too); suggest comes back as `meta.capa` on
+the write (and on the incoming detail). Reports under `GET factory/qc/reports/{pareto|suppliers|dhu}` with limiter
+`factory-reports`. Screens `/factory/capas`, `/factory/capas/:id`, `/factory/qc-reports` (own menu entries); red
+banner on QC / inline / incoming detail. **MF-7 is complete. Next: MF-8 finishing & packing.**

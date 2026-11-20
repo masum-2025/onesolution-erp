@@ -43,6 +43,7 @@ class Quality
         private AuditLogger $audit,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private Capas $capas,
     ) {}
 
     /**
@@ -205,7 +206,7 @@ class Quality
         }
         $passed = $by['critical'] === 0 && $by['major'] <= (int) $accept && $by['minor'] <= (int) $acceptMinor;
 
-        return $this->floor->transaction($company, function () use ($company, $order, $line, $stage, $data, $on, $counts, $defects, $by, $final, $checked, $aql, $accept, $acceptMinor, $passed, $actor, $unit) {
+        $inspection = $this->floor->transaction($company, function () use ($company, $order, $line, $stage, $data, $on, $counts, $defects, $by, $final, $checked, $aql, $accept, $acceptMinor, $passed, $actor, $unit) {
             $inspection = $this->floor->query(Inspection::class, $company)->create([
                 'organization_id' => $company->getKey(), 'unit_id' => $line?->unit_id ?? $unit->getKey(), 'order_id' => $order->getKey(), 'line_id' => $line?->getKey(), 'stage_id' => $stage?->getKey(),
                 'kind' => $data['kind'], 'inspected_on' => $on->toDateString(), 'hour' => $final ? null : ($data['hour'] ?? null), 'checked' => $checked, 'defects' => $defects,
@@ -228,6 +229,12 @@ class Quality
 
             return $inspection;
         });
+        if ($final && ! $passed) {
+            $this->capas->afterFailure($company, $unit, 'inspection', $inspection->getKey(), __('factory_erp::factory.capa.auto.final', ['order' => $order->number]),
+                __('factory_erp::factory.capa.auto.final_problem', ['critical' => $by['critical'], 'major' => $by['major'], 'minor' => $by['minor'], 'sample' => $checked]), $actor);
+        }
+
+        return $inspection;
     }
 
     /**

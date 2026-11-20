@@ -40,6 +40,8 @@ class FactoryErpServiceProvider extends ServiceProvider
 
         RateLimiter::for('factory-writes', fn (Request $request) => Limit::perMinute(self::WRITES_PER_MINUTE)
             ->by('factory-writes:'.($request->user()?->getKey() ?? $request->ip())));
+        RateLimiter::for('factory-reports', fn (Request $request) => Limit::perMinute(30)
+            ->by('factory-reports:'.($request->user()?->getKey() ?? $request->ip())));
         RateLimiter::for('factory-scans', fn (Request $request) => Limit::perMinute(self::SCANS_PER_MINUTE)
             ->by('factory-scans:'.($request->user()?->getKey() ?? $request->ip())));
 

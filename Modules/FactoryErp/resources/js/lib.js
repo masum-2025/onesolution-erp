@@ -134,6 +134,12 @@ export function dhuText(bp) {
 }
 
 /** Sample size and most defects accepted for a lot, from the AQL rows the server sends ([{up_to, sample, accept}]). */
+/** Badge tone of a CAPA: overdue and open red, done brand, closed green, cancelled grey. */
+export function capaTone(capa) {
+    if (capa.overdue) return 'bad';
+    return { open: 'warn', done: 'brand', closed: 'ok', cancelled: 'neutral' }[capa.status] ?? 'neutral';
+}
+
 export function aqlSample(levels, lot) {
     if (!(lot >= 2)) return null;
     const row = levels.find((level) => level.up_to === null || lot <= level.up_to);
