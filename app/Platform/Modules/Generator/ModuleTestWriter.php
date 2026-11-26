@@ -33,7 +33,15 @@ final class ModuleTestWriter
         $cases = '';
         foreach ($entities as $entity) {
             $cases .= $this->entityTest($entity, $payload);
+            $cases .= $this->workflowTest($entity, $payload);
+            $cases .= $this->attachmentsTest($entity, $payload);
         }
+        $checker = '';
+        if ($this->definition->uses('workflow')) {
+            $checks = implode(', ', array_map(fn ($permission) => "'{$key}.{$permission}'", ['view', 'manage', ...($this->definition->needsApprove() ? ['approve'] : [])]));
+            $checker = "\n    // Someone other than the maker, who may also approve.\n    \$this->checker = orgToken(staffWithRoles(\$this->w->c1, makeRole(\$this->w->c1, [{$checks}], 'Checker')), \$this->w->c1);";
+        }
+        $fileUses = $this->definition->uses('attachments') ? "use Illuminate\\Http\\UploadedFile;\nuse Illuminate\\Support\\Facades\\Storage;\n" : '';
         $required = [];
         foreach ($entities as $entity) {
             foreach ($entity['fields'] as $field) {
@@ -53,7 +61,7 @@ final class ModuleTestWriter
 <?php
 
 use Carbon\CarbonImmutable;
-
+{$fileUses}
 /*
  * {$this->definition->data['name']['en']} (made by make:erp-module): each entity made once per tap, listed,
  * searched, read, changed with its version and removed; validation, the permission, the module off,
@@ -71,7 +79,7 @@ beforeEach(function () {
     }
     \$this->owner = createMember(\$this->w->c1);
     \$this->token = orgToken(\$this->owner, \$this->w->c1);
-    \$this->viewer = orgToken(staffWithRoles(\$this->w->c1, makeRole(\$this->w->c1, ['{$key}.view'], 'Viewer')), \$this->w->c1);
+    \$this->viewer = orgToken(staffWithRoles(\$this->w->c1, makeRole(\$this->w->c1, ['{$key}.view'], 'Viewer')), \$this->w->c1);{$checker}
     \$this->api = fn (string \$path, \$unit = null) => '/api/organizations/'.(\$unit ?? \$this->w->c1)->id."/{$slug}/{\$path}";{$employee}
     \$this->records = [];{$records}
 });
@@ -126,6 +134,11 @@ PHP;
         $removal = $users === []
             ? "\n    \$this->asToken(\$this->token)->deleteJson((\$this->api)(\"{$path}/{\$made['id']}?base_version=2\"))->assertNoContent();\n    \$this->asToken(\$this->token)->getJson((\$this->api)(\"{$path}/{\$made['id']}\"))->assertNotFound();"
             : "\n    // Records of other entities link to the first one: it stays.\n    \$first = \$this->records['{$entity['name']}'];\n    \$this->asToken(\$this->token)->deleteJson((\$this->api)(\"{$path}/{\$first['id']}?base_version=1\"))->assertStatus(409)->assertJsonPath('code', 'in_use');\n    \$this->asToken(\$this->token)->deleteJson((\$this->api)(\"{$path}/{\$made['id']}?base_version=2\"))->assertNoContent();";
+        if (($numbering = $entity['blocks']['numbering']) !== null) {
+            // A number from the prefix rule, the year and the count; never the same twice; found by search.
+            $unique .= "\n    expect(\$made['number'])->toMatch('/^{$numbering['prefix']}-2026-\\d{5}$/')->not->toBe(\$this->records['{$entity['name']}']['number']);"
+                ."\n    expect(collect(\$this->asToken(\$this->viewer)->getJson((\$this->api)('{$path}?q='.urlencode(\$made['number'])))->assertOk()->json('data'))->pluck('id')->all())->toBe([\$made['id']]);";
+        }
         $label = $entity['plural']['en'];
 
         return <<<PHP
@@ -140,6 +153,124 @@ it('keeps {$label}: made once per tap, listed, read, changed with their version,
     expect({$changedCheck})->toBe('Changed')->and(\$changed['version'])->toBe(2);
     \$this->asToken(\$this->token)->patchJson((\$this->api)("{$path}/{\$made['id']}"), ['{$title['column']}' => {$changed}, 'base_version' => 1])->assertStatus(409)->assertJsonPath('code', 'version_conflict');
     \$this->asToken(\$this->viewer)->deleteJson((\$this->api)("{$path}/{\$made['id']}?base_version=2"))->assertForbidden();{$removal}
+});
+
+PHP;
+    }
+
+    /**
+     * The workflow walked from its first state along the first new step each time, until
+     * it locks or no step is left: each step with its permission, the maker refused where
+     * the step says so, a stale version and a step from the wrong state refused, and a
+     * locked record kept as it is.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    private function workflowTest(array $entity, string $payload): string
+    {
+        if (($workflow = $entity['blocks']['workflow']) === null) {
+            return '';
+        }
+        $path = str_replace('_', '-', $entity['plural_name']);
+        $steps = $workflow['transitions'];
+        $walk = [];
+        $state = $workflow['start'];
+        $seen = [$state];
+        while (count($walk) < 8 && ! in_array($state, $workflow['locked'], true)) {
+            $next = null;
+            foreach ($steps as $name => $step) {
+                if (in_array($state, $step['from'], true) && ! in_array($step['to'], $seen, true)) {
+                    $next = $name;
+                    break;
+                }
+            }
+            if ($next === null) {
+                break;
+            }
+            $walk[] = $next;
+            $state = $steps[$next]['to'];
+            $seen[] = $state;
+        }
+        $step = fn (string $token, string $name, string $version) => "\$this->asToken(\$this->{$token})->postJson((\$this->api)(\"{$path}/{\$made['id']}/steps/{$name}\"), ['base_version' => {$version}])";
+        $body = '';
+        $wrong = array_key_first(array_filter($steps, fn (array $step) => ! in_array($workflow['start'], $step['from'], true)));
+        if ($wrong !== null) {
+            $body .= "\n    ".$step('token', (string) $wrong, '1')."->assertStatus(409)->assertJsonPath('code', 'wrong_status');";
+        }
+        foreach ($walk as $index => $name) {
+            $rule = $steps[$name];
+            $actor = $rule['permission'] === 'approve' || $rule['not_by_maker'] ? 'checker' : 'token';
+            if ($index === 0) {
+                $body .= "\n    ".$step('viewer', $name, "\$made['version']").'->assertForbidden();';
+            }
+            if ($rule['not_by_maker']) {
+                $body .= "\n    ".$step('token', $name, "\$made['version']")."->assertForbidden()->assertJsonPath('code', 'not_by_maker');";
+            }
+            $body .= "\n    \$made = ".$step($actor, $name, "\$made['version']")."->assertOk()->json('data');\n    expect(\$made['status'])->toBe('{$rule['to']}');";
+            if ($index === 0) {
+                $body .= "\n    ".$step($actor, $name, '1')."->assertStatus(409)->assertJsonPath('code', 'version_conflict');";
+            }
+        }
+        if (in_array($state, $workflow['locked'], true)) {
+            $title = $entity['fields'][$entity['title']];
+            $changed = $title['type'] === 'translatable' ? "['en' => 'Changed', 'bn' => 'বদল']" : "'Changed'";
+            $body .= "\n    // Locked: kept as it is.\n    \$this->asToken(\$this->token)->patchJson((\$this->api)(\"{$path}/{\$made['id']}\"), ['{$title['column']}' => {$changed}, 'base_version' => \$made['version']])->assertStatus(409)->assertJsonPath('code', 'locked');"
+                ."\n    \$this->asToken(\$this->token)->deleteJson((\$this->api)(\"{$path}/{\$made['id']}?base_version={\$made['version']}\"))->assertStatus(409)->assertJsonPath('code', 'locked');";
+            if ($entity['blocks']['attachments'] !== null) {
+                $body .= "\n    Storage::fake('local');\n    \$this->asToken(\$this->token)->post((\$this->api)(\"{$path}/{\$made['id']}/files\"), ['file' => UploadedFile::fake()->create('Paper.pdf', 20, 'application/pdf')], ['Accept' => 'application/json'])->assertStatus(409)->assertJsonPath('code', 'locked');";
+            }
+        }
+        $label = $entity['plural']['en'];
+
+        return <<<PHP
+
+it('moves {$label} through their steps, each with its permission', function () {
+    \$made = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', 3))->assertCreated()->json('data');
+    expect(\$made['status'])->toBe('{$workflow['start']}');{$body}
+});
+
+PHP;
+    }
+
+    /**
+     * Papers on a record: added, listed, opened only by a signed link, checked by type and
+     * size, kept to managers and to the company.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    private function attachmentsTest(array $entity, string $payload): string
+    {
+        if ($entity['blocks']['attachments'] === null) {
+            return '';
+        }
+        $path = str_replace('_', '-', $entity['plural_name']);
+        $label = $entity['plural']['en'];
+
+        return <<<PHP
+
+it('keeps papers on {$label}: private, opened by a short-lived signed link, checked', function () {
+    Storage::fake('local');
+    \$made = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', 4))->assertCreated()->json('data');
+    \$files = (\$this->api)("{$path}/{\$made['id']}/files");
+    \$upload = fn (string \$token, UploadedFile \$file) => \$this->asToken(\$token)->post(\$files, ['file' => \$file, 'title' => 'Paper'], ['Accept' => 'application/json']);
+
+    \$added = \$upload(\$this->token, UploadedFile::fake()->create('Paper.pdf', 200, 'application/pdf'))->assertCreated()->json('data');
+    expect(collect(\$this->asToken(\$this->viewer)->getJson(\$files)->assertOk()->json('data'))->pluck('id')->all())->toBe([\$added['id']]);
+    \$link = \$this->asToken(\$this->viewer)->getJson("{\$files}/{\$added['id']}/link")->assertOk()->json('data');
+    expect(\$link['expires_in_minutes'])->toBe(5);
+    \$this->get(\$link['url'])->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+    \$this->get(str_replace('signature=', 'signature=0', \$link['url']))->assertForbidden();
+
+    \$upload(\$this->token, UploadedFile::fake()->create('evil.svg', 10, 'image/svg+xml'))->assertUnprocessable()->assertJsonValidationErrors('file');
+    \$upload(\$this->token, UploadedFile::fake()->create('fake.pdf', 10, 'text/html'))->assertUnprocessable()->assertJsonValidationErrors('file');
+    \$upload(\$this->token, UploadedFile::fake()->create('huge.pdf', 6000, 'application/pdf'))->assertUnprocessable()->assertJsonValidationErrors('file');
+    \$upload(\$this->viewer, UploadedFile::fake()->create('Paper.pdf', 20, 'application/pdf'))->assertForbidden();
+
+    \$other = orgToken(createMember(\$this->w->c2), \$this->w->c2);
+    \$this->asToken(\$other)->getJson((\$this->api)("{$path}/{\$made['id']}/files", \$this->w->c2))->assertNotFound();
+
+    \$this->asToken(\$this->token)->deleteJson("{\$files}/{\$added['id']}")->assertNoContent();
+    expect(\$this->asToken(\$this->viewer)->getJson(\$files)->assertOk()->json('data'))->toBe([]);
 });
 
 PHP;

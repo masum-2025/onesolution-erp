@@ -60,6 +60,18 @@ final class ModuleWriter
             $files["{$root}/app/Http/Requests/{$entity['class']}Request.php"] = $this->request($entity);
             $files["{$root}/app/Http/Controllers/{$entity['class']}Controller.php"] = $this->controller($entity);
         }
+        $blocks = new ModuleBlockWriter($this->definition);
+        if ($this->definition->uses('numbering')) {
+            $files["{$root}/app/Models/Sequence.php"] = $blocks->sequenceModel();
+            $files["{$root}/app/Services/Numbers.php"] = $blocks->numbers();
+        }
+        if ($this->definition->uses('attachments')) {
+            $files["{$root}/app/Models/AttachedFile.php"] = $blocks->fileModel();
+            $files["{$root}/app/Services/AttachedFiles.php"] = $blocks->files();
+            $files["{$root}/app/Http/Requests/AttachedFileRequest.php"] = $blocks->fileRequest();
+            $files["{$root}/app/Http/Controllers/FileController.php"] = $blocks->fileController();
+            $files["{$root}/routes/web.php"] = $blocks->webRoutes();
+        }
         foreach (['en', 'bn'] as $locale) {
             foreach ((new ModuleTextWriter($this->definition))->php($locale) as $name => $text) {
                 $files["{$root}/lang/{$locale}/{$name}.php"] = $text;
@@ -135,6 +147,44 @@ MD;
         ],
 PHP;
         }
+        // The blocks' rules: a number prefix per numbered entity, one file size for the module.
+        $sort = (count($d['rules']) + 1) * 10;
+        foreach ($this->definition->entities() as $entity) {
+            if (($numbering = $entity['blocks']['numbering']) !== null) {
+                $rules .= <<<PHP
+
+        [
+            'key' => '{$this->key}.{$numbering['rule']}',
+            'type' => 'string',
+            'schema' => ['pattern' => '^[A-Za-z0-9]{1,8}$'],
+            'default' => '{$numbering['prefix']}',
+            'label' => '{$this->key}::rules.{$numbering['rule']}.label',
+            'description' => '{$this->key}::rules.{$numbering['rule']}.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'numbering',
+            'sort_order' => {$sort},
+        ],
+PHP;
+                $sort += 10;
+            }
+        }
+        if ($this->definition->uses('attachments')) {
+            $rules .= <<<PHP
+
+        [
+            'key' => '{$this->key}.file_max_kb',
+            'type' => 'integer',
+            'schema' => ['minimum' => 100, 'maximum' => 20480],
+            'default' => 5120,
+            'label' => '{$this->key}::rules.file_max_kb.label',
+            'description' => '{$this->key}::rules.file_max_kb.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'files',
+            'sort_order' => {$sort},
+        ],
+PHP;
+        }
+        $permissions = $list(["{$this->key}.view", "{$this->key}.manage", ...($this->definition->needsApprove() ? ["{$this->key}.approve"] : [])]);
         $children = '';
         foreach ($this->definition->entities() as $entity) {
             $path = str_replace('_', '-', $entity['plural_name']);
@@ -162,7 +212,7 @@ return [
     'requires' => {$requires},
     'sectors' => {$sectors},
     'plans' => {$plans},
-    'permissions' => ['{$this->key}.view', '{$this->key}.manage'],
+    'permissions' => {$permissions},
     'rules' => [{$rules}
     ],
     'menu' => [
@@ -188,6 +238,9 @@ PHP;
 
     private function provider(): string
     {
+        // Papers open through a signed link on a web route (the app shell's catch-all leaves files/ alone).
+        $web = $this->definition->uses('attachments') ? "\n            Route::middleware('web')->group(\$root.'/routes/web.php');" : '';
+
         return <<<PHP
 <?php
 
@@ -216,7 +269,7 @@ class {$this->studly}ServiceProvider extends ServiceProvider
             ->by('{$this->slug}-writes:'.(\$request->user()?->getKey() ?? \$request->ip())));
 
         if (! \$this->app->routesAreCached()) {
-            Route::middleware('api')->prefix('api')->group(\$root.'/routes/api.php');
+            Route::middleware('api')->prefix('api')->group(\$root.'/routes/api.php');{$web}
         }
     }
 }
@@ -226,6 +279,28 @@ PHP;
 
     private function exception(): string
     {
+        $workflow = ! $this->definition->uses('workflow') ? '' : <<<'PHP'
+
+
+    /** The step does not start from the record's status. */
+    public static function wrongStatus(string $status): self
+    {
+        return new self('wrong_status', 409, [], ['status' => $status]);
+    }
+
+    /** The record's status locks it: no change, no removal, no papers. */
+    public static function locked(string $status): self
+    {
+        return new self('locked', 409, [], ['status' => $status]);
+    }
+
+    /** The one who made the record may not take this step on it. */
+    public static function notByMaker(): self
+    {
+        return new self('not_by_maker', 403);
+    }
+PHP;
+
         return <<<PHP
 <?php
 
@@ -273,7 +348,7 @@ class {$this->studly}Exception extends TenancyException
     public static function inUse(): self
     {
         return new self('in_use', 409);
-    }
+    }{$workflow}
 }
 
 PHP;
@@ -281,12 +356,30 @@ PHP;
 
     private function store(): string
     {
+        $rules = $this->definition->uses('numbering') || $this->definition->uses('attachments');
+        $ruleUses = $rules ? "use App\\Platform\\Rules\\RuleContextFactory;\nuse App\\Platform\\Rules\\RuleResolver;\n" : '';
+        $ruleArgs = $rules ? ', private RuleResolver $rules, private RuleContextFactory $contexts' : '';
+        $ruleMethods = ! $rules ? '' : <<<PHP
+
+
+    /** A rule of the module as it holds at a unit (KEY.NAME). */
+    public function rule(string \$name, Organization \$unit): mixed
+    {
+        return \$this->rules->get('{$this->key}.'.\$name, \$this->contexts->forOrganization(\$unit));
+    }
+
+    public function unit(string \$id): Organization
+    {
+        return Organization::query()->findOrFail(\$id);
+    }
+PHP;
+
         return <<<PHP
 <?php
 
 namespace Modules\\{$this->studly}\\Services;
 
-use App\Platform\Tenancy\Databases\TenantDatabases;
+{$ruleUses}use App\Platform\Tenancy\Databases\TenantDatabases;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
@@ -302,7 +395,7 @@ use Modules\\{$this->studly}\\Exceptions\\{$this->studly}Exception;
  */
 class {$this->studly}Store
 {
-    public function __construct(private TenantDatabases \$databases, private OrganizationSettingsResolver \$settings) {}
+    public function __construct(private TenantDatabases \$databases, private OrganizationSettingsResolver \$settings{$ruleArgs}) {}
 
     public function companyOf(Organization \$unit): Organization
     {
@@ -355,7 +448,7 @@ class {$this->studly}Store
     public function currency(Organization \$company): string
     {
         return \$this->settings->values(\$company)['currency_code'] ?? throw {$this->studly}Exception::noCurrency();
-    }
+    }{$ruleMethods}
 }
 
 PHP;
@@ -368,7 +461,8 @@ PHP;
         $translatable = array_values(array_map(fn ($field) => $field['column'], array_filter($fields, fn ($field) => $field['type'] === 'translatable')));
         $money = array_filter($fields, fn ($field) => $field['type'] === 'money') !== [];
         $fillable = ['organization_id', 'unit_id', ...array_map(fn ($field) => $field['column'], array_values(array_filter($fields, fn ($field) => $field['type'] !== 'translatable'))),
-            ...($money ? ['currency'] : []), 'created_by', 'op_id', 'version'];
+            ...($money ? ['currency'] : []), ...($entity['blocks']['numbering'] !== null ? ['number'] : []), ...($entity['blocks']['workflow'] !== null ? ['status'] : []),
+            'created_by', 'op_id', 'version'];
         $casts = ['version' => 'integer'];
         foreach ($fields as $field) {
             $cast = match ($field['type']) {
@@ -488,6 +582,65 @@ PHP;
         $employeeUse = $hasEmployee ? "use Modules\\Hrm\\Directory\\EmployeeDirectory;\n" : '';
         $employeeArg = $hasEmployee ? ', private EmployeeDirectory $employees' : '';
         $currency = $hasMoney ? "\n                \$record->currency = \$this->store->currency(\$company);" : '';
+        $blocks = $entity['blocks'];
+        $blockArgs = ($blocks['numbering'] !== null ? ', private Numbers $numbers' : '').($blocks['attachments'] !== null ? ', private AttachedFiles $files' : '');
+        if ($blocks['numbering'] !== null) {
+            $currency .= "\n                \$record->number = \$this->numbers->next(\$company, \$unit, '{$entity['name']}');";
+        }
+        $locked = '';
+        $move = '';
+        if (($workflow = $blocks['workflow']) !== null) {
+            $currency .= "\n                \$record->status = '{$workflow['start']}';";
+            $lockedList = '['.implode(', ', array_map(fn ($state) => "'{$state}'", $workflow['locked'])).']';
+            $locked = $workflow['locked'] === [] ? '' : "\n                if (in_array(\$record->status, self::LOCKED, true)) {\n                    throw {$this->studly}Exception::locked(\$record->status);\n                }";
+            $steps = [];
+            foreach ($workflow['transitions'] as $name => $transition) {
+                $from = '['.implode(', ', array_map(fn ($state) => "'{$state}'", $transition['from'])).']';
+                $steps[] = "'{$name}' => ['from' => {$from}, 'to' => '{$transition['to']}', 'permission' => '{$transition['permission']}', 'not_by_maker' => ".($transition['not_by_maker'] ? 'true' : 'false').']';
+            }
+            $stepsText = implode(",\n        ", $steps);
+            $move = <<<PHP
+
+
+    /** States where a record is kept as it is: no change, no removal, no papers. */
+    public const LOCKED = {$lockedList};
+
+    /** The steps a record takes: from which states, to which, with which permission. */
+    public const STEPS = [
+        {$stepsText},
+    ];
+
+    /**
+     * One step of the record's workflow, with its version (a stale screen is refused).
+     * The permission of the step is checked by the controller; who made it is checked here.
+     */
+    public function move(Organization \$company, {$entity['class']} \$record, string \$step, int \$baseVersion, User \$actor): {$entity['class']}
+    {
+        return \$this->store->transaction(\$company, function () use (\$company, \$record, \$step, \$baseVersion, \$actor) {
+            \$record = \$this->store->query({$entity['class']}::class, \$company)->whereKey(\$record->getKey())->lockForUpdate()->firstOrFail();
+            if (\$record->version !== \$baseVersion) {
+                throw {$this->studly}Exception::versionConflict(['version' => \$record->version, 'status' => \$record->status]);
+            }
+            \$rule = self::STEPS[\$step];
+            if (! in_array(\$record->status, \$rule['from'], true)) {
+                throw {$this->studly}Exception::wrongStatus(\$record->status);
+            }
+            if (\$rule['not_by_maker'] && \$record->created_by === \$actor->getKey()) {
+                throw {$this->studly}Exception::notByMaker();
+            }
+            \$old = ['status' => \$record->status];
+            \$record->status = \$rule['to'];
+            \$record->version++;
+            \$record->save();
+            \$this->audit->record('{$this->key}.{$entity['name']}_'.\$step, \$record, old: \$old, new: ['status' => \$record->status], actor: \$actor, organizationId: \$company->getKey());
+
+            return \$record;
+        });
+    }
+PHP;
+        }
+        $lockedDelete = $locked === '' ? '' : "\n            if (in_array(\$record->status, self::LOCKED, true)) {\n                throw {$this->studly}Exception::locked(\$record->status);\n            }";
+        $removeFiles = $blocks['attachments'] !== null ? "\n            \$this->files->removeAll(\$company, '{$entity['name']}', \$record->getKey());" : '';
         $title = $entity['title'];
         $titleColumn = $fields[$title]['column'];
         $titleText = $fields[$title]['type'] === 'translatable' ? "\$record->textIn('{$titleColumn}')" : "(string) \$record->{$titleColumn}";
@@ -512,7 +665,7 @@ use Modules\\{$this->studly}\\Exceptions\\{$this->studly}Exception;
  */
 class {$entity['plural_class']}
 {
-    public function __construct(private {$this->studly}Store \$store, private AuditLogger \$audit{$employeeArg}) {}
+    public function __construct(private {$this->studly}Store \$store, private AuditLogger \$audit{$employeeArg}{$blockArgs}) {}
 
     /**
      * @param  array<string, mixed>  \$data  Validated by {$entity['class']}Request.
@@ -531,7 +684,7 @@ class {$entity['plural_class']}
                 \$record = \$this->store->query({$entity['class']}::class, \$company)->whereKey(\$record->getKey())->lockForUpdate()->firstOrFail();
                 if (\$record->version !== (int) \$data['base_version']) {
                     throw {$this->studly}Exception::versionConflict(['version' => \$record->version]);
-                }
+                }{$locked}
                 \$old = \$record->attributesToArray();
                 \$record->fill(array_intersect_key(\$data, array_flip([{$plainText}])));
                 \$record->version++;
@@ -557,11 +710,11 @@ class {$entity['plural_class']}
             \$record = \$this->store->query({$entity['class']}::class, \$company)->whereKey(\$record->getKey())->lockForUpdate()->firstOrFail();
             if (\$record->version !== \$baseVersion) {
                 throw {$this->studly}Exception::versionConflict(['version' => \$record->version]);
-            }{$inUse}
-            \$this->audit->record('{$this->key}.{$entity['name']}_deleted', \$record, old: \$record->attributesToArray(), actor: \$actor, organizationId: \$company->getKey());
+            }{$lockedDelete}{$inUse}
+            \$this->audit->record('{$this->key}.{$entity['name']}_deleted', \$record, old: \$record->attributesToArray(), actor: \$actor, organizationId: \$company->getKey());{$removeFiles}
             \$record->delete();
         });
-    }
+    }{$move}
 
     /** The title a list or a link shows for a {$label}. */
     public static function title({$entity['class']} \$record): string
@@ -644,12 +797,36 @@ PHP;
             $filterRules .= ", '{$column}' => ['nullable', {$rule}]";
             $filterWhere .= "\n            ->when(isset(\$filters['{$column}']), fn (\$query) => \$query->where('{$column}', ".($field['type'] === 'boolean' ? "(bool) \$filters['{$column}']" : "\$filters['{$column}']").'))';
         }
+        $workflow = $entity['blocks']['workflow'];
+        if ($workflow !== null) {
+            $filterRules .= ", 'status' => ['nullable', 'in:".implode(',', array_keys($workflow['states']))."']";
+            $filterWhere .= "\n            ->when(isset(\$filters['status']), fn (\$query) => \$query->where('status', \$filters['status']))";
+        }
+        $searchColumns = array_map(fn ($name) => $fields[$name]['column'], $entity['search']);
+        if ($entity['blocks']['numbering'] !== null) {
+            $searchColumns[] = 'number';
+        }
         $search = '';
-        if ($entity['search'] !== []) {
-            $ors = implode('', array_map(fn ($index, $name) => ($index === 0 ? '$inner->where' : '->orWhere')."('{$fields[$name]['column']}', 'like', \$like)", array_keys($entity['search']), $entity['search']));
+        if ($searchColumns !== []) {
+            $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$inner->where' : '->orWhere')."('{$column}', 'like', \$like)", array_keys($searchColumns), $searchColumns));
             $search = "\n            ->when(\$needle !== '', function (\$query) use (\$needle) {\n                \$like = '%'.addcslashes(\$needle, '%_\\\\').'%';\n                \$query->where(fn (\$inner) => {$ors});\n            })";
         }
         $presenter = lcfirst($entity['class']);
+        $act = $workflow === null ? '' : <<<PHP
+
+
+    /** One step of the workflow (STEPS of the service), with the step's permission at the unit and the record's version. */
+    public function act(Request \$request, string \$organization, string \${$param}, string \$step): JsonResponse
+    {
+        [\$unit, \$company] = \$this->workplace(\$organization);
+        \$found = \$this->find(\$unit, \$company, \${$param});
+        abort_unless(isset({$entity['plural_class']}::STEPS[\$step]), 404);
+        Gate::authorize('{$this->key}.'.{$entity['plural_class']}::STEPS[\$step]['permission'], \$unit);
+        \$version = (int) \$request->validate(['base_version' => ['required', 'integer', 'min:1']])['base_version'];
+
+        return response()->json(['data' => \$this->presenter->{$presenter}(\$this->records->move(\$company, \$found, \$step, \$version, \$request->user()))]);
+    }
+PHP;
 
         return <<<PHP
 <?php
@@ -732,7 +909,7 @@ class {$entity['class']}Controller extends Controller
         \$this->records->delete(\$company, \$found, \$version, \$request->user());
 
         return response()->noContent();
-    }
+    }{$act}
 
     private function find(\$unit, \$company, string \$id): {$entity['class']}
     {
@@ -751,6 +928,12 @@ PHP;
         foreach ($this->definition->entities() as $entity) {
             $uses[] = "use Modules\\{$this->studly}\\Models\\{$entity['class']};";
             $parts = ["'id' => \$record->getKey()", "'unit_id' => \$record->unit_id"];
+            if ($entity['blocks']['numbering'] !== null) {
+                $parts[] = "'number' => \$record->number";
+            }
+            if ($entity['blocks']['workflow'] !== null) {
+                $parts[] = "'status' => \$record->status";
+            }
             foreach ($entity['fields'] as $field) {
                 $column = $field['column'];
                 $parts[] = match ($field['type']) {
@@ -852,6 +1035,7 @@ PHP;
         }
         sort($uses);
         $useText = $uses === [] ? '' : implode("\n", $uses)."\n";
+        $approve = $this->definition->needsApprove() ? ", 'approve' => Gate::allows('{$this->key}.approve', \$unit)" : '';
         $employeeLine = $employees
             ? "\n            'employees' => (object) collect(app(EmployeeDirectory::class)->inUnits(\$company, \$units, null, 2000))->mapWithKeys(fn (EmployeeRecord \$employee) => [\$employee->id => \$employee->name])->all(),"
             : '';
@@ -884,7 +1068,7 @@ class SetupController extends Controller
         \$units = \$this->store->subtreeIds(\$unit);
 
         return response()->json(['data' => [
-            'can' => ['manage' => Gate::allows('{$this->key}.manage', \$unit)],
+            'can' => ['manage' => Gate::allows('{$this->key}.manage', \$unit){$approve}],
             'currency' => rescue(fn () => \$this->store->currency(\$company), null, false),
             'options' => [{$options}
             ],{$employeeLine}
@@ -906,6 +1090,18 @@ PHP;
             $uses[] = "use Modules\\{$this->studly}\\Http\\Controllers\\{$controller};";
             $reads .= "\n        Route::get('{$path}', [{$controller}::class, 'index']);\n        Route::get('{$path}/{{$entity['name']}}', [{$controller}::class, 'show']);";
             $writes .= "\n            Route::post('{$path}', [{$controller}::class, 'store']);\n            Route::patch('{$path}/{{$entity['name']}}', [{$controller}::class, 'update']);\n            Route::delete('{$path}/{{$entity['name']}}', [{$controller}::class, 'destroy']);";
+            if ($entity['blocks']['workflow'] !== null) {
+                $steps = implode('|', array_keys($entity['blocks']['workflow']['transitions']));
+                $writes .= "\n            Route::post('{$path}/{{$entity['name']}}/steps/{step}', [{$controller}::class, 'act'])->where('step', '{$steps}');";
+            }
+            if ($entity['blocks']['attachments'] !== null) {
+                $files = 'FileController::class';
+                $reads .= "\n        Route::get('{$path}/{record}/files', [{$files}, 'index'])->defaults('entity', '{$entity['name']}');\n        Route::get('{$path}/{record}/files/{file}/link', [{$files}, 'link'])->defaults('entity', '{$entity['name']}');";
+                $writes .= "\n            Route::post('{$path}/{record}/files', [{$files}, 'store'])->defaults('entity', '{$entity['name']}');\n            Route::delete('{$path}/{record}/files/{file}', [{$files}, 'destroy'])->defaults('entity', '{$entity['name']}');";
+            }
+        }
+        if ($this->definition->uses('attachments')) {
+            $uses[] = "use Modules\\{$this->studly}\\Http\\Controllers\\FileController;";
         }
         sort($uses);
         $useText = implode("\n", $uses);
@@ -958,6 +1154,14 @@ PHP;
                 $columns .= "\n            \$table->char('currency', 3)->nullable();";
             }
             $indexes = "\n            \$table->unique(['organization_id', 'op_id'], '{$entity['table']}_op_unique');\n            \$table->index(['organization_id', 'unit_id'], '{$entity['table']}_unit_index');";
+            if ($entity['blocks']['numbering'] !== null) {
+                $columns = "\n            \$table->string('number', 40);".$columns;
+                $indexes .= "\n            \$table->unique(['organization_id', 'number'], '{$entity['table']}_number_unique');";
+            }
+            if (($workflow = $entity['blocks']['workflow']) !== null) {
+                $columns .= "\n            \$table->string('status', 30)->default('{$workflow['start']}');";
+                $indexes .= "\n            \$table->index(['organization_id', 'status'], '{$entity['table']}_status_index');";
+            }
             foreach ($entity['fields'] as $field) {
                 if ($field['unique']) {
                     $indexes .= "\n            \$table->unique(['organization_id', '{$field['column']}'], '{$entity['table']}_{$field['column']}_unique');";
@@ -981,6 +1185,45 @@ PHP;
 
 PHP;
             $down = "        Schema::dropIfExists('{$entity['table']}');\n".$down;
+        }
+        if ($this->definition->uses('numbering')) {
+            $up .= <<<PHP
+
+        // The next number per numbered entity and year.
+        Schema::create('{$this->key}_sequences', function (Blueprint \$table) {
+            \$table->ulid('id')->primary();
+            \$table->ulid('organization_id');
+            \$table->string('kind', 40);
+            \$table->unsignedSmallInteger('year');
+            \$table->unsignedInteger('next');
+
+            \$table->unique(['organization_id', 'kind', 'year'], '{$this->key}_sequences_unique');
+        });
+
+PHP;
+            $down = "        Schema::dropIfExists('{$this->key}_sequences');\n".$down;
+        }
+        if ($this->definition->uses('attachments')) {
+            $up .= <<<PHP
+
+        // Papers on records (private disk; the record is named by its entity and id).
+        Schema::create('{$this->key}_attached_files', function (Blueprint \$table) {
+            \$table->ulid('id')->primary();
+            \$table->ulid('organization_id');
+            \$table->string('entity', 40);
+            \$table->ulid('record_id');
+            \$table->string('title', 150);
+            \$table->string('file_path', 255);
+            \$table->string('mime', 100);
+            \$table->unsignedBigInteger('size_bytes');
+            \$table->ulid('uploaded_by');
+            \$table->timestamps();
+
+            \$table->index(['organization_id', 'entity', 'record_id'], '{$this->key}_attached_files_record_index');
+        });
+
+PHP;
+            $down = "        Schema::dropIfExists('{$this->key}_attached_files');\n".$down;
         }
 
         return <<<PHP
@@ -1018,11 +1261,20 @@ PHP;
                     'max' => $field['max'], 'options' => $field['type'] === 'enum' ? array_keys($field['options']) : null, 'entity' => $field['entity'] ?? null,
                 ], fn ($value) => $value !== null);
             }
-            $entities[] = [
+            $workflow = $entity['blocks']['workflow'];
+            $entities[] = array_filter([
                 'name' => $entity['name'], 'path' => str_replace('_', '-', $entity['plural_name']), 'title' => $entity['title'],
                 'titleColumn' => $entity['fields'][$entity['title']]['column'], 'search' => $entity['search'], 'filters' => $entity['filters'],
                 'columns' => $entity['columns'], 'fields' => $fields,
-            ];
+                // Blocks: a number column, the workflow's states and steps, papers on a record.
+                'numbered' => $entity['blocks']['numbering'] !== null ?: null,
+                'workflow' => $workflow === null ? null : [
+                    'states' => array_keys($workflow['states']), 'locked' => $workflow['locked'],
+                    'steps' => array_map(fn (string $name, array $step) => ['name' => $name, 'from' => $step['from'], 'to' => $step['to'], 'permission' => $step['permission']],
+                        array_keys($workflow['transitions']), $workflow['transitions']),
+                ],
+                'attachments' => $entity['blocks']['attachments'],
+            ], fn ($value) => $value !== null);
         }
         $json = json_encode(['key' => $this->key, 'slug' => $this->slug, 'entities' => $entities], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $json = preg_replace('/^(?: {4})+/m', '$0', $json);

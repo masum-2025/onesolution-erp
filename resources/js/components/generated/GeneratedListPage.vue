@@ -1,11 +1,12 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { Pencil, Plus, SearchX, Trash2 } from 'lucide-vue-next';
+import { Paperclip, Pencil, Plus, SearchX, Trash2 } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { api } from '@/lib/http';
 import { fetchPages } from '@/lib/pageExport';
 import { currentOrganization } from '@/lib/session';
@@ -15,12 +16,16 @@ import { toast } from '@/lib/toast';
 import { has, t } from '@/lib/i18n';
 import { displayValue } from '@/lib/generatedFields';
 import GeneratedEntityDialog from './GeneratedEntityDialog.vue';
+import GeneratedFilesDialog from './GeneratedFilesDialog.vue';
 
 /**
  * The list of one entity of a generated module (make:erp-module): search,
  * filters, pages, the chosen columns, and making, changing and removing
  * records (only with the module's manage permission, from its setup).
  * Everything it shows comes from the module's schema.js and its texts.
+ * Blocks: a number column (numbering), a status column, filter and the
+ * steps each person may take (workflow; locked records are not changed),
+ * and papers on a record (attachments).
  */
 const props = defineProps({
     schema: { type: Object, required: true },
@@ -35,8 +40,24 @@ const listBase = computed(() => `${base.value}/${meta.value.path}`);
 
 const setup = ref({});
 const state = reactive({ loading: true, error: null, items: [], total: 0, page: 1, last: 1 });
-const columns = computed(() => meta.value.columns.map((name) => meta.value.fields.find((field) => field.name === name)).filter(Boolean));
-const filters = computed(() => meta.value.filters.map((name) => meta.value.fields.find((field) => field.name === name)).filter(Boolean));
+// The blocks' own fields: shown, filtered and exported like others, never typed in.
+const numberField = { name: 'number', column: 'number', type: 'text' };
+const statusField = computed(() => (meta.value.workflow ? { name: 'status', column: 'status', type: 'status', options: meta.value.workflow.states } : null));
+const columns = computed(() => [
+    ...(meta.value.numbered ? [numberField] : []),
+    ...meta.value.columns.map((name) => meta.value.fields.find((field) => field.name === name)).filter(Boolean),
+    ...(statusField.value ? [statusField.value] : []),
+]);
+const filters = computed(() => [
+    ...(statusField.value ? [statusField.value] : []),
+    ...meta.value.filters.map((name) => meta.value.fields.find((field) => field.name === name)).filter(Boolean),
+]);
+const workflow = computed(() => meta.value.workflow ?? null);
+const isLocked = (record) => Boolean(workflow.value?.locked.includes(record.status));
+const canEdit = (record) => setup.value.can?.manage && !isLocked(record);
+const stepsFor = (record) => (workflow.value?.steps ?? []).filter((step) => step.from.includes(record.status) && setup.value.can?.[step.permission]);
+const tones = computed(() => Object.fromEntries((workflow.value?.states ?? []).map((state, index) => [state, workflow.value.locked.includes(state) ? 'ok' : index === 0 ? 'neutral' : 'brand'])));
+const hasActions = computed(() => Boolean(setup.value.can?.manage || meta.value.attachments || workflow.value));
 // Every filter starts at '' so its select shows "…: All" rather than a blank box.
 const query = reactive({ q: '', page: 1, filters: Object.fromEntries(filters.value.map((field) => [field.column, ''])) });
 const ctx = computed(() => ({ t, ns: ns.value, entity: meta.value.name, currency: setup.value.currency, options: setup.value.options, employees: setup.value.employees }));
@@ -98,6 +119,33 @@ function saved() {
     loadSetup();
     load();
 }
+const stepping = ref('');
+async function takeStep(record, step) {
+    // A step into a locked state cannot be undone: asked first.
+    if (workflow.value.locked.includes(step.to)) {
+        const yes = await confirmAction({ title: t('generated.step_title', { step: t(`${ns.value}.steps.${meta.value.name}.${step.name}`) }), message: t('generated.step_locks'), confirmLabel: t(`${ns.value}.steps.${meta.value.name}.${step.name}`) });
+        if (!yes) return;
+    }
+    stepping.value = `${record.id}:${step.name}`;
+    try {
+        await api(`${listBase.value}/${record.id}/steps/${step.name}`, { method: 'POST', body: { base_version: record.version } });
+        toast.success(t('generated.step_done'));
+    } catch (error) {
+        toast.error(error.code === 'version_conflict' ? t('generated.conflict') : error.message);
+    } finally {
+        stepping.value = '';
+        load();
+    }
+}
+
+const filesOf = ref(null);
+const filesOpen = ref(false);
+function openFiles(record) {
+    filesOf.value = record;
+    filesOpen.value = true;
+}
+const titleOf = (record) => displayValue(meta.value.fields.find((field) => field.name === meta.value.title), record[meta.value.titleColumn], ctx.value);
+
 async function remove(record) {
     const yes = await confirmAction({ title: t('generated.remove_title', { name: displayValue(meta.value.fields.find((field) => field.name === meta.value.title), record[meta.value.titleColumn], ctx.value) }), message: t('generated.remove_text'), confirmLabel: t('generated.remove'), danger: true });
     if (!yes) return;
@@ -123,7 +171,10 @@ async function remove(record) {
             <input v-if="meta.search.length" v-model="query.q" type="search" class="field-input w-full sm:w-72" :placeholder="t('generated.search')" :aria-label="t('generated.search')" />
             <select v-for="field in filters" :key="field.name" v-model="query.filters[field.column]" class="field-input w-auto" :aria-label="t(`${ns}.fields.${meta.name}.${field.name}`)">
                 <option value="">{{ t(`${ns}.fields.${meta.name}.${field.name}`) }}: {{ t('generated.all') }}</option>
-                <template v-if="field.type === 'enum'">
+                <template v-if="field.type === 'status'">
+                    <option v-for="value in field.options" :key="value" :value="value">{{ t(`${ns}.states.${meta.name}.${value}`) }}</option>
+                </template>
+                <template v-else-if="field.type === 'enum'">
                     <option v-for="value in field.options" :key="value" :value="value">{{ t(`${ns}.options.${meta.name}.${field.name}.${value}`) }}</option>
                 </template>
                 <template v-else-if="field.type === 'boolean'">
@@ -153,13 +204,22 @@ async function remove(record) {
                         <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px]">
                             <template v-for="field in columns.slice(1)" :key="field.name">
                                 <dt class="text-muted">{{ t(`${ns}.fields.${meta.name}.${field.name}`) }}</dt>
-                                <dd class="min-w-0 break-words" :class="['integer', 'quantity', 'money'].includes(field.type) ? 'tabular' : ''">{{ displayValue(field, record[field.column], ctx) }}</dd>
+                                <dd class="min-w-0 break-words" :class="['integer', 'quantity', 'money'].includes(field.type) ? 'tabular' : ''">
+                                    <StatusBadge v-if="field.type === 'status'" :status="record.status" :tones="tones">{{ displayValue(field, record.status, ctx) }}</StatusBadge>
+                                    <template v-else>{{ displayValue(field, record[field.column], ctx) }}</template>
+                                </dd>
                             </template>
                         </dl>
+                        <div v-if="stepsFor(record).length" class="mt-2 flex flex-wrap gap-1.5">
+                            <AppButton v-for="step in stepsFor(record)" :key="step.name" size="sm" :loading="stepping === `${record.id}:${step.name}`" @click="takeStep(record, step)">{{ t(`${ns}.steps.${meta.name}.${step.name}`) }}</AppButton>
+                        </div>
                     </div>
-                    <div v-if="setup.can?.manage" class="flex shrink-0">
-                        <AppButton size="icon-sm" variant="ghost" :icon="Pencil" :aria-label="t('generated.edit', { name: t(`${ns}.entities.${meta.name}.label`) })" @click="open(record)" />
-                        <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('generated.remove')" @click="remove(record)" />
+                    <div v-if="hasActions" class="flex shrink-0">
+                        <AppButton v-if="meta.attachments" size="icon-sm" variant="ghost" :icon="Paperclip" :aria-label="t('generated.files_of', { name: titleOf(record) })" @click="openFiles(record)" />
+                        <template v-if="canEdit(record)">
+                            <AppButton size="icon-sm" variant="ghost" :icon="Pencil" :aria-label="t('generated.edit', { name: t(`${ns}.entities.${meta.name}.label`) })" @click="open(record)" />
+                            <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('generated.remove')" @click="remove(record)" />
+                        </template>
                     </div>
                 </li>
             </ul>
@@ -169,17 +229,22 @@ async function remove(record) {
                         <th v-for="field in columns" :key="field.name" scope="col" class="px-4 py-2.5 text-start font-medium" :class="['integer', 'quantity', 'money'].includes(field.type) ? 'text-end' : ''">
                             {{ t(`${ns}.fields.${meta.name}.${field.name}`) }}
                         </th>
-                        <th v-if="setup.can?.manage" scope="col" class="w-24" />
+                        <th v-if="hasActions" scope="col" class="w-24"><span class="sr-only">{{ t('generated.actions') }}</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
                     <tr v-for="record in state.items" :key="record.id">
                         <td v-for="(field, index) in columns" :key="field.name" class="px-4 py-2.5" :class="[['integer', 'quantity', 'money'].includes(field.type) ? 'tabular text-end' : '', index === 0 ? 'font-medium text-fg' : '']">
-                            {{ displayValue(field, record[field.column], ctx) }}
+                            <StatusBadge v-if="field.type === 'status'" :status="record.status" :tones="tones">{{ displayValue(field, record.status, ctx) }}</StatusBadge>
+                            <template v-else>{{ displayValue(field, record[field.column], ctx) }}</template>
                         </td>
-                        <td v-if="setup.can?.manage" class="px-2 py-1.5 text-end">
-                            <AppButton size="icon-sm" variant="ghost" :icon="Pencil" :aria-label="t('generated.edit', { name: t(`${ns}.entities.${meta.name}.label`) })" @click="open(record)" />
-                            <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('generated.remove')" @click="remove(record)" />
+                        <td v-if="hasActions" class="whitespace-nowrap px-2 py-1.5 text-end">
+                            <AppButton v-for="step in stepsFor(record)" :key="step.name" size="sm" class="me-1" :loading="stepping === `${record.id}:${step.name}`" @click="takeStep(record, step)">{{ t(`${ns}.steps.${meta.name}.${step.name}`) }}</AppButton>
+                            <AppButton v-if="meta.attachments" size="icon-sm" variant="ghost" :icon="Paperclip" :aria-label="t('generated.files_of', { name: titleOf(record) })" @click="openFiles(record)" />
+                            <template v-if="canEdit(record)">
+                                <AppButton size="icon-sm" variant="ghost" :icon="Pencil" :aria-label="t('generated.edit', { name: t(`${ns}.entities.${meta.name}.label`) })" @click="open(record)" />
+                                <AppButton size="icon-sm" variant="ghost" :icon="Trash2" :aria-label="t('generated.remove')" @click="remove(record)" />
+                            </template>
                         </td>
                     </tr>
                 </tbody>
@@ -193,6 +258,7 @@ async function remove(record) {
             </footer>
         </section>
 
+        <GeneratedFilesDialog v-if="meta.attachments" :open="filesOpen" :title="filesOf ? titleOf(filesOf) : ''" :base="listBase" :record="filesOf" :can-manage="Boolean(setup.can?.manage)" :locked="filesOf ? isLocked(filesOf) : false" @close="filesOpen = false" />
         <GeneratedEntityDialog :open="dialogOpen" :schema="schema" :entity="meta" :record="editing" :base="listBase" :setup="setup" @close="dialogOpen = false" @saved="saved" />
     </PageFrame>
 </template>

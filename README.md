@@ -7015,6 +7015,26 @@ probation (ending within 30 days), employees by position, recent changes.
 - Sector, country or partner differences come from the module's rules and data, not from
   the dashboard code. Arranging or hiding widgets per person can come later.
 
+## Module generator and blueprints (make:erp-module, VB-0)
+
+`php artisan make:erp-module <file> [--dry-run]` writes a whole module (manifest, migration,
+models, services, Form Requests, controllers, routes, texts in English and Bangla, list screens
+and Pest tests) from a definition: a PHP file returning an array (`database/module-definitions/`)
+or a **JSON blueprint** (`docs/blueprints/service-desk.json` is the example). Every problem of
+a definition is listed at once; nothing that exists is overwritten. Plan: `docs/plans/visual-builder.md`.
+
+Each entity may switch on **blocks** (`"blocks": {"numbering": true, …}`):
+
+| block | adds | options |
+|---|---|---|
+| `numbering` | column `number` ("SR-2026-00001"), rule `KEY.ENTITY_number_prefix`, table `KEY_sequences`, found by search | `prefix` (1-8 letters/digits) |
+| `workflow` | column `status` (starts in the first state), `POST …/{path}/{id}/steps/{step}` with `base_version`, status filter and badge, step buttons; permission `KEY.approve` when a step needs it; audit per step | `states`, `transitions` (`from`, `to`, `label`, `permission` manage/approve, `not_by_maker`), `locked` |
+| `attachments` | table `KEY_attached_files`, `GET/POST …/{id}/files`, `GET …/files/{file}/link` (signed, 5 minutes), `DELETE …/files/{file}`; PDF/JPG/PNG/WEBP checked by content, rule `KEY.file_max_kb`; opening audited; removed with the record | `max_files` (1-50) |
+
+Locked states refuse changes, removal and papers (409 `locked`); `not_by_maker` refuses the
+record's maker (403). The generated tests cover each block. Audit of every change, Export and
+Print were already in every generated module.
+
 ## Fleet (module `fleet`, made by make:erp-module)
 
 The company's vehicles and their trips: who drove, how far, and what the fuel cost.

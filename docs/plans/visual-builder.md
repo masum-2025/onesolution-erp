@@ -40,9 +40,11 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
 
 ## Steps (one per session, in order)
 
-- **VB-0 Blueprint v2 + blocks catalogue** — JSON form of the definition (PHP still read),
-  `blocks` per entity with options, schema checks listing every problem at once.
-  Generator writes numbering + workflow + attachments + audit + export_print.
+- **VB-0 Blueprint v2 + blocks catalogue** — DONE 2026-11-26. JSON blueprint
+  (`ModuleDefinition::fromFile/fromArray`), blocks numbering, workflow (with `not_by_maker`),
+  attachments (`ModuleBlockWriter`), screens (status badge/filter, step buttons, files dialog).
+  Audit and export/print were already generated. Example `docs/blueprints/service-desk.json`
+  generated a module whose own 6 tests passed (then removed).
 - **VB-1 Safe re-generation + round-trip** — generation-gap: generator owns
   `app/Generated/*` base classes, hand code lives in subclasses and is never overwritten;
   `module:blueprint <Module>` reads an existing generated module back to a Blueprint;

@@ -76,6 +76,7 @@ export function displayValue(field, value, ctx) {
         case 'translatable': return textIn(value) || '—';
         case 'boolean': return value ? ctx.t('generated.yes') : ctx.t('generated.no');
         case 'enum': return ctx.t(`${ctx.ns}.options.${ctx.entity}.${field.name}.${value}`);
+        case 'status': return ctx.t(`${ctx.ns}.states.${ctx.entity}.${value}`);
         case 'quantity': return formatDecimal(milliText(value));
         case 'money': return formatMoney({ amount: value, currency: ctx.currency });
         case 'date': return formatDate(`${value}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' });

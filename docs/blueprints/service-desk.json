@@ -1,0 +1,55 @@
+{
+    "key": "service_desk",
+    "name": { "en": "Service desk", "bn": "সার্ভিস ডেস্ক" },
+    "description": { "en": "Requests to repair or service the company's equipment, approved and closed.", "bn": "কোম্পানির যন্ত্রপাতি মেরামত বা সার্ভিসের অনুরোধ, অনুমোদন আর সমাপ্তি।" },
+    "icon": "package",
+    "entities": {
+        "machine": {
+            "label": { "en": "Machine", "bn": "যন্ত্র" },
+            "plural": { "en": "Machines", "bn": "যন্ত্র" },
+            "search": ["name"],
+            "fields": {
+                "name": { "type": "text", "required": true, "label": { "en": "Name", "bn": "নাম" } },
+                "location": { "type": "text", "label": { "en": "Location", "bn": "অবস্থান" } }
+            }
+        },
+        "service_request": {
+            "label": { "en": "Service request", "bn": "সার্ভিস অনুরোধ" },
+            "plural": { "en": "Service requests", "bn": "সার্ভিস অনুরোধ" },
+            "title": "subject",
+            "search": ["subject"],
+            "filters": ["priority"],
+            "columns": ["subject", "machine_id", "priority", "cost"],
+            "fields": {
+                "subject": { "type": "text", "required": true, "label": { "en": "Subject", "bn": "বিষয়" } },
+                "machine_id": { "type": "belongs_to", "entity": "machine", "required": true, "label": { "en": "Machine", "bn": "যন্ত্র" } },
+                "priority": {
+                    "type": "enum", "required": true, "label": { "en": "Priority", "bn": "জরুরি কতটা" },
+                    "options": { "normal": { "en": "Normal", "bn": "সাধারণ" }, "urgent": { "en": "Urgent", "bn": "জরুরি" } }
+                },
+                "cost": { "type": "money", "label": { "en": "Expected cost", "bn": "আনুমানিক খরচ" } },
+                "details": { "type": "long_text", "label": { "en": "Details", "bn": "বিস্তারিত" } }
+            },
+            "blocks": {
+                "numbering": { "prefix": "SR" },
+                "workflow": {
+                    "states": {
+                        "draft": { "en": "Draft", "bn": "খসড়া" },
+                        "submitted": { "en": "Submitted", "bn": "জমা" },
+                        "approved": { "en": "Approved", "bn": "অনুমোদিত" },
+                        "rejected": { "en": "Rejected", "bn": "বাতিল" },
+                        "done": { "en": "Done", "bn": "সম্পন্ন" }
+                    },
+                    "transitions": {
+                        "submit": { "from": ["draft"], "to": "submitted", "label": { "en": "Submit", "bn": "জমা দিন" } },
+                        "approve": { "from": ["submitted"], "to": "approved", "permission": "approve", "not_by_maker": true, "label": { "en": "Approve", "bn": "অনুমোদন" } },
+                        "reject": { "from": ["submitted"], "to": "rejected", "permission": "approve", "label": { "en": "Reject", "bn": "বাতিল করুন" } },
+                        "finish": { "from": ["approved"], "to": "done", "label": { "en": "Mark done", "bn": "সম্পন্ন করুন" } }
+                    },
+                    "locked": ["done", "rejected"]
+                },
+                "attachments": { "max_files": 5 }
+            }
+        }
+    }
+}

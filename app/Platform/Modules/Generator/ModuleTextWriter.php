@@ -25,6 +25,26 @@ final class ModuleTextWriter
             'in_use' => 'Other records still use this one. Change or remove them first.',
             'taken' => 'Another record already has this. Use a different one.',
             'general' => 'General',
+            'approve' => 'Approve in :name',
+            'number' => 'Number',
+            'status' => 'Status',
+            'numbering' => 'Numbers',
+            'files' => 'Files',
+            'prefix_label' => ':label number prefix',
+            'prefix_description' => 'Letters before each :label number, like :prefix-2026-00001.',
+            'file_max_kb_label' => 'Largest file (KB)',
+            'file_max_kb_description' => 'The biggest paper (PDF or image) that may be added to a record, in kilobytes.',
+            'step' => ':label: :step',
+            'file_added' => 'File added',
+            'file_removed' => 'File removed',
+            'file_opened' => 'File opened',
+            'wrong_status' => 'This step does not fit the record\'s status now. Reload the page to see where it stands.',
+            'locked' => 'This record is closed for changes in its status. Nothing was changed.',
+            'not_by_maker' => 'The person who made this record cannot take this step. Ask someone else to do it.',
+            'file_not_found' => 'That file is not here any more. Reload the page.',
+            'file_type' => 'Add a :types file.',
+            'file_size' => 'The file is too big. The most is :max KB.',
+            'too_many_files' => 'This record already holds :max files. Remove one first.',
         ],
         'bn' => [
             'view' => ':name দেখা',
@@ -40,6 +60,26 @@ final class ModuleTextWriter
             'in_use' => 'অন্য রেকর্ড এখনো এটা ব্যবহার করছে। আগে সেগুলো বদলান বা মুছুন।',
             'taken' => 'অন্য একটি রেকর্ডে এটা আগে থেকেই আছে। অন্য কিছু দিন।',
             'general' => 'সাধারণ',
+            'approve' => ':name-এ অনুমোদন',
+            'number' => 'নম্বর',
+            'status' => 'অবস্থা',
+            'numbering' => 'নম্বর',
+            'files' => 'ফাইল',
+            'prefix_label' => ':label নম্বরের শুরুর অক্ষর',
+            'prefix_description' => 'প্রতিটি :label নম্বরের আগের অক্ষর, যেমন :prefix-2026-00001।',
+            'file_max_kb_label' => 'সবচেয়ে বড় ফাইল (KB)',
+            'file_max_kb_description' => 'একটি রেকর্ডে যোগ করা যায় এমন সবচেয়ে বড় কাগজ (PDF বা ছবি), কিলোবাইটে।',
+            'step' => ':label: :step',
+            'file_added' => 'ফাইল যোগ',
+            'file_removed' => 'ফাইল মোছা',
+            'file_opened' => 'ফাইল খোলা',
+            'wrong_status' => 'রেকর্ডটির এখনকার অবস্থায় এই ধাপ চলে না। পাতাটি আবার খুলে দেখুন এটি কোথায় আছে।',
+            'locked' => 'এই অবস্থায় রেকর্ডটি আর বদলানো যায় না। কিছু বদলানো হয়নি।',
+            'not_by_maker' => 'যিনি রেকর্ডটি তৈরি করেছেন তিনি এই ধাপ নিতে পারেন না। অন্য কাউকে করতে বলুন।',
+            'file_not_found' => 'ফাইলটি আর এখানে নেই। পাতাটি আবার খুলুন।',
+            'file_type' => 'একটি :types ফাইল দিন।',
+            'file_size' => 'ফাইলটি অনেক বড়। সর্বোচ্চ :max KB।',
+            'too_many_files' => 'এই রেকর্ডে আগে থেকেই :max টি ফাইল আছে। আগে একটি মুছুন।',
         ],
     ];
 
@@ -62,19 +102,48 @@ final class ModuleTextWriter
                 $audit["{$entity['name']}_{$what}"] = $say($what, ['label' => $entity['label'][$locale]]);
             }
             $errors["{$entity['name']}_not_found"] = $say('not_found', ['label' => $entity['label'][$locale]]);
+            foreach ($entity['blocks']['workflow']['transitions'] ?? [] as $step => $transition) {
+                $audit["{$entity['name']}_{$step}"] = $say('step', ['label' => $entity['label'][$locale], 'step' => $transition['label'][$locale]]);
+            }
         }
         $rules = [];
         foreach ($d['rules'] as $rule) {
             $rules[$rule['name']] = ['label' => $rule['label'][$locale], 'description' => $rule['description'][$locale]];
         }
-        $rules['categories'] = ['general' => $s['general']];
+        $categories = ['general' => $s['general']];
+        foreach ($this->definition->entities() as $entity) {
+            if (($numbering = $entity['blocks']['numbering']) !== null) {
+                $rules[$numbering['rule']] = [
+                    'label' => $say('prefix_label', ['label' => $entity['label'][$locale]]),
+                    'description' => $say('prefix_description', ['label' => $entity['label'][$locale], 'prefix' => $numbering['prefix']]),
+                ];
+                $categories['numbering'] = $s['numbering'];
+            }
+        }
+        $validation = ['taken' => $s['taken']];
+        if ($this->definition->uses('workflow')) {
+            $errors += ['wrong_status' => $s['wrong_status'], 'locked' => $s['locked'], 'not_by_maker' => $s['not_by_maker']];
+        }
+        if ($this->definition->uses('attachments')) {
+            $rules['file_max_kb'] = ['label' => $s['file_max_kb_label'], 'description' => $s['file_max_kb_description']];
+            $categories['files'] = $s['files'];
+            $audit += ['file_added' => $s['file_added'], 'file_removed' => $s['file_removed'], 'file_opened' => $s['file_opened']];
+            $errors['file_not_found'] = $s['file_not_found'];
+            // Laravel fills :types and :max when the message is shown.
+            $validation += ['file_type' => $s['file_type'], 'file_size' => $s['file_size'], 'too_many_files' => $s['too_many_files']];
+        }
+        $rules['categories'] = $categories;
+        $permissions = ['view' => $say('view', ['name' => $name]), 'manage' => $say('manage', ['name' => $name])];
+        if ($this->definition->needsApprove()) {
+            $permissions['approve'] = $say('approve', ['name' => $name]);
+        }
 
         return [
             'module' => $this->file("{$name}: module texts (made by make:erp-module).", $module),
-            'permissions' => $this->file('Permission labels, key = part after "'.$this->definition->key().'.".', ['view' => $say('view', ['name' => $name]), 'manage' => $say('manage', ['name' => $name])]),
+            'permissions' => $this->file('Permission labels, key = part after "'.$this->definition->key().'.".', $permissions),
             'rules' => $this->file('Rule labels, key = part after "'.$this->definition->key().'.".', $rules),
             'audit' => $this->file('Audit log labels ('.$this->definition->key().'.*).', $audit),
-            'messages' => $this->file('Errors and checks.', ['errors' => $errors, 'validation' => ['taken' => $s['taken']]]),
+            'messages' => $this->file('Errors and checks.', ['errors' => $errors, 'validation' => $validation]),
         ];
     }
 
@@ -85,6 +154,18 @@ final class ModuleTextWriter
         $texts = ['module' => ['title' => $d['name'][$locale], 'description' => $d['description'][$locale]], 'entities' => [], 'fields' => [], 'options' => []];
         foreach ($this->definition->entities() as $entity) {
             $texts['entities'][$entity['name']] = ['label' => $entity['label'][$locale], 'plural' => $entity['plural'][$locale]];
+            if ($entity['blocks']['numbering'] !== null) {
+                $texts['fields'][$entity['name']]['number'] = self::SENTENCES[$locale]['number'];
+            }
+            if (($workflow = $entity['blocks']['workflow']) !== null) {
+                $texts['fields'][$entity['name']]['status'] = self::SENTENCES[$locale]['status'];
+                foreach ($workflow['states'] as $state => $label) {
+                    $texts['states'][$entity['name']][$state] = $label[$locale];
+                }
+                foreach ($workflow['transitions'] as $step => $transition) {
+                    $texts['steps'][$entity['name']][$step] = $transition['label'][$locale];
+                }
+            }
             foreach ($entity['fields'] as $field) {
                 $texts['fields'][$entity['name']][$field['name']] = $field['label'][$locale];
                 if ($field['type'] === 'enum') {
