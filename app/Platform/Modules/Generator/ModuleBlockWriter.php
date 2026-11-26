@@ -434,4 +434,310 @@ Route::get('files/{$this->slug}/{organization}/{file}', [FileController::class, 
 
 PHP;
     }
+
+    /** A workflow step: the record's version and, for approval, an optional note (turning down needs one: the service checks). */
+    public function stepRequest(): string
+    {
+        return <<<PHP
+<?php
+
+namespace Modules\\{$this->studly}\\Http\\Requests;
+
+use App\Platform\Support\Http\StrictFormRequest;
+
+/** One workflow step on a record: its version (a stale screen is refused) and a note for the decision. */
+class StepRequest extends StrictFormRequest
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'base_version' => ['required', 'integer', 'min:1'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+}
+
+PHP;
+    }
+
+    public function decisionModel(): string
+    {
+        return <<<PHP
+<?php
+
+namespace Modules\\{$this->studly}\\Models;
+
+use App\Platform\Tenancy\Concerns\BelongsToOrganization;
+use App\Platform\Tenancy\Databases\UsesTenantDatabase;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
+
+/** An approval decision on a record (approved, turned down, or approved on sending within the limit); never changed. */
+#[Fillable(['organization_id', 'entity', 'record_id', 'step', 'outcome', 'from_status', 'to_status', 'note', 'decided_by'])]
+class Decision extends Model
+{
+    use BelongsToOrganization, HasUlids, UsesTenantDatabase;
+
+    public const UPDATED_AT = null;
+
+    protected \$table = '{$this->key}_decisions';
+}
+
+PHP;
+    }
+
+    public function decisions(): string
+    {
+        return <<<PHP
+<?php
+
+namespace Modules\\{$this->studly}\\Services;
+
+use App\Models\User;
+use App\Platform\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Model;
+use Modules\\{$this->studly}\\Models\\Decision;
+
+/**
+ * Approval decisions (maker-checker): one row per decision, written in the
+ * step's transaction and never changed or removed, so the record's history
+ * stays as it happened (who, when, from and to which status, the note).
+ */
+class Decisions
+{
+    public function __construct(private {$this->studly}Store \$store) {}
+
+    public function record(Organization \$company, string \$entity, Model \$record, string \$step, string \$from, string \$outcome, ?string \$note, User \$actor): Decision
+    {
+        \$decision = new Decision;
+        \$decision->fill([
+            'organization_id' => \$company->getKey(), 'entity' => \$entity, 'record_id' => \$record->getKey(), 'step' => \$step,
+            'outcome' => \$outcome, 'from_status' => \$from, 'to_status' => (string) \$record->getAttribute('status'),
+            'note' => \$note === null ? null : mb_substr(\$note, 0, 500), 'decided_by' => \$actor->getKey(),
+        ])->save();
+
+        return \$decision;
+    }
+
+    /**
+     * A record's decisions, oldest first, with the names of who took them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function of(Organization \$company, string \$entity, string \$recordId): array
+    {
+        \$decisions = \$this->store->query(Decision::class, \$company)->where('entity', \$entity)->where('record_id', \$recordId)
+            ->orderBy('created_at')->orderBy('id')->get();
+        \$names = User::query()->whereKey(\$decisions->pluck('decided_by')->unique()->values()->all())->pluck('name', 'id')->all();
+
+        return \$decisions->map(fn (Decision \$decision) => [
+            'id' => \$decision->getKey(), 'step' => \$decision->step, 'outcome' => \$decision->outcome,
+            'from_status' => \$decision->from_status, 'to_status' => \$decision->to_status, 'note' => \$decision->note,
+            'decided_by' => \$decision->decided_by, 'decided_by_name' => \$names[\$decision->decided_by] ?? null,
+            'created_at' => \$decision->created_at?->toIso8601String(),
+        ])->values()->all();
+    }
+}
+
+PHP;
+    }
+
+    /**
+     * The portal block: the entity as a portal record kind (App\Platform\Portal), so a client can link a
+     * person (a member, a customer) to their own record. Lookups name the company (no tenant context while
+     * joining), stay in the unit and the units below it, and show only the blueprint's details.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    public function portalSubjects(array $entity): string
+    {
+        $portal = $entity['blocks']['portal'];
+        $class = $entity['class'];
+        $fields = $entity['fields'];
+        $relations = '['.implode(', ', array_map(fn ($relation) => "'{$relation}'", $portal['relations'])).']';
+        $states = $portal['states'] === null ? '' : "\n            ->whereIn('status', self::STATES)";
+        $statesConst = $portal['states'] === null ? '' : "\n\n    /** Only records in these states are shown or linked. */\n    public const STATES = ['".implode("', '", $portal['states'])."'];";
+        $search = array_map(fn ($name) => $fields[$name]['column'], array_values(array_filter($entity['search'], fn ($name) => in_array($fields[$name]['type'], ['text', 'long_text'], true))));
+        if ($search === [] && $fields[$entity['title']]['type'] === 'text') {
+            $search[] = $fields[$entity['title']]['column'];
+        }
+        if ($entity['blocks']['numbering'] !== null) {
+            $search[] = 'number';
+        }
+        $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$match->where' : '->orWhere')."('{$column}', 'like', \$like)", array_keys($search), $search));
+        $searchText = $search === [] ? "\$term !== '' ? null : \$query" : "\$query->when(\$term !== '', fn (\$inner) => \$inner->where(fn (\$match) => {$ors}))";
+        $text = "{$this->key}::portal.{$entity['name']}";
+        $details = [];
+        if ($entity['blocks']['numbering'] !== null) {
+            $details[] = "'number' => ['label' => \$label('number'), 'value' => \$record->number]";
+        }
+        $money = false;
+        foreach ($portal['details'] as $name) {
+            $field = $fields[$name];
+            $column = $field['column'];
+            $value = match ($field['type']) {
+                'translatable' => "\$record->textIn('{$column}', \$locale)",
+                'date' => "\$record->{$column}?->toDateString()",
+                'boolean' => "\$record->{$column} === null ? null : __('{$this->key}::portal.'.(\$record->{$column} ? 'yes' : 'no'), [], \$locale)",
+                'enum' => "\$record->{$column} === null ? null : __(\"{$text}.options.{$name}.{\$record->{$column}}\", [], \$locale)",
+                'money' => "\$record->{$column} === null ? null : MoneyText::shown((int) \$record->{$column}, (string) \$record->currency, \$locale ?? app()->getLocale())",
+                'quantity' => "\$record->{$column} === null ? null : self::quantity((int) \$record->{$column})",
+                default => "\$record->{$column}",
+            };
+            $money = $money || $field['type'] === 'money';
+            $details[] = "'{$name}' => ['label' => \$label('{$name}'), 'value' => {$value}]";
+        }
+        if ($entity['blocks']['workflow'] !== null) {
+            $details[] = "'status' => ['label' => \$label('status'), 'value' => __(\"{$text}.states.{\$record->status}\", [], \$locale)]";
+        }
+        $detailsText = implode(",\n            ", $details);
+        $moneyUse = $money ? "use App\\Platform\\Support\\MoneyText;\n" : '';
+        $quantity = ! in_array('quantity', array_map(fn ($name) => $fields[$name]['type'], $portal['details']), true) ? '' : <<<'PHP'
+
+
+    /** Thousandths as people write them: 2500 -> "2.5". */
+    private static function quantity(int $milli): string
+    {
+        $fraction = rtrim(str_pad((string) (abs($milli) % 1000), 3, '0', STR_PAD_LEFT), '0');
+
+        return ($milli < 0 ? '-' : '').intdiv(abs($milli), 1000).($fraction === '' ? '' : '.'.$fraction);
+    }
+PHP;
+
+        return <<<PHP
+<?php
+
+namespace Modules\\{$this->studly}\\Portal;
+
+use App\Platform\Portal\Contracts\PortalSubjectProvider;
+use App\Platform\Portal\PortalSubject;
+{$moneyUse}use App\Platform\Tenancy\Enums\OrganizationType;
+use App\Platform\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Builder;
+use Modules\\{$this->studly}\\Models\\{$class};
+use Modules\\{$this->studly}\\Services\\{$entity['plural_class']};
+use Modules\\{$this->studly}\\Services\\{$this->studly}Store;
+
+/**
+ * {$entity['label']['en']} as a portal record kind ({$portal['key']}): a client links a person to their own
+ * record, and the person sees that record only, with only the fields listed here; never other records.
+ * Lookups name the company (no tenant context while joining) and stay inside the given unit and the
+ * units below it; a group has none of its own.
+ */
+class {$class}Subjects implements PortalSubjectProvider
+{
+    public const KEY = '{$portal['key']}';
+
+    /** How a person can relate to such a record. */
+    public const RELATIONS = {$relations};{$statesConst}
+
+    public function __construct(private {$this->studly}Store \$store) {}
+
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    public function label(?string \$locale = null): string
+    {
+        return __('{$text}.label', [], \$locale);
+    }
+
+    public function relations(): array
+    {
+        return self::RELATIONS;
+    }
+
+    public function find(Organization \$organization, string \$id): ?PortalSubject
+    {
+        \$record = \$this->records(\$organization)?->whereKey(\$id)->first();
+
+        return \$record === null ? null : \$this->subject(\$record);
+    }
+
+    public function search(Organization \$organization, string \$term, int \$limit = 20): array
+    {
+        \$query = \$this->records(\$organization);
+        if (\$query === null) {
+            return [];
+        }
+        \$like = '%'.addcslashes(\$term, '%_\\\\').'%';
+        \$query = {$searchText};
+
+        return \$query === null ? [] : \$query->orderByDesc('created_at')->limit(\$limit)->get()->map(fn ({$class} \$record) => \$this->subject(\$record))->all();
+    }
+
+    public function details(PortalSubject \$subject, ?string \$locale = null): array
+    {
+        \$record = \$this->records(Organization::query()->findOrFail(\$subject->organizationId))?->whereKey(\$subject->id)->firstOrFail();
+        \$label = fn (string \$field) => __("{$text}.fields.{\$field}", [], \$locale);
+
+        return [
+            {$detailsText},
+        ];
+    }
+
+    /**
+     * The records of the unit and the units below it (in the shown states); none for a group.
+     *
+     * @return Builder<{$class}>|null
+     */
+    private function records(Organization \$organization): ?Builder
+    {
+        if (\$organization->type === OrganizationType::Group) {
+            return null;
+        }
+        \$company = rescue(fn () => \$this->store->companyOf(\$organization), null, false);
+
+        return \$company === null ? null : \$this->store->query({$class}::class, \$company)
+            ->whereIn('unit_id', \$this->store->subtreeIds(\$organization)){$states};
+    }
+
+    private function subject({$class} \$record): PortalSubject
+    {
+        return new PortalSubject(self::KEY, (string) \$record->getKey(), (string) \$record->unit_id, {$entity['plural_class']}::title(\$record));
+    }{$quantity}
+}
+
+PHP;
+    }
+
+    /** The event a posted record sends (manifest "KEY.ENTITY.posted"), after the step's transaction; ids only. */
+    public function postedEvent(array $entity): string
+    {
+        return <<<PHP
+<?php
+
+namespace Modules\\{$this->studly}\\Events;
+
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+use Illuminate\Foundation\Events\Dispatchable;
+
+/**
+ * A {$entity['label']['en']} was posted to the company's books (or posted back: reversed).
+ * Manifest event "{$this->key}.{$entity['name']}.posted". Ids only; sent once the step is saved.
+ */
+class {$entity['class']}Posted implements ShouldDispatchAfterCommit
+{
+    use Dispatchable;
+
+    public function __construct(
+        public string \$companyId,
+        public string \$recordId,
+        public string \$journalId,
+        public bool \$reversed,
+    ) {}
+
+    public function name(): string
+    {
+        return '{$this->key}.{$entity['name']}.posted';
+    }
+}
+
+PHP;
+    }
 }

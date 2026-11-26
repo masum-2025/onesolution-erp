@@ -29,6 +29,19 @@
     "file_added": "File added.",
     "file_remove_text": "The file is removed for good.",
     "files_locked": "This record is closed: its files stay as they are.",
+    "decisions_of": "Decisions on {name}",
+    "no_decisions": "No decisions yet. They appear here once someone approves or turns it down.",
+    "note_why": "Why is it turned down? The maker reads this to fix it.",
+    "note_optional": "Note (optional)",
+    "note_needed": "Write why it is turned down.",
+    "someone": "Someone",
+    "in_books": "In the books",
+    "posted_back": "Posted back",
+    "outcome": {
+        "approved": "Approved",
+        "rejected": "Turned down",
+        "auto": "Approved on sending (within the limit)"
+    },
     "errors": {
         "required": "Fill this in.",
         "english_needed": "Write it in English at least.",

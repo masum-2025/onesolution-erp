@@ -7020,7 +7020,7 @@ probation (ending within 30 days), employees by position, recent changes.
 `php artisan make:erp-module <file> [--dry-run]` writes a whole module (manifest, migration,
 models, services, Form Requests, controllers, routes, texts in English and Bangla, list screens
 and Pest tests) from a definition: a PHP file returning an array (`database/module-definitions/`)
-or a **JSON blueprint** (`docs/blueprints/service-desk.json` is the example). Every problem of
+or a **JSON blueprint** (`docs/blueprints/service-desk.json` and `docs/blueprints/member-dues.json` are examples). Every problem of
 a definition is listed at once; nothing that exists is overwritten. Plan: `docs/plans/visual-builder.md`.
 
 Each entity may switch on **blocks** (`"blocks": {"numbering": true, …}`):
@@ -7030,9 +7030,13 @@ Each entity may switch on **blocks** (`"blocks": {"numbering": true, …}`):
 | `numbering` | column `number` ("SR-2026-00001"), rule `KEY.ENTITY_number_prefix`, table `KEY_sequences`, found by search | `prefix` (1-8 letters/digits) |
 | `workflow` | column `status` (starts in the first state), `POST …/{path}/{id}/steps/{step}` with `base_version`, status filter and badge, step buttons; permission `KEY.approve` when a step needs it; audit per step | `states`, `transitions` (`from`, `to`, `label`, `permission` manage/approve, `not_by_maker`), `locked` |
 | `attachments` | table `KEY_attached_files`, `GET/POST …/{id}/files`, `GET …/files/{file}/link` (signed, 5 minutes), `DELETE …/files/{file}`; PDF/JPG/PNG/WEBP checked by content, rule `KEY.file_max_kb`; opening audited; removed with the record | `max_files` (1-50) |
+| `approval` (needs `workflow`) | maker-checker on the workflow's steps: `approve`/`reject` always need `KEY.approve` and someone other than the maker (403 `not_by_maker`) and the sender (column `submitted_by`, 403 `not_by_submitter`); turning down needs a `note` (422); table `KEY_decisions` (append-only) and `GET …/{id}/decisions`; no change or removal while waiting, once approved and after (409 `locked`), except a state it is sent again from; with `amount`, the sensitive money rule `KEY.ENTITY_approval_above` (empty = always waits; another currency waits) approves a record at or under it when sent (outcome `auto`); screens: a note dialog and a decisions dialog | `approve`, `reject` (step names, default `approve`/`reject`), `amount` (a money field) |
+| `portal` | the entity becomes the portal record kind `KEY.ENTITY` (`app/Portal/ENTITYSubjects.php`, manifest `portal_subjects`): found and searched only in the unit and the units below it (never a group or another company), only in `states`, showing only `details` (plus number and status) in bn/en (`lang/*/portal.php`) | `relations` (default `["self"]`), `details` (fields, not links), `states` |
+| `ledger_posting` (needs `workflow` and `accounting` in `requires`) | when a record reaches the state the step `on` leads to, its money field is posted through Accounting's `Ledger` (debit/credit posting keys in manifest `ledger_accounts`, each company maps them on Accounting's posting accounts page; op id per record, column `journal_id`); `reverse_on` posts it back once (`reversal_journal_id`); in the step's transaction, so books not set up or a key not mapped stops the step with Accounting's message; a posted record is kept (409 `posted`); event `KEY.ENTITY.posted` after commit; badge "In the books" | `on`, `reverse_on`, `amount` (money), `date` (a date field, else the company's today), `debit`/`credit` (`key`, `type` asset/liability/equity/income/expense, `label`) |
 
 Locked states refuse changes, removal and papers (409 `locked`); `not_by_maker` refuses the
-record's maker (403). The generated tests cover each block. Audit of every change, Export and
+record's maker (403). Workflow steps take a `StepRequest` (`base_version`, `note`; unknown
+fields refused). The generated tests cover each block. Audit of every change, Export and
 Print were already in every generated module.
 
 ### Safe re-generation and round-trip (VB-1a)

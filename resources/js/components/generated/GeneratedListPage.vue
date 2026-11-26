@@ -1,7 +1,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { Paperclip, Pencil, Plus, SearchX, Trash2 } from 'lucide-vue-next';
+import { History, Paperclip, Pencil, Plus, SearchX, Trash2 } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
+import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
@@ -17,6 +18,7 @@ import { has, t } from '@/lib/i18n';
 import { displayValue } from '@/lib/generatedFields';
 import GeneratedEntityDialog from './GeneratedEntityDialog.vue';
 import GeneratedFilesDialog from './GeneratedFilesDialog.vue';
+import GeneratedApprovalDialog from './GeneratedApprovalDialog.vue';
 
 /**
  * The list of one entity of a generated module (make:erp-module): search,
@@ -25,7 +27,10 @@ import GeneratedFilesDialog from './GeneratedFilesDialog.vue';
  * Everything it shows comes from the module's schema.js and its texts.
  * Blocks: a number column (numbering), a status column, filter and the
  * steps each person may take (workflow; locked records are not changed),
- * and papers on a record (attachments).
+ * papers on a record (attachments), and approval: the deciding steps ask
+ * for a note (turning down needs one), records waiting or approved are not
+ * changed, and each record's decisions can be read (approval); a record in
+ * the company's books shows it (ledger_posting).
  */
 const props = defineProps({
     schema: { type: Object, required: true },
@@ -54,7 +59,9 @@ const filters = computed(() => [
 ]);
 const workflow = computed(() => meta.value.workflow ?? null);
 const isLocked = (record) => Boolean(workflow.value?.locked.includes(record.status));
-const canEdit = (record) => setup.value.can?.manage && !isLocked(record);
+const approval = computed(() => meta.value.approval ?? null);
+// Kept as decided (approval) or as posted to the books (ledger_posting): no change, no removal.
+const canEdit = (record) => setup.value.can?.manage && !isLocked(record) && !approval.value?.kept.includes(record.status) && !record.journal_id;
 const stepsFor = (record) => (workflow.value?.steps ?? []).filter((step) => step.from.includes(record.status) && setup.value.can?.[step.permission]);
 const tones = computed(() => Object.fromEntries((workflow.value?.states ?? []).map((state, index) => [state, workflow.value.locked.includes(state) ? 'ok' : index === 0 ? 'neutral' : 'brand'])));
 const hasActions = computed(() => Boolean(setup.value.can?.manage || meta.value.attachments || workflow.value));
@@ -120,7 +127,22 @@ function saved() {
     load();
 }
 const stepping = ref('');
+const stepLabel = (step) => t(`${ns.value}.steps.${meta.value.name}.${step.name}`);
+// Approval: deciding opens the note; the history shows each decision.
+const approvalDialog = reactive({ open: false, mode: 'history', record: null, step: null });
+function openDecisions(record) {
+    Object.assign(approvalDialog, { open: true, mode: 'history', record, step: null });
+}
+function decided() {
+    approvalDialog.open = false;
+    load();
+}
+const statusLabel = (status) => (statusField.value ? displayValue(statusField.value, status, ctx.value) : status);
 async function takeStep(record, step) {
+    if (approval.value && [approval.value.approve, approval.value.reject].includes(step.name)) {
+        Object.assign(approvalDialog, { open: true, mode: 'decide', record, step });
+        return;
+    }
     // A step into a locked state cannot be undone: asked first.
     if (workflow.value.locked.includes(step.to)) {
         const yes = await confirmAction({ title: t('generated.step_title', { step: t(`${ns.value}.steps.${meta.value.name}.${step.name}`) }), message: t('generated.step_locks'), confirmLabel: t(`${ns.value}.steps.${meta.value.name}.${step.name}`) });
@@ -205,7 +227,10 @@ async function remove(record) {
                             <template v-for="field in columns.slice(1)" :key="field.name">
                                 <dt class="text-muted">{{ t(`${ns}.fields.${meta.name}.${field.name}`) }}</dt>
                                 <dd class="min-w-0 break-words" :class="['integer', 'quantity', 'money'].includes(field.type) ? 'tabular' : ''">
-                                    <StatusBadge v-if="field.type === 'status'" :status="record.status" :tones="tones">{{ displayValue(field, record.status, ctx) }}</StatusBadge>
+                                    <template v-if="field.type === 'status'">
+                                <StatusBadge :status="record.status" :tones="tones">{{ displayValue(field, record.status, ctx) }}</StatusBadge>
+                                <AppBadge v-if="meta.ledger && record.journal_id" class="ms-1" :tone="record.reversal_journal_id ? 'neutral' : 'ok'">{{ t(record.reversal_journal_id ? 'generated.posted_back' : 'generated.in_books') }}</AppBadge>
+                            </template>
                                     <template v-else>{{ displayValue(field, record[field.column], ctx) }}</template>
                                 </dd>
                             </template>
@@ -215,6 +240,7 @@ async function remove(record) {
                         </div>
                     </div>
                     <div v-if="hasActions" class="flex shrink-0">
+                        <AppButton v-if="approval" size="icon-sm" variant="ghost" :icon="History" :aria-label="t('generated.decisions_of', { name: titleOf(record) })" @click="openDecisions(record)" />
                         <AppButton v-if="meta.attachments" size="icon-sm" variant="ghost" :icon="Paperclip" :aria-label="t('generated.files_of', { name: titleOf(record) })" @click="openFiles(record)" />
                         <template v-if="canEdit(record)">
                             <AppButton size="icon-sm" variant="ghost" :icon="Pencil" :aria-label="t('generated.edit', { name: t(`${ns}.entities.${meta.name}.label`) })" @click="open(record)" />
@@ -235,11 +261,15 @@ async function remove(record) {
                 <tbody class="divide-y divide-line">
                     <tr v-for="record in state.items" :key="record.id">
                         <td v-for="(field, index) in columns" :key="field.name" class="px-4 py-2.5" :class="[['integer', 'quantity', 'money'].includes(field.type) ? 'tabular text-end' : '', index === 0 ? 'font-medium text-fg' : '']">
-                            <StatusBadge v-if="field.type === 'status'" :status="record.status" :tones="tones">{{ displayValue(field, record.status, ctx) }}</StatusBadge>
+                            <template v-if="field.type === 'status'">
+                                <StatusBadge :status="record.status" :tones="tones">{{ displayValue(field, record.status, ctx) }}</StatusBadge>
+                                <AppBadge v-if="meta.ledger && record.journal_id" class="ms-1" :tone="record.reversal_journal_id ? 'neutral' : 'ok'">{{ t(record.reversal_journal_id ? 'generated.posted_back' : 'generated.in_books') }}</AppBadge>
+                            </template>
                             <template v-else>{{ displayValue(field, record[field.column], ctx) }}</template>
                         </td>
                         <td v-if="hasActions" class="whitespace-nowrap px-2 py-1.5 text-end">
                             <AppButton v-for="step in stepsFor(record)" :key="step.name" size="sm" class="me-1" :loading="stepping === `${record.id}:${step.name}`" @click="takeStep(record, step)">{{ t(`${ns}.steps.${meta.name}.${step.name}`) }}</AppButton>
+                            <AppButton v-if="approval" size="icon-sm" variant="ghost" :icon="History" :aria-label="t('generated.decisions_of', { name: titleOf(record) })" @click="openDecisions(record)" />
                             <AppButton v-if="meta.attachments" size="icon-sm" variant="ghost" :icon="Paperclip" :aria-label="t('generated.files_of', { name: titleOf(record) })" @click="openFiles(record)" />
                             <template v-if="canEdit(record)">
                                 <AppButton size="icon-sm" variant="ghost" :icon="Pencil" :aria-label="t('generated.edit', { name: t(`${ns}.entities.${meta.name}.label`) })" @click="open(record)" />
@@ -259,6 +289,20 @@ async function remove(record) {
         </section>
 
         <GeneratedFilesDialog v-if="meta.attachments" :open="filesOpen" :title="filesOf ? titleOf(filesOf) : ''" :base="listBase" :record="filesOf" :can-manage="Boolean(setup.can?.manage)" :locked="filesOf ? isLocked(filesOf) : false" @close="filesOpen = false" />
+        <GeneratedApprovalDialog
+            v-if="approval"
+            :open="approvalDialog.open"
+            :mode="approvalDialog.mode"
+            :title="approvalDialog.record ? titleOf(approvalDialog.record) : ''"
+            :base="listBase"
+            :record="approvalDialog.record"
+            :step="approvalDialog.step"
+            :step-label="approvalDialog.step ? stepLabel(approvalDialog.step) : ''"
+            :note-required="approvalDialog.step?.name === approval.reject"
+            :status-label="statusLabel"
+            @close="approvalDialog.open = false"
+            @done="decided"
+        />
         <GeneratedEntityDialog :open="dialogOpen" :schema="schema" :entity="meta" :record="editing" :base="listBase" :setup="setup" @close="dialogOpen = false" @saved="saved" />
     </PageFrame>
 </template>

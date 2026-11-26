@@ -50,8 +50,20 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
   refuses removing entities/blocks/type changes; `module:blueprint` (blueprint.json, or the
   old definition file). Example module generated, updated with a new field, own tests passed
   both times (then removed). Older generated modules stay as they are.
-- **VB-1b** — approval (decision note, threshold rule, approver ≠ maker), portal
-  (subject provider, own records only), ledger_posting (requires accounting, op id) blocks.
+- **VB-1b-1** — DONE 2026-11-26. `approval` block: approve/reject need approve and someone
+  other than the maker and the sender (`submitted_by`), reject needs a note, `KEY_decisions`
+  append-only + decisions endpoint, records kept while waiting/approved/after, sensitive money
+  rule `KEY.ENTITY_approval_above` (empty = always waits) for auto-approval, `StepRequest`,
+  note + decisions dialogs. `--update` adds it (column + table only). service-desk.json uses it;
+  its generated module's own 7 tests passed (then removed).
+- **VB-1b-2** — DONE 2026-11-26. `portal` block (PortalSubjectProvider: unit and below only,
+  listed states and details) and `ledger_posting` block (needs accounting; posting keys in
+  `ledger_accounts`; posted through `Ledger` when the record reaches the `on` step's state,
+  op id per record, `journal_id`; `reverse_on` posts back once; posted records kept; event
+  after commit). `--update` adds the columns; refuses switching them off. Example
+  `docs/blueprints/member-dues.json` (all of approval, portal, ledger_posting): its generated
+  module's own 9 tests passed (then removed). Left for VB-2: portal screens for a member's
+  own child records (PortalSubjectPage), e.g. a member's dues.
 - **VB-1 Safe re-generation + round-trip** — generation-gap: generator owns
   `app/Generated/*` base classes, hand code lives in subclasses and is never overwritten;
   `module:blueprint <Module>` reads an existing generated module back to a Blueprint;

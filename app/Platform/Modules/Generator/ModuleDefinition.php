@@ -34,18 +34,37 @@ use InvalidArgumentException;
  *   attachments   papers on a record (PDF or image) on the private disk,
  *                 opened by a short-lived signed link; size rule
  *                 KEY.file_max_kb; max_files per record
+ *   approval      maker-checker on workflow steps (VB-1b): the approve and
+ *                 reject steps need the approve permission and someone other
+ *                 than the maker and the one who sent it; reject needs a note;
+ *                 every decision is kept (append-only); with an amount (a
+ *                 money field) a record at or under the money rule
+ *                 KEY.ENTITY_approval_above (empty = always waits; another
+ *                 currency waits) is approved on sending
+ *   portal        the entity is a portal record kind KEY.ENTITY (VB-1b):
+ *                 a PortalSubjectProvider that finds records of the unit and
+ *                 below only, in the listed states, and shows only the
+ *                 listed fields (relations, details, states)
+ *   ledger_posting  needs "accounting" in requires: when a record reaches
+ *                 the state the step "on" leads to, its money field is posted
+ *                 through Accounting's Ledger (debit/credit posting keys the
+ *                 module declares, op id per record, journal_id kept); the
+ *                 state "reverse_on" leads to posts it back once
  */
 final class ModuleDefinition
 {
     public const TYPES = ['text', 'long_text', 'translatable', 'integer', 'quantity', 'money', 'date', 'boolean', 'enum', 'belongs_to', 'employee'];
 
-    public const BLOCKS = ['numbering', 'workflow', 'attachments'];
+    public const BLOCKS = ['numbering', 'workflow', 'attachments', 'approval', 'portal', 'ledger_posting'];
+
+    /** Kinds of account a posting key may need (Accounting's account types). */
+    public const ACCOUNT_TYPES = ['asset', 'liability', 'equity', 'income', 'expense'];
 
     /** Columns every table has, never a field's name. */
-    private const RESERVED = ['id', 'organization_id', 'unit_id', 'version', 'op_id', 'created_by', 'created_at', 'updated_at', 'currency', 'deleted_at'];
+    private const RESERVED = ['id', 'organization_id', 'unit_id', 'version', 'op_id', 'created_by', 'submitted_by', 'journal_id', 'reversal_journal_id', 'created_at', 'updated_at', 'currency', 'deleted_at'];
 
     /** Entity names the blocks' own tables use. */
-    private const RESERVED_ENTITIES = ['sequence', 'attached_file'];
+    private const RESERVED_ENTITIES = ['sequence', 'attached_file', 'decision'];
 
     /** @var list<string> */
     private array $problems = [];
@@ -187,12 +206,25 @@ final class ModuleDefinition
         foreach ($entities as $name => $entity) {
             $this->entity((string) $name, (array) $entity, array_keys($entities), in_array('hrm', (array) ($d['requires'] ?? []), true));
         }
+        // A posting key named by two entities needs the same kind of account in both.
+        $postingTypes = [];
+        foreach ($entities as $name => $entity) {
+            foreach (['debit', 'credit'] as $side) {
+                $key = $entity['blocks']['ledger_posting'][$side] ?? null;
+                if (is_array($key) && is_string($key['key'] ?? null)) {
+                    if (isset($postingTypes[$key['key']]) && $postingTypes[$key['key']] !== ($key['type'] ?? null)) {
+                        $this->problems[] = "entities.{$name}.blocks.ledger_posting.{$side}: the key \"{$key['key']}\" has another type in another entity; use another key.";
+                    }
+                    $postingTypes[$key['key']] ??= $key['type'] ?? null;
+                }
+            }
+        }
         foreach ((array) ($d['rules'] ?? []) as $index => $rule) {
             $where = "rules.{$index}";
             if (! is_string($rule['name'] ?? null) || ! preg_match('/^[a-z][a-z0-9_]*$/', $rule['name'])) {
                 $this->problems[] = "{$where}.name: snake_case.";
-            } elseif ($rule['name'] === 'file_max_kb' || str_ends_with($rule['name'], '_number_prefix')) {
-                $this->problems[] = "{$where}.name: file_max_kb and *_number_prefix belong to the blocks.";
+            } elseif ($rule['name'] === 'file_max_kb' || str_ends_with($rule['name'], '_number_prefix') || str_ends_with($rule['name'], '_approval_above')) {
+                $this->problems[] = "{$where}.name: file_max_kb, *_number_prefix and *_approval_above belong to the blocks.";
             }
             if (! in_array($rule['type'] ?? null, ['integer', 'boolean', 'string', 'enum'], true)) {
                 $this->problems[] = "{$where}.type: integer, boolean, string or enum.";
@@ -216,7 +248,7 @@ final class ModuleDefinition
             $this->problems[] = "{$where}: a singular snake_case name (e.g. vehicle).";
         }
         if (in_array($name, self::RESERVED_ENTITIES, true)) {
-            $this->problems[] = "{$where}: ".implode(' and ', self::RESERVED_ENTITIES).' are the blocks\' own tables; choose another name.';
+            $this->problems[] = "{$where}: ".implode(', ', self::RESERVED_ENTITIES).' are the blocks\' own tables; choose another name.';
         }
         $this->blocks($where, (array) ($entity['blocks'] ?? []), (array) ($entity['fields'] ?? []));
         $this->label($entity['label'] ?? null, "{$where}.label");
@@ -389,6 +421,159 @@ final class ModuleDefinition
                 $this->problems[] = "{$where}.blocks.attachments.max_files: 1-50.";
             }
         }
+
+        if ($on('approval')) {
+            $this->approval("{$where}.blocks.approval", $options('approval'), $on('workflow') ? $options('workflow') : null, $fields);
+        }
+        if ($on('portal')) {
+            $this->portal("{$where}.blocks.portal", $options('portal'), $on('workflow') ? $options('workflow') : null, $fields);
+        }
+        if ($on('ledger_posting')) {
+            $this->ledgerPosting("{$where}.blocks.ledger_posting", $options('ledger_posting'), $on('workflow') ? $options('workflow') : null, $fields);
+        }
+    }
+
+    /**
+     * The portal block: how people relate to the record, the fields they see, the states it is shown in.
+     *
+     * @param  array<string, mixed>  $portal  @param  array<string, mixed>|null  $workflow  @param  array<string, mixed>  $fields
+     */
+    private function portal(string $at, array $portal, ?array $workflow, array $fields): void
+    {
+        foreach (array_keys($portal) as $option) {
+            if (! in_array($option, ['relations', 'details', 'states'], true)) {
+                $this->problems[] = "{$at}.{$option}: one of relations, details, states.";
+            }
+        }
+        $relations = $portal['relations'] ?? ['self'];
+        if (! is_array($relations) || $relations === [] || array_filter($relations, fn ($relation) => ! is_string($relation) || ! preg_match('/^[a-z][a-z0-9_]{0,29}$/', $relation)) !== []) {
+            $this->problems[] = "{$at}.relations: a list of snake_case words, like [\"self\"] or [\"guardian\"].";
+        }
+        foreach ((array) ($portal['details'] ?? []) as $field) {
+            $type = $fields[$field]['type'] ?? null;
+            if ($type === null) {
+                $this->problems[] = "{$at}.details.{$field}: a field of the entity.";
+            } elseif (in_array($type, ['belongs_to', 'employee'], true)) {
+                $this->problems[] = "{$at}.details.{$field}: a link is not shown in the portal yet; choose a field with its own value.";
+            }
+        }
+        if (isset($portal['states'])) {
+            if ($workflow === null) {
+                $this->problems[] = "{$at}.states: needs the workflow block.";
+            } elseif (! is_array($portal['states']) || $portal['states'] === [] || array_diff($portal['states'], array_keys((array) ($workflow['states'] ?? []))) !== []) {
+                $this->problems[] = "{$at}.states: one or more of the workflow's states.";
+            }
+        }
+    }
+
+    /**
+     * The ledger_posting block: the module needs accounting; a step that posts, one that posts back,
+     * the money field, an optional date field, and the two posting keys the module declares.
+     *
+     * @param  array<string, mixed>  $ledger  @param  array<string, mixed>|null  $workflow  @param  array<string, mixed>  $fields
+     */
+    private function ledgerPosting(string $at, array $ledger, ?array $workflow, array $fields): void
+    {
+        foreach (array_keys($ledger) as $option) {
+            if (! in_array($option, ['on', 'reverse_on', 'amount', 'date', 'debit', 'credit'], true)) {
+                $this->problems[] = "{$at}.{$option}: one of on, reverse_on, amount, date, debit, credit.";
+            }
+        }
+        if (! in_array('accounting', (array) ($this->data['requires'] ?? []), true)) {
+            $this->problems[] = "{$at}: add \"accounting\" to requires (posting goes through Accounting's Ledger).";
+        }
+        $transitions = is_array($workflow['transitions'] ?? null) ? $workflow['transitions'] : [];
+        if ($workflow === null) {
+            $this->problems[] = "{$at}: needs the workflow block (a step posts the record).";
+        } else {
+            if (! is_string($ledger['on'] ?? null) || ! is_array($transitions[$ledger['on']] ?? null)) {
+                $this->problems[] = "{$at}.on: the name of the workflow step that posts the record (e.g. approve).";
+            }
+            $reverse = $ledger['reverse_on'] ?? null;
+            if ($reverse !== null && (! is_string($reverse) || ! is_array($transitions[$reverse] ?? null) || $reverse === ($ledger['on'] ?? null)
+                || ($transitions[$reverse]['to'] ?? null) === ($transitions[$ledger['on'] ?? '']['to'] ?? false))) {
+                $this->problems[] = "{$at}.reverse_on: another workflow step (leading elsewhere) that posts the record back, or leave it out.";
+            }
+        }
+        if (($fields[$ledger['amount'] ?? '']['type'] ?? null) !== 'money') {
+            $this->problems[] = "{$at}.amount: a money field of the entity (the amount posted).";
+        }
+        if (isset($ledger['date']) && ($fields[$ledger['date']]['type'] ?? null) !== 'date') {
+            $this->problems[] = "{$at}.date: a date field of the entity, or leave it out (the company's today).";
+        }
+        $keys = [];
+        foreach (['debit', 'credit'] as $side) {
+            $key = $ledger[$side] ?? null;
+            if (! is_array($key)) {
+                $this->problems[] = "{$at}.{$side}: {key, type, label} of the posting key (the company maps it to an account).";
+
+                continue;
+            }
+            if (! is_string($key['key'] ?? null) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $key['key'])) {
+                $this->problems[] = "{$at}.{$side}.key: snake_case, up to 40 letters.";
+            } else {
+                $keys[] = $key['key'];
+            }
+            if (! in_array($key['type'] ?? null, self::ACCOUNT_TYPES, true)) {
+                $this->problems[] = "{$at}.{$side}.type: one of ".implode(', ', self::ACCOUNT_TYPES).'.';
+            }
+            $this->label($key['label'] ?? null, "{$at}.{$side}.label");
+        }
+        if (count($keys) === 2 && $keys[0] === $keys[1]) {
+            $this->problems[] = "{$at}.credit.key: another key than the debit's.";
+        }
+    }
+
+    /**
+     * The approval block: the workflow steps that decide, and an optional money field with its limit.
+     *
+     * @param  array<string, mixed>  $approval  @param  array<string, mixed>|null  $workflow  @param  array<string, mixed>  $fields
+     */
+    private function approval(string $at, array $approval, ?array $workflow, array $fields): void
+    {
+        foreach (array_keys($approval) as $option) {
+            if (! in_array($option, ['approve', 'reject', 'amount'], true)) {
+                $this->problems[] = "{$at}.{$option}: one of approve, reject, amount (the limit is a rule each company sets).";
+            }
+        }
+        if ($workflow === null) {
+            $this->problems[] = "{$at}: needs the workflow block (approval decides on its steps).";
+
+            return;
+        }
+        $transitions = is_array($workflow['transitions'] ?? null) ? $workflow['transitions'] : [];
+        $approve = $approval['approve'] ?? 'approve';
+        $reject = array_key_exists('reject', $approval) ? $approval['reject'] : (isset($transitions['reject']) ? 'reject' : null);
+        if (! is_string($approve) || ! is_array($transitions[$approve] ?? null)) {
+            $this->problems[] = "{$at}.approve: the name of a workflow step (the one that approves).";
+            $approve = null;
+        }
+        if ($reject !== null && (! is_string($reject) || ! is_array($transitions[$reject] ?? null) || $reject === $approve)) {
+            $this->problems[] = "{$at}.reject: the name of another workflow step (the one that turns it down), or null.";
+            $reject = null;
+        }
+        foreach (array_filter([$approve, $reject]) as $step) {
+            if (($transitions[$step]['permission'] ?? 'approve') !== 'approve') {
+                $this->problems[] = "{$at}: the step \"{$step}\" decides, so its permission is approve; leave it out or write approve.";
+            }
+            if (($transitions[$step]['not_by_maker'] ?? true) !== true) {
+                $this->problems[] = "{$at}: the step \"{$step}\" decides, so it is never by the maker; leave not_by_maker out or true.";
+            }
+        }
+        if ($approve !== null && $reject !== null && array_diff((array) ($transitions[$reject]['from'] ?? []), (array) ($transitions[$approve]['from'] ?? [])) !== []) {
+            $this->problems[] = "{$at}.reject: starts only from the states approve starts from.";
+        }
+        if ($approve !== null) {
+            $waiting = (array) ($transitions[$approve]['from'] ?? []);
+            $sends = array_filter($transitions, fn ($transition) => is_array($transition) && in_array($transition['to'] ?? null, $waiting, true));
+            if ($sends === []) {
+                $this->problems[] = "{$at}.approve: no step sends a record to where approve starts; add one (e.g. submit).";
+            }
+        }
+        $amount = $approval['amount'] ?? null;
+        if ($amount !== null && ($fields[$amount]['type'] ?? null) !== 'money') {
+            $this->problems[] = "{$at}.amount: a money field of the entity (records at or under the limit rule are approved on sending).";
+        }
     }
 
     private function label(mixed $label, string $where): void
@@ -421,6 +606,43 @@ final class ModuleDefinition
             $numbering = $options('numbering');
             $workflow = $options('workflow');
             $attachments = $options('attachments');
+            $approval = $options('approval');
+            if ($approval !== null) {
+                // The steps that decide always need the approve permission and someone other than the maker.
+                $approve = $approval['approve'] ?? 'approve';
+                $reject = array_key_exists('reject', $approval) ? $approval['reject'] : (isset($workflow['transitions']['reject']) ? 'reject' : null);
+                foreach (array_filter([$approve, $reject]) as $step) {
+                    $workflow['transitions'][$step]['permission'] = 'approve';
+                    $workflow['transitions'][$step]['not_by_maker'] = true;
+                }
+                $amount = $approval['amount'] ?? null;
+                $waiting = array_values((array) $workflow['transitions'][$approve]['from']);
+                $approved = $workflow['transitions'][$approve]['to'];
+                // Kept as decided: no change or removal while waiting, once approved and in every
+                // state after that, except a state a record is sent for approval from again.
+                $after = [$approved];
+                for ($i = 0; $i < count($after); $i++) {
+                    foreach ($workflow['transitions'] as $transition) {
+                        if (in_array($after[$i], (array) $transition['from'], true) && ! in_array($transition['to'], $after, true)) {
+                            $after[] = $transition['to'];
+                        }
+                    }
+                }
+                $senders = [];
+                foreach ($workflow['transitions'] as $transition) {
+                    if (in_array($transition['to'], $waiting, true)) {
+                        $senders = [...$senders, ...(array) $transition['from']];
+                    }
+                }
+                $approval = [
+                    'approve' => $approve, 'reject' => $reject,
+                    'waiting' => $waiting,
+                    'approved' => $approved,
+                    'frozen' => array_values(array_unique([...array_diff([...$waiting, ...$after], $senders), ...array_map('strval', (array) ($workflow['locked'] ?? []))])),
+                    'amount' => $amount, 'column' => $amount === null ? null : "{$amount}_minor",
+                    'rule' => $amount === null ? null : "{$name}_approval_above",
+                ];
+            }
             $entity['blocks'] = [
                 'numbering' => $numbering === null ? null : [
                     'prefix' => strtoupper($numbering['prefix'] ?? substr(str_replace('_', '', $name), 0, 3)),
@@ -436,6 +658,21 @@ final class ModuleDefinition
                     ], $workflow['transitions']),
                 ],
                 'attachments' => $attachments === null ? null : ['max_files' => (int) ($attachments['max_files'] ?? 10)],
+                'approval' => $approval,
+                'portal' => ($portal = $options('portal')) === null ? null : [
+                    'key' => "{$this->data['key']}.{$name}",
+                    'relations' => array_values((array) ($portal['relations'] ?? ['self'])),
+                    'details' => array_values((array) ($portal['details'] ?? [$entity['title'] ?? array_key_first($entity['fields'])])),
+                    'states' => isset($portal['states']) ? array_values((array) $portal['states']) : null,
+                ],
+                'ledger_posting' => ($ledger = $options('ledger_posting')) === null ? null : [
+                    'on' => $ledger['on'], 'posts_at' => $workflow['transitions'][$ledger['on']]['to'],
+                    'reverse_on' => $ledger['reverse_on'] ?? null,
+                    'reverses_at' => isset($ledger['reverse_on']) ? $workflow['transitions'][$ledger['reverse_on']]['to'] : null,
+                    'amount' => $ledger['amount'], 'column' => "{$ledger['amount']}_minor", 'date' => $ledger['date'] ?? null,
+                    'debit' => ['key' => "{$this->data['key']}.{$ledger['debit']['key']}", 'name' => $ledger['debit']['key'], 'type' => $ledger['debit']['type'], 'label' => $ledger['debit']['label']],
+                    'credit' => ['key' => "{$this->data['key']}.{$ledger['credit']['key']}", 'name' => $ledger['credit']['key'], 'type' => $ledger['credit']['type'], 'label' => $ledger['credit']['label']],
+                ],
             ];
             foreach ($entity['fields'] as $field => &$spec) {
                 $spec['name'] = $field;

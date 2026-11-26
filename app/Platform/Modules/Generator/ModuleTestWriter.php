@@ -35,13 +35,41 @@ final class ModuleTestWriter
             $cases .= $this->entityTest($entity, $payload);
             $cases .= $this->workflowTest($entity, $payload);
             $cases .= $this->attachmentsTest($entity, $payload);
+            $cases .= $this->approvalTest($entity, $payload);
+            $cases .= $this->ledgerTest($entity, $payload);
+            $cases .= $this->portalTest($entity, $payload);
         }
         $checker = '';
         if ($this->definition->uses('workflow')) {
             $checks = implode(', ', array_map(fn ($permission) => "'{$key}.{$permission}'", ['view', 'manage', ...($this->definition->needsApprove() ? ['approve'] : [])]));
             $checker = "\n    // Someone other than the maker, who may also approve.\n    \$this->checker = orgToken(staffWithRoles(\$this->w->c1, makeRole(\$this->w->c1, [{$checks}], 'Checker')), \$this->w->c1);";
         }
+        if ($this->definition->uses('approval')) {
+            $checker .= "\n    // A second approver (for a record the checker sent).\n    \$this->approver = orgToken(staffWithRoles(\$this->w->c1, makeRole(\$this->w->c1, ['{$key}.view', '{$key}.approve'], 'Approver')), \$this->w->c1);";
+        }
         $fileUses = $this->definition->uses('attachments') ? "use Illuminate\\Http\\UploadedFile;\nuse Illuminate\\Support\\Facades\\Storage;\n" : '';
+        $accountOf = lcfirst($studly).'AccountOf';
+        if ($this->definition->uses('ledger_posting')) {
+            $fileUses = "use App\\Platform\\Tenancy\\Scopes\\OrganizationScope;\n".$fileUses."use Modules\\Accounting\\Models\\Account;\nuse Modules\\Accounting\\Models\\Journal;\n";
+            $mapped = [];
+            foreach ($entities as $entity) {
+                if (($ledger = $entity['blocks']['ledger_posting']) !== null) {
+                    $mapped[$ledger['debit']['key']] = $ledger['debit']['type'];
+                    $mapped[$ledger['credit']['key']] = $ledger['credit']['type'];
+                }
+            }
+            $map = implode(', ', array_map(fn ($postingKey, $type) => "'{$postingKey}' => '{$type}'", array_keys($mapped), $mapped));
+            $checker .= "\n    // The company keeps books; the module's posting keys go to accounts of their kind."
+                ."\n    setUpBooks(\$this, \$this->token, \$this->w->c1)->assertCreated();"
+                ."\n    foreach ([{$map}] as \$postingKey => \$type) {"
+                ."\n        \$this->asToken(\$this->token)->putJson(\"/api/organizations/{\$this->w->c1->id}/accounting/posting-accounts/{\$postingKey}\", ['account_id' => {$accountOf}(\$this->w->c1, \$type)])->assertOk();"
+                ."\n    }";
+        }
+        foreach ($entities as $entity) {
+            if ($entity['blocks']['portal'] !== null) {
+                $fileUses .= "use Modules\\{$studly}\\Portal\\{$entity['class']}Subjects;\n";
+            }
+        }
         $required = [];
         foreach ($entities as $entity) {
             foreach ($entity['fields'] as $field) {
@@ -56,6 +84,18 @@ final class ModuleTestWriter
             ? "\$this->asToken(\$this->token)->postJson((\$this->api)('{$firstPath}'), [])->assertUnprocessable()->assertJsonValidationErrors(".var_export($required[$first['name']], true).');'
             : "\$this->asToken(\$this->token)->postJson((\$this->api)('{$firstPath}'), [...{$payload}(\$this, '{$first['name']}', 5), 'organization_id' => 'x'])->assertUnprocessable();";
         $functions = $this->payloadFunction($payload);
+        if ($this->definition->uses('ledger_posting')) {
+            $functions .= <<<PHP
+
+/** A usable account of the company of a kind (asset, liability, …), for mapping a posting key. */
+function {$accountOf}(\$company, string \$type): string
+{
+    return (string) Account::inTenantOf(\$company)->withoutGlobalScope(OrganizationScope::class)->where('organization_id', \$company->id)
+        ->where('type', \$type)->orderBy('code')->get()->first(fn (Account \$account) => \$account->isPostable())?->getKey();
+}
+
+PHP;
+        }
 
         return <<<PHP
 <?php
@@ -227,6 +267,219 @@ PHP;
 it('moves {$label} through their steps, each with its permission', function () {
     \$made = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', 3))->assertCreated()->json('data');
     expect(\$made['status'])->toBe('{$workflow['start']}');{$body}
+});
+
+PHP;
+    }
+
+    /**
+     * Approval: neither the maker nor the one who sent it decides, a viewer cannot, turning down
+     * needs a note, the record is kept while waiting and once approved, each decision is kept
+     * and, with an amount, a record at or under the limit rule is approved when sent.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    private function approvalTest(array $entity, string $payload): string
+    {
+        if (($approval = $entity['blocks']['approval']) === null) {
+            return '';
+        }
+        $key = $this->definition->key();
+        $workflow = $entity['blocks']['workflow'];
+        $path = str_replace('_', '-', $entity['plural_name']);
+        // The step that sends a record from where it starts to wait for approval.
+        $send = null;
+        foreach ($workflow['transitions'] as $name => $transition) {
+            if (in_array($workflow['start'], $transition['from'], true) && in_array($transition['to'], $approval['waiting'], true)) {
+                $send = $name;
+                break;
+            }
+        }
+        if ($send === null) {
+            return '';
+        }
+        $sender = $workflow['transitions'][$send]['permission'] === 'approve' || $workflow['transitions'][$send]['not_by_maker'] ? 'checker' : 'token';
+        $waiting = $workflow['transitions'][$send]['to'];
+        $step = fn (string $token, string $name, string $record, string $extra = '') => "\$this->asToken(\$this->{$token})->postJson((\$this->api)(\"{$path}/{\${$record}['id']}/steps/{$name}\"), ['base_version' => \${$record}['version']{$extra}])";
+        $make = fn (string $record, int $n) => "\${$record} = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', {$n}))->assertCreated()->json('data');";
+        $title = $entity['fields'][$entity['title']];
+        $changed = $title['type'] === 'translatable' ? "['en' => 'Changed', 'bn' => 'বদল']" : "'Changed'";
+        $approve = $approval['approve'];
+        $body = "\n    ".$make('made', 7)
+            ."\n    \$made = ".$step($sender, $send, 'made')."->assertOk()->json('data');\n    expect(\$made['status'])->toBe('{$waiting}');"
+            ."\n    // Kept as sent: no change while it waits.\n    \$this->asToken(\$this->token)->patchJson((\$this->api)(\"{$path}/{\$made['id']}\"), ['{$title['column']}' => {$changed}, 'base_version' => \$made['version']])->assertStatus(409)->assertJsonPath('code', 'locked');"
+            ."\n    ".$step('viewer', $approve, 'made').'->assertForbidden();';
+        if ($sender === 'token') {
+            $body .= "\n    ".$step('token', $approve, 'made')."->assertForbidden()->assertJsonPath('code', 'not_by_maker');";
+        }
+        if ($approval['reject'] !== null) {
+            $body .= "\n    ".$step('checker', $approval['reject'], 'made')."->assertUnprocessable()->assertJsonValidationErrors(['note']);";
+        }
+        $body .= "\n    \$made = ".$step('checker', $approve, 'made', ", 'note' => 'Checked'")."->assertOk()->json('data');\n    expect(\$made['status'])->toBe('{$approval['approved']}');";
+        if (in_array($approval['approved'], $approval['frozen'], true)) {
+            $body .= "\n    \$this->asToken(\$this->token)->patchJson((\$this->api)(\"{$path}/{\$made['id']}\"), ['{$title['column']}' => {$changed}, 'base_version' => \$made['version']])->assertStatus(409)->assertJsonPath('code', 'locked');";
+        }
+        $body .= "\n    \$history = \$this->asToken(\$this->viewer)->getJson((\$this->api)(\"{$path}/{\$made['id']}/decisions\"))->assertOk()->json('data');"
+            ."\n    expect(\$history)->toHaveCount(1)->and(\$history[0]['outcome'])->toBe('approved')->and(\$history[0]['note'])->toBe('Checked')->and(\$history[0]['decided_by_name'])->not->toBeNull();"
+            ."\n    \$this->asToken(orgToken(createMember(\$this->w->c2), \$this->w->c2))->getJson((\$this->api)(\"{$path}/{\$made['id']}/decisions\", \$this->w->c2))->assertNotFound();";
+        // Sent by the checker: the checker may not decide on it, another approver may.
+        $body .= "\n\n    // The one who sent it may not decide on it.\n    ".$make('sent', 8)
+            ."\n    \$sent = ".$step('checker', $send, 'sent')."->assertOk()->json('data');"
+            ."\n    ".$step('checker', $approve, 'sent')."->assertForbidden()->assertJsonPath('code', 'not_by_submitter');";
+        if ($approval['reject'] !== null) {
+            $rejected = $workflow['transitions'][$approval['reject']]['to'];
+            $body .= "\n    \$sent = ".$step('approver', $approval['reject'], 'sent', ", 'note' => 'Wrong amount'")."->assertOk()->json('data');\n    expect(\$sent['status'])->toBe('{$rejected}');"
+                ."\n    expect(\$this->asToken(\$this->viewer)->getJson((\$this->api)(\"{$path}/{\$sent['id']}/decisions\"))->json('data.0'))->toMatchArray(['outcome' => 'rejected', 'note' => 'Wrong amount']);";
+        } else {
+            $body .= "\n    ".$step('approver', $approve, 'sent')."->assertOk();";
+        }
+        if ($approval['rule'] !== null) {
+            $column = $approval['column'];
+            $body .= "\n\n    // Within the limit (at or under it, same currency): approved when sent; above it, it waits."
+                ."\n    trustedOrgRule(\$this->w->c1, '{$key}.{$approval['rule']}', ['amount' => {$payload}(\$this, '{$entity['name']}', 5)['{$column}'], 'currency' => \$made['currency']]);"
+                ."\n    ".$make('small', 5)
+                ."\n    \$small = ".$step($sender, $send, 'small')."->assertOk()->json('data');\n    expect(\$small['status'])->toBe('{$approval['approved']}');"
+                ."\n    expect(\$this->asToken(\$this->viewer)->getJson((\$this->api)(\"{$path}/{\$small['id']}/decisions\"))->json('data.0.outcome'))->toBe('auto');"
+                ."\n    ".$make('large', 6)
+                ."\n    expect(".$step($sender, $send, 'large')."->assertOk()->json('data.status'))->toBe('{$waiting}');";
+        }
+        $label = $entity['plural']['en'];
+
+        return <<<PHP
+
+it('lets only a second person decide on {$label}, and keeps each decision', function () {{$body}
+});
+
+PHP;
+    }
+
+    /**
+     * The shortest run of workflow steps from one state to another, or null when there is none.
+     *
+     * @param  array<string, mixed>  $workflow
+     * @return list<string>|null
+     */
+    private function pathTo(array $workflow, string $from, string $to): ?array
+    {
+        $paths = [$from => []];
+        $queue = [$from];
+        while ($queue !== []) {
+            $state = array_shift($queue);
+            if ($state === $to) {
+                return $paths[$state];
+            }
+            foreach ($workflow['transitions'] as $name => $transition) {
+                if (in_array($state, $transition['from'], true) && ! isset($paths[$transition['to']])) {
+                    $paths[$transition['to']] = [...$paths[$state], $name];
+                    $queue[] = $transition['to'];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** Steps of a run, each by someone allowed to take it (approving steps by the checker), the record kept fresh. */
+    private function walk(array $entity, array $steps, string $record): string
+    {
+        $path = str_replace('_', '-', $entity['plural_name']);
+        $body = '';
+        foreach ($steps as $name) {
+            $rule = $entity['blocks']['workflow']['transitions'][$name];
+            $actor = $rule['permission'] === 'approve' || $rule['not_by_maker'] ? 'checker' : 'token';
+            $body .= "\n    \${$record} = \$this->asToken(\$this->{$actor})->postJson((\$this->api)(\"{$path}/{\${$record}['id']}/steps/{$name}\"), ['base_version' => \${$record}['version']])->assertOk()->json('data');";
+        }
+
+        return $body;
+    }
+
+    /**
+     * Posting: a record reaching the posting state is in the company's books once (op id), through
+     * Accounting, kept as posted from then on, and posted back once by its step.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    private function ledgerTest(array $entity, string $payload): string
+    {
+        if (($ledger = $entity['blocks']['ledger_posting']) === null) {
+            return '';
+        }
+        $key = $this->definition->key();
+        $workflow = $entity['blocks']['workflow'];
+        $toPost = $this->pathTo($workflow, $workflow['start'], $ledger['posts_at']);
+        if ($toPost === null) {
+            return '';
+        }
+        $path = str_replace('_', '-', $entity['plural_name']);
+        $title = $entity['fields'][$entity['title']];
+        $changed = $title['type'] === 'translatable' ? "['en' => 'Changed', 'bn' => 'বদল']" : "'Changed'";
+        $journals = "Journal::inTenantOf(\$this->w->c1)->withoutGlobalScope(OrganizationScope::class)->where('organization_id', \$this->w->c1->id)->where('source_module', '{$key}')->where('source_id', \$made['id'])";
+        $body = "\n    \$made = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', 9))->assertCreated()->json('data');"
+            ."\n    expect(\$made['journal_id'])->toBeNull();"
+            .$this->walk($entity, $toPost, 'made')
+            ."\n    expect(\$made['status'])->toBe('{$ledger['posts_at']}')->and(\$made['journal_id'])->not->toBeNull();"
+            ."\n    \$journal = (clone {$journals})->first();"
+            ."\n    expect(\$journal->getKey())->toBe(\$made['journal_id'])->and(\$journal->op_id)->toBe(\"{$key}-{$entity['name']}-{\$made['id']}-post\")"
+            ."\n        ->and(\$journal->status->value)->toBe('posted')->and(\$journal->source_type)->toBe('{$entity['name']}');"
+            ."\n    // Kept as posted: no change, no removal."
+            ."\n    \$this->asToken(\$this->token)->patchJson((\$this->api)(\"{$path}/{\$made['id']}\"), ['{$title['column']}' => {$changed}, 'base_version' => \$made['version']])->assertStatus(409);"
+            ."\n    \$this->asToken(\$this->token)->deleteJson((\$this->api)(\"{$path}/{\$made['id']}?base_version={\$made['version']}\"))->assertStatus(409);"
+            ."\n    // Another company's books are never written: only this company's journal names the record."
+            ."\n    expect(Journal::inTenantOf(\$this->w->c2)->withoutGlobalScope(OrganizationScope::class)->where('organization_id', \$this->w->c2->id)->where('source_module', '{$key}')->count())->toBe(0);";
+        if ($ledger['reverses_at'] !== null && ($back = $this->pathTo($workflow, $ledger['posts_at'], $ledger['reverses_at'])) !== null) {
+            $body .= "\n\n    // Posted back once by its step."
+                .$this->walk($entity, $back, 'made')
+                ."\n    expect(\$made['reversal_journal_id'])->not->toBeNull()->not->toBe(\$made['journal_id'])"
+                ."\n        ->and((clone {$journals})->count())->toBe(2);";
+        }
+        $label = $entity['plural']['en'];
+
+        return <<<PHP
+
+it('posts {$label} to the company\'s books once, through Accounting, and keeps them as posted', function () {{$body}
+});
+
+PHP;
+    }
+
+    /**
+     * The portal record kind: found only in the unit and below (never another company, a branch
+     * above it or a group), in the shown states, with only the listed details.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    private function portalTest(array $entity, string $payload): string
+    {
+        if (($portal = $entity['blocks']['portal']) === null) {
+            return '';
+        }
+        $path = str_replace('_', '-', $entity['plural_name']);
+        $workflow = $entity['blocks']['workflow'];
+        $make = fn (string $record, int $n) => "\n    \${$record} = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', {$n}))->assertCreated()->json('data');";
+        $body = "\n    \$portal = app({$entity['class']}Subjects::class);"
+            ."\n    expect(app(\\App\\Platform\\Portal\\PortalSubjects::class)->has('{$portal['key']}'))->toBeTrue()->and(\$portal->relations())->toBe(".var_export($portal['relations'], true).');'
+            .$make('made', 10);
+        if ($portal['states'] !== null && ! in_array($workflow['start'], $portal['states'], true)) {
+            $body .= "\n    // Not shown before it reaches a shown state.\n    expect(\$portal->find(\$this->w->c1, \$made['id']))->toBeNull();";
+            $to = $this->pathTo($workflow, $workflow['start'], $portal['states'][0]);
+            $body .= $this->walk($entity, $to ?? [], 'made');
+        }
+        $keys = [...($entity['blocks']['numbering'] !== null ? ['number'] : []), ...$portal['details'], ...($workflow !== null ? ['status'] : [])];
+        $body .= "\n    \$subject = \$portal->find(\$this->w->c1, \$made['id']);"
+            ."\n    expect(\$subject?->id)->toBe(\$made['id'])->and(\$subject->type)->toBe('{$portal['key']}')"
+            ."\n        ->and(\$portal->find(\$this->w->c2, \$made['id']))->toBeNull()"
+            ."\n        ->and(\$portal->find(\$this->w->b1, \$made['id']))->toBeNull()"
+            ."\n        ->and(\$portal->search(\$this->w->g1, ''))->toBe([])"
+            ."\n        ->and(\$portal->search(\$this->w->c2, ''))->toBe([])"
+            ."\n        ->and(collect(\$portal->search(\$this->w->c1, ''))->pluck('id')->all())->toContain(\$made['id']);"
+            ."\n    // Only the listed details, in both languages."
+            ."\n    expect(array_keys(\$portal->details(\$subject, 'bn')))->toBe(".var_export($keys, true).')'
+            ."\n        ->and(array_keys(\$portal->details(\$subject, 'en')))->toBe(".var_export($keys, true).');';
+        $label = $entity['plural']['en'];
+
+        return <<<PHP
+
+it('shows {$label} in the portal only to their own unit and below, with only the listed details', function () {{$body}
 });
 
 PHP;

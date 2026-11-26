@@ -65,6 +65,21 @@ final class ModuleWriter
             $files["{$root}/app/Models/Sequence.php"] = $blocks->sequenceModel();
             $files["{$root}/app/Services/Numbers.php"] = $blocks->numbers();
         }
+        if ($this->definition->uses('workflow')) {
+            $files["{$root}/app/Http/Requests/StepRequest.php"] = $blocks->stepRequest();
+        }
+        if ($this->definition->uses('approval')) {
+            $files["{$root}/app/Models/Decision.php"] = $blocks->decisionModel();
+            $files["{$root}/app/Services/Decisions.php"] = $blocks->decisions();
+        }
+        foreach ($this->definition->entities() as $entity) {
+            if ($entity['blocks']['portal'] !== null) {
+                $files["{$root}/app/Portal/{$entity['class']}Subjects.php"] = $blocks->portalSubjects($entity);
+            }
+            if ($entity['blocks']['ledger_posting'] !== null) {
+                $files["{$root}/app/Events/{$entity['class']}Posted.php"] = $blocks->postedEvent($entity);
+            }
+        }
         if ($this->definition->uses('attachments')) {
             $files["{$root}/app/Models/AttachedFile.php"] = $blocks->fileModel();
             $files["{$root}/app/Services/AttachedFiles.php"] = $blocks->files();
@@ -168,6 +183,28 @@ PHP;
                 $sort += 10;
             }
         }
+        // The approval limit per entity whose approval names an amount: a sensitive rule (maker-checker to change).
+        foreach ($this->definition->entities() as $entity) {
+            if (($approval = $entity['blocks']['approval']) !== null && $approval['rule'] !== null) {
+                $rules .= <<<PHP
+
+        [
+            'key' => '{$this->key}.{$approval['rule']}',
+            'type' => 'money',
+            'schema' => ['properties' => ['amount' => ['minimum' => 0]]],
+            'nullable' => true,
+            'default' => null,
+            'label' => '{$this->key}::rules.{$approval['rule']}.label',
+            'description' => '{$this->key}::rules.{$approval['rule']}.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'approval',
+            'sensitive' => true,
+            'sort_order' => {$sort},
+        ],
+PHP;
+                $sort += 10;
+            }
+        }
         if ($this->definition->uses('attachments')) {
             $rules .= <<<PHP
 
@@ -191,6 +228,24 @@ PHP;
             $children .= "\n                ['key' => '{$entity['plural_name']}', 'label' => '{$this->key}::module.menu_{$entity['plural_name']}', 'route' => '/{$this->slug}/{$path}', 'permission' => '{$this->key}.view'],";
         }
         $first = str_replace('_', '-', array_values($this->definition->entities())[0]['plural_name']);
+        // Portal record kinds, posting keys (each company maps them to its accounts) and the events the module sends.
+        $subjects = [];
+        $ledgerAccounts = [];
+        $events = [];
+        foreach ($this->definition->entities() as $entity) {
+            if ($entity['blocks']['portal'] !== null) {
+                $subjects[] = "\\Modules\\{$this->studly}\\Portal\\{$entity['class']}Subjects::class";
+            }
+            if (($ledger = $entity['blocks']['ledger_posting']) !== null) {
+                foreach (['debit', 'credit'] as $side) {
+                    $ledgerAccounts[$ledger[$side]['key']] = "\n        '{$ledger[$side]['key']}' => ['label' => '{$this->key}::module.posting_keys.{$ledger[$side]['name']}', 'type' => '{$ledger[$side]['type']}'],";
+                }
+                $events[] = "{$this->key}.{$entity['name']}.posted";
+            }
+        }
+        $portalText = $subjects === [] ? '' : "\n    'portal_subjects' => [".implode(', ', $subjects).'],';
+        $ledgerText = $ledgerAccounts === [] ? '' : "\n    'ledger_accounts' => [".implode('', $ledgerAccounts)."\n    ],";
+        $eventsText = $list($events);
         $requires = $list($d['requires']);
         $sectors = $list($d['sectors']);
         $plans = $list($d['plans']);
@@ -226,7 +281,7 @@ return [
             ],
         ],
     ],
-    'events' => [],
+    'events' => {$eventsText},{$portalText}{$ledgerText}
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => []],
@@ -300,6 +355,28 @@ PHP;
         return new self('not_by_maker', 403);
     }
 PHP;
+        if ($this->definition->uses('approval')) {
+            $workflow .= <<<'PHP'
+
+
+    /** The one who sent the record for approval may not decide on it. */
+    public static function notBySubmitter(): self
+    {
+        return new self('not_by_submitter', 403);
+    }
+PHP;
+        }
+        if ($this->definition->uses('ledger_posting')) {
+            $workflow .= <<<'PHP'
+
+
+    /** The record is in the company's books: kept as it was posted. */
+    public static function posted(): self
+    {
+        return new self('posted', 409);
+    }
+PHP;
+        }
 
         return <<<PHP
 <?php
@@ -356,7 +433,7 @@ PHP;
 
     private function store(): string
     {
-        $rules = $this->definition->uses('numbering') || $this->definition->uses('attachments');
+        $rules = $this->definition->uses('numbering') || $this->definition->uses('attachments') || $this->definition->uses('approval');
         $ruleUses = $rules ? "use App\\Platform\\Rules\\RuleContextFactory;\nuse App\\Platform\\Rules\\RuleResolver;\n" : '';
         $ruleArgs = $rules ? ', private RuleResolver $rules, private RuleContextFactory $contexts' : '';
         $ruleMethods = ! $rules ? '' : <<<PHP
@@ -373,6 +450,19 @@ PHP;
         return Organization::query()->findOrFail(\$id);
     }
 PHP;
+        if ($this->definition->uses('ledger_posting')) {
+            $ruleMethods .= <<<'PHP'
+
+
+    /** Today where the company is (its time zone), as a date: what a posting without its own date is dated. */
+    public function today(Organization $company): string
+    {
+        $zone = $this->settings->values($company)['timezone'] ?? 'UTC';
+
+        return now()->setTimezone($zone ?: 'UTC')->toDateString();
+    }
+PHP;
+        }
 
         return <<<PHP
 <?php
@@ -462,7 +552,7 @@ PHP;
         $money = array_filter($fields, fn ($field) => $field['type'] === 'money') !== [];
         $fillable = ['organization_id', 'unit_id', ...array_map(fn ($field) => $field['column'], array_values(array_filter($fields, fn ($field) => $field['type'] !== 'translatable'))),
             ...($money ? ['currency'] : []), ...($entity['blocks']['numbering'] !== null ? ['number'] : []), ...($entity['blocks']['workflow'] !== null ? ['status'] : []),
-            'created_by', 'op_id', 'version'];
+            ...($entity['blocks']['approval'] !== null ? ['submitted_by'] : []), ...$this->ledgerColumns($entity), 'created_by', 'op_id', 'version'];
         $casts = ['version' => 'integer'];
         foreach ($fields as $field) {
             $cast = match ($field['type']) {
@@ -583,7 +673,8 @@ PHP;
         $employeeArg = $hasEmployee ? ', private EmployeeDirectory $employees' : '';
         $currency = $hasMoney ? "\n                \$record->currency = \$this->store->currency(\$company);" : '';
         $blocks = $entity['blocks'];
-        $blockArgs = ($blocks['numbering'] !== null ? ', private Numbers $numbers' : '').($blocks['attachments'] !== null ? ', private AttachedFiles $files' : '');
+        $blockArgs = ($blocks['numbering'] !== null ? ', private Numbers $numbers' : '').($blocks['attachments'] !== null ? ', private AttachedFiles $files' : '')
+            .($blocks['approval'] !== null ? ', private Decisions $decisions' : '');
         if ($blocks['numbering'] !== null) {
             $currency .= "\n                \$record->number = \$this->numbers->next(\$company, \$unit, '{$entity['name']}');";
         }
@@ -591,8 +682,23 @@ PHP;
         $move = '';
         if (($workflow = $blocks['workflow']) !== null) {
             $currency .= "\n                \$record->status = '{$workflow['start']}';";
-            $lockedList = '['.implode(', ', array_map(fn ($state) => "'{$state}'", $workflow['locked'])).']';
-            $locked = $workflow['locked'] === [] ? '' : "\n                if (in_array(\$record->status, self::LOCKED, true)) {\n                    throw {$this->studly}Exception::locked(\$record->status);\n                }";
+            $states = fn (array $list) => '['.implode(', ', array_map(fn ($state) => "'{$state}'", $list)).']';
+            $lockedList = $states($workflow['locked']);
+            $approval = $blocks['approval'];
+            // With approval, records are also kept as decided (KEPT); papers follow LOCKED only.
+            $keep = $approval !== null ? 'KEPT' : 'LOCKED';
+            $keepStates = $approval !== null ? $approval['frozen'] : $workflow['locked'];
+            $locked = $keepStates === [] ? '' : "\n                if (in_array(\$record->status, self::{$keep}, true)) {\n                    throw {$this->studly}Exception::locked(\$record->status);\n                }";
+            [$approvalConsts, $approvalChecks, $approvalMove, $approvalAfter, $approvalMethods, $noteArg, $noteUse] = $approval === null
+                ? ['', '', '', '', '', '', '']
+                : $this->approvalParts($entity, $approval, $states);
+            if ($blocks['ledger_posting'] !== null) {
+                [$ledgerConsts, $ledgerMethods] = $this->ledgerParts($entity, $blocks['ledger_posting']);
+                $approvalConsts .= $ledgerConsts;
+                $approvalAfter .= "\n            \$this->post(\$company, \$record);";
+                $approvalMethods .= $ledgerMethods;
+                $locked .= "\n                if (\$record->journal_id !== null) {\n                    throw {$this->studly}Exception::posted();\n                }";
+            }
             $steps = [];
             foreach ($workflow['transitions'] as $name => $transition) {
                 $from = '['.implode(', ', array_map(fn ($state) => "'{$state}'", $transition['from'])).']';
@@ -608,15 +714,15 @@ PHP;
     /** The steps a record takes: from which states, to which, with which permission. */
     public const STEPS = [
         {$stepsText},
-    ];
+    ];{$approvalConsts}
 
     /**
      * One step of the record's workflow, with its version (a stale screen is refused).
      * The permission of the step is checked by the controller; who made it is checked here.
      */
-    public function move(Organization \$company, {$entity['class']} \$record, string \$step, int \$baseVersion, User \$actor): {$entity['class']}
+    public function move(Organization \$company, {$entity['class']} \$record, string \$step, int \$baseVersion, User \$actor{$noteArg}): {$entity['class']}
     {
-        return \$this->store->transaction(\$company, function () use (\$company, \$record, \$step, \$baseVersion, \$actor) {
+        return \$this->store->transaction(\$company, function () use (\$company, \$record, \$step, \$baseVersion, \$actor{$noteUse}) {
             \$record = \$this->store->query({$entity['class']}::class, \$company)->whereKey(\$record->getKey())->lockForUpdate()->firstOrFail();
             if (\$record->version !== \$baseVersion) {
                 throw {$this->studly}Exception::versionConflict(['version' => \$record->version, 'status' => \$record->status]);
@@ -627,19 +733,25 @@ PHP;
             }
             if (\$rule['not_by_maker'] && \$record->created_by === \$actor->getKey()) {
                 throw {$this->studly}Exception::notByMaker();
-            }
+            }{$approvalChecks}
             \$old = ['status' => \$record->status];
-            \$record->status = \$rule['to'];
+            \$record->status = \$rule['to'];{$approvalMove}
             \$record->version++;
             \$record->save();
-            \$this->audit->record('{$this->key}.{$entity['name']}_'.\$step, \$record, old: \$old, new: ['status' => \$record->status], actor: \$actor, organizationId: \$company->getKey());
+            \$this->audit->record('{$this->key}.{$entity['name']}_'.\$step, \$record, old: \$old, new: ['status' => \$record->status], actor: \$actor, organizationId: \$company->getKey());{$approvalAfter}
 
             return \$record;
         });
-    }
+    }{$approvalMethods}
 PHP;
         }
-        $lockedDelete = $locked === '' ? '' : "\n            if (in_array(\$record->status, self::LOCKED, true)) {\n                throw {$this->studly}Exception::locked(\$record->status);\n            }";
+        $keptStates = $blocks['workflow'] === null ? [] : ($blocks['approval'] !== null ? $blocks['approval']['frozen'] : $blocks['workflow']['locked']);
+        $lockedDelete = $keptStates === [] ? '' : "\n            if (in_array(\$record->status, self::".($blocks['approval'] !== null ? 'KEPT' : 'LOCKED').", true)) {\n                throw {$this->studly}Exception::locked(\$record->status);\n            }";
+        if ($blocks['ledger_posting'] !== null) {
+            $lockedDelete .= "\n            if (\$record->journal_id !== null) {\n                throw {$this->studly}Exception::posted();\n            }";
+        }
+        $ledgerUse = $blocks['ledger_posting'] === null ? ''
+            : "use Modules\\Accounting\\Ledger\\LedgerEntry;\nuse Modules\\Accounting\\Ledger\\LedgerLine;\nuse Modules\\Accounting\\Services\\Ledger;\nuse Modules\\{$this->studly}\\Events\\{$entity['class']}Posted;\n";
         $removeFiles = $blocks['attachments'] !== null ? "\n            \$this->files->removeAll(\$company, '{$entity['name']}', \$record->getKey());" : '';
         $title = $entity['title'];
         $titleColumn = $fields[$title]['column'];
@@ -657,7 +769,7 @@ use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Validation\ValidationException;
 use Modules\\{$this->studly}\\Exceptions\\{$this->studly}Exception;
 {$modelUses}
-{$employeeUse}
+{$employeeUse}{$ledgerUse}
 /**
  * {$entity['plural']['en']}: made at a unit (an op id makes one tap make one),
  * changed with their version, removed with their version when nothing else
@@ -724,6 +836,147 @@ class {$entity['plural_class']}
 }
 
 PHP;
+    }
+
+    /**
+     * The approval block's parts of an entity's service (VB-1b): constants, the checks before a step
+     * (never the one who sent it; a note to turn down), sending (the sender kept; at or under the limit
+     * rule approved at once), the decision kept after it, and the limit and history methods.
+     *
+     * @param  array<string, mixed>  $entity  @param  array<string, mixed>  $approval
+     * @return array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string, 6: string}
+     */
+    private function approvalParts(array $entity, array $approval, callable $states): array
+    {
+        $class = $entity['class'];
+        $reject = $approval['reject'] === null ? 'null' : "'{$approval['reject']}'";
+        $kept = $states($approval['frozen']);
+        $waiting = $states($approval['waiting']);
+        $consts = <<<PHP
+
+
+    /** States where a record is kept as decided (waiting, approved and after it): no change, no removal. */
+    public const KEPT = {$kept};
+
+    /** Approval: the steps that decide, the states that wait for them, where approving leads. */
+    public const APPROVAL = ['approve' => '{$approval['approve']}', 'reject' => {$reject}, 'waiting' => {$waiting}, 'approved' => '{$approval['approved']}'];
+PHP;
+        $checks = <<<PHP
+
+            \$deciding = in_array(\$step, [self::APPROVAL['approve'], self::APPROVAL['reject']], true);
+            if (\$deciding && \$record->submitted_by === \$actor->getKey()) {
+                throw {$this->studly}Exception::notBySubmitter();
+            }
+            \$note = trim((string) \$note) === '' ? null : trim((string) \$note);
+            if (\$step === self::APPROVAL['reject'] && \$note === null) {
+                throw ValidationException::withMessages(['note' => __('{$this->key}::messages.validation.note_required')]);
+            }
+PHP;
+        $auto = $approval['rule'] === null ? '' : <<<'PHP'
+
+                if ($this->withinLimit($record)) {
+                    $record->status = self::APPROVAL['approved'];
+                    $outcome = 'auto';
+                }
+PHP;
+        $move = <<<PHP
+
+            \$outcome = \$deciding ? (\$step === self::APPROVAL['approve'] ? 'approved' : 'rejected') : null;
+            if (in_array(\$record->status, self::APPROVAL['waiting'], true)) {
+                \$record->submitted_by = \$actor->getKey();{$auto}
+            }
+PHP;
+        $after = <<<PHP
+
+            if (\$outcome !== null) {
+                \$this->decisions->record(\$company, '{$entity['name']}', \$record, \$step, \$old['status'], \$outcome, \$note, \$actor);
+            }
+PHP;
+        $limit = $approval['rule'] === null ? '' : <<<PHP
+
+
+    /** At or under the limit ({$this->key}.{$approval['rule']}) at the record's unit, in its currency; no limit set: it waits. */
+    private function withinLimit({$class} \$record): bool
+    {
+        \$limit = \$this->store->rule('{$approval['rule']}', \$this->store->unit(\$record->unit_id));
+
+        return is_array(\$limit) && \$record->{$approval['column']} !== null && (\$limit['currency'] ?? null) === \$record->currency
+            && (int) \$record->{$approval['column']} <= (int) (\$limit['amount'] ?? -1);
+    }
+PHP;
+        $methods = <<<PHP
+
+
+    /**
+     * Every decision on the record, oldest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function decisions(Organization \$company, {$class} \$record): array
+    {
+        return \$this->decisions->of(\$company, '{$entity['name']}', \$record->getKey());
+    }{$limit}
+PHP;
+
+        return [$consts, $checks, $move, $after, $methods, ', ?string $note = null', ', $note'];
+    }
+
+    /**
+     * The ledger_posting block's parts of an entity's service (VB-1b): its constants and post(), called
+     * at the end of every step inside the step's transaction.
+     *
+     * @param  array<string, mixed>  $entity  @param  array<string, mixed>  $ledger
+     * @return array{0: string, 1: string}
+     */
+    private function ledgerParts(array $entity, array $ledger): array
+    {
+        $class = $entity['class'];
+        $reverses = $ledger['reverses_at'] === null ? 'null' : "'{$ledger['reverses_at']}'";
+        $consts = <<<PHP
+
+
+    /** Accounting: the state a record is posted at, the state it is posted back at, the posting keys (each company maps them). */
+    public const LEDGER = ['posts_at' => '{$ledger['posts_at']}', 'reverses_at' => {$reverses}, 'debit' => '{$ledger['debit']['key']}', 'credit' => '{$ledger['credit']['key']}'];
+PHP;
+        $date = $ledger['date'] === null ? '$this->store->today($company)' : "(\$record->{$ledger['date']}?->toDateString() ?? \$this->store->today(\$company))";
+        $name = $entity['blocks']['numbering'] !== null ? '$record->number' : 'static::title($record)';
+        $column = $ledger['column'];
+        $back = $ledger['reverses_at'] === null ? 'false'
+            : "\$record->status === self::LEDGER['reverses_at'] && \$record->journal_id !== null && \$record->getAttribute('reversal_journal_id') === null";
+        $methods = <<<PHP
+
+
+    /**
+     * Into the company's books through Accounting's Ledger when the record reaches LEDGER['posts_at']
+     * (once: the op id), and back out once when it reaches LEDGER['reverses_at']. Inside the step's
+     * transaction: when Accounting refuses (books not set up, a posting key not mapped to an account),
+     * the step is not taken and Accounting's message says what to set up. Nothing for no amount.
+     */
+    protected function post(Organization \$company, {$class} \$record): void
+    {
+        \$amount = (int) (\$record->{$column} ?? 0);
+        \$back = {$back};
+        if (\$amount <= 0 || (! \$back && (\$record->status !== self::LEDGER['posts_at'] || \$record->journal_id !== null))) {
+            return;
+        }
+        [\$debit, \$credit] = \$back ? [self::LEDGER['credit'], self::LEDGER['debit']] : [self::LEDGER['debit'], self::LEDGER['credit']];
+        \$kind = \$back ? 'reverse' : 'post';
+        \$journal = app(Ledger::class)->post(\$company, new LedgerEntry(
+            opId: "{$this->key}-{$entity['name']}-{\$record->getKey()}-{\$kind}",
+            entryDate: \$back ? \$this->store->today(\$company) : {$date},
+            narration: __("{$this->key}::messages.narration.{$entity['name']}_{\$kind}", ['record' => {$name}]),
+            sourceModule: '{$this->key}',
+            sourceType: '{$entity['name']}',
+            sourceId: (string) \$record->getKey(),
+            currency: (string) \$record->currency,
+            lines: [LedgerLine::debit(\$debit, \$amount), LedgerLine::credit(\$credit, \$amount)],
+        ));
+        \$record->forceFill([\$back ? 'reversal_journal_id' : 'journal_id' => \$journal->id])->save();
+        {$class}Posted::dispatch((string) \$company->getKey(), (string) \$record->getKey(), \$journal->id, \$back);
+    }
+PHP;
+
+        return [$consts, $methods];
     }
 
     /** @param  array<string, mixed>  $entity */
@@ -812,21 +1065,39 @@ PHP;
             $search = "\n            ->when(\$needle !== '', function (\$query) use (\$needle) {\n                \$like = '%'.addcslashes(\$needle, '%_\\\\').'%';\n                \$query->where(fn (\$inner) => {$ors});\n            })";
         }
         $presenter = lcfirst($entity['class']);
+        $approval = $entity['blocks']['approval'];
+        $note = $approval !== null ? ", \$request->validated('note')" : '';
         $act = $workflow === null ? '' : <<<PHP
 
 
     /** One step of the workflow (STEPS of the service), with the step's permission at the unit and the record's version. */
-    public function act(Request \$request, string \$organization, string \${$param}, string \$step): JsonResponse
+    public function act(StepRequest \$request, string \$organization, string \${$param}, string \$step): JsonResponse
     {
         [\$unit, \$company] = \$this->workplace(\$organization);
         \$found = \$this->find(\$unit, \$company, \${$param});
         abort_unless(isset({$entity['plural_class']}::STEPS[\$step]), 404);
         Gate::authorize('{$this->key}.'.{$entity['plural_class']}::STEPS[\$step]['permission'], \$unit);
-        \$version = (int) \$request->validate(['base_version' => ['required', 'integer', 'min:1']])['base_version'];
+        \$version = (int) \$request->validated('base_version');
 
-        return response()->json(['data' => \$this->presenter->{$presenter}(\$this->records->move(\$company, \$found, \$step, \$version, \$request->user()))]);
+        return response()->json(['data' => \$this->presenter->{$presenter}(\$this->records->move(\$company, \$found, \$step, \$version, \$request->user(){$note}))]);
     }
 PHP;
+        if ($approval !== null) {
+            $act .= <<<PHP
+
+
+    /** The approval decisions on the record (who, when, what, with which note), read with {$this->key}.view. */
+    public function decisions(string \$organization, string \${$param}): JsonResponse
+    {
+        [\$unit, \$company] = \$this->workplace(\$organization);
+        \$found = \$this->find(\$unit, \$company, \${$param});
+        Gate::authorize('{$this->key}.view', \$unit);
+
+        return response()->json(['data' => \$this->records->decisions(\$company, \$found)]);
+    }
+PHP;
+        }
+        $stepRequestUse = $workflow === null ? '' : "\nuse Modules\\{$this->studly}\\Http\\Requests\\StepRequest;";
 
         return <<<PHP
 <?php
@@ -842,7 +1113,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\\{$this->studly}\\Exceptions\\{$this->studly}Exception;
 use Modules\\{$this->studly}\\Http\\Controllers\\Concerns\\Finds{$this->studly};
 use Modules\\{$this->studly}\\Http\\{$this->studly}Presenter;
-use Modules\\{$this->studly}\\Http\\Requests\\{$entity['class']}Request;
+use Modules\\{$this->studly}\\Http\\Requests\\{$entity['class']}Request;{$stepRequestUse}
 use Modules\\{$this->studly}\\Models\\{$entity['class']};
 use Modules\\{$this->studly}\\Services\\{$entity['plural_class']};
 use Modules\\{$this->studly}\\Services\\{$this->studly}Store;
@@ -933,6 +1204,9 @@ PHP;
             }
             if ($entity['blocks']['workflow'] !== null) {
                 $parts[] = "'status' => \$record->status";
+            }
+            foreach ($this->ledgerColumns($entity) as $column) {
+                $parts[] = "'{$column}' => \$record->{$column}";
             }
             foreach ($entity['fields'] as $field) {
                 $column = $field['column'];
@@ -1094,6 +1368,9 @@ PHP;
                 $steps = implode('|', array_keys($entity['blocks']['workflow']['transitions']));
                 $writes .= "\n            Route::post('{$path}/{{$entity['name']}}/steps/{step}', [{$controller}::class, 'act'])->where('step', '{$steps}');";
             }
+            if ($entity['blocks']['approval'] !== null) {
+                $reads .= "\n        Route::get('{$path}/{{$entity['name']}}/decisions', [{$controller}::class, 'decisions']);";
+            }
             if ($entity['blocks']['attachments'] !== null) {
                 $files = 'FileController::class';
                 $reads .= "\n        Route::get('{$path}/{record}/files', [{$files}, 'index'])->defaults('entity', '{$entity['name']}');\n        Route::get('{$path}/{record}/files/{file}/link', [{$files}, 'link'])->defaults('entity', '{$entity['name']}');";
@@ -1145,6 +1422,10 @@ PHP;
             $up .= $this->createAttachedFiles();
             $down = "        Schema::dropIfExists('{$this->key}_attached_files');\n".$down;
         }
+        if ($this->definition->uses('approval')) {
+            $up .= $this->createDecisions();
+            $down = "        Schema::dropIfExists('{$this->key}_decisions');\n".$down;
+        }
 
         return $this->migrationFile("{$this->definition->data['name']['en']} (made by make:erp-module), in the client's database: one table per\n * entity, each record with its company and unit, a version and an op id.", $up, $down);
     }
@@ -1183,6 +1464,16 @@ PHP;
                 $dropColumns[] = 'status';
                 $dropIndexes[] = "dropIndex('{$entity['table']}_status_index')";
             }
+            if (in_array($name, $added['approval'] ?? [], true)) {
+                $columns .= "\n            \$table->ulid('submitted_by')->nullable();";
+                $dropColumns[] = 'submitted_by';
+            }
+            $ledgerAdded = in_array($name, $added['ledger_posting'] ?? [], true) ? $this->ledgerColumns($entity)
+                : (in_array($name, $added['reversal'] ?? [], true) ? ['reversal_journal_id'] : []);
+            foreach ($ledgerAdded as $column) {
+                $columns .= "\n            \$table->ulid('{$column}')->nullable();";
+                $dropColumns[] = $column;
+            }
             foreach ($added['fields'][$name] ?? [] as $fieldName) {
                 $field = $entity['fields'][$fieldName];
                 $columns .= $this->column($field, true);
@@ -1217,6 +1508,10 @@ PHP;
         if ($added['attached_files']) {
             $up .= $this->createAttachedFiles();
             $down = "        Schema::dropIfExists('{$this->key}_attached_files');\n".$down;
+        }
+        if ($added['decisions'] ?? false) {
+            $up .= $this->createDecisions();
+            $down = "        Schema::dropIfExists('{$this->key}_decisions');\n".$down;
         }
         if ($up === '') {
             return null;
@@ -1279,6 +1574,12 @@ PHP;
             $columns .= "\n            \$table->string('status', 30)->default('{$workflow['start']}');";
             $indexes .= "\n            \$table->index(['organization_id', 'status'], '{$entity['table']}_status_index');";
         }
+        if ($entity['blocks']['approval'] !== null) {
+            $columns .= "\n            \$table->ulid('submitted_by')->nullable();";
+        }
+        foreach ($this->ledgerColumns($entity) as $column) {
+            $columns .= "\n            \$table->ulid('{$column}')->nullable();";
+        }
         foreach ($entity['fields'] as $field) {
             $indexes .= $this->fieldIndexes($entity, $field)[0];
         }
@@ -1340,6 +1641,43 @@ PHP;
 PHP;
     }
 
+    /**
+     * The journals a posted record keeps (ledger_posting): the posting, and the posting back when the block has one.
+     *
+     * @param  array<string, mixed>  $entity
+     * @return list<string>
+     */
+    private function ledgerColumns(array $entity): array
+    {
+        $ledger = $entity['blocks']['ledger_posting'];
+
+        return $ledger === null ? [] : ['journal_id', ...($ledger['reverse_on'] !== null ? ['reversal_journal_id'] : [])];
+    }
+
+    private function createDecisions(): string
+    {
+        return <<<PHP
+
+        // Approval decisions on records (append-only: never changed or removed).
+        Schema::create('{$this->key}_decisions', function (Blueprint \$table) {
+            \$table->ulid('id')->primary();
+            \$table->ulid('organization_id');
+            \$table->string('entity', 40);
+            \$table->ulid('record_id');
+            \$table->string('step', 30);
+            \$table->string('outcome', 20);
+            \$table->string('from_status', 30);
+            \$table->string('to_status', 30);
+            \$table->string('note', 500)->nullable();
+            \$table->ulid('decided_by');
+            \$table->timestamp('created_at')->nullable();
+
+            \$table->index(['organization_id', 'entity', 'record_id'], '{$this->key}_decisions_record_index');
+        });
+
+PHP;
+    }
+
     private function migrationFile(string $about, string $up, string $down): string
     {
         return <<<PHP
@@ -1389,6 +1727,12 @@ PHP;
                         array_keys($workflow['transitions']), $workflow['transitions']),
                 ],
                 'attachments' => $entity['blocks']['attachments'],
+                // Approval: the steps that decide (reject asks for a note), the states kept as decided.
+                'approval' => ($approval = $entity['blocks']['approval']) === null ? null : [
+                    'approve' => $approval['approve'], 'reject' => $approval['reject'], 'waiting' => $approval['waiting'], 'kept' => $approval['frozen'],
+                ],
+                // Posted to the books: a badge on the record (journal_id, reversal_journal_id).
+                'ledger' => $entity['blocks']['ledger_posting'] !== null ?: null,
             ], fn ($value) => $value !== null);
         }
         $json = json_encode(['key' => $this->key, 'slug' => $this->slug, 'entities' => $entities], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

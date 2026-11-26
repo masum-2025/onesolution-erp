@@ -156,7 +156,7 @@ it('lists every problem of the blocks at once', function () {
             ->toContain('locked.open: not the first state')
             ->toContain('locked.gone: one of the states')
             ->toContain('attachments.max_files: 1-50')
-            ->toContain("entities.sequence: sequence and attached_file are the blocks' own tables");
+            ->toContain("entities.sequence: sequence, attached_file, decision are the blocks' own tables");
     });
 });
 
@@ -205,6 +205,221 @@ it('writes the blocks: numbers by rule, a workflow with its permissions, papers 
             @unlink($file);
         }
     }
+});
+
+/*
+ * Approval (VB-1b): maker-checker on workflow steps — the deciding steps
+ * need the approve permission and someone other than the maker and the
+ * sender, turning down needs a note, decisions are kept, and a record at
+ * or under the money limit rule is approved when sent.
+ */
+
+function approvalWorkflow(): array
+{
+    return [
+        'states' => ['draft' => ['en' => 'Draft', 'bn' => 'খসড়া'], 'sent' => ['en' => 'Sent', 'bn' => 'পাঠানো'],
+            'approved' => ['en' => 'Approved', 'bn' => 'অনুমোদিত'], 'rejected' => ['en' => 'Turned down', 'bn' => 'বাতিল'], 'done' => ['en' => 'Done', 'bn' => 'শেষ']],
+        'transitions' => [
+            'send' => ['from' => ['draft', 'rejected'], 'to' => 'sent', 'label' => ['en' => 'Send', 'bn' => 'পাঠান']],
+            'approve' => ['from' => ['sent'], 'to' => 'approved', 'label' => ['en' => 'Approve', 'bn' => 'অনুমোদন']],
+            'reject' => ['from' => ['sent'], 'to' => 'rejected', 'label' => ['en' => 'Turn down', 'bn' => 'বাতিল']],
+            'finish' => ['from' => ['approved'], 'to' => 'done', 'label' => ['en' => 'Finish', 'bn' => 'শেষ করুন']],
+        ],
+        'locked' => ['done'],
+    ];
+}
+
+it('lists every problem of the approval block at once', function () {
+    $alone = blueprintWith(['approval' => ['amount' => 'subject', 'above' => 5]]);
+    expect(fn () => ModuleDefinition::fromArray($alone, ['package'], []))->toThrow(function (InvalidArgumentException $error) {
+        expect($error->getMessage())->toContain('approval: needs the workflow block')->toContain('approval.above: one of approve, reject, amount');
+    });
+
+    $workflow = approvalWorkflow();
+    $workflow['transitions']['approve']['permission'] = 'manage';
+    $workflow['transitions']['reject']['not_by_maker'] = false;
+    $workflow['transitions']['reject']['from'] = ['draft'];
+    unset($workflow['transitions']['send']);
+    $data = blueprintWith(['workflow' => $workflow, 'approval' => ['approve' => 'approve', 'reject' => 'approve', 'amount' => 'subject']]);
+    expect(fn () => ModuleDefinition::fromArray($data, ['package'], []))->toThrow(function (InvalidArgumentException $error) {
+        expect($error->getMessage())
+            ->toContain('approval.reject: the name of another workflow step')
+            ->toContain('the step "approve" decides, so its permission is approve')
+            ->toContain('approval.approve: no step sends a record to where approve starts')
+            ->toContain('approval.amount: a money field of the entity');
+    });
+
+    $data = blueprintWith(['workflow' => $workflow, 'approval' => true]);
+    $data['entities']['job']['fields']['submitted_by'] = ['type' => 'text', 'label' => ['en' => 'By', 'bn' => 'যিনি']];
+    expect(fn () => ModuleDefinition::fromArray($data, ['package'], []))->toThrow(function (InvalidArgumentException $error) {
+        expect($error->getMessage())
+            ->toContain('the step "reject" decides, so it is never by the maker')
+            ->toContain('approval.reject: starts only from the states approve starts from')
+            ->toContain('fields.submitted_by');
+    });
+});
+
+it('writes approval: second person only, a note to turn down, decisions kept, a limit rule', function () {
+    $data = blueprintWith(['workflow' => approvalWorkflow(), 'approval' => ['amount' => 'cost']]);
+    $data['entities']['job']['fields']['cost'] = ['type' => 'money', 'label' => ['en' => 'Cost', 'bn' => 'খরচ']];
+    $definition = ModuleDefinition::fromArray($data, ['package'], []);
+    $job = $definition->entities()['job'];
+    // The deciding steps always need approve and someone other than the maker.
+    expect($job['blocks']['workflow']['transitions']['approve'])->toMatchArray(['permission' => 'approve', 'not_by_maker' => true])
+        ->and($job['blocks']['workflow']['transitions']['reject'])->toMatchArray(['permission' => 'approve', 'not_by_maker' => true])
+        // Kept while sent, once approved and after; a turned-down record can be fixed and sent again.
+        ->and($job['blocks']['approval']['frozen'])->toEqualCanonicalizing(['sent', 'approved', 'done']);
+
+    $files = (new ModuleWriter($definition, CarbonImmutable::parse('2026-11-02 10:00:00')))->files();
+    $root = 'Modules/RepairDesk';
+    expect($files["{$root}/manifest.php"])->toContain("'key' => 'repair_desk.job_approval_above'")->toContain("'type' => 'money'")
+        ->toContain("'sensitive' => true")->toContain("'category' => 'approval'");
+    expect($files["{$root}/database/migrations/tenant/2026_11_02_100000_create_repair_desk_tables.php"])
+        ->toContain("ulid('submitted_by')->nullable()")->toContain("Schema::create('repair_desk_decisions'")->toContain("Schema::dropIfExists('repair_desk_decisions')");
+    expect($files["{$root}/app/Services/Jobs.php"])
+        ->toContain("public const KEPT = ['sent', 'approved', 'done']")
+        ->toContain("public const APPROVAL = ['approve' => 'approve', 'reject' => 'reject', 'waiting' => ['sent'], 'approved' => 'approved']")
+        ->toContain('notBySubmitter()')->toContain("messages.validation.note_required")
+        ->toContain("rule('job_approval_above'")->toContain('$this->decisions->record(');
+    expect($files["{$root}/app/Http/Controllers/JobController.php"])->toContain('act(StepRequest $request')->toContain("\$request->validated('note')")
+        ->toContain('public function decisions(');
+    expect($files["{$root}/app/Http/Requests/StepRequest.php"])->toContain("'note' => ['nullable', 'string', 'max:500']");
+    expect($files["{$root}/routes/api.php"])->toContain("jobs/{job}/decisions', [JobController::class, 'decisions'])");
+    expect($files["{$root}/app/Services/Decisions.php"])->not->toContain('->delete(')->not->toContain('->update(');
+    expect($files["{$root}/lang/bn/messages.php"])->toContain('not_by_submitter')->toContain('note_required');
+    expect($files["{$root}/lang/en/rules.php"])->toContain('job_approval_above');
+    expect($files["{$root}/resources/js/schema.js"])->toContain('"approval"')->toContain('"kept"');
+    expect($files['tests/Feature/RepairDesk/RepairDeskTest.php'])->toContain("'not_by_submitter'")->toContain("toBe('auto')")
+        ->toContain("assertJsonValidationErrors(['note'])");
+    foreach ($files as $name => $contents) {
+        if (str_ends_with($name, '.php')) {
+            $file = tempnam(sys_get_temp_dir(), 'gen');
+            file_put_contents($file, $contents);
+            exec('php -l '.escapeshellarg($file).' 2>&1', $output, $status);
+            expect($status)->toBe(0, "{$name} does not parse");
+            @unlink($file);
+        }
+    }
+});
+
+it('adds approval to a module on --update: the sender column and the decisions table only', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['package'], null);
+    $without = ModuleDefinition::fromArray(blueprintWith(['workflow' => approvalWorkflow()]), ['package'], []);
+    $files->create($without, $files->plan($without, CarbonImmutable::parse('2026-11-02 10:00:00')));
+
+    $with = ModuleDefinition::fromArray(blueprintWith(['workflow' => approvalWorkflow(), 'approval' => true]), ['package'], []);
+    $result = $files->update($with, false, false, CarbonImmutable::parse('2026-11-03 10:00:00'));
+
+    $migration = file_get_contents("{$root}/{$result['migration']}");
+    expect($migration)->toContain("ulid('submitted_by')->nullable()")->toContain("Schema::create('repair_desk_decisions'")
+        ->toContain("dropColumn(['submitted_by'])")->not->toContain("Schema::create('repair_desk_jobs'");
+});
+
+/*
+ * Portal and ledger posting (VB-1b-2): the entity as a portal record kind
+ * (own unit and below, listed fields only), and posting through
+ * Accounting's Ledger (the module needs accounting; posting keys the
+ * company maps; once per record; posted back once).
+ */
+
+function ledgerBlocks(array $ledger = []): array
+{
+    $data = blueprintWith(['workflow' => approvalWorkflow(), 'ledger_posting' => [
+        'on' => 'approve', 'reverse_on' => 'finish', 'amount' => 'cost',
+        'debit' => ['key' => 'repair_expense', 'type' => 'expense', 'label' => ['en' => 'Repairs', 'bn' => 'মেরামত খরচ']],
+        'credit' => ['key' => 'repair_payable', 'type' => 'liability', 'label' => ['en' => 'Repairs owed', 'bn' => 'মেরামতের দেনা']],
+        ...$ledger,
+    ], 'portal' => ['details' => ['subject', 'cost'], 'states' => ['approved']]]);
+    $data['requires'] = ['accounting'];
+    $data['entities']['job']['fields']['cost'] = ['type' => 'money', 'label' => ['en' => 'Cost', 'bn' => 'খরচ']];
+
+    return $data;
+}
+
+it('lists every problem of the portal and ledger posting blocks at once', function () {
+    $data = ledgerBlocks(['on' => 'nowhere', 'reverse_on' => 'nowhere', 'amount' => 'subject', 'date' => 'subject',
+        'debit' => ['key' => 'Bad Key', 'type' => 'money', 'label' => ['en' => 'X']], 'credit' => 'cash']);
+    $data['requires'] = [];
+    $data['entities']['job']['blocks']['portal'] = ['relations' => ['Self!'], 'details' => ['nothing'], 'states' => ['gone'], 'extra' => 1];
+    expect(fn () => ModuleDefinition::fromArray($data, ['package'], []))->toThrow(function (InvalidArgumentException $error) {
+        expect($error->getMessage())
+            ->toContain('ledger_posting: add "accounting" to requires')
+            ->toContain('ledger_posting.on: the name of the workflow step')
+            ->toContain('ledger_posting.reverse_on: another workflow step')
+            ->toContain('ledger_posting.amount: a money field')
+            ->toContain('ledger_posting.date: a date field')
+            ->toContain('ledger_posting.debit.key: snake_case')
+            ->toContain('ledger_posting.debit.type: one of asset, liability, equity, income, expense')
+            ->toContain('ledger_posting.debit.label')
+            ->toContain('ledger_posting.credit: {key, type, label}')
+            ->toContain('portal.extra: one of relations, details, states')
+            ->toContain('portal.relations: a list of snake_case words')
+            ->toContain('portal.details.nothing: a field of the entity')
+            ->toContain('portal.states: one or more of the workflow\'s states');
+    });
+
+    $same = ledgerBlocks(['credit' => ['key' => 'repair_expense', 'type' => 'liability', 'label' => ['en' => 'X', 'bn' => 'X']]]);
+    unset($same['entities']['job']['blocks']['portal']);
+    expect(fn () => ModuleDefinition::fromArray($same, ['package'], []))->toThrow(InvalidArgumentException::class, 'ledger_posting.credit.key: another key than the debit\'s');
+});
+
+it('writes the portal record kind and posting through Accounting\'s Ledger', function () {
+    $files = (new ModuleWriter(ModuleDefinition::fromArray(ledgerBlocks(), ['package'], []), CarbonImmutable::parse('2026-11-02 10:00:00')))->files();
+    $root = 'Modules/RepairDesk';
+    expect($files["{$root}/manifest.php"])
+        ->toContain("'portal_subjects' => [\\Modules\\RepairDesk\\Portal\\JobSubjects::class]")
+        ->toContain("'repair_desk.repair_expense' => ['label' => 'repair_desk::module.posting_keys.repair_expense', 'type' => 'expense']")
+        ->toContain("'repair_desk.repair_payable' => ['label' => 'repair_desk::module.posting_keys.repair_payable', 'type' => 'liability']")
+        ->toContain("'events' => ['repair_desk.job.posted']");
+    expect($files["{$root}/app/Portal/JobSubjects.php"])
+        ->toContain('implements PortalSubjectProvider')->toContain("public const KEY = 'repair_desk.job'")
+        ->toContain("public const STATES = ['approved']")->toContain('OrganizationType::Group')
+        ->toContain("whereIn('unit_id', \$this->store->subtreeIds(\$organization))")->toContain('MoneyText::shown(')
+        ->toContain("'subject' => ['label'")->toContain("'cost' => ['label'")->not->toContain("'created_by'");
+    expect($files["{$root}/app/Services/Jobs.php"])
+        ->toContain("public const LEDGER = ['posts_at' => 'approved', 'reverses_at' => 'done', 'debit' => 'repair_desk.repair_expense', 'credit' => 'repair_desk.repair_payable']")
+        ->toContain('app(Ledger::class)->post(')->toContain('opId: "repair_desk-job-{$record->getKey()}-{$kind}"')
+        ->toContain('throw RepairDeskException::posted()')->toContain('JobPosted::dispatch(');
+    expect($files["{$root}/app/Events/JobPosted.php"])->toContain('implements ShouldDispatchAfterCommit');
+    expect($files["{$root}/database/migrations/tenant/2026_11_02_100000_create_repair_desk_tables.php"])
+        ->toContain("ulid('journal_id')->nullable()")->toContain("ulid('reversal_journal_id')->nullable()");
+    expect($files["{$root}/app/Services/RepairDeskStore.php"])->toContain('public function today(Organization $company)');
+    expect($files["{$root}/lang/bn/portal.php"])->toContain("'label' => 'কাজ'")->toContain("'cost' => 'খরচ'");
+    expect($files["{$root}/lang/bn/module.php"])->toContain("'repair_expense' => 'মেরামত খরচ'");
+    expect($files["{$root}/lang/en/messages.php"])->toContain("'posted' =>")->toContain("'job_post' =>")->toContain("'job_reverse' =>");
+    expect($files['tests/Feature/RepairDesk/RepairDeskTest.php'])->toContain('setUpBooks(')->toContain('-post")')->toContain("PortalSubjects::class)->has('repair_desk.job')")
+        ->toContain('->find($this->w->c2, $made[\'id\']))->toBeNull()');
+    foreach ($files as $name => $contents) {
+        if (str_ends_with($name, '.php')) {
+            $file = tempnam(sys_get_temp_dir(), 'gen');
+            file_put_contents($file, $contents);
+            exec('php -l '.escapeshellarg($file).' 2>&1', $output, $status);
+            expect($status)->toBe(0, "{$name} does not parse");
+            @unlink($file);
+        }
+    }
+});
+
+it('adds ledger posting on --update and refuses to take it or its posting back away', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['package'], null);
+    $plain = ledgerBlocks();
+    unset($plain['entities']['job']['blocks']['ledger_posting'], $plain['entities']['job']['blocks']['portal']);
+    $without = ModuleDefinition::fromArray($plain, ['package'], []);
+    $files->create($without, $files->plan($without, CarbonImmutable::parse('2026-11-02 10:00:00')));
+
+    $noBack = ledgerBlocks();
+    unset($noBack['entities']['job']['blocks']['ledger_posting']['reverse_on']);
+    $result = $files->update(ModuleDefinition::fromArray($noBack, ['package'], []), false, false, CarbonImmutable::parse('2026-11-03 10:00:00'));
+    expect(file_get_contents("{$root}/{$result['migration']}"))->toContain("ulid('journal_id')->nullable()")->not->toContain('reversal_journal_id');
+
+    $result = $files->update(ModuleDefinition::fromArray(ledgerBlocks(), ['package'], []), false, false, CarbonImmutable::parse('2026-11-04 10:00:00'));
+    expect(file_get_contents("{$root}/{$result['migration']}"))->toContain("ulid('reversal_journal_id')->nullable()")->not->toContain("ulid('journal_id')");
+
+    expect(fn () => $files->update(ModuleDefinition::fromArray($noBack, ['package'], []), false, false))
+        ->toThrow(InvalidArgumentException::class, 'reverse_on: cannot be taken away');
+    expect(fn () => $files->update($without, false, false))->toThrow(InvalidArgumentException::class, 'blocks.ledger_posting: a block cannot be switched off');
 });
 
 /*

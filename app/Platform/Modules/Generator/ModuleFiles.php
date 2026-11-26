@@ -171,9 +171,10 @@ final class ModuleFiles
      */
     private function changes(ModuleDefinition $old, ModuleDefinition $new): array
     {
-        $added = ['entities' => [], 'fields' => [], 'numbering' => [], 'workflow' => [], 'currency' => [], 'indexes' => [],
+        $added = ['entities' => [], 'fields' => [], 'numbering' => [], 'workflow' => [], 'approval' => [], 'ledger_posting' => [], 'reversal' => [], 'currency' => [], 'indexes' => [],
             'sequences' => $new->uses('numbering') && ! $old->uses('numbering'),
-            'attached_files' => $new->uses('attachments') && ! $old->uses('attachments')];
+            'attached_files' => $new->uses('attachments') && ! $old->uses('attachments'),
+            'decisions' => $new->uses('approval') && ! $old->uses('approval')];
         $problems = [];
         $warnings = [];
         $newEntities = $new->entities();
@@ -184,11 +185,24 @@ final class ModuleFiles
                 continue;
             }
             $is = $newEntities[$name];
-            foreach (['numbering', 'workflow', 'attachments'] as $block) {
+            // Portal: people's links name the record kind; posting: journals name the records.
+            foreach (['numbering', 'workflow', 'attachments', 'approval', 'portal', 'ledger_posting'] as $block) {
                 if ($was['blocks'][$block] !== null && $is['blocks'][$block] === null) {
                     $problems[] = "entities.{$name}.blocks.{$block}: a block cannot be switched off by --update (its data stays); remove it by hand.";
-                } elseif ($was['blocks'][$block] === null && $is['blocks'][$block] !== null && $block !== 'attachments') {
+                } elseif ($was['blocks'][$block] === null && $is['blocks'][$block] !== null && ! in_array($block, ['attachments', 'portal'], true)) {
                     $added[$block][] = $name;
+                }
+            }
+            $wasLedger = $was['blocks']['ledger_posting'];
+            $isLedger = $is['blocks']['ledger_posting'];
+            if ($wasLedger !== null && $isLedger !== null) {
+                if ($wasLedger['reverse_on'] === null && $isLedger['reverse_on'] !== null) {
+                    $added['reversal'][] = $name;
+                } elseif ($wasLedger['reverse_on'] !== null && $isLedger['reverse_on'] === null) {
+                    $problems[] = "entities.{$name}.blocks.ledger_posting.reverse_on: cannot be taken away by --update (posted-back journals name it); remove it by hand.";
+                }
+                if ($wasLedger['debit']['key'] !== $isLedger['debit']['key'] || $wasLedger['credit']['key'] !== $isLedger['credit']['key']) {
+                    $warnings[] = "entities.{$name}.blocks.ledger_posting: a posting key changed; companies map the new key to an account before the next posting.";
                 }
             }
             if (($was['blocks']['workflow'] ?? null) !== null && ($is['blocks']['workflow'] ?? null) !== null

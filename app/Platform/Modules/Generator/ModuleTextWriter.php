@@ -45,6 +45,16 @@ final class ModuleTextWriter
             'file_type' => 'Add a :types file.',
             'file_size' => 'The file is too big. The most is :max KB.',
             'too_many_files' => 'This record already holds :max files. Remove one first.',
+            'approval' => 'Approval',
+            'not_by_submitter' => 'The person who sent this record for approval cannot decide on it. Ask another approver.',
+            'note_required' => 'Write why it is turned down, so the maker knows what to fix.',
+            'approval_label' => ':label: approval needed above',
+            'approval_description' => 'A :label whose :amount is above this waits for a second person\'s approval; at or under it, it is approved when sent. Empty: every one waits.',
+            'posted' => 'This record is in the company\'s books, so it stays as it was posted. Post it back with its step if it was wrong.',
+            'narration_post' => ':label :record',
+            'narration_reverse' => ':label :record (posted back)',
+            'yes' => 'Yes',
+            'no' => 'No',
         ],
         'bn' => [
             'view' => ':name দেখা',
@@ -80,6 +90,16 @@ final class ModuleTextWriter
             'file_type' => 'একটি :types ফাইল দিন।',
             'file_size' => 'ফাইলটি অনেক বড়। সর্বোচ্চ :max KB।',
             'too_many_files' => 'এই রেকর্ডে আগে থেকেই :max টি ফাইল আছে। আগে একটি মুছুন।',
+            'approval' => 'অনুমোদন',
+            'not_by_submitter' => 'যিনি রেকর্ডটি অনুমোদনের জন্য পাঠিয়েছেন তিনি এর সিদ্ধান্ত দিতে পারেন না। অন্য একজন অনুমোদনকারীকে বলুন।',
+            'note_required' => 'কেন বাতিল করছেন লিখুন, যাতে যিনি তৈরি করেছেন বুঝতে পারেন কী ঠিক করতে হবে।',
+            'approval_label' => ':label: এর বেশি হলে অনুমোদন লাগবে',
+            'approval_description' => 'যে :label-এর :amount এর বেশি, সেটি দ্বিতীয় একজনের অনুমোদনের অপেক্ষায় থাকবে; এর সমান বা কম হলে পাঠানোর সাথে সাথেই অনুমোদিত। খালি রাখলে সবগুলোই অপেক্ষা করবে।',
+            'posted' => 'রেকর্ডটি কোম্পানির হিসাবের খাতায় উঠে গেছে, তাই যেমন পোস্ট হয়েছে তেমনই থাকবে। ভুল হলে এর ধাপ দিয়ে উল্টো পোস্ট করুন।',
+            'narration_post' => ':label :record',
+            'narration_reverse' => ':label :record (উল্টো পোস্ট)',
+            'yes' => 'হ্যাঁ',
+            'no' => 'না',
         ],
     ];
 
@@ -119,10 +139,21 @@ final class ModuleTextWriter
                 ];
                 $categories['numbering'] = $s['numbering'];
             }
+            if (($approval = $entity['blocks']['approval']) !== null && $approval['rule'] !== null) {
+                $rules[$approval['rule']] = [
+                    'label' => $say('approval_label', ['label' => $entity['label'][$locale]]),
+                    'description' => $say('approval_description', ['label' => $entity['label'][$locale], 'amount' => $entity['fields'][$approval['amount']]['label'][$locale]]),
+                ];
+                $categories['approval'] = $s['approval'];
+            }
         }
         $validation = ['taken' => $s['taken']];
         if ($this->definition->uses('workflow')) {
             $errors += ['wrong_status' => $s['wrong_status'], 'locked' => $s['locked'], 'not_by_maker' => $s['not_by_maker']];
+        }
+        if ($this->definition->uses('approval')) {
+            $errors['not_by_submitter'] = $s['not_by_submitter'];
+            $validation['note_required'] = $s['note_required'];
         }
         if ($this->definition->uses('attachments')) {
             $rules['file_max_kb'] = ['label' => $s['file_max_kb_label'], 'description' => $s['file_max_kb_description']];
@@ -137,13 +168,46 @@ final class ModuleTextWriter
         if ($this->definition->needsApprove()) {
             $permissions['approve'] = $say('approve', ['name' => $name]);
         }
+        // Posting: the keys' labels (Accounting's posting accounts page) and the journals' narration.
+        $messages = ['errors' => $errors, 'validation' => $validation];
+        $portal = [];
+        foreach ($this->definition->entities() as $entity) {
+            if (($ledger = $entity['blocks']['ledger_posting']) !== null) {
+                $module['posting_keys'][$ledger['debit']['name']] = $ledger['debit']['label'][$locale];
+                $module['posting_keys'][$ledger['credit']['name']] = $ledger['credit']['label'][$locale];
+                $messages['errors']['posted'] = $s['posted'];
+                $messages['narration']["{$entity['name']}_post"] = $say('narration_post', ['label' => $entity['label'][$locale], 'record' => ':record']);
+                $messages['narration']["{$entity['name']}_reverse"] = $say('narration_reverse', ['label' => $entity['label'][$locale], 'record' => ':record']);
+            }
+            if (($subject = $entity['blocks']['portal']) !== null) {
+                $texts = ['label' => $entity['label'][$locale], 'fields' => []];
+                if ($entity['blocks']['numbering'] !== null) {
+                    $texts['fields']['number'] = $s['number'];
+                }
+                foreach ($subject['details'] as $field) {
+                    $texts['fields'][$field] = $entity['fields'][$field]['label'][$locale];
+                    if ($entity['fields'][$field]['type'] === 'enum') {
+                        $texts['options'][$field] = array_map(fn (array $label) => $label[$locale], $entity['fields'][$field]['options']);
+                    }
+                }
+                if (($workflow = $entity['blocks']['workflow']) !== null) {
+                    $texts['fields']['status'] = $s['status'];
+                    $texts['states'] = array_map(fn (array $label) => $label[$locale], $workflow['states']);
+                }
+                $portal[$entity['name']] = $texts;
+            }
+        }
+        $files = [];
+        if ($portal !== []) {
+            $files['portal'] = $this->file('What portal members see of their own record (portal block).', ['yes' => $s['yes'], 'no' => $s['no'], ...$portal]);
+        }
 
-        return [
+        return $files + [
             'module' => $this->file("{$name}: module texts (made by make:erp-module).", $module),
             'permissions' => $this->file('Permission labels, key = part after "'.$this->definition->key().'.".', $permissions),
             'rules' => $this->file('Rule labels, key = part after "'.$this->definition->key().'.".', $rules),
             'audit' => $this->file('Audit log labels ('.$this->definition->key().'.*).', $audit),
-            'messages' => $this->file('Errors and checks.', ['errors' => $errors, 'validation' => $validation]),
+            'messages' => $this->file('Errors and checks.', $messages),
         ];
     }
 

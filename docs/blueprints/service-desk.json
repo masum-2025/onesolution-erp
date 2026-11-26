@@ -48,7 +48,8 @@
                     },
                     "locked": ["done", "rejected"]
                 },
-                "attachments": { "max_files": 5 }
+                "attachments": { "max_files": 5 },
+                "approval": { "approve": "approve", "reject": "reject", "amount": "cost" }
             }
         }
     }
