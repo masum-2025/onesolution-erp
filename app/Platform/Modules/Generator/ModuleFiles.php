@@ -24,7 +24,7 @@ final class ModuleFiles
      * @param  list<string>  $icons  Menu icons the app has (to read the lock back).
      * @param  Closure(list<string>): void|null  $format  Formats the written files (Pint) before they are summed.
      */
-    public function __construct(private string $root, private array $icons, private ?Closure $format = null) {}
+    public function __construct(private string $root, private array $icons, private ?Closure $format = null, private ?ModuleChecker $checker = null) {}
 
     /**
      * Every path that exists already (letter case ignored).
@@ -44,7 +44,14 @@ final class ModuleFiles
      */
     public function plan(ModuleDefinition $definition, ?CarbonImmutable $now = null): array
     {
-        return (new GenerationGap($definition->studly()))->split((new ModuleWriter($definition, $now))->files());
+        $plan = (new GenerationGap($definition->studly()))->split((new ModuleWriter($definition, $now))->files());
+        // The generator's own output keeps the platform's rules (ModuleChecker), or nothing is written.
+        $problems = $this->checker?->check($definition->key(), $plan['owned'] + $plan['generated']) ?? [];
+        if ($problems !== []) {
+            throw new InvalidArgumentException("Nothing was written; the generated code breaks the platform's rules:\n".ModuleChecker::describe($problems));
+        }
+
+        return $plan;
     }
 
     /** @param  array{generated: array<string, string>, owned: array<string, string>}  $plan */

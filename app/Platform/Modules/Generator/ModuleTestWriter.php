@@ -104,8 +104,9 @@ use Carbon\CarbonImmutable;
 {$fileUses}
 /*
  * {$this->definition->data['name']['en']} (made by make:erp-module): each entity made once per tap, listed,
- * searched, read, changed with its version and removed; validation, the permission, the module off,
- * and another company's records. Grow these tests with the module.
+ * searched, read, changed with its version and removed; validation, the permission, the module off
+ * (company and group), another company's records and another partner's clients. Grow these tests
+ * with the module.
  */
 
 beforeEach(function () {
@@ -127,11 +128,21 @@ beforeEach(function () {
 it('checks what is sent, keeps writing to managers, and answers 403 with the module off', function () {
     {$validation}
     \$this->asToken(\$this->viewer)->postJson((\$this->api)('{$firstPath}'), {$payload}(\$this, '{$first['name']}', 6))->assertForbidden();
+    \$this->asToken(\$this->viewer)->patchJson((\$this->api)("{$firstPath}/{\$this->records['{$first['name']}']['id']}"), ['base_version' => 1])->assertForbidden();
+    \$this->asToken(\$this->viewer)->deleteJson((\$this->api)("{$firstPath}/{\$this->records['{$first['name']}']['id']}"))->assertForbidden();
     \$this->asToken(\$this->viewer)->getJson((\$this->api)('setup'))->assertOk()->assertJsonPath('data.can.manage', false);
     \$this->asToken(\$this->token)->getJson((\$this->api)('setup'))->assertOk()->assertJsonPath('data.can.manage', true);
 
     toggles()->disable(\$this->w->c1, '{$key}', 'Test');
     \$this->asToken(\$this->token)->getJson((\$this->api)('{$firstPath}'))->assertForbidden();
+    toggles()->inherit(\$this->w->c1, '{$key}', 'Test');
+
+    // Off at the group: refused for every company below it; the data is kept.
+    toggles()->disable(\$this->w->g1, '{$key}', 'Test', confirm: true);
+    \$this->asToken(\$this->token)->getJson((\$this->api)('setup'))->assertForbidden();
+    \$this->asToken(\$this->token)->postJson((\$this->api)('{$firstPath}'), {$payload}(\$this, '{$first['name']}', 7))->assertForbidden();
+    toggles()->enable(\$this->w->g1, '{$key}', 'Test');
+    \$this->asToken(\$this->token)->getJson((\$this->api)("{$firstPath}/{\$this->records['{$first['name']}']['id']}"))->assertOk();
 });
 
 it('never shows or changes another company\'s records', function () {
@@ -140,6 +151,21 @@ it('never shows or changes another company\'s records', function () {
     \$this->asToken(\$other)->getJson((\$this->api)("{$firstPath}/{\$record['id']}", \$this->w->c2))->assertNotFound();
     \$this->asToken(\$other)->patchJson((\$this->api)("{$firstPath}/{\$record['id']}", \$this->w->c2), ['base_version' => 1])->assertNotFound();
     \$this->asToken(\$other)->getJson((\$this->api)("{$firstPath}/{\$record['id']}"))->assertNotFound();
+});
+
+it('keeps another partner\'s clients apart: they reach nothing of this company', function () {
+    // A company of the other partner, with the module on in its own group.
+    setPlan(\$this->w->g3, 'business');
+    foreach ([{$modules}] as \$module) {
+        toggles()->enable(\$this->w->g3, \$module, 'Test setup');
+    }
+    \$record = \$this->records['{$first['name']}'];
+    \$other = orgToken(createMember(\$this->w->c4), \$this->w->c4);
+    \$this->asToken(\$other)->getJson((\$this->api)('{$firstPath}'))->assertNotFound();
+    \$this->asToken(\$other)->getJson((\$this->api)("{$firstPath}/{\$record['id']}", \$this->w->c4))->assertNotFound();
+    \$this->asToken(\$other)->patchJson((\$this->api)("{$firstPath}/{\$record['id']}", \$this->w->c4), ['base_version' => 1])->assertNotFound();
+    \$this->asToken(\$other)->deleteJson((\$this->api)("{$firstPath}/{\$record['id']}", \$this->w->c4))->assertNotFound();
+    expect(\$this->asToken(\$other)->getJson((\$this->api)('{$firstPath}', \$this->w->c4))->assertOk()->json('data'))->toBe([]);
 });
 {$functions}
 PHP;
@@ -331,7 +357,7 @@ PHP;
             $body .= "\n    \$sent = ".$step('approver', $approval['reject'], 'sent', ", 'note' => 'Wrong amount'")."->assertOk()->json('data');\n    expect(\$sent['status'])->toBe('{$rejected}');"
                 ."\n    expect(\$this->asToken(\$this->viewer)->getJson((\$this->api)(\"{$path}/{\$sent['id']}/decisions\"))->json('data.0'))->toMatchArray(['outcome' => 'rejected', 'note' => 'Wrong amount']);";
         } else {
-            $body .= "\n    ".$step('approver', $approve, 'sent')."->assertOk();";
+            $body .= "\n    ".$step('approver', $approve, 'sent').'->assertOk();';
         }
         if ($approval['rule'] !== null) {
             $column = $approval['column'];

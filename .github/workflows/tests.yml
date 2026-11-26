@@ -68,6 +68,11 @@ jobs:
       - name: Code style
         run: vendor/bin/pint --test
 
+      # Modules made from a blueprint keep the platform's rules (no sector/country in code,
+      # bn + en texts, integer money, no raw SQL). Older modules: php artisan module:check --all.
+      - name: Module rules
+        run: php artisan module:check
+
       - name: Tests
         run: php artisan test --log-junit=junit.xml
 

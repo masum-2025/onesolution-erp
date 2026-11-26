@@ -7061,6 +7061,13 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   generated yet. Modules made before blueprints (Fleet, Pharmacy, the health modules) read back
   from `database/module-definitions/*.php`; they are not rewritten by `--update`.
 - Code is generated only off production (`app.env=production` is refused).
+- `php artisan module:check [Module…] [--all]` (VB-2) checks a module for a sector or country
+  written into code (sector keys from the manifests, countries from the country data), texts
+  missing in bn or en, money kept as a fraction and raw SQL, with file, line and what to do.
+  With no module named it checks the modules made from a blueprint (CI runs this); `--all`
+  checks every module. `make:erp-module` and `--update` run the same checks on their own
+  output and write nothing on a problem. A generated module's tests also cover viewer 403 on
+  change/remove, the module off at the group, and another partner's company.
 
 ## Fleet (module `fleet`, made by make:erp-module)
 

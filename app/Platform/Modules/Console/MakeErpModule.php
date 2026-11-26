@@ -3,6 +3,7 @@
 namespace App\Platform\Modules\Console;
 
 use App\Platform\Modules\Generator\GenerationGap;
+use App\Platform\Modules\Generator\ModuleChecker;
 use App\Platform\Modules\Generator\ModuleDefinition;
 use App\Platform\Modules\Generator\ModuleFiles;
 use App\Platform\Modules\Generator\ModuleWriter;
@@ -42,7 +43,7 @@ class MakeErpModule extends Command
         }
         $path = $this->argument('definition');
         $path = is_file($path) ? $path : base_path($path);
-        $files = new ModuleFiles(base_path(), $this->icons(), fn (array $written) => $this->format($written));
+        $files = new ModuleFiles(base_path(), $this->icons(), fn (array $written) => $this->format($written), ModuleChecker::forApp($registry));
         try {
             $definition = ModuleDefinition::fromFile($path, $this->icons(), $this->option('update') ? [] : $registry->keys());
             if ($this->option('update')) {

@@ -2,6 +2,7 @@
 
 namespace App\Platform\Modules;
 
+use App\Platform\Modules\Console\CheckModule;
 use App\Platform\Modules\Console\MakeErpModule;
 use App\Platform\Modules\Console\ModuleBlueprint;
 use App\Platform\Modules\Console\PurgeDueModuleData;
@@ -42,7 +43,7 @@ class ModulesServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeDueModuleData::class, MakeErpModule::class, ModuleBlueprint::class]);
+            $this->commands([PurgeDueModuleData::class, MakeErpModule::class, ModuleBlueprint::class, CheckModule::class]);
         }
     }
 }

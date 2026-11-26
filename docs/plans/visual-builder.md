@@ -71,6 +71,14 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
 - **VB-2 Checker + full tests** — generated tests cover happy path, validation, 403
   permission, module off, tenant + partner isolation, portal isolation; a checker refuses
   hardcoded sector/country values, missing bn/en keys, float money, raw SQL.
+  - **VB-2a** — DONE 2026-11-26. `ModuleChecker` (sectors from the manifests, countries from
+    the country data; bn/en parity of lang PHP and screen JSON, literal `__('key::…')` written
+    somewhere, float/double/decimal money columns and casts, raw SQL), `module:check [Modules…]
+    [--all]` (default: modules made from a blueprint). `make:erp-module` / `--update` run it on
+    their own output and write nothing on a problem. Generated tests now also check viewer 403 on
+    change/remove, the module off at the group (data kept) and another partner's company.
+  - **VB-2b** — next: portal screens for a member's own child records (`portal.children`,
+    `PortalSubjectPage`, shared `GeneratedPortalPage.vue`, generated portal-isolation tests).
 - **VB-3 Studio UI** (platform admin, local/dev only for generating) — screens: module info,
   entity/field designer, form layout, list/filters, workflow states, blocks, permissions +
   menu, rules; live preview with sample data (mobile/desktop, bn/en); module map
