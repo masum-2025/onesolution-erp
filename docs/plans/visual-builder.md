@@ -1,0 +1,76 @@
+# Visual Module Builder (VB-0 … VB-6)
+
+Goal: build modules visually — describe in Bangla/English, adjust on screen, get a real
+module that follows CLAUDE.md (tenancy, rules, permissions, bn/en, tests) from birth.
+
+## What exists today (starting point)
+
+- `php artisan make:erp-module <definition.php> [--dry-run]`
+  (`app/Platform/Modules/Console/MakeErpModule.php`, `app/Platform/Modules/Generator/*`)
+  writes manifest, provider, migration, models, services, Form Requests, controllers,
+  routes, presenter, texts (bn/en) and Pest tests from a PHP array definition.
+- Definition (`Generator/ModuleDefinition.php`): key, name/description (en+bn), requires,
+  icon, entities with fields (text, long_text, translatable, integer, quantity, money,
+  date, boolean, enum, belongs_to, employee), title/search/filters/columns/unique, rules.
+- Screens: `resources/js/components/generated/GeneratedListPage.vue` + `lib/generatedFields.js`.
+- Used for Fleet and Pharmacy generics/manufacturers.
+
+Missing: blocks (numbering, approval, files, workflow, portal, posting), JSON form,
+round-trip from existing modules, safe re-generation, a visual Studio, AI, no-code runtime.
+
+## Core idea: one Blueprint, two runners
+
+The Studio edits a **Blueprint** (the generator definition, grown up, stored as JSON).
+- Runner 1 — Generator: Blueprint → real Laravel module code (developer, local only).
+- Runner 2 — Runtime (later): Blueprint → live no-code app for partners/companies.
+"Promote to code" moves a runtime app to Runner 1.
+
+## Lego blocks (each with its own security + tests, written once)
+
+| Block | Adds | Seen today in |
+|---|---|---|
+| numbering | number column, `<module>.number_prefix` rule, sequence | dealers, PO, invoices |
+| workflow | status enum, allowed transitions, who may move each | orders, deliveries |
+| approval | maker-checker (approver ≠ sender), audit | KYC, L/C amendments |
+| attachments | files outside public, type/size rule, signed URLs | KYC, export docs |
+| portal | portal subject, "own records only" policy + tests | dealer, parent, patient |
+| ledger_posting | event → Accounting posting via contract | sales, collections |
+| audit | audit log on create/update/delete | money, rules |
+| export_print | PageFrame export/print on list | all lists |
+
+## Steps (one per session, in order)
+
+- **VB-0 Blueprint v2 + blocks catalogue** — JSON form of the definition (PHP still read),
+  `blocks` per entity with options, schema checks listing every problem at once.
+  Generator writes numbering + workflow + attachments + audit + export_print.
+- **VB-1 Safe re-generation + round-trip** — generation-gap: generator owns
+  `app/Generated/*` base classes, hand code lives in subclasses and is never overwritten;
+  `module:blueprint <Module>` reads an existing generated module back to a Blueprint;
+  approval, portal and ledger_posting blocks.
+- **VB-2 Checker + full tests** — generated tests cover happy path, validation, 403
+  permission, module off, tenant + partner isolation, portal isolation; a checker refuses
+  hardcoded sector/country values, missing bn/en keys, float money, raw SQL.
+- **VB-3 Studio UI** (platform admin, local/dev only for generating) — screens: module info,
+  entity/field designer, form layout, list/filters, workflow states, blocks, permissions +
+  menu, rules; live preview with sample data (mobile/desktop, bn/en); module map
+  (requires + events graph); "Download blueprint" and "Generate" (dev only).
+- **VB-4 AI draft** — Bangla/English description → Blueprint via the AiAssistant module;
+  user reviews in the Studio; nothing is generated without the user's confirm.
+- **VB-5 No-code runtime** — Blueprint published per organization runs without deploy:
+  records in a JSON column + portable index table (MySQL/PostgreSQL), generic API +
+  GeneratedListPage, all blocks enforced server-side, versioned publish with maker-checker,
+  audit; only whitelisted automation actions, never custom code.
+- **VB-6 Templates + packages** — sector templates from existing modules, export/import a
+  Blueprint package, partner shares to its clients, promote runtime app to code.
+
+## Security rules for the whole plan
+
+- Code generation runs only in local/dev (refused when `app.env=production`), platform admin.
+- Runtime blueprints never execute code; org/partner come from the auth context.
+- A blueprint can only reference its own entities and other modules' public contracts.
+- Publishing, permission and rule changes are audited; publish needs maker-checker (VB-5).
+
+## Open questions
+
+- VB-5 runtime: sold as an add-on per plan, or included for partners only?
+- Should partners (not only platform) see the Studio in VB-5/VB-6?
