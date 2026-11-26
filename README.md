@@ -7035,6 +7035,29 @@ Locked states refuse changes, removal and papers (409 `locked`); `not_by_maker` 
 record's maker (403). The generated tests cover each block. Audit of every change, Export and
 Print were already in every generated module.
 
+### Safe re-generation and round-trip (VB-1a)
+
+A module made now keeps the **generator's part apart from yours** (generation gap):
+
+| whose | what | on `--update` |
+|---|---|---|
+| generator | `app/Generated/**/{Name}Base.php` (all code), `generated/manifest.php`, `routes/generated/*.php`, `resources/js/generated/schema.js`, `lang/`, the screens' locale files, `tests/Feature/{Module}/{Module}Test.php` | rewritten |
+| yours | `app/**/{Name}.php` (`extends {Name}Base`, used everywhere by name), `manifest.php`, `routes/*.php`, `resources/js/schema.js` (wrappers that include the generated copy), `module.json`, `composer.json`, `routes.js`, migrations | kept; new ones (a new entity's classes) written once |
+
+- `Modules/{Module}/blueprint.json` is the source to edit; then
+  `php artisan make:erp-module Modules/{Module}/blueprint.json --update [--dry-run] [--force]`.
+- `generated/blueprint.lock.json` (what was last generated) and `generated/checksums.json`:
+  a generated file changed by hand stops the update (list shown) unless `--force`.
+- The database only grows: a new migration `…_update_{key}_tables.php` adds tables, columns
+  (nullable on existing tables) and indexes; down takes off exactly those. Taking away an
+  entity or a block, changing a field's type or growing a text's `max` is refused; a field
+  taken away is warned about and its column stays.
+- `php artisan module:blueprint {Module} [--out=file]` reads a module back to its blueprint,
+  says which generated files were changed by hand and whether blueprint.json has changes not
+  generated yet. Modules made before blueprints (Fleet, Pharmacy, the health modules) read back
+  from `database/module-definitions/*.php`; they are not rewritten by `--update`.
+- Code is generated only off production (`app.env=production` is refused).
+
 ## Fleet (module `fleet`, made by make:erp-module)
 
 The company's vehicles and their trips: who drove, how far, and what the fuel cost.

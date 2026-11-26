@@ -53,6 +53,9 @@ final class ModuleDefinition
     /**
      * @param  array<string, mixed>  $data
      */
+    /** @var array<string, mixed> The definition as given (before defaults), kept as blueprint.json. */
+    public array $source = [];
+
     private function __construct(public array $data) {}
 
     /**
@@ -96,6 +99,7 @@ final class ModuleDefinition
     {
         unset($data['$schema']);
         $definition = new self($data);
+        $definition->source = $data;
         $definition->check($icons, $existingKeys);
         if ($definition->problems !== []) {
             throw new InvalidArgumentException("The definition has problems:\n - ".implode("\n - ", $definition->problems));

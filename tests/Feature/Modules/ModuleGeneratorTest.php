@@ -1,6 +1,7 @@
 <?php
 
 use App\Platform\Modules\Generator\ModuleDefinition;
+use App\Platform\Modules\Generator\ModuleFiles;
 use App\Platform\Modules\Generator\ModuleWriter;
 use Carbon\CarbonImmutable;
 
@@ -204,4 +205,145 @@ it('writes the blocks: numbers by rule, a workflow with its permissions, papers 
             @unlink($file);
         }
     }
+});
+
+/*
+ * Safe re-generation and round-trip (VB-1a): the generator's part
+ * (app/Generated, generated/, texts, the module's test) is rewritten by
+ * --update, the developer's classes are kept, a changed blueprint only
+ * adds to the database, hand changes to generated files stop it, and a
+ * module reads back to the blueprint it was made from.
+ */
+
+function gapRoot(): string
+{
+    $root = storage_path('framework/testing/gap-'.Str::random(8));
+    @mkdir($root, 0775, true);
+
+    return $root;
+}
+
+function gapBlueprint(array $changes = [], array $without = []): ModuleDefinition
+{
+    $data = require generatorDefinition($changes);
+    foreach ($without as $path) {
+        Arr::forget($data, $path);
+    }
+
+    return ModuleDefinition::fromArray($data, ['book'], []);
+}
+
+it('keeps the developer\'s classes and rewrites only the generated base on --update', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['book']);
+    $first = gapBlueprint();
+    $files->create($first, $files->plan($first, CarbonImmutable::parse('2026-11-02 10:00:00')));
+    $module = "{$root}/Modules/LibraryDesk";
+
+    // A subclass the rest of the code uses by name; the base holds the code, opened to it.
+    expect(file_get_contents("{$module}/app/Services/Books.php"))->toContain('class Books extends BooksBase');
+    expect(file_get_contents("{$module}/app/Generated/Services/BooksBase.php"))
+        ->toContain('namespace Modules\LibraryDesk\Generated\Services;')->toContain('abstract class BooksBase')
+        ->toContain('use Modules\LibraryDesk\Models\Loan;')->toContain('protected LibraryDeskStore $store')->not->toContain('private ');
+    expect(file_get_contents("{$module}/manifest.php"))->toContain("require __DIR__.'/generated/manifest.php'");
+    expect(file_get_contents("{$module}/routes/api.php"))->toContain("require __DIR__.'/generated/api.php'");
+    expect(file_get_contents("{$module}/app/Generated/Providers/LibraryDeskServiceProviderBase.php"))->toContain('dirname(__DIR__, 3)');
+    expect(json_decode(file_get_contents("{$module}/blueprint.json"), true)['key'])->toBe('library_desk');
+
+    // The developer changes their class; the blueprint gains a field and an entity.
+    file_put_contents("{$module}/app/Services/Books.php", str_replace("{\n}", "{\n    // mine\n}", file_get_contents("{$module}/app/Services/Books.php")));
+    $second = gapBlueprint(['entities' => [
+        'book' => ['fields' => ['pages' => ['type' => 'integer', 'required' => true, 'label' => ['en' => 'Pages', 'bn' => 'পাতা']]]],
+        'member' => ['label' => ['en' => 'Member', 'bn' => 'সদস্য'], 'plural' => ['en' => 'Members', 'bn' => 'সদস্য'],
+            'fields' => ['name' => ['type' => 'text', 'required' => true, 'label' => ['en' => 'Name', 'bn' => 'নাম']]]],
+    ]]);
+    $result = $files->update($second, force: false, dryRun: false, now: CarbonImmutable::parse('2026-11-03 09:00:00'));
+
+    expect(file_get_contents("{$module}/app/Services/Books.php"))->toContain('// mine');
+    expect(file_get_contents("{$module}/app/Generated/Http/Requests/BookRequestBase.php"))->toContain("'pages'");
+    expect($result['added'])->toContain('Modules/LibraryDesk/app/Services/Members.php')
+        ->not->toContain('Modules/LibraryDesk/database/migrations/tenant/2026_11_03_090000_create_library_desk_tables.php');
+    // The migration only adds: a nullable column on a table that holds records, the new table; down takes them off.
+    expect(file_get_contents("{$root}/{$result['migration']}"))
+        ->toContain("Schema::table('library_desk_books'")->toContain("bigInteger('pages')->nullable()")
+        ->toContain("Schema::create('library_desk_members'")->toContain("dropColumn(['pages'])")
+        ->toContain("Schema::dropIfExists('library_desk_members')")->not->toContain("Schema::create('library_desk_books'");
+    expect(json_decode(file_get_contents("{$module}/generated/blueprint.lock.json"), true)['entities'])->toHaveKey('member');
+    exec('php -l '.escapeshellarg("{$root}/{$result['migration']}").' 2>&1', $output, $status);
+    expect($status)->toBe(0);
+
+    // Nothing new: no migration.
+    expect($files->update($second, force: false, dryRun: true)['migration'])->toBeNull();
+
+    File::deleteDirectory($root);
+});
+
+it('stops when a generated file was changed by hand, unless forced', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['book']);
+    $definition = gapBlueprint();
+    $files->create($definition, $files->plan($definition));
+    $base = "{$root}/Modules/LibraryDesk/app/Generated/Services/BooksBase.php";
+    file_put_contents($base, file_get_contents($base)."\n// hand change\n");
+
+    expect(fn () => $files->update($definition, force: false, dryRun: false))->toThrow(InvalidArgumentException::class, 'Modules/LibraryDesk/app/Generated/Services/BooksBase.php');
+    expect(file_get_contents($base))->toContain('// hand change');
+
+    $files->update($definition, force: true, dryRun: false);
+    expect(file_get_contents($base))->not->toContain('// hand change');
+
+    File::deleteDirectory($root);
+});
+
+it('refuses to take away what holds data, and says what stays', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['book']);
+    $definition = gapBlueprint(['entities' => ['loan' => ['blocks' => ['numbering' => true]]]]);
+    $files->create($definition, $files->plan($definition));
+
+    $narrower = gapBlueprint(['entities' => ['book' => ['fields' => ['price' => ['type' => 'integer']]]]], ['entities.loan']);
+    expect(fn () => $files->update($narrower, force: false, dryRun: true))->toThrow(function (InvalidArgumentException $error) {
+        expect($error->getMessage())->toContain('entities.loan: an entity cannot be taken away')
+            ->toContain('entities.book.fields.price: the type cannot change (money to integer)');
+    });
+    $noBlock = gapBlueprint(['entities' => ['loan' => ['blocks' => ['numbering' => false]]]]);
+    expect(fn () => $files->update($noBlock, force: false, dryRun: true))->toThrow(InvalidArgumentException::class, 'blocks.numbering: a block cannot be switched off');
+
+    $fewer = gapBlueprint(['entities' => ['loan' => ['blocks' => ['numbering' => true]]]], ['entities.book.fields.shelf', 'entities.book.filters']);
+    expect($files->update($fewer, force: false, dryRun: true)['warnings'])->toContain('entities.book.fields.shelf: no longer in the blueprint; the column shelf stays in the table.');
+
+    File::deleteDirectory($root);
+});
+
+it('reads a module back to the blueprint it was made from', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['book']);
+    $definition = gapBlueprint();
+    $now = CarbonImmutable::parse('2026-11-02 10:00:00');
+    $files->create($definition, $files->plan($definition, $now));
+
+    $read = $files->blueprintOf('LibraryDesk');
+    expect($read)->toMatchArray(['from' => 'Modules/LibraryDesk/blueprint.json', 'changed' => [], 'pending' => false, 'gap' => true]);
+    expect($files->plan(ModuleDefinition::fromArray($read['blueprint'], ['book'], []), $now))->toBe($files->plan($definition, $now));
+
+    // A module made before blueprints reads back from its definition file, to the same module.
+    $out = storage_path('framework/testing/fleet-'.Str::random(8).'.json');
+    $this->artisan('module:blueprint', ['module' => 'Fleet', '--out' => $out])
+        ->expectsOutputToContain('Made before blueprints')->assertSuccessful();
+    $php = require base_path('database/module-definitions/fleet.php');
+    $icons = [$php['icon'] ?? 'package'];
+    expect((new ModuleWriter(ModuleDefinition::fromFile($out, $icons, []), $now))->files())
+        ->toBe((new ModuleWriter(ModuleDefinition::fromArray($php, $icons, []), $now))->files());
+    @unlink($out);
+
+    $this->artisan('module:blueprint', ['module' => 'Crm'])->expectsOutputToContain('was not made by make:erp-module')->assertFailed();
+
+    File::deleteDirectory($root);
+});
+
+it('does not generate code in production', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    $this->artisan('make:erp-module', ['definition' => 'docs/blueprints/service-desk.json', '--dry-run' => true])
+        ->expectsOutputToContain('not in production')->assertFailed();
 });

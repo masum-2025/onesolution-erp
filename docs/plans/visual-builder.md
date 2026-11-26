@@ -45,6 +45,13 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
   attachments (`ModuleBlockWriter`), screens (status badge/filter, step buttons, files dialog).
   Audit and export/print were already generated. Example `docs/blueprints/service-desk.json`
   generated a module whose own 6 tests passed (then removed).
+- **VB-1a** — DONE 2026-11-26. Generation gap (`GenerationGap`, `ModuleFiles`): bases in
+  `app/Generated`, your subclasses kept; `--update` with checksums, add-only migration,
+  refuses removing entities/blocks/type changes; `module:blueprint` (blueprint.json, or the
+  old definition file). Example module generated, updated with a new field, own tests passed
+  both times (then removed). Older generated modules stay as they are.
+- **VB-1b** — approval (decision note, threshold rule, approver ≠ maker), portal
+  (subject provider, own records only), ledger_posting (requires accounting, op id) blocks.
 - **VB-1 Safe re-generation + round-trip** — generation-gap: generator owns
   `app/Generated/*` base classes, hand code lives in subclasses and is never overwritten;
   `module:blueprint <Module>` reads an existing generated module back to a Blueprint;

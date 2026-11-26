@@ -1134,43 +1134,156 @@ PHP;
         $up = '';
         $down = '';
         foreach ($this->definition->entities() as $entity) {
+            $up .= $this->createTable($entity);
+            $down = "        Schema::dropIfExists('{$entity['table']}');\n".$down;
+        }
+        if ($this->definition->uses('numbering')) {
+            $up .= $this->createSequences();
+            $down = "        Schema::dropIfExists('{$this->key}_sequences');\n".$down;
+        }
+        if ($this->definition->uses('attachments')) {
+            $up .= $this->createAttachedFiles();
+            $down = "        Schema::dropIfExists('{$this->key}_attached_files');\n".$down;
+        }
+
+        return $this->migrationFile("{$this->definition->data['name']['en']} (made by make:erp-module), in the client's database: one table per\n * entity, each record with its company and unit, a version and an op id.", $up, $down);
+    }
+
+    /**
+     * A migration that only adds what a changed blueprint brings (tables,
+     * columns, indexes); null when nothing is to add. Columns added to a
+     * table that may hold records are nullable (the request still asks for
+     * required fields). Down takes off exactly what up added.
+     *
+     * @param  array{entities: list<string>, fields: array<string, list<string>>, numbering: list<string>, workflow: list<string>, currency: list<string>, sequences: bool, attached_files: bool, indexes: array<string, list<string>>}  $added
+     */
+    public function addMigration(array $added): ?string
+    {
+        $entities = $this->definition->entities();
+        $up = '';
+        $down = '';
+        foreach ($added['entities'] as $name) {
+            $up .= $this->createTable($entities[$name]);
+            $down = "        Schema::dropIfExists('{$entities[$name]['table']}');\n".$down;
+        }
+        foreach ($entities as $name => $entity) {
             $columns = '';
-            foreach ($entity['fields'] as $field) {
-                $nullable = $field['required'] && $field['type'] !== 'boolean' ? '' : '->nullable()';
-                $column = $field['column'];
-                $columns .= match ($field['type']) {
-                    'text' => "\n            \$table->string('{$column}', {$field['max']}){$nullable};",
-                    'long_text' => "\n            \$table->text('{$column}'){$nullable};",
-                    'translatable' => "\n            \$table->json('{$column}'){$nullable};",
-                    'integer', 'quantity' => "\n            \$table->bigInteger('{$column}'){$nullable};",
-                    'money' => "\n            \$table->unsignedBigInteger('{$column}'){$nullable};",
-                    'date' => "\n            \$table->date('{$column}'){$nullable};",
-                    'boolean' => "\n            \$table->boolean('{$column}')->default(false);",
-                    'enum' => "\n            \$table->string('{$column}', 30){$nullable};",
-                    'belongs_to', 'employee' => "\n            \$table->ulid('{$column}'){$nullable};",
-                };
-            }
-            if (array_filter($entity['fields'], fn ($field) => $field['type'] === 'money') !== []) {
-                $columns .= "\n            \$table->char('currency', 3)->nullable();";
-            }
-            $indexes = "\n            \$table->unique(['organization_id', 'op_id'], '{$entity['table']}_op_unique');\n            \$table->index(['organization_id', 'unit_id'], '{$entity['table']}_unit_index');";
-            if ($entity['blocks']['numbering'] !== null) {
-                $columns = "\n            \$table->string('number', 40);".$columns;
+            $indexes = '';
+            $dropColumns = [];
+            $dropIndexes = [];
+            if (in_array($name, $added['numbering'], true)) {
+                $columns .= "\n            \$table->string('number', 40)->nullable();";
                 $indexes .= "\n            \$table->unique(['organization_id', 'number'], '{$entity['table']}_number_unique');";
+                $dropColumns[] = 'number';
+                $dropIndexes[] = "dropUnique('{$entity['table']}_number_unique')";
             }
-            if (($workflow = $entity['blocks']['workflow']) !== null) {
-                $columns .= "\n            \$table->string('status', 30)->default('{$workflow['start']}');";
+            if (in_array($name, $added['workflow'], true)) {
+                $columns .= "\n            \$table->string('status', 30)->default('{$entity['blocks']['workflow']['start']}');";
                 $indexes .= "\n            \$table->index(['organization_id', 'status'], '{$entity['table']}_status_index');";
+                $dropColumns[] = 'status';
+                $dropIndexes[] = "dropIndex('{$entity['table']}_status_index')";
             }
-            foreach ($entity['fields'] as $field) {
-                if ($field['unique']) {
-                    $indexes .= "\n            \$table->unique(['organization_id', '{$field['column']}'], '{$entity['table']}_{$field['column']}_unique');";
-                }
-                if (in_array($field['type'], ['belongs_to', 'employee', 'enum'], true)) {
-                    $indexes .= "\n            \$table->index(['organization_id', '{$field['column']}'], '{$entity['table']}_{$field['column']}_index');";
-                }
+            foreach ($added['fields'][$name] ?? [] as $fieldName) {
+                $field = $entity['fields'][$fieldName];
+                $columns .= $this->column($field, true);
+                $dropColumns[] = $field['column'];
+                [$index, $drop] = $this->fieldIndexes($entity, $field);
+                $indexes .= $index;
+                $dropIndexes = array_merge($dropIndexes, $drop);
             }
-            $up .= <<<PHP
+            if (in_array($name, $added['currency'], true)) {
+                $columns .= "\n            \$table->char('currency', 3)->nullable();";
+                $dropColumns[] = 'currency';
+            }
+            foreach ($added['indexes'][$name] ?? [] as $fieldName) {
+                $field = $entity['fields'][$fieldName];
+                $indexes .= "\n            \$table->unique(['organization_id', '{$field['column']}'], '{$entity['table']}_{$field['column']}_unique');";
+                $dropIndexes[] = "dropUnique('{$entity['table']}_{$field['column']}_unique')";
+            }
+            if ($columns === '' && $indexes === '') {
+                continue;
+            }
+            $up .= "\n        Schema::table('{$entity['table']}', function (Blueprint \$table) {{$columns}{$indexes}\n        });\n";
+            $drops = implode('', array_map(fn (string $drop) => "\n            \$table->{$drop};", $dropIndexes));
+            if ($dropColumns !== []) {
+                $drops .= "\n            \$table->dropColumn([".implode(', ', array_map(fn (string $column) => "'{$column}'", $dropColumns)).']);';
+            }
+            $down = "        Schema::table('{$entity['table']}', function (Blueprint \$table) {{$drops}\n        });\n".$down;
+        }
+        if ($added['sequences']) {
+            $up .= $this->createSequences();
+            $down = "        Schema::dropIfExists('{$this->key}_sequences');\n".$down;
+        }
+        if ($added['attached_files']) {
+            $up .= $this->createAttachedFiles();
+            $down = "        Schema::dropIfExists('{$this->key}_attached_files');\n".$down;
+        }
+        if ($up === '') {
+            return null;
+        }
+
+        return $this->migrationFile("{$this->definition->data['name']['en']} (made by make:erp-module --update): only adds what the changed blueprint\n * brings; nothing is dropped or changed.", $up, $down);
+    }
+
+    /** One field's column (nullable when not required, or when added to a table that may hold records). */
+    private function column(array $field, bool $added = false): string
+    {
+        $nullable = ($field['required'] && ! $added) || $field['type'] === 'boolean' ? '' : '->nullable()';
+        $column = $field['column'];
+
+        return match ($field['type']) {
+            'text' => "\n            \$table->string('{$column}', {$field['max']}){$nullable};",
+            'long_text' => "\n            \$table->text('{$column}'){$nullable};",
+            'translatable' => "\n            \$table->json('{$column}'){$nullable};",
+            'integer', 'quantity' => "\n            \$table->bigInteger('{$column}'){$nullable};",
+            'money' => "\n            \$table->unsignedBigInteger('{$column}'){$nullable};",
+            'date' => "\n            \$table->date('{$column}'){$nullable};",
+            'boolean' => "\n            \$table->boolean('{$column}')->default(false);",
+            'enum' => "\n            \$table->string('{$column}', 30){$nullable};",
+            'belongs_to', 'employee' => "\n            \$table->ulid('{$column}'){$nullable};",
+        };
+    }
+
+    /** @return array{0: string, 1: list<string>} the field's indexes, and how down drops them */
+    private function fieldIndexes(array $entity, array $field): array
+    {
+        $up = '';
+        $down = [];
+        if ($field['unique']) {
+            $up .= "\n            \$table->unique(['organization_id', '{$field['column']}'], '{$entity['table']}_{$field['column']}_unique');";
+            $down[] = "dropUnique('{$entity['table']}_{$field['column']}_unique')";
+        }
+        if (in_array($field['type'], ['belongs_to', 'employee', 'enum'], true)) {
+            $up .= "\n            \$table->index(['organization_id', '{$field['column']}'], '{$entity['table']}_{$field['column']}_index');";
+            $down[] = "dropIndex('{$entity['table']}_{$field['column']}_index')";
+        }
+
+        return [$up, $down];
+    }
+
+    private function createTable(array $entity): string
+    {
+        $columns = '';
+        foreach ($entity['fields'] as $field) {
+            $columns .= $this->column($field);
+        }
+        if (array_filter($entity['fields'], fn ($field) => $field['type'] === 'money') !== []) {
+            $columns .= "\n            \$table->char('currency', 3)->nullable();";
+        }
+        $indexes = "\n            \$table->unique(['organization_id', 'op_id'], '{$entity['table']}_op_unique');\n            \$table->index(['organization_id', 'unit_id'], '{$entity['table']}_unit_index');";
+        if ($entity['blocks']['numbering'] !== null) {
+            $columns = "\n            \$table->string('number', 40);".$columns;
+            $indexes .= "\n            \$table->unique(['organization_id', 'number'], '{$entity['table']}_number_unique');";
+        }
+        if (($workflow = $entity['blocks']['workflow']) !== null) {
+            $columns .= "\n            \$table->string('status', 30)->default('{$workflow['start']}');";
+            $indexes .= "\n            \$table->index(['organization_id', 'status'], '{$entity['table']}_status_index');";
+        }
+        foreach ($entity['fields'] as $field) {
+            $indexes .= $this->fieldIndexes($entity, $field)[0];
+        }
+
+        return <<<PHP
 
         Schema::create('{$entity['table']}', function (Blueprint \$table) {
             \$table->ulid('id')->primary();
@@ -1184,10 +1297,11 @@ PHP;
         });
 
 PHP;
-            $down = "        Schema::dropIfExists('{$entity['table']}');\n".$down;
-        }
-        if ($this->definition->uses('numbering')) {
-            $up .= <<<PHP
+    }
+
+    private function createSequences(): string
+    {
+        return <<<PHP
 
         // The next number per numbered entity and year.
         Schema::create('{$this->key}_sequences', function (Blueprint \$table) {
@@ -1201,10 +1315,11 @@ PHP;
         });
 
 PHP;
-            $down = "        Schema::dropIfExists('{$this->key}_sequences');\n".$down;
-        }
-        if ($this->definition->uses('attachments')) {
-            $up .= <<<PHP
+    }
+
+    private function createAttachedFiles(): string
+    {
+        return <<<PHP
 
         // Papers on records (private disk; the record is named by its entity and id).
         Schema::create('{$this->key}_attached_files', function (Blueprint \$table) {
@@ -1223,9 +1338,10 @@ PHP;
         });
 
 PHP;
-            $down = "        Schema::dropIfExists('{$this->key}_attached_files');\n".$down;
-        }
+    }
 
+    private function migrationFile(string $about, string $up, string $down): string
+    {
         return <<<PHP
 <?php
 
@@ -1234,8 +1350,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * {$this->definition->data['name']['en']} (made by make:erp-module), in the client's database: one table per
- * entity, each record with its company and unit, a version and an op id.
+ * {$about}
  */
 return new class extends Migration
 {

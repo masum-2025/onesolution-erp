@@ -2,7 +2,9 @@
 
 namespace App\Platform\Modules\Console;
 
+use App\Platform\Modules\Generator\GenerationGap;
 use App\Platform\Modules\Generator\ModuleDefinition;
+use App\Platform\Modules\Generator\ModuleFiles;
 use App\Platform\Modules\Generator\ModuleWriter;
 use App\Platform\Modules\ModuleRegistry;
 use Illuminate\Console\Command;
@@ -15,31 +17,46 @@ use InvalidArgumentException;
  * Bangla, and tests, following the platform's rules. Never overwrites: a
  * file that exists, even differing only in letter case (Windows), stops it
  * before anything is written. --dry-run lists what it would write.
+ *
+ * --update brings a module made this way in line with its changed blueprint
+ * (Modules/{Name}/blueprint.json): only the generator's files are rewritten
+ * (app/Generated, generated/, texts, the module's test), the developer's
+ * classes are kept, and a migration only adds (GenerationGap, ModuleFiles).
+ * Code generation is for local and dev: refused in production.
  */
 class MakeErpModule extends Command
 {
-    protected $signature = 'make:erp-module {definition : Path to the definition file} {--dry-run : List the files without writing them}';
+    protected $signature = 'make:erp-module {definition : Path to the definition file or blueprint}
+        {--dry-run : List the files without writing them}
+        {--update : Rewrite only the generated part of a module made with blueprint.json}
+        {--force : With --update, rewrite generated files even when changed by hand}';
 
     protected $description = 'Make a business module (backend, screens, texts, tests) from a definition file';
 
     public function handle(ModuleRegistry $registry): int
     {
+        if ($this->laravel->environment('production')) {
+            $this->error('Modules are generated on a developer machine, not in production.');
+
+            return self::FAILURE;
+        }
         $path = $this->argument('definition');
         $path = is_file($path) ? $path : base_path($path);
+        $files = new ModuleFiles(base_path(), $this->icons(), fn (array $written) => $this->format($written));
         try {
-            $definition = ModuleDefinition::fromFile($path, $this->icons(), $registry->keys());
-            $writer = new ModuleWriter($definition);
-            $files = $writer->files();
+            $definition = ModuleDefinition::fromFile($path, $this->icons(), $this->option('update') ? [] : $registry->keys());
+            if ($this->option('update')) {
+                return $this->update($files, $definition);
+            }
+            $plan = $files->plan($definition);
         } catch (InvalidArgumentException $exception) {
             $this->error($exception->getMessage());
 
             return self::FAILURE;
         }
 
-        $clashes = array_values(array_filter(array_keys($files), fn (string $file) => $this->existsAnyCase(base_path($file))));
-        if (is_dir(base_path("Modules/{$definition->studly()}")) || $this->existsAnyCase(base_path("Modules/{$definition->studly()}"))) {
-            $clashes[] = "Modules/{$definition->studly()}";
-        }
+        $all = $plan['owned'] + $plan['generated'];
+        $clashes = $files->clashes([...array_keys($all), "Modules/{$definition->studly()}"]);
         if ($clashes !== []) {
             $this->error('These already exist (letter case ignored); nothing was written:');
             foreach (array_unique($clashes) as $clash) {
@@ -49,31 +66,23 @@ class MakeErpModule extends Command
             return self::FAILURE;
         }
 
-        $this->info(($this->option('dry-run') ? 'Would write' : 'Writing').' '.count($files).' files for module "'.$definition->key().'":');
-        foreach (array_keys($files) as $file) {
+        $this->info(($this->option('dry-run') ? 'Would write' : 'Writing').' '.count($all).' files for module "'.$definition->key().'":');
+        foreach (array_keys($all) as $file) {
             $this->line("  {$file}");
         }
         if ($this->option('dry-run')) {
             return self::SUCCESS;
         }
 
-        foreach ($files as $file => $contents) {
-            $full = base_path($file);
-            if (! is_dir(dirname($full))) {
-                mkdir(dirname($full), 0775, true);
-            }
-            file_put_contents($full, $contents);
-        }
+        $files->create($definition, $plan);
         $this->addStatus($definition->studly());
         $this->addPrice($definition->key());
-        file_put_contents(base_path('README.md'), $writer->readme(), FILE_APPEND);
-        // The project's code style on what was written (imports in order, nothing unused).
-        if (is_file(base_path('vendor/bin/pint'))) {
-            Process::path(base_path())->run([PHP_BINARY, 'vendor/bin/pint', "Modules/{$definition->studly()}", "tests/Feature/{$definition->studly()}"]);
-        }
+        file_put_contents(base_path('README.md'), (new ModuleWriter($definition))->readme(), FILE_APPEND);
 
         $this->newLine();
-        $this->info('Done. Next:');
+        $this->info('Done. Change the module in the classes without "Base"; after changing blueprint.json run');
+        $this->line("  php artisan make:erp-module Modules/{$definition->studly()}/blueprint.json --update");
+        $this->info('Next:');
         $this->line('  composer dump-autoload');
         $this->line('  php artisan rules:sync && php artisan access:sync && php artisan addons:sync-prices');
         $this->line('  php artisan migrate');
@@ -83,6 +92,41 @@ class MakeErpModule extends Command
         return self::SUCCESS;
     }
 
+    private function update(ModuleFiles $files, ModuleDefinition $definition): int
+    {
+        $result = $files->update($definition, (bool) $this->option('force'), (bool) $this->option('dry-run'));
+        $verb = $this->option('dry-run') ? 'Would' : 'Did';
+        $this->info("{$verb} rewrite ".count($result['written']).' generated files of "'.$definition->key().'" (app/Generated, '.dirname(GenerationGap::LOCK).'/, texts, test).');
+        if ($result['added'] !== []) {
+            $this->info("{$verb} add (yours from now on):");
+            foreach ($result['added'] as $file) {
+                $this->line("  {$file}");
+            }
+        }
+        foreach ($result['removed'] as $file) {
+            $this->line("  removed (no longer generated): {$file}");
+        }
+        foreach ($result['warnings'] as $warning) {
+            $this->warn($warning);
+        }
+        $this->line($result['migration'] === null ? 'No database change.' : 'Then: php artisan migrate (the new migration only adds).');
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * The project's code style on what was written (imports in order, nothing unused).
+     *
+     * @param  list<string>  $written
+     */
+    private function format(array $written): void
+    {
+        $php = array_values(array_filter($written, fn (string $file) => str_ends_with($file, '.php')));
+        if ($php !== [] && is_file(base_path('vendor/bin/pint'))) {
+            Process::path(base_path())->run([PHP_BINARY, 'vendor/bin/pint', ...$php]);
+        }
+    }
+
     /** @return list<string> Icon names the menu knows (resources/js/lib/icons.js). */
     private function icons(): array
     {
@@ -90,35 +134,6 @@ class MakeErpModule extends Command
         preg_match_all("/^\s+'?([a-z][a-z-]*)'?\s*:/m", $source, $matches);
 
         return array_values(array_unique($matches[1]));
-    }
-
-    /** Whether a path exists, letter case ignored (Windows treats Foo.php and foo.php as one file). */
-    private function existsAnyCase(string $path): bool
-    {
-        if (file_exists($path)) {
-            return true;
-        }
-        $parent = dirname($path);
-        while (! is_dir($parent) && $parent !== dirname($parent)) {
-            $parent = dirname($parent);
-        }
-        $relative = substr($path, strlen($parent) + 1);
-        $current = $parent;
-        foreach (explode(DIRECTORY_SEPARATOR, str_replace('/', DIRECTORY_SEPARATOR, $relative)) as $part) {
-            $match = null;
-            foreach (is_dir($current) ? (scandir($current) ?: []) : [] as $entry) {
-                if (strcasecmp($entry, $part) === 0) {
-                    $match = $entry;
-                    break;
-                }
-            }
-            if ($match === null) {
-                return false;
-            }
-            $current .= DIRECTORY_SEPARATOR.$match;
-        }
-
-        return true;
     }
 
     /** Switched on in modules_statuses.json (nwidart's list of modules to load). */
