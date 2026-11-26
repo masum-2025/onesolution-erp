@@ -130,6 +130,8 @@ return [
         'online_orders.courier_fees' => '5600',
         'online_orders.courier_difference' => '5900',
         'crm.sales' => '4100',
+        'dealer_sales.sales' => '4100',
+        'dealer_sales.returns' => '4100',
         'projects.services' => '4100',
         'compliance.audit_fees' => '5900',
         'education_fees.tuition_income' => '4200',

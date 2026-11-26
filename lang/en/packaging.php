@@ -84,6 +84,14 @@ return [
             'name' => 'Hospital or clinic',
             'description' => 'Outdoor serials and prescriptions, admissions and beds, lab, pharmacy, bills, staff and accounts.',
         ],
+        'distribution' => [
+            'name' => 'Distribution and dealer network',
+            'description' => 'Sales territories, distributors, dealers and retailers, stock, customers and accounts.',
+        ],
+        'vehicle_dealer' => [
+            'name' => 'Vehicle or electronics dealer',
+            'description' => 'Showrooms and sub-dealers, counter sales, stock, customers and accounts.',
+        ],
         'college' => [
             'name' => 'College',
             'description' => 'Higher secondary and degree classes: students, admissions, staff and accounts.',

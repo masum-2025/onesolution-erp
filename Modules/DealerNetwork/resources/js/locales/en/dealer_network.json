@@ -1,0 +1,231 @@
+{
+    "common": {
+        "saved": "Saved.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "edit": "Change",
+        "none": "None",
+        "optional": "optional",
+        "any_status": "Any status",
+        "any_tier": "Any kind",
+        "any_territory": "Any territory",
+        "off": "Off",
+        "active": "In use"
+    },
+    "fields": {
+        "name": "Name",
+        "territory": "Territory",
+        "tier": "Kind",
+        "parent_dealer": "Served by",
+        "channel": "Outlet channel",
+        "outlet_class": "Class",
+        "owner_name": "Owner",
+        "phone": "Phone",
+        "email": "E-mail",
+        "address": "Address",
+        "registration": "Registration numbers",
+        "note": "Note",
+        "number": "Dealer no.",
+        "status": "Status",
+        "place": "Place on the map",
+        "level": "Level",
+        "code": "Code",
+        "parent": "Sits under",
+        "staff": "Staff member",
+        "tier_kind": "Buys from",
+        "sort_order": "Order in lists"
+    },
+    "address": {
+        "line1": "House, road",
+        "line2": "More address",
+        "area": "Area",
+        "city": "City or district",
+        "postcode": "Post code"
+    },
+    "registration": {
+        "trade_licence": "Trade licence",
+        "tin": "TIN",
+        "bin": "BIN (VAT)",
+        "nid": "National ID"
+    },
+    "classes": {
+        "A": "Class A",
+        "B": "Class B",
+        "C": "Class C"
+    },
+    "status": {
+        "prospect": "Prospect",
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "suspended": "Suspended",
+        "closed": "Closed"
+    },
+    "tier_kinds": {
+        "primary": "The company (primary)",
+        "secondary": "A dealer (outlet)"
+    },
+    "file_kinds": {
+        "kyc": "KYC paper",
+        "agreement": "Agreement",
+        "photo": "Photo",
+        "other": "Other"
+    },
+    "dealer": {
+        "sales_account": "Prices and credit",
+        "title": "Dealer",
+        "new": "Add dealer",
+        "edit": "Change dealer",
+        "dialog_text": "A distributor, dealer or retailer. It is saved as a prospect; send it for approval when the papers are ready.",
+        "choose_territory": "Choose a territory",
+        "no_territories": "No territory is yours yet. Ask your manager to put you on one.",
+        "parent_hint": "The distributor or dealer this outlet buys from.",
+        "choose_parent": "Choose the serving dealer",
+        "class_hint": "A = biggest potential, C = smallest.",
+        "phone_hint": "If this number is already a customer, that customer is used.",
+        "use_location": "Use my location",
+        "no_place": "No place saved yet. Stand at the shop and tap the button.",
+        "no_location": "The phone did not give its location. Allow location for this site and try again.",
+        "is_customer": "Customer in accounts",
+        "approved_on": "Approved {date}",
+        "reason": "Reason: {reason}",
+        "kyc_needed": "Add a KYC paper (trade licence or ID) below; it is needed before approval."
+    },
+    "dealers": {
+        "title": "Dealers",
+        "text": "Distributors, dealers and retailers of your territories.",
+        "empty": "No dealers yet",
+        "empty_text": "Add the first distributor or dealer with \"Add dealer\".",
+        "empty_filtered": "No dealer matches",
+        "empty_filtered_text": "Change the search or the filters.",
+        "search": "Name, number or phone",
+        "own_territories": "You see the dealers of the territories you look after.",
+        "served_by": "served by {name}"
+    },
+    "steps": {
+        "submit": "Send for approval",
+        "submit_title": "Send {name} for approval?",
+        "submit_text": "Someone with the approve permission will check the papers and approve or send it back.",
+        "submit_done": "Sent for approval.",
+        "approve": "Approve",
+        "approve_title": "Approve {name}?",
+        "approve_text": "The dealer becomes active and a customer in the accounts.",
+        "approve_done": "Approved.",
+        "reject": "Send back",
+        "reject_title": "Send {name} back?",
+        "reject_text": "It goes back to prospect. Write what is missing, so it can be fixed.",
+        "reject_done": "Sent back.",
+        "suspend": "Suspend",
+        "suspend_title": "Suspend {name}?",
+        "suspend_text": "The dealer stays in the list but should not be sold to until it is reactivated.",
+        "suspend_done": "Suspended.",
+        "reactivate": "Reactivate",
+        "reactivate_title": "Reactivate {name}?",
+        "reactivate_text": "The dealer becomes active again.",
+        "reactivate_done": "Active again.",
+        "close": "Close",
+        "close_title": "Close {name}?",
+        "close_text": "Closing is final: the dealer and its papers stay for the records but can no longer be changed.",
+        "close_done": "Closed."
+    },
+    "files": {
+        "title": "Papers",
+        "empty": "No papers yet.",
+        "open": "Open",
+        "remove": "Remove",
+        "remove_title": "Remove this paper?",
+        "remove_text": "\"{title}\" will be deleted.",
+        "file": "File",
+        "hint": "{types}, up to {max} KB. On a phone you can take a photo.",
+        "kind": "What it is",
+        "title_field": "Title",
+        "add": "Add paper",
+        "added": "Paper added.",
+        "choose": "Choose a file first.",
+        "too_big": "The file is too big. The largest allowed is {max} KB."
+    },
+    "territories": {
+        "title": "Territories",
+        "text": "The sales territory tree. Staff put on a territory see it and everything below it.",
+        "empty": "No territories yet",
+        "empty_text": "Add the top level first, then the ones below it.",
+        "no_levels": "Add the territory levels in Setup first (or a ready-made list).",
+        "add_top": "Add {level}",
+        "go_setup": "Open setup",
+        "add_below": "Add below",
+        "assign": "Put staff on",
+        "edit": "Change territory",
+        "new": "Add territory",
+        "code_hint": "Letters, digits and dashes, like T-MIRPUR-10.",
+        "choose_parent": "Choose where it sits",
+        "assign_title": "Put staff on {territory}",
+        "assign_text": "They will see and look after the dealers of this territory and everything below it.",
+        "choose_staff": "Choose a staff member",
+        "assigned": "Staff put on the territory.",
+        "unassign": "Take off",
+        "unassign_title": "Take this person off the territory?",
+        "unassign_text": "{name} will no longer see the dealers of {territory} (unless another territory covers them)."
+    },
+    "setup": {
+        "title": "Dealer network setup",
+        "text": "Territory levels, kinds of dealer and kinds of outlet. Rules are in the module settings.",
+        "levels": "Territory levels",
+        "tiers": "Kinds of dealer",
+        "channels": "Kinds of outlet",
+        "add_levels": "Add level",
+        "add_tiers": "Add kind",
+        "add_channels": "Add outlet kind",
+        "levels_text": "From the top down. A new level goes at the bottom; only the lowest unused one can be removed.",
+        "tiers_text": "A kind buys from the company (distributor, dealer) or from a dealer (retailer, outlet).",
+        "channels_text": "Where an outlet sells: grocery, pharmacy, wholesale …",
+        "none_yet": "None yet. Add one, or a ready-made list below.",
+        "presets": "Ready-made lists",
+        "apply": "Add these",
+        "confirm_title": "Add \"{name}\"?",
+        "confirm_text": "Levels are added only if you have none; kinds you already have stay as they are.",
+        "applied": "Added {levels} levels, {tiers} kinds of dealer and {channels} kinds of outlet.",
+        "remove": "Remove",
+        "remove_level_title": "Remove the level {name}?",
+        "remove_level_text": "Only possible while no territory uses it.",
+        "dialog_levels": "Territory level",
+        "dialog_tiers": "Kind of dealer",
+        "dialog_channels": "Kind of outlet",
+        "code_hint": "Small letters, digits and _, like sub_dealer.",
+        "kind_hint": "Cannot be changed later."
+    },
+    "guide": {
+        "dealers": {
+            "title": "Working with dealers",
+            "steps": {
+                "1": "Tap \"Add dealer\", choose the territory and kind, and write the name and phone.",
+                "2": "For a retailer, choose the dealer it buys from.",
+                "3": "Open the dealer, add its trade licence or ID, and send it for approval.",
+                "4": "Use the search and filters to find a dealer; Export gives the list as a file."
+            }
+        },
+        "dealer": {
+            "title": "One dealer",
+            "steps": {
+                "1": "Check the details and papers; change them with \"Change\".",
+                "2": "Add a KYC paper before approval (a phone photo is fine).",
+                "3": "The approver approves or sends it back with a reason; someone else than the sender must approve.",
+                "4": "Suspend a dealer that should not get goods for now; close it when it leaves for good."
+            }
+        },
+        "territories": {
+            "title": "Building the territory tree",
+            "steps": {
+                "1": "Add the top level (for example zones), then \"Add below\" for each level down.",
+                "2": "Put each officer on their territory; a manager on an area sees all territories below it.",
+                "3": "Switch a territory off instead of removing it; its dealers keep pointing at it."
+            }
+        },
+        "setup": {
+            "title": "Setting up the network",
+            "steps": {
+                "1": "Add a ready-made list for your industry, or your own levels and kinds.",
+                "2": "Change names in Bangla and English to the words your team uses.",
+                "3": "Open the settings to set the number prefix, registration numbers and the KYC rule."
+            }
+        }
+    }
+}

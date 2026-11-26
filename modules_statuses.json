@@ -29,7 +29,6 @@
     "OnlineExam": true,
     "LessonPlans": true,
     "Calendar": true,
-    "Calendar": true,
     "Library": true,
     "FixedAssets": true,
     "Recognition": true,
@@ -58,5 +57,7 @@
     "Procurement": true,
     "Merchandising": true,
     "ProductDev": true,
-    "ProductionPlanning": true
+    "ProductionPlanning": true,
+    "DealerNetwork": true,
+    "DealerSales": true
 }

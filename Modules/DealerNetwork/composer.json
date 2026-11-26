@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/dealer-network",
+    "description": "Sales territories, dealer tiers and outlet channels, distributors, dealers and retailers with onboarding, KYC papers, approval and a dealer portal.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\DealerNetwork\\": "app/"
+        }
+    }
+}

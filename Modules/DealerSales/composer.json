@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/dealer-sales",
+    "description": "Dealer price lists with price waterfall and channel margin, credit limits, days and holds with approval, and security deposits.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\DealerSales\\": "app/"
+        }
+    }
+}

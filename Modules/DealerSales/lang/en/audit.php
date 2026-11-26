@@ -1,0 +1,31 @@
+<?php
+
+// Audit log labels of dealer sales actions (dealer_sales.*).
+return [
+    'price_list_created' => 'Price list made',
+    'price_list_updated' => 'Price list changed',
+    'price_list_submit' => 'Price list sent for approval',
+    'price_list_approve' => 'Price list approved',
+    'price_list_reject' => 'Price list sent back',
+    'price_list_archive' => 'Price list archived',
+    'price_list_copy' => 'Price list copied for a change',
+    'credit_requested' => 'Credit change asked for',
+    'credit_approve' => 'Credit change approved',
+    'credit_reject' => 'Credit change sent back',
+    'credit_cancel' => 'Credit change taken back',
+    'credit_changed' => 'Dealer credit changed',
+    'deposit_received' => 'Security deposit received',
+    'deposit_refunded' => 'Security deposit refunded',
+    'deposit_forfeited' => 'Security deposit forfeited',
+    'deposit_reversal' => 'Security deposit entry undone',
+    'order_created' => 'Dealer order made',
+    'order_updated' => 'Dealer order changed',
+    'order_submit' => 'Dealer order sent',
+    'order_approve' => 'Dealer order approved over the credit limit',
+    'order_reject' => 'Dealer order sent back',
+    'order_cancel' => 'Dealer order cancelled',
+    'order_delivered' => 'Goods delivered to a dealer',
+    'return_requested' => 'Return or damage claim asked for',
+    'return_approve' => 'Return or damage claim approved',
+    'return_reject' => 'Return or damage claim sent back',
+];

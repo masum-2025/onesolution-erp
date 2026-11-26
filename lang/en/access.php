@@ -109,6 +109,22 @@ return [
             'name' => 'Commercial officer',
             'description' => 'Handles buyers\' L/Cs, opens back-to-back L/Cs for suppliers, asks for amendments and keeps export permits.',
         ],
+        'distribution_manager' => [
+            'name' => 'Distribution manager',
+            'description' => 'Sets up territories and dealer tiers, puts staff on territories and approves dealers.',
+        ],
+        'territory_officer' => [
+            'name' => 'Territory officer',
+            'description' => 'Adds and looks after the dealers and outlets of their own territories, sends them for approval, and takes their orders and returns.',
+        ],
+        'depot_keeper' => [
+            'name' => 'Depot keeper',
+            'description' => 'Sends confirmed dealer orders out of the depot: stock goes out and the invoice is written.',
+        ],
+        'credit_controller' => [
+            'name' => 'Credit controller',
+            'description' => "Watches dealers' credit: asks for limits, days and holds, approves others' requests and keeps security deposits.",
+        ],
         'doctor' => [
             'name' => 'Doctor',
             'description' => 'Sees patients, writes prescriptions and round notes, orders tests.',

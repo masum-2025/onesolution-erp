@@ -1,0 +1,138 @@
+<?php
+
+namespace Modules\DealerNetwork\Services;
+
+use App\Models\User;
+use App\Platform\Tenancy\Models\Organization;
+use Modules\DealerNetwork\Models\Dealer;
+use Modules\DealerNetwork\Models\Territory;
+use Modules\DealerNetwork\Models\Tier;
+
+/**
+ * The dealer network for other modules (Dealer sales, Trade schemes, Field
+ * force): dealers, tiers and territories as plain data, never the models.
+ * A dealer is "visible" to a person at a unit when it belongs to that unit
+ * or one below it and sits in a territory the person looks after (all of
+ * them with dealer_network.view_all).
+ */
+class DealerDirectory
+{
+    public function __construct(private Network $network, private Coverage $coverage) {}
+
+    /** @return array<string, mixed>|null */
+    public function visible(Organization $unit, Organization $company, User $user, string $id): ?array
+    {
+        $dealer = $this->network->query(Dealer::class, $company)->whereKey($id)->first();
+        if ($dealer === null || ! in_array($dealer->unit_id, $this->network->subtreeIds($unit), true)) {
+            return null;
+        }
+        $territories = $this->coverage->visibleTerritories($unit, $company, $user);
+        if ($territories !== null && ! in_array($dealer->territory_id, $territories, true)) {
+            return null;
+        }
+
+        return $this->data($company, $dealer);
+    }
+
+    /**
+     * Ids of the dealers in the territories the person looks after; null =
+     * every territory (dealer_network.view_all). Units are not checked here.
+     *
+     * @return list<string>|null
+     */
+    public function visibleIds(Organization $unit, Organization $company, User $user): ?array
+    {
+        $territories = $this->coverage->visibleTerritories($unit, $company, $user);
+
+        return $territories === null ? null : $this->network->query(Dealer::class, $company)->whereIn('territory_id', $territories)
+            ->pluck('id')->map(fn ($id) => (string) $id)->all();
+    }
+
+    /** A dealer of the company by id (portal: the record the member is linked to). @return array<string, mixed>|null */
+    public function find(Organization $company, string $id): ?array
+    {
+        $dealer = $this->network->query(Dealer::class, $company)->whereKey($id)->first();
+
+        return $dealer === null ? null : $this->data($company, $dealer);
+    }
+
+    /**
+     * Dealers by id, for lists: id => [number, name, territory_id].
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array{number: string, name: string, territory_id: string}>
+     */
+    public function names(Organization $company, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->network->query(Dealer::class, $company)->whereKey(array_values(array_unique($ids)))->get(['id', 'number', 'name', 'territory_id'])
+            ->mapWithKeys(fn (Dealer $dealer) => [(string) $dealer->getKey() => ['number' => $dealer->number, 'name' => $dealer->name, 'territory_id' => (string) $dealer->territory_id]])->all();
+    }
+
+    /**
+     * The territory and every territory above it, nearest first.
+     *
+     * @return list<string>
+     */
+    public function territoryPath(Organization $company, string $territoryId): array
+    {
+        $parents = $this->network->query(Territory::class, $company)->pluck('parent_id', 'id')->all();
+        $path = [];
+        $at = $territoryId;
+        while ($at !== null && array_key_exists($at, $parents) && ! in_array($at, $path, true)) {
+            $path[] = (string) $at;
+            $at = $parents[$at];
+        }
+
+        return $path;
+    }
+
+    public function hasTier(Organization $company, string $id): bool
+    {
+        return $this->network->query(Tier::class, $company)->whereKey($id)->exists();
+    }
+
+    public function hasTerritory(Organization $company, string $id): bool
+    {
+        return $this->network->query(Territory::class, $company)->whereKey($id)->exists();
+    }
+
+    /**
+     * Names of tiers and territories in the locale, for lists.
+     *
+     * @param  list<string>  $tierIds
+     * @param  list<string>  $territoryIds
+     * @return array{tiers: array<string, string>, territories: array<string, string>}
+     */
+    public function labels(Organization $company, array $tierIds, array $territoryIds, ?string $locale = null): array
+    {
+        $tiers = $tierIds === [] ? [] : $this->network->query(Tier::class, $company)->whereKey(array_values(array_unique($tierIds)))->get()
+            ->mapWithKeys(fn (Tier $tier) => [(string) $tier->getKey() => $tier->textIn('name', $locale)])->all();
+        $territories = $territoryIds === [] ? [] : $this->network->query(Territory::class, $company)->whereKey(array_values(array_unique($territoryIds)))->get()
+            ->mapWithKeys(fn (Territory $territory) => [(string) $territory->getKey() => $territory->textIn('name', $locale)])->all();
+
+        return ['tiers' => $tiers, 'territories' => $territories];
+    }
+
+    /** @return array<string, mixed> */
+    private function data(Organization $company, Dealer $dealer): array
+    {
+        $tier = $this->network->query(Tier::class, $company)->whereKey($dealer->tier_id)->first();
+
+        return [
+            'id' => (string) $dealer->getKey(),
+            'unit_id' => (string) $dealer->unit_id,
+            'number' => $dealer->number,
+            'name' => $dealer->name,
+            'status' => $dealer->status,
+            'tier_id' => (string) $dealer->tier_id,
+            'tier_kind' => $tier?->kind,
+            'territory_id' => (string) $dealer->territory_id,
+            'territory_path' => $this->territoryPath($company, (string) $dealer->territory_id),
+            'crm_contact_id' => $dealer->crm_contact_id,
+        ];
+    }
+}

@@ -1,0 +1,36 @@
+<?php
+
+namespace Modules\DealerSales\Providers;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Modules\DealerSales\Contracts\DealerStockSource;
+use Modules\DealerSales\Services\NoDealerStock;
+
+/**
+ * Dealer sales: dealer price lists (list → dealer → net price and the
+ * dealer's margin), credit limits, credit days and holds changed with
+ * approval by someone else, security deposits (DL-1); primary orders with
+ * the credit check, deliveries with their invoice, returns and damage
+ * claims with their credit note, and the suggested order (DL-2). Dealers stay in Dealer
+ * network (DealerDirectory), items in Inventory (Catalog) and what a
+ * dealer owes in Accounting (Customers); only their ids are kept here.
+ */
+class DealerSalesServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Field force (DL-6) binds its own: secondary sales and dealer stock for the suggested order.
+        $this->app->bindIf(DealerStockSource::class, NoDealerStock::class);
+    }
+
+    public function boot(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->loadTranslationsFrom($root.'/lang', 'dealer_sales');
+
+        if (! $this->app->routesAreCached()) {
+            Route::middleware('api')->prefix('api')->group($root.'/routes/api.php');
+        }
+    }
+}

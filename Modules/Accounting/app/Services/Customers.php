@@ -154,18 +154,43 @@ class Customers
     }
 
     /**
-     * @param  array{party_id: string, issue_date: string, reference?: string|null, notes?: string|null, income_key: string, cost_centre_id?: string|null, lines: list<array{description: string, quantity_milli: int, unit_price_minor: int, tax_code_id?: string|null}>}  $data
+     * A draft sales invoice; the due date is the customer's terms unless given (Dealer sales: the dealer's credit days).
+     *
+     * @param  array{party_id: string, issue_date: string, due_date?: string|null, reference?: string|null, notes?: string|null, income_key: string, cost_centre_id?: string|null, lines: list<array{description: string, quantity_milli: int, unit_price_minor: int, tax_code_id?: string|null}>}  $data
      * @return array{id: string, status: string, total_minor: int}
      */
     public function draftInvoice(Organization $company, array $data, User $actor): array
+    {
+        return $this->draftSales($company, DocumentType::Invoice, $data, $actor);
+    }
+
+    /**
+     * A draft credit note to a customer (Dealer sales: goods returned or
+     * damaged), its lines on the income account the module names; an
+     * accountant posts it and applies it to what the customer owes.
+     *
+     * @param  array{party_id: string, issue_date: string, reference?: string|null, notes?: string|null, income_key: string, cost_centre_id?: string|null, lines: list<array{description: string, quantity_milli: int, unit_price_minor: int, tax_code_id?: string|null}>}  $data
+     * @return array{id: string, status: string, total_minor: int}
+     */
+    public function draftCreditNote(Organization $company, array $data, User $actor): array
+    {
+        return $this->draftSales($company, DocumentType::CreditNote, $data, $actor);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{id: string, status: string, total_minor: int}
+     */
+    private function draftSales(Organization $company, DocumentType $type, array $data, User $actor): array
     {
         $this->assertAvailable($company);
         $account = $this->books->query(PostingAccount::class, $company)->where('posting_key', $data['income_key'])->value('account_id')
             ?? throw AccountingException::postingAccountMissing($data['income_key']);
 
-        $invoice = $this->documents->draft($company, DocumentType::Invoice, [
+        $invoice = $this->documents->draft($company, $type, [
             'party_id' => $data['party_id'],
             'issue_date' => $data['issue_date'],
+            ...(($data['due_date'] ?? null) !== null ? ['due_date' => $data['due_date']] : []),
             'reference' => $data['reference'] ?? null,
             'notes' => $data['notes'] ?? null,
             'lines' => array_map(fn (array $line) => [

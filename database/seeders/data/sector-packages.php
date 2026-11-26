@@ -144,4 +144,22 @@ return [
         'role_templates' => ['administrator', 'manager', 'accountant', 'hr_officer', 'store_keeper', 'doctor', 'nurse', 'receptionist', 'billing_officer', 'lab_technician', 'pathologist', 'ward_incharge', 'pharmacist'],
         'demo_seeder' => DemoHealthSeeder::class,
     ],
+    [
+        // A company selling through distributors, dealers and retailers (FMCG, cement, paint, agro inputs …).
+        'key' => 'distribution',
+        'modules' => ['inventory', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'hrm', 'attendance', 'fixed_assets'],
+        'rules' => [
+            ['key' => 'accounting.chart_template', 'value' => 'retail'],
+        ],
+        'role_templates' => ['administrator', 'manager', 'accountant', 'staff', 'store_keeper', 'sales_manager', 'sales_person', 'distribution_manager', 'territory_officer', 'credit_controller'],
+    ],
+    [
+        // A vehicle or electronics brand / showroom with sub-dealers (serials, warranty and service come in later steps).
+        'key' => 'vehicle_dealer',
+        'modules' => ['inventory', 'pos', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'hrm', 'fixed_assets'],
+        'rules' => [
+            ['key' => 'accounting.chart_template', 'value' => 'retail'],
+        ],
+        'role_templates' => ['administrator', 'manager', 'accountant', 'staff', 'store_keeper', 'cashier', 'sales_manager', 'sales_person', 'distribution_manager', 'territory_officer', 'credit_controller'],
+    ],
 ];

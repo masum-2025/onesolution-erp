@@ -1,0 +1,11 @@
+{
+    "name": "DealerNetwork",
+    "alias": "dealer_network",
+    "description": "Sales territories, dealer tiers and outlet channels, distributors, dealers and retailers with onboarding, KYC papers, approval and a dealer portal.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\DealerNetwork\\Providers\\DealerNetworkServiceProvider"
+    ],
+    "files": []
+}

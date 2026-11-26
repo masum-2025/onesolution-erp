@@ -101,6 +101,32 @@ return [
         // Export desk: buyers' L/Cs, BTB L/Cs for suppliers (Accounting vendors), amendments, permits.
         'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.commercial', 'crm.view', 'procurement.view', 'accounting.view'],
     ],
+
+    // ── Dealer and distribution network ───────────────────────────────────
+    [
+        'key' => 'distribution_manager',
+        'sector' => null,
+        // Runs the whole network: territories, tiers, staff on territories; approves dealers.
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_network.edit', 'dealer_network.approve', 'dealer_network.manage', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'crm.view'],
+    ],
+    [
+        'key' => 'territory_officer',
+        'sector' => null,
+        // Adds and looks after the dealers and outlets of their own territories; takes their orders and returns.
+        'permissions' => ['dealer_network.view', 'dealer_network.edit', 'dealer_sales.view', 'dealer_sales.edit', 'crm.view'],
+    ],
+    [
+        'key' => 'depot_keeper',
+        'sector' => null,
+        // Sends confirmed dealer orders out of the depot.
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'dealer_sales.deliver', 'inventory.view'],
+    ],
+    [
+        'key' => 'credit_controller',
+        'sector' => null,
+        // Watches dealer credit: asks for limits and holds, approves others' requests, keeps security deposits.
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'dealer_sales.deposits', 'accounting.view'],
+    ],
     [
         'key' => 'cashier',
         'sector' => null,

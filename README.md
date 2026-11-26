@@ -7401,6 +7401,182 @@ made, as ordinary company data that stays editable. Data only: no code knows the
 - After deploy: `packaging:sync`, `rules:sync`, `access:sync`. A new health sector or country = one more data entry
   and its translations.
 
+## Dealer network (module `dealer_network`, DL-0a backend)
+
+The sales territory tree, dealer tiers, outlet channels and the distributors, dealers and retailers
+a company sells through, with onboarding, KYC papers, approval by someone else and a dealer portal.
+`requires: ['crm', 'accounting']`; new sectors `distribution` and `vehicle_dealer` (also offered to
+factory, retail, pharmacy, general). Each dealer is a Crm contact from the start (`ContactDirectory::add`,
+tag `dealer`) and an Accounting customer once approved (`Customers::forContact`); only their ids are
+kept here. Plan: `docs/plans/dealership.md` (DL-0 … DL-13).
+
+- **Tables** (tenant, `organization_id` = the company, `unit_id` = the unit that looks after the
+  dealer): `dn_levels` (code, name, depth 1 = top, at most 8), `dn_territories` (level, parent one
+  level up, code, on/off), `dn_tiers` (kind `primary` buys from the company / `secondary` = outlet
+  served by a primary dealer), `dn_channels`, `dn_dealers` (number, territory, tier, channel,
+  serving dealer, name, owner, phone, e-mail, address, place in micro-degrees, class A/B/C,
+  registration numbers, status, contact and party ids, `op_id`), `dn_dealer_files` (private disk),
+  `dn_assignments` (staff ↔ territory), `dn_sequences`. `version` everywhere.
+- **Statuses:** prospect → pending (`submit`) → active (`approve`) or back to prospect (`reject`,
+  reason); active ⇄ suspended (`suspend` with reason, `reactivate`); any → closed (`close`, reason,
+  final). Approval never by the one who made or sent it (403 `own_approval`); with rule
+  `require_kyc_before_approval` a KYC paper first (422 `kyc_missing`). Papers (PDF, JPG, PNG,
+  WEBP, checked by content and size) are removed only before approval; they open by a 5-minute
+  signed link, every opening audited.
+- **Territory scope:** `dealer_network.view_all` sees every territory; anyone else only the
+  territories they are put on and everything below (`Services\Coverage`). Dealers outside are 404;
+  adding or moving one there is 403 `outside_territories`. Only staff (never portal members) are put on.
+- **Rules:** `dealer_network.number_prefix` (DL), `.registration_fields` (trade_licence, tin, bin;
+  by country), `.require_kyc_before_approval` (on, to branch), `.file_max_kb` (5120).
+- **Permissions:** `dealer_network.view`, `.view_all`, `.edit` (add, change, papers, send),
+  `.approve` (approve, send back, suspend, reactivate, close), `.manage` (levels, tiers, channels,
+  presets, territories, assignments). Role templates `distribution_manager`, `territory_officer`.
+- **API** (`/api/organizations/{org}/dealer-network`, `module:dealer_network`): `lookups`, `setup`,
+  `setup/{levels|tiers|channels}` (POST, PATCH `{id}`, DELETE `levels/{id}` = the lowest unused
+  one), `presets` (+ `{key}/apply`: distribution, vehicle_dealer, generic), `territories`,
+  `assignments`, `dealers?status&tier_id&territory_id&parent_dealer_id&q&per_page` (+ `{id}`,
+  PATCH, steps `submit`, `approve`, `reject`, `suspend`, `reactivate`, `close`), `dealers/{id}/files`
+  (+ DELETE `{file}`, GET `{file}/link`). Writes rate-limited and audited.
+- **Events:** `dealer_network.dealer.approved`, `dealer_network.dealer.status_changed` (ids only).
+- **Portal:** subject `dealer_network.dealer` (relation `self`): only active dealers of the unit
+  and below; shows name, number, kind, territory, phone.
+- **Screens (DL-0b,** `Modules/DealerNetwork/resources/js`, namespace `dealer_network`): dealers
+  (search by name / number / phone, filters by status, kind and territory, pages, Export; "Add
+  dealer"), dealer (details, place on the map, registration numbers, papers with upload from the
+  phone camera, open by signed link, remove before approval; the next steps the server allows, with
+  a reason to send back, suspend or close), territories (the tree indented by level, add below,
+  change, switch off, staff put on and taken off), setup (levels, kinds of dealer, kinds of outlet,
+  ready-made lists). The dealer form takes the shop's place from the phone's location and sends an
+  `op_id`. Every page in `PageFrame` with a "How to" guide; Bangla and English.
+
+### Future expansion (Dealer network)
+
+- A new industry is a preset file in `Modules/DealerNetwork/database/data/presets/` (levels, tiers,
+  channels); a new country changes `registration_fields` and translations; a partner only its
+  branding. No code change. Next: DL-1 prices and credit (`dealer_sales`).
+
+## Dealer sales (module `dealer_sales`, DL-1a backend + DL-1b screens, DL-2a backend + DL-2b screens)
+
+Dealer price lists (price waterfall and dealer margin), credit limits, credit days and holds changed
+with approval by someone else, and security deposits. `requires: ['dealer_network', 'inventory',
+'accounting']`. Dealers come from Dealer network's public `Services\DealerDirectory` (plain arrays:
+unit, tier, territory path, contact), items from Inventory (`Stock::items`), what a dealer owes from
+Accounting (`Customers::owedBy`); only ids are kept here. Which dealers a person sees follows Dealer
+network (their territories, or all with `dealer_network.view_all`). Orders, delivery and invoices
+come in DL-2, collections and the dealer ledger in DL-3.
+
+- **Tables** (tenant, `organization_id` = the company): `ds_price_lists` (number, name in each
+  language, currency, for: nobody = every dealer / tier and / or territory / one dealer, from–to
+  dates, status, `replaces_id`, maker / sender / approver, `op_id`), `ds_price_list_lines` (item,
+  list price, dealer price ≤ list, retail price ≥ dealer), `ds_credit_profiles` (one per dealer:
+  limit, days or null = rule, hold with reason), `ds_credit_requests` (every change: terms / hold /
+  release, old and new values, reason, status, who asked and decided, `op_id`), `ds_deposits`
+  (append-only, signed amounts: received +, refunded −, forfeited −, reversal undoes one entry
+  once), `ds_sequences`. Money in minor units with its currency.
+- **Price lists:** draft → pending (`submit`, needs lines) → active (`approve`, never by the one
+  who made or sent it, 403 `own_approval`) or rejected (`reject`, reason; editable again). Active
+  lists never change: `copy` makes a draft that replaces it and archives it when approved;
+  `archive` an active list needs `.approve`. Every step is audited with the prices.
+- **Which price:** of the active lists of the dealer's unit and the units above it that run on the
+  day, the most specific with the item wins: the dealer's own → the dealer's territory or one above
+  (nearest first; with the dealer's tier before without) → the tier → everyone; then the later
+  start, then the later approval. `Services\Pricing::forDealer()` returns per item list price,
+  trade discount (minor and basis points), dealer price, scheme discount (0 until DL-4), net price,
+  retail price and the dealer's margin (minor and basis points of retail). Orders use this class.
+- **Credit:** raising the limit, more days and lifting a hold wait for approval by someone else;
+  lowering, fewer days and putting on hold take effect at once (kept as approved). One open request
+  per dealer (409 `already_pending`). `Services\Credit::check()` (used by orders): left = limit −
+  owed in Accounting; on hold → `block`; over the limit → by rule `credit_check` `block` / `warn` /
+  `off`, with `short_minor` (what to pay first).
+- **Rules:** `dealer_sales.credit_check` (warn; sensitive, so a change waits for approval; to
+  branch), `.default_credit_days` (30, to branch), `.price_list_prefix` (PL).
+- **Permissions:** `dealer_sales.view`, `.edit` (price lists, credit requests), `.approve`
+  (approve / send back lists and credit changes, archive active lists), `.deposits`. Role template
+  `credit_controller`; `distribution_manager` and `territory_officer` get dealer sales rights.
+- **API** (`/api/organizations/{org}/dealer-sales`, `module:dealer_network` + `module:dealer_sales`):
+  `lookups`, `items?q` (active items for a list; `.edit`), `price-lists?status&dealer_id&q` (+ `{id}`, POST, PATCH, steps `submit`, `approve`,
+  `reject`, `archive`, `copy`), `credit-requests?status` (+ `{id}/approve|reject|cancel`),
+  `dealers/{id}/credit`, `dealers/{id}/credit-check?amount_minor`, `dealers/{id}/credit-requests`
+  (POST), `dealers/{id}/prices?item_id&on`, `dealers/{id}/deposits` (+ POST, `{entry}/reverse`).
+  Writes rate-limited, audited, offline safe by `op_id` and `base_version`.
+- **Events:** `dealer_sales.price_list.activated`, `dealer_sales.credit.changed` (ids only).
+- **Portal:** `GET /api/portal/dealer-sales?record=` (a portal link to `dealer_network.dealer`):
+  the dealer's own prices today, credit (limit, owed, left, days, hold and why) and deposit, no staff
+  names; another record is 404.
+- **Not yet:** deposits are not posted to the books (DL-3, with collections).
+- **Screens (DL-1b):** `/dealer-sales/price-lists` (list, filters, export; new list dialog with
+  translatable name, who it is for, dates, item search and list / dealer / retail price with live
+  trade discount and margin), `/dealer-sales/price-lists/{id}` (waterfall, steps by `can`),
+  `/dealer-sales/credit` (approval queue: approve / send back / take back, never one's own; dealer
+  finder), `/dealer-sales/dealers/{id}` (tabs: credit with limit, owed, left, days and source, hold,
+  change / hold / lift dialog that says whether it waits for approval, history; prices on a day as a
+  waterfall with export; security deposit entries with record and undo). The Dealer network dealer
+  page links here when Dealer sales is on. Portal page `/portal/dealer-sales/{record}` (manifest
+  `portal_pages`) shows the dealer's own prices, credit and deposit. Texts in bn and en.
+
+### Orders, deliveries and returns (DL-2a backend, DL-2b screens)
+
+- **Tables:** `ds_orders` (number, dealer, warehouse = depot, currency, order day, status, total,
+  credit result + how far over, maker / sender / approver, `op_id`, `version`), `ds_order_lines`
+  (item, quantity in thousandths, list and dealer price fixed when sent, price list, delivered),
+  `ds_deliveries` + `ds_delivery_lines` (append-only: value, cost from Inventory, draft invoice id,
+  cost-of-sales journal id), `ds_returns` (kind `return` / `damage`, pending → approved / rejected,
+  value, cost back, credit note id, journal id) + `ds_return_lines` (append-only).
+- **Orders:** draft (priced today from `Pricing`; items without a dealer price → 422 `not_priced`)
+  → `submit` fixes prices and checks credit: Accounting dues + goods still owed on open orders +
+  deliveries whose invoice is not posted + this order, against the limit. On hold or rule `block` and
+  over → 422 `credit_on_hold` / `credit_over_limit` with `short_minor`; `warn` and over by more than
+  `approval_over_limit_pct` of the limit → `pending_approval` (approved by someone other than the
+  sender, never while on hold); else `confirmed` (`credit_result` ok / warn). `reject` (reason) makes
+  it editable again; `cancel` before any delivery (reason once sent). Only `active` dealers order.
+- **Deliveries:** `orders/{id}/deliveries` (`dealer_sales.deliver`): all still owed, or chosen lines
+  if `allow_partial_delivery`; never more than owed; not for a dealer on hold. Stock leaves through
+  `Inventory\Services\Stock::take` (source `dealer_sales/delivery`); with books: cost of sales journal
+  (`inventory.cogs` / `inventory.stock`, Accounting `Ledger`) and a draft invoice to the dealer's
+  customer (`Customers::draftInvoice`, income key `dealer_sales.sales`, due after the dealer's credit
+  days). Order → `partly_delivered` / `delivered`.
+- **Returns and damage claims:** against one delivery, within `return_window_days`, at most what was
+  delivered less what is already claimed (pending or approved). Approved by someone else: a return
+  comes back into the warehouse at its delivered cost (journal reversed), damage does not; both get a
+  draft credit note (`Customers::draftCreditNote`, new; income key `dealer_sales.returns`).
+- **Suggested order:** `dealers/{id}/suggested-order`: per item daily sales over
+  `suggest_lookback_days` × `stock_norm_days` − dealer stock, rounded up to whole units, priced. Sales
+  and stock come from a bound `Contracts\DealerStockSource` (Field force, DL-6: basis `secondary`);
+  until then deliveries less returns, stock unknown (basis `primary`; `NoDealerStock`).
+- **Rules (new):** `approval_over_limit_pct` (0, sensitive), `allow_partial_delivery` (on),
+  `return_window_days` (30), `stock_norm_days` (15), `suggest_lookback_days` (90), `order_prefix`
+  (ORD), `delivery_prefix` (DLV), `return_prefix` (RTN).
+- **Permission (new):** `dealer_sales.deliver`; role template `depot_keeper`; `territory_officer`
+  now gets `.edit` (takes orders and returns).
+- **API (new):** `orders?status&dealer_id&q` (+ `{id}`, POST, PATCH, steps
+  `submit|approve|reject|cancel`, `{id}/deliveries`), `deliveries/{id}` (lines with
+  `returnable_milli`), `deliveries/{id}/returns` (POST), `returns?status&kind&dealer_id` (+ `{id}`,
+  `approve|reject`), `dealers/{id}/suggested-order`; `lookups` adds warehouses and the order rules.
+  Portal: `GET /api/portal/dealer-sales/orders?record=[&order=]` (own sent orders, deliveries with
+  invoice state, returns; no staff names).
+- **Events:** `dealer_sales.order.confirmed`, `.order.delivered`, `.invoice.posted` (the draft
+  invoice was written). Ledger accounts declared: `dealer_sales.sales`, `dealer_sales.returns`
+  (general chart → 4100; retail returns → 4110). Companies set up earlier map them in Accounting →
+  posting accounts.
+- **Screens (DL-2b):** menu *Dealer orders* `/dealer-sales/orders` (status, number search,
+  `?dealer=` for one dealer, export) → order page `/dealer-sales/orders/{id}` (lines, credit check
+  preview while draft, send / approve / send back / cancel with reason, **Deliver** dialog: owed
+  quantities, read-only unless `allow_partial_delivery`; deliveries with invoice draft / posted;
+  **Return / damage** dialog per delivery up to what is still returnable). Menu *Returns and damage*
+  `/dealer-sales/returns` (waiting queue first, opened in place, approve or send back; the asker
+  cannot approve). Dealer account page: *Suggested order* tab (offtake, per day, stock when known,
+  target, suggested, priced) with **Make order from this**, plus *New order* and *Orders* buttons.
+  The order dialog offers only items the dealer has a price for today and can fill from the
+  suggested order. Portal page adds *My orders* (opened in place: lines, received, deliveries with
+  due day, returns).
+
+### Future expansion (Dealer sales)
+
+- A new sector or country needs no code: prices, currency, credit days and the check mode are data
+  and rules; a partner changes only branding. Schemes (DL-4) fill the scheme step of the waterfall.
+- VAT on dealer invoices (Mushak 6.3) comes from Accounting tax codes per country; Field force
+  (DL-6) binds `DealerStockSource` for secondary sales and dealer stock without changing orders.
+
 ## Releases and upgrades (RELEASE-1)
 
 - The release number lives in `VERSION` (MAJOR.MINOR.PATCH); `config('app.version')` and the

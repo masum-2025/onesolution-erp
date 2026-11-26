@@ -1,0 +1,11 @@
+{
+    "name": "DealerSales",
+    "alias": "dealer_sales",
+    "description": "Dealer price lists with price waterfall and channel margin, credit limits, days and holds with approval, and security deposits.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\DealerSales\\Providers\\DealerSalesServiceProvider"
+    ],
+    "files": []
+}
