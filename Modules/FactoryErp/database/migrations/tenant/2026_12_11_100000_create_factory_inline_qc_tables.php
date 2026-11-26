@@ -34,7 +34,8 @@ return new class extends Migration
             $table->unsignedInteger('minors')->default(0)->after('majors');
             $table->unsignedSmallInteger('accept_minor')->nullable()->after('accept');
         });
-        DB::table('fac_inspections')->update(['majors' => DB::raw('defects')]);
+        DB::table('fac_inspections')->where('defects', '>', 0)->orderBy('id')->select(['id', 'defects'])
+            ->chunkById(500, fn ($rows) => $rows->each(fn ($row) => DB::table('fac_inspections')->where('id', $row->id)->update(['majors' => $row->defects])));
 
         Schema::create('fac_inline_checks', function (Blueprint $table) {
             $table->ulid('id')->primary();

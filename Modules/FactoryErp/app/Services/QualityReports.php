@@ -41,9 +41,8 @@ class QualityReports
     {
         $totals = [];
         $add = function (Builder $defects, string $key, Builder $parents) use (&$totals) {
-            $count = $defects->getQuery()->getGrammar()->wrap('count');
-            foreach ($defects->whereIn($key, $parents->select('id'))->groupBy('defect_type_id')->toBase()->selectRaw("defect_type_id, SUM({$count}) as total")->get() as $row) {
-                $totals[$row->defect_type_id] = ($totals[$row->defect_type_id] ?? 0) + (int) $row->total;
+            foreach ($defects->whereIn($key, $parents->select('id'))->toBase()->select(['id', 'defect_type_id', 'count'])->lazyById(1000, 'id') as $row) {
+                $totals[$row->defect_type_id] = ($totals[$row->defect_type_id] ?? 0) + (int) $row->count;
             }
         };
         if ($place === 'incoming') {
@@ -98,11 +97,18 @@ class QualityReports
      */
     public function dhu(Organization $company, array $units, CarbonImmutable $from, CarbonImmutable $to, ?string $lineId): array
     {
-        $grammar = $this->floor->query(Inspection::class, $company)->getQuery()->getGrammar();
-        $rows = $this->floor->query(Inspection::class, $company)->whereIn('unit_id', $units)->whereNull('voided_at')->where('kind', 'endline')
+        $rows = collect();
+        $this->floor->query(Inspection::class, $company)->whereIn('unit_id', $units)->whereNull('voided_at')->where('kind', 'endline')
             ->whereBetween('inspected_on', [$from->toDateString(), $to->toDateString()])->when($lineId !== null, fn ($query) => $query->where('line_id', $lineId))
-            ->groupBy('line_id', 'inspected_on')->toBase()
-            ->selectRaw('line_id, inspected_on, SUM('.$grammar->wrap('checked').') as checked, SUM('.$grammar->wrap('defects').') as defects')->get();
+            ->toBase()->select(['id', 'line_id', 'inspected_on', 'checked', 'defects'])->lazyById(1000, 'id')
+            ->each(function ($row) use ($rows) {
+                $key = $row->line_id.'|'.substr((string) $row->inspected_on, 0, 10);
+                $day = $rows->get($key) ?? (object) ['line_id' => $row->line_id, 'inspected_on' => substr((string) $row->inspected_on, 0, 10), 'checked' => 0, 'defects' => 0];
+                $day->checked += (int) $row->checked;
+                $day->defects += (int) $row->defects;
+                $rows->put($key, $day);
+            });
+        $rows = $rows->values();
         $lines = $this->floor->query(Line::class, $company)->whereKey($rows->pluck('line_id')->unique()->values())->get()->keyBy('id');
 
         return $rows->groupBy('line_id')->map(function ($days, $id) use ($lines) {

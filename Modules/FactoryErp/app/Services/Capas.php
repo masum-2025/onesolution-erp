@@ -203,12 +203,23 @@ class Capas
         $today = $this->floor->today($company)->toDateString();
         $status = $filters['status'] ?? null;
 
-        return $this->floor->query(Capa::class, $company)->whereIn('unit_id', $units)
+        $base = fn () => $this->floor->query(Capa::class, $company)->whereIn('unit_id', $units)
             ->when($status === 'overdue', fn ($query) => $query->where('status', 'open')->where('due_on', '<', $today))
             ->when($status !== null && $status !== 'overdue', fn ($query) => $query->where('status', $status))
             ->when(isset($filters['source_kind']), fn ($query) => $query->where('source_kind', $filters['source_kind']))
             ->when(isset($filters['owner_id']), fn ($query) => $query->where('owner_id', $filters['owner_id']))
-            ->orderByRaw("case when status = 'open' then 0 when status = 'done' then 1 else 2 end")->orderBy('due_on')->orderByDesc('id')->limit(500)->get();
+            ->orderBy('due_on')->orderByDesc('id');
+
+        // Open first, then done, then the rest — one portable query per bucket, 500 rows in all.
+        $rows = new \Illuminate\Database\Eloquent\Collection;
+        foreach ([fn ($q) => $q->where('status', 'open'), fn ($q) => $q->where('status', 'done'), fn ($q) => $q->whereNotIn('status', ['open', 'done'])] as $bucket) {
+            if ($rows->count() >= 500) {
+                break;
+            }
+            $rows = $rows->concat($bucket($base())->limit(500 - $rows->count())->get());
+        }
+
+        return $rows->values();
     }
 
     /** @param  list<string>  $units */
