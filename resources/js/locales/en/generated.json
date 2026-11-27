@@ -37,6 +37,8 @@
     "someone": "Someone",
     "in_books": "In the books",
     "posted_back": "Posted back",
+    "portal_text": "Your own records at {org}.",
+    "portal_empty_text": "They appear here once {org} adds them.",
     "outcome": {
         "approved": "Approved",
         "rejected": "Turned down",

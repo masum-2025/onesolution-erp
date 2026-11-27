@@ -20,7 +20,9 @@ final class ModuleTestWriter
         $slug = $this->definition->slug();
         $entities = $this->ordered();
         $needsEmployee = $this->hasType('employee');
-        $modules = implode(', ', array_map(fn ($module) => "'{$module}'", [...$this->definition->data['requires'], $key]));
+        $portalPages = array_values(array_filter($entities, fn ($entity) => ($entity['blocks']['portal']['children'] ?? []) !== []));
+        $modules = $this->modulesList();
+        $member = lcfirst($studly).'PortalMember';
         $payload = lcfirst($studly).'Payload';
 
         $records = '';
@@ -38,6 +40,7 @@ final class ModuleTestWriter
             $cases .= $this->approvalTest($entity, $payload);
             $cases .= $this->ledgerTest($entity, $payload);
             $cases .= $this->portalTest($entity, $payload);
+            $cases .= $this->portalPageTest($entity, $payload, $member);
         }
         $checker = '';
         if ($this->definition->uses('workflow')) {
@@ -70,6 +73,9 @@ final class ModuleTestWriter
                 $fileUses .= "use Modules\\{$studly}\\Portal\\{$entity['class']}Subjects;\n";
             }
         }
+        if ($portalPages !== []) {
+            $fileUses = "use App\\Models\\User;\nuse App\\Platform\\Portal\\Models\\PortalLink;\nuse App\\Platform\\Tenancy\\Actions\\AddMember;\nuse App\\Platform\\Tenancy\\Enums\\AccessScope;\nuse App\\Platform\\Tenancy\\Enums\\MembershipType;\nuse App\\Platform\\Tenancy\\Models\\Organization;\nuse App\\Platform\\Tenancy\\Models\\OrganizationMembership;\n".$fileUses;
+        }
         $required = [];
         foreach ($entities as $entity) {
             foreach ($entity['fields'] as $field) {
@@ -84,6 +90,27 @@ final class ModuleTestWriter
             ? "\$this->asToken(\$this->token)->postJson((\$this->api)('{$firstPath}'), [])->assertUnprocessable()->assertJsonValidationErrors(".var_export($required[$first['name']], true).');'
             : "\$this->asToken(\$this->token)->postJson((\$this->api)('{$firstPath}'), [...{$payload}(\$this, '{$first['name']}', 5), 'organization_id' => 'x'])->assertUnprocessable();";
         $functions = $this->payloadFunction($payload);
+        if ($portalPages !== []) {
+            $functions .= <<<PHP
+
+/** A portal member of the unit, linked to the given records of a kind (as the company's invitation would). */
+function {$member}(Organization \$at, string \$type, array \$ids, string \$relation = 'self'): string
+{
+    \$user = User::factory()->create(['email_verified_at' => now()]);
+    app(AddMember::class)->handle(\$at, \$user, MembershipType::Portal, AccessScope::Own);
+    \$membership = OrganizationMembership::query()->where('user_id', \$user->id)->where('organization_id', \$at->id)->sole();
+    foreach (\$ids as \$id) {
+        (new PortalLink)->forceFill([
+            'organization_id' => \$at->id, 'membership_id' => \$membership->id, 'user_id' => \$user->id,
+            'subject_type' => \$type, 'subject_id' => \$id, 'relation' => \$relation, 'status' => PortalLink::ACTIVE, 'linked_via' => 'invitation',
+        ])->save();
+    }
+
+    return orgToken(\$user, \$at);
+}
+
+PHP;
+        }
         if ($this->definition->uses('ledger_posting')) {
             $functions .= <<<PHP
 
@@ -509,6 +536,103 @@ it('shows {$label} in the portal only to their own unit and below, with only the
 });
 
 PHP;
+    }
+
+    /**
+     * The portal page (VB-2b): a linked person reads their own record and its child records in
+     * the shown states with only the shown fields; another record, a staff member, another
+     * company or partner get the same 404; the portal or the module off is 403.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    private function portalPageTest(array $entity, string $payload, string $member): string
+    {
+        $portal = $entity['blocks']['portal'];
+        if ($portal === null || $portal['children'] === []) {
+            return '';
+        }
+        $key = $this->definition->key();
+        $slug = $this->definition->slug();
+        $path = str_replace('_', '-', $entity['plural_name']);
+        $workflow = $entity['blocks']['workflow'];
+        $relation = $portal['relations'][0];
+        $make = fn (string $record, int $n) => "\n    \${$record} = \$this->asToken(\$this->token)->postJson((\$this->api)('{$path}'), {$payload}(\$this, '{$entity['name']}', {$n}))->assertCreated()->json('data');";
+        $body = "\n    // Two records of the kind: the person is linked to the first only.".$make('mine', 20).$make('theirs', 21);
+        if ($portal['states'] !== null && ! in_array($workflow['start'], $portal['states'], true)) {
+            $steps = $this->pathTo($workflow, $workflow['start'], $portal['states'][0]) ?? [];
+            $body .= $this->walk($entity, $steps, 'mine').$this->walk($entity, $steps, 'theirs');
+        }
+        $entities = $this->definition->entities();
+        $checks = '';
+        foreach ($portal['children'] as $index => $child) {
+            $kind = $entities[$child['entity']];
+            $childPath = str_replace('_', '-', $kind['plural_name']);
+            $via = $kind['fields'][$child['via']]['column'];
+            $made = fn (string $record, string $parent, int $n) => "\n    \${$record} = \$this->asToken(\$this->token)->postJson((\$this->api)('{$childPath}'), [...{$payload}(\$this, '{$kind['name']}', {$n}), '{$via}' => \${$parent}['id']])->assertCreated()->json('data');";
+            $shown = "shown{$index}";
+            $body .= "\n    // {$kind['plural']['en']}: one of the person's record and one of the other record.".$made($shown, 'mine', 30 + $index * 3).$made("other{$index}", 'theirs', 31 + $index * 3);
+            $hidden = '';
+            $childFlow = $kind['blocks']['workflow'];
+            if ($child['states'] !== null && ! in_array($childFlow['start'], $child['states'], true)) {
+                $steps = $this->pathTo($childFlow, $childFlow['start'], $child['states'][0]) ?? [];
+                $body .= $this->walk($kind, $steps, $shown).$this->walk($kind, $steps, "other{$index}");
+                $body .= "\n    // One of the person's still in its first state: not shown.".$made("hidden{$index}", 'mine', 32 + $index * 3);
+                $hidden = "->and(\$ids)->not->toContain(\$hidden{$index}['id'])";
+            }
+            $types = array_map(fn ($name) => $kind['fields'][$name]['type'], $child['details']);
+            $keys = ['id', ...($kind['blocks']['numbering'] !== null ? ['number'] : []), ...($childFlow !== null ? ['status'] : []),
+                ...array_map(fn ($name) => $kind['fields'][$name]['column'], $child['details']), ...(in_array('money', $types, true) ? ['currency'] : [])];
+            $checks .= "\n    \$rows = \$this->asToken(\$person)->getJson(\"{\$portalApi}/{\$mine['id']}/{$childPath}\")->assertOk()->assertJsonPath('meta.total', 1)->json('data');"
+                ."\n    \$ids = array_column(\$rows, 'id');"
+                ."\n    expect(\$ids)->toBe([\${$shown}['id']])->and(\$ids)->not->toContain(\$other{$index}['id']){$hidden}"
+                ."\n        // Only the fields the blueprint shows."
+                ."\n        ->and(array_keys(\$rows[0]))->toBe(".var_export($keys, true).');'
+                ."\n    \$this->asToken(\$person)->getJson(\"{\$portalApi}/{\$theirs['id']}/{$childPath}\")->assertNotFound();";
+        }
+        $children = var_export(array_map(fn ($child) => $child['entity'], $portal['children']), true);
+        $label = $entity['plural']['en'];
+        $modules = $this->modulesList();
+
+        return <<<PHP
+
+it('shows a person in the portal only their own {$label} and what belongs to them, read only', function () {{$body}
+    \$portalApi = '/api/portal/{$slug}/{$path}';
+    \$person = {$member}(\$this->w->c1, '{$portal['key']}', [\$mine['id']], '{$relation}');
+
+    \$page = \$this->asToken(\$person)->getJson("{\$portalApi}/{\$mine['id']}")->assertOk()->json('data');
+    expect(\$page['subject']['id'])->toBe(\$mine['id'])->and(\$page['children'])->toBe({$children});
+    // The portal home opens this page.
+    expect(\$this->asToken(\$person)->getJson('/api/portal')->assertOk()->json('data.records.0.page'))->toBe("/portal/{$slug}/{$path}/{\$mine['id']}");{$checks}
+
+    // Another record, a staff member, another company and another partner: the same 404.
+    \$this->asToken(\$person)->getJson("{\$portalApi}/{\$theirs['id']}")->assertNotFound();
+    \$this->asToken(\$this->token)->getJson("{\$portalApi}/{\$mine['id']}")->assertNotFound();
+    \$this->asToken({$member}(\$this->w->c2, '{$portal['key']}', [\$mine['id']], '{$relation}'))->getJson("{\$portalApi}/{\$mine['id']}")->assertNotFound();
+    setPlan(\$this->w->g3, 'business');
+    foreach ([{$modules}] as \$module) {
+        toggles()->enable(\$this->w->g3, \$module, 'Test setup');
+    }
+    \$this->asToken({$member}(\$this->w->c4, '{$portal['key']}', [\$mine['id']], '{$relation}'))->getJson("{\$portalApi}/{\$mine['id']}")->assertNotFound();
+    // The staff API stays closed to portal members.
+    \$this->asToken(\$person)->getJson((\$this->api)('{$path}'))->assertForbidden();
+
+    // The portal or the module off: refused.
+    toggles()->disable(\$this->w->c1, 'client_portal', 'Test');
+    \$this->asToken(\$person)->getJson("{\$portalApi}/{\$mine['id']}")->assertForbidden();
+    toggles()->inherit(\$this->w->c1, 'client_portal', 'Test');
+    toggles()->disable(\$this->w->c1, '{$key}', 'Test');
+    \$this->asToken(\$person)->getJson("{\$portalApi}/{\$mine['id']}")->assertForbidden();
+});
+
+PHP;
+    }
+
+    /** The modules a test switches on: the required ones, the client portal for portal pages, the module. */
+    private function modulesList(): string
+    {
+        $pages = array_filter($this->definition->entities(), fn ($entity) => ($entity['blocks']['portal']['children'] ?? []) !== []) !== [];
+
+        return implode(', ', array_map(fn ($module) => "'{$module}'", [...$this->definition->data['requires'], ...($pages ? ['client_portal'] : []), $this->definition->key()]));
     }
 
     /**

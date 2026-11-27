@@ -242,6 +242,23 @@ final class ModuleTextWriter
         if ($texts['options'] === []) {
             unset($texts['options']);
         }
+        // The "How to" guide each generated list shows (<key>.guide.<entity>): a plain start the
+        // developer can make richer in the module's own texts.
+        foreach ($this->definition->entities() as $entity) {
+            $label = $entity['label'][$locale];
+            $plural = $entity['plural'][$locale];
+            $required = implode(', ', array_map(fn ($field) => $field['label'][$locale], array_values(array_filter($entity['fields'], fn ($field) => $field['required']))));
+            $steps = $locale === 'bn'
+                ? ['1' => "\"নতুন {$label}\" চাপুন।", '2' => $required === '' ? 'যা জানেন তা লিখুন।' : "এগুলো লিখতেই হবে: {$required}।", '3' => 'রাখুন। পরে বদলাতে হলে তালিকা থেকে খুলুন।']
+                : ['1' => "Press \"New {$label}\".", '2' => $required === '' ? 'Fill in what you know.' : "Fill in {$required}; these are needed.", '3' => 'Save. Open it from the list to change it later.'];
+            if ($entity['blocks']['workflow'] !== null) {
+                $steps['4'] = $locale === 'bn' ? 'তালিকার বোতাম দিয়ে পরের ধাপে নিন; কোন ধাপ কে নিতে পারেন, তা অনুমতিতে ঠিক হয়।' : 'Move it on with the step buttons in the list; who may take each step comes from the permissions.';
+            }
+            $texts['guide'][$entity['name']] = [
+                'title' => $locale === 'bn' ? "{$plural} রাখবেন যেভাবে" : 'How to keep '.mb_strtolower($plural),
+                'steps' => $steps,
+            ];
+        }
 
         return json_encode($texts, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n";
     }

@@ -7068,6 +7068,11 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   checks every module. `make:erp-module` and `--update` run the same checks on their own
   output and write nothing on a problem. A generated module's tests also cover viewer 403 on
   change/remove, the module off at the group, and another partner's company.
+- Portal page (VB-2b): a `portal` block may list `children` — entities that link to the record
+  (`belongs_to`; `via` when there are several) with the `details` and `states` shown, e.g. a
+  member's dues. The person linked to the record opens it from the portal home and sees only
+  their own child records, in pages, read only (`/api/portal/{slug}/{entities}/{id}/…`, with
+  the client portal and the module on). See `docs/blueprints/member-dues.json`.
 
 ## Fleet (module `fleet`, made by make:erp-module)
 

@@ -77,8 +77,14 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     [--all]` (default: modules made from a blueprint). `make:erp-module` / `--update` run it on
     their own output and write nothing on a problem. Generated tests now also check viewer 403 on
     change/remove, the module off at the group (data kept) and another partner's company.
-  - **VB-2b** — next: portal screens for a member's own child records (`portal.children`,
-    `PortalSubjectPage`, shared `GeneratedPortalPage.vue`, generated portal-isolation tests).
+  - **VB-2b** — DONE 2026-11-28. `portal.children` (entity => details, states, via; checked:
+    another entity linking by belongs_to, its fields, its workflow states): the Subjects class
+    becomes a `PortalSubjectPage`, `Portal{Class}Controller` (read only; linked records via
+    `PortalAccess` only; child records of the unit and below, shown states, shown fields, in
+    pages; else the same 404) under `module:client_portal` + `module:{key}`, shared
+    `GeneratedPortalPage.vue` (details + one paged list per child kind). Generated test: own
+    records only, hidden states and fields, other record / staff / other company / other
+    partner 404, portal or module off 403. `--update` adds it (code only).
 - **VB-3 Studio UI** (platform admin, local/dev only for generating) — screens: module info,
   entity/field designer, form layout, list/filters, workflow states, blocks, permissions +
   menu, rules; live preview with sample data (mobile/desktop, bn/en); module map

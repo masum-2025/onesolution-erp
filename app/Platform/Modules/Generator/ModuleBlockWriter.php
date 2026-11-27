@@ -596,6 +596,11 @@ PHP;
         }
         $detailsText = implode(",\n            ", $details);
         $moneyUse = $money ? "use App\\Platform\\Support\\MoneyText;\n" : '';
+        // With child records shown (VB-2b), the portal home opens the module's own portal page.
+        $hasPage = $portal['children'] !== [];
+        $pageUse = $hasPage ? "use App\\Platform\\Portal\\Contracts\\PortalSubjectPage;\n" : '';
+        $implements = $hasPage ? 'PortalSubjectPage, PortalSubjectProvider' : 'PortalSubjectProvider';
+        $pagePath = ! $hasPage ? '' : "\n\n    /** The module's portal page: the record's own child records. */\n    public function portalPath(PortalSubject \$subject): ?string\n    {\n        return \"/portal/{$this->slug}/".str_replace('_', '-', $entity['plural_name'])."/{\$subject->id}\";\n    }";
         $quantity = ! in_array('quantity', array_map(fn ($name) => $fields[$name]['type'], $portal['details']), true) ? '' : <<<'PHP'
 
 
@@ -613,7 +618,7 @@ PHP;
 
 namespace Modules\\{$this->studly}\\Portal;
 
-use App\Platform\Portal\Contracts\PortalSubjectProvider;
+{$pageUse}use App\Platform\Portal\Contracts\PortalSubjectProvider;
 use App\Platform\Portal\PortalSubject;
 {$moneyUse}use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
@@ -628,7 +633,7 @@ use Modules\\{$this->studly}\\Services\\{$this->studly}Store;
  * Lookups name the company (no tenant context while joining) and stay inside the given unit and the
  * units below it; a group has none of its own.
  */
-class {$class}Subjects implements PortalSubjectProvider
+class {$class}Subjects implements {$implements}
 {
     public const KEY = '{$portal['key']}';
 
@@ -700,7 +705,147 @@ class {$class}Subjects implements PortalSubjectProvider
     private function subject({$class} \$record): PortalSubject
     {
         return new PortalSubject(self::KEY, (string) \$record->getKey(), (string) \$record->unit_id, {$entity['plural_class']}::title(\$record));
-    }{$quantity}
+    }{$pagePath}{$quantity}
+}
+
+PHP;
+    }
+
+    /**
+     * The portal page of a record kind with child records (VB-2b): read only, for portal
+     * members linked to the record; the record's details and, per child kind, its records
+     * in the listed states with only the listed fields, in pages. Anything else is the same 404.
+     *
+     * @param  array<string, mixed>  $entity
+     */
+    public function portalController(array $entity): string
+    {
+        $class = $entity['class'];
+        $entities = $this->definition->entities();
+        $uses = [];
+        $methods = '';
+        $rows = '';
+        foreach ($entity['blocks']['portal']['children'] as $child) {
+            $kind = $entities[$child['entity']];
+            $uses[] = "use Modules\\{$this->studly}\\Models\\{$kind['class']};";
+            $method = lcfirst($kind['plural_class']);
+            $row = lcfirst($kind['class']).'Row';
+            $via = $kind['fields'][$child['via']]['column'];
+            $states = $child['states'] === null ? '' : "\n            ->whereIn('status', ['".implode("', '", $child['states'])."'])";
+            $parts = ["'id' => \$record->getKey()"];
+            if ($kind['blocks']['numbering'] !== null) {
+                $parts[] = "'number' => \$record->number";
+            }
+            if ($kind['blocks']['workflow'] !== null) {
+                $parts[] = "'status' => \$record->status";
+            }
+            $money = false;
+            foreach ($child['details'] as $name) {
+                $field = $kind['fields'][$name];
+                $column = $field['column'];
+                $money = $money || $field['type'] === 'money';
+                $parts[] = match ($field['type']) {
+                    'translatable' => "'{$column}' => (object) \$record->texts('{$column}')",
+                    'date' => "'{$column}' => \$record->{$column}?->toDateString()",
+                    default => "'{$column}' => \$record->{$column}",
+                };
+            }
+            if ($money) {
+                $parts[] = "'currency' => \$record->currency";
+            }
+            $body = implode(",\n            ", $parts);
+            $methods .= <<<PHP
+
+
+    /** {$kind['plural']['en']} of the record, newest first, in pages. */
+    public function {$method}(Request \$request, string \$subject): JsonResponse
+    {
+        \$request->validate(['page' => ['nullable', 'integer', 'min:1'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:100']]);
+        [\$found, \$organization, \$company] = \$this->subject(\$subject);
+        \$page = \$this->store->query({$kind['class']}::class, \$company)->whereIn('unit_id', \$this->store->subtreeIds(\$organization))
+            ->where('{$via}', \$found->id){$states}
+            ->orderByDesc('created_at')->orderByDesc('id')->paginate(PerPage::from(\$request, 25));
+
+        return response()->json([
+            'data' => collect(\$page->items())->map(fn ({$kind['class']} \$record) => \$this->{$row}(\$record))->values(),
+            'meta' => ['total' => \$page->total(), 'page' => \$page->currentPage(), 'last_page' => \$page->lastPage()],
+        ]);
+    }
+PHP;
+            $rows .= <<<PHP
+
+
+    /** @return array<string, mixed> Only the fields the blueprint shows in the portal. */
+    private function {$row}({$kind['class']} \$record): array
+    {
+        return [
+            {$body},
+        ];
+    }
+PHP;
+        }
+        sort($uses);
+        $useText = implode("\n", array_unique($uses));
+        $names = "['".implode("', '", array_map(fn ($child) => $child['entity'], $entity['blocks']['portal']['children']))."']";
+
+        return <<<PHP
+<?php
+
+namespace Modules\\{$this->studly}\\Http\\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Platform\Portal\PortalAccess;
+use App\Platform\Portal\PortalSubject;
+use App\Platform\Support\Http\PerPage;
+use App\Platform\Tenancy\Context\CurrentContext;
+use App\Platform\Tenancy\Models\Organization;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\\{$this->studly}\\Exceptions\\{$this->studly}Exception;
+{$useText}
+use Modules\\{$this->studly}\\Portal\\{$class}Subjects;
+use Modules\\{$this->studly}\\Services\\{$this->studly}Store;
+
+/**
+ * A person's own {$entity['label']['en']} in the company's portal (B2B2C, made by make:erp-module): portal
+ * members only, and only the records the company linked to them (still shown in the portal). Read only;
+ * only the fields the blueprint lists. Another record, a staff member or a record no longer shown: the same 404.
+ */
+class Portal{$class}Controller extends Controller
+{
+    public function __construct(
+        private {$this->studly}Store \$store,
+        private {$class}Subjects \$subjects,
+        private PortalAccess \$portal,
+        private CurrentContext \$context,
+    ) {}
+
+    public function show(string \$subject): JsonResponse
+    {
+        [\$found, \$organization] = \$this->subject(\$subject);
+
+        return response()->json(['data' => [
+            'organization' => \$organization->displayName(),
+            'subject' => ['id' => \$found->id, 'name' => \$found->name, 'details' => array_values(\$this->subjects->details(\$found))],
+            'children' => {$names},
+        ]]);
+    }{$methods}
+
+    /**
+     * The linked record, found again in the portal's unit and below (and in a shown state).
+     *
+     * @return array{0: PortalSubject, 1: Organization, 2: Organization}
+     */
+    private function subject(string \$id): array
+    {
+        \$organization = \$this->context->organization();
+        if (! \$this->portal->isPortal() || ! in_array(\$id, \$this->portal->subjectIds({$class}Subjects::KEY), true)) {
+            throw {$this->studly}Exception::notFound('{$entity['name']}');
+        }
+        \$found = \$this->subjects->find(\$organization, \$id) ?? throw {$this->studly}Exception::notFound('{$entity['name']}');
+
+        return [\$found, \$organization, \$this->store->companyOf(\$organization)];
+    }{$rows}
 }
 
 PHP;

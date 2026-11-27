@@ -279,7 +279,7 @@ it('writes approval: second person only, a note to turn down, decisions kept, a 
     expect($files["{$root}/app/Services/Jobs.php"])
         ->toContain("public const KEPT = ['sent', 'approved', 'done']")
         ->toContain("public const APPROVAL = ['approve' => 'approve', 'reject' => 'reject', 'waiting' => ['sent'], 'approved' => 'approved']")
-        ->toContain('notBySubmitter()')->toContain("messages.validation.note_required")
+        ->toContain('notBySubmitter()')->toContain('messages.validation.note_required')
         ->toContain("rule('job_approval_above'")->toContain('$this->decisions->record(');
     expect($files["{$root}/app/Http/Controllers/JobController.php"])->toContain('act(StepRequest $request')->toContain("\$request->validated('note')")
         ->toContain('public function decisions(');
@@ -399,6 +399,92 @@ it('writes the portal record kind and posting through Accounting\'s Ledger', fun
             @unlink($file);
         }
     }
+});
+
+/** The member-dues example blueprint as an array (members with their dues in the portal). */
+function memberDues(): array
+{
+    return json_decode((string) file_get_contents(base_path('docs/blueprints/member-dues.json')), true);
+}
+
+it('lists every problem of the portal\'s child records at once', function () {
+    $data = memberDues();
+    $data['entities']['member']['blocks']['portal']['children'] = [
+        'due' => ['details' => ['nothing', 'member_id'], 'states' => ['gone'], 'via' => 'period', 'extra' => 1],
+        'member' => [],
+        'ghost' => [],
+    ];
+    expect(fn () => ModuleDefinition::fromArray($data, ['package'], []))->toThrow(function (InvalidArgumentException $error) {
+        expect($error->getMessage())
+            ->toContain('portal.children.due.extra: one of details, states, via')
+            ->toContain('portal.children.due.via: a link (belongs_to) of due to member')
+            ->toContain('portal.children.due.details.nothing: a field of due')
+            ->toContain('portal.children.due.details.member_id: a link is not shown in the portal yet')
+            ->toContain('portal.children.due.states: one or more of due\'s workflow states')
+            ->toContain('portal.children.member: another entity of the module')
+            ->toContain('portal.children.ghost: another entity of the module');
+    });
+
+    $list = memberDues();
+    $list['entities']['member']['blocks']['portal']['children'] = ['due'];
+    expect(fn () => ModuleDefinition::fromArray($list, ['package'], []))->toThrow(InvalidArgumentException::class, 'portal.children: an object of the entities shown under it');
+
+    $unlinked = memberDues();
+    unset($unlinked['entities']['due']['fields']['member_id']);
+    $unlinked['entities']['due']['columns'] = ['period', 'amount', 'due_on'];
+    expect(fn () => ModuleDefinition::fromArray($unlinked, ['package'], []))->toThrow(InvalidArgumentException::class, 'portal.children.due: due has no link (belongs_to) to member');
+});
+
+it('writes the portal page of a record with child records: read only, the person\'s own, only the shown fields', function () {
+    $files = (new ModuleWriter(ModuleDefinition::fromArray(memberDues(), ['package'], []), CarbonImmutable::parse('2026-11-02 10:00:00')))->files();
+    $root = 'Modules/MemberDues';
+    expect($files["{$root}/app/Portal/MemberSubjects.php"])
+        ->toContain('implements PortalSubjectPage, PortalSubjectProvider')
+        ->toContain('return "/portal/member-dues/members/{$subject->id}";');
+    expect($files["{$root}/app/Http/Controllers/PortalMemberController.php"])
+        ->toContain('$this->portal->isPortal()')->toContain('$this->portal->subjectIds(MemberSubjects::KEY)')
+        ->toContain("->where('member_id', \$found->id)")->toContain("->whereIn('status', ['approved', 'cancelled'])")
+        ->toContain('PerPage::from($request, 25)')->toContain("'amount_minor' => \$record->amount_minor")->toContain("'currency' => \$record->currency")
+        ->not->toContain('created_by')->not->toContain('function store(')->not->toContain('function update(');
+    expect($files["{$root}/routes/api.php"])
+        ->toContain("Route::middleware(['auth:sanctum', 'org', 'module:client_portal', 'module:member_dues'])")
+        ->toContain("->prefix('portal/member-dues')")
+        ->toContain("Route::get('members/{subject}', [PortalMemberController::class, 'show']);")
+        ->toContain("Route::get('members/{subject}/dues', [PortalMemberController::class, 'dues']);");
+    expect($files["{$root}/resources/js/schema.js"])->toContain('"portal": {')->toContain('"path": "dues"');
+    expect($files["{$root}/resources/js/routes.js"])->toContain('GeneratedPortalPage.vue')->toContain('meta: { ...meta, portal: true }');
+    expect($files['tests/Feature/MemberDues/MemberDuesTest.php'])
+        ->toContain("'client_portal'")->toContain('function memberDuesPortalMember(')
+        ->toContain("->assertJsonPath('meta.total', 1)")->toContain('// The portal or the module off: refused.');
+    foreach (["{$root}/app/Portal/MemberSubjects.php", "{$root}/app/Http/Controllers/PortalMemberController.php", "{$root}/routes/api.php", 'tests/Feature/MemberDues/MemberDuesTest.php'] as $name) {
+        $file = tempnam(sys_get_temp_dir(), 'gen');
+        file_put_contents($file, $files[$name]);
+        exec('php -l '.escapeshellarg($file).' 2>&1', $output, $status);
+        expect($status)->toBe(0, "{$name} does not parse");
+        @unlink($file);
+    }
+
+    // Without children the record kind keeps the plain details page.
+    $plain = memberDues();
+    unset($plain['entities']['member']['blocks']['portal']['children']);
+    $without = (new ModuleWriter(ModuleDefinition::fromArray($plain, ['package'], [])))->files();
+    expect($without)->not->toHaveKey("{$root}/app/Http/Controllers/PortalMemberController.php")
+        ->and($without["{$root}/app/Portal/MemberSubjects.php"])->not->toContain('PortalSubjectPage');
+});
+
+it('adds child records to the portal on --update: code only, no database change', function () {
+    $root = gapRoot();
+    $files = new ModuleFiles($root, ['package']);
+    $plain = memberDues();
+    unset($plain['entities']['member']['blocks']['portal']['children']);
+    $before = ModuleDefinition::fromArray($plain, ['package'], []);
+    $files->create($before, $files->plan($before, CarbonImmutable::parse('2026-11-02 10:00:00')));
+
+    $result = $files->update(ModuleDefinition::fromArray(memberDues(), ['package'], []), force: false, dryRun: false, now: CarbonImmutable::parse('2026-11-03 10:00:00'));
+    expect($result['migration'])->toBeNull()
+        ->and($result['added'])->toContain('Modules/MemberDues/app/Http/Controllers/PortalMemberController.php')
+        ->and($result['written'])->toContain('Modules/MemberDues/app/Generated/Http/Controllers/PortalMemberControllerBase.php')
+        ->and(file_get_contents("{$root}/Modules/MemberDues/routes/generated/api.php"))->toContain("->prefix('portal/member-dues')");
 });
 
 it('adds ledger posting on --update and refuses to take it or its posting back away', function () {

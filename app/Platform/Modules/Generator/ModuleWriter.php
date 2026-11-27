@@ -75,6 +75,9 @@ final class ModuleWriter
         foreach ($this->definition->entities() as $entity) {
             if ($entity['blocks']['portal'] !== null) {
                 $files["{$root}/app/Portal/{$entity['class']}Subjects.php"] = $blocks->portalSubjects($entity);
+                if ($entity['blocks']['portal']['children'] !== []) {
+                    $files["{$root}/app/Http/Controllers/Portal{$entity['class']}Controller.php"] = $blocks->portalController($entity);
+                }
             }
             if ($entity['blocks']['ledger_posting'] !== null) {
                 $files["{$root}/app/Events/{$entity['class']}Posted.php"] = $blocks->postedEvent($entity);
@@ -1380,6 +1383,34 @@ PHP;
         if ($this->definition->uses('attachments')) {
             $uses[] = "use Modules\\{$this->studly}\\Http\\Controllers\\FileController;";
         }
+        // A person's own records in the company's portal (VB-2b): portal members only (the API
+        // refuses them everything else), with the portal and the module on.
+        $portal = '';
+        foreach ($this->definition->entities() as $entity) {
+            if (($entity['blocks']['portal']['children'] ?? []) === []) {
+                continue;
+            }
+            $controller = "Portal{$entity['class']}Controller";
+            $uses[] = "use Modules\\{$this->studly}\\Http\\Controllers\\{$controller};";
+            $path = str_replace('_', '-', $entity['plural_name']);
+            $portal .= "\n        Route::get('{$path}/{subject}', [{$controller}::class, 'show']);";
+            foreach ($entity['blocks']['portal']['children'] as $child) {
+                $kind = $this->definition->entities()[$child['entity']];
+                $portal .= "\n        Route::get('{$path}/{subject}/".str_replace('_', '-', $kind['plural_name'])."', [{$controller}::class, '".lcfirst($kind['plural_class'])."']);";
+            }
+        }
+        $portalText = $portal === '' ? '' : <<<PHP
+
+/*
+| A person's own records in the company's portal (B2B2C): portal members only (the API refuses
+| them everything else), with the client portal and the module on; read only.
+*/
+Route::middleware(['auth:sanctum', 'org', 'module:client_portal', 'module:{$this->key}'])
+    ->prefix('portal/{$this->slug}')
+    ->group(function () {{$portal}
+    });
+
+PHP;
         sort($uses);
         $useText = implode("\n", $uses);
 
@@ -1402,7 +1433,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:{$this->key}'])
         Route::middleware('throttle:{$this->slug}-writes')->group(function () {{$writes}
         });
     });
-
+{$portalText}
 PHP;
     }
 
@@ -1733,6 +1764,14 @@ PHP;
                 ],
                 // Posted to the books: a badge on the record (journal_id, reversal_journal_id).
                 'ledger' => $entity['blocks']['ledger_posting'] !== null ?: null,
+                // The portal page (VB-2b): the child records a linked person sees, with the fields shown.
+                'portal' => ($entity['blocks']['portal']['children'] ?? []) === [] ? null : [
+                    'children' => array_map(fn (array $child) => [
+                        'entity' => $child['entity'],
+                        'path' => str_replace('_', '-', $this->definition->entities()[$child['entity']]['plural_name']),
+                        'details' => $child['details'],
+                    ], $entity['blocks']['portal']['children']),
+                ],
             ], fn ($value) => $value !== null);
         }
         $json = json_encode(['key' => $this->key, 'slug' => $this->slug, 'entities' => $entities], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -1752,14 +1791,25 @@ import schema from './schema';
  */
 const meta = { context: 'organization', ns: ['{$this->key}', 'generated'], module: '{$this->key}' };
 const page = () => import('@/components/generated/GeneratedListPage.vue');
+const portalPage = () => import('@/components/generated/GeneratedPortalPage.vue');
 
-export default schema.entities.map((entity) => ({
-    path: `\${schema.slug}/\${entity.path}`,
-    name: `\${schema.key}-\${entity.name}`,
-    component: page,
-    props: { schema, entity: entity.name },
-    meta,
-}));
+export default [
+    ...schema.entities.map((entity) => ({
+        path: `\${schema.slug}/\${entity.path}`,
+        name: `\${schema.key}-\${entity.name}`,
+        component: page,
+        props: { schema, entity: entity.name },
+        meta,
+    })),
+    // A person's own records in the company's portal (B2B2C): portal members may open these.
+    ...schema.entities.filter((entity) => entity.portal).map((entity) => ({
+        path: `portal/\${schema.slug}/\${entity.path}/:id`,
+        name: `\${schema.key}-\${entity.name}-portal`,
+        component: portalPage,
+        props: (route) => ({ schema, entity: entity.name, id: route.params.id }),
+        meta: { ...meta, portal: true },
+    })),
+];
 
 JS;
     }

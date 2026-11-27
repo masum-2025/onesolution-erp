@@ -33,7 +33,10 @@
                         "leave": { "from": ["active"], "to": "left", "label": { "en": "Mark as left", "bn": "ছেড়ে গেছেন" } }
                     }
                 },
-                "portal": { "relations": ["self"], "details": ["name", "phone", "kind", "joined_on"], "states": ["active"] }
+                "portal": {
+                    "relations": ["self"], "details": ["name", "phone", "kind", "joined_on"], "states": ["active"],
+                    "children": { "due": { "details": ["period", "amount", "due_on"], "states": ["approved", "cancelled"] } }
+                }
             }
         },
         "due": {

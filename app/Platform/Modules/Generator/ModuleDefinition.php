@@ -44,7 +44,9 @@ use InvalidArgumentException;
  *   portal        the entity is a portal record kind KEY.ENTITY (VB-1b):
  *                 a PortalSubjectProvider that finds records of the unit and
  *                 below only, in the listed states, and shows only the
- *                 listed fields (relations, details, states)
+ *                 listed fields (relations, details, states); "children"
+ *                 lists entities linking to it (belongs_to) whose records
+ *                 the person sees on a portal page (VB-2b)
  *   ledger_posting  needs "accounting" in requires: when a record reaches
  *                 the state the step "on" leads to, its money field is posted
  *                 through Accounting's Ledger (debit/credit posting keys the
@@ -205,6 +207,12 @@ final class ModuleDefinition
         }
         foreach ($entities as $name => $entity) {
             $this->entity((string) $name, (array) $entity, array_keys($entities), in_array('hrm', (array) ($d['requires'] ?? []), true));
+        }
+        foreach ($entities as $name => $entity) {
+            $children = $entity['blocks']['portal']['children'] ?? null;
+            if (is_array($entity['blocks']['portal'] ?? null) && $children !== null) {
+                $this->portalChildren("entities.{$name}.blocks.portal.children", (string) $name, $children, $entities);
+            }
         }
         // A posting key named by two entities needs the same kind of account in both.
         $postingTypes = [];
@@ -441,8 +449,8 @@ final class ModuleDefinition
     private function portal(string $at, array $portal, ?array $workflow, array $fields): void
     {
         foreach (array_keys($portal) as $option) {
-            if (! in_array($option, ['relations', 'details', 'states'], true)) {
-                $this->problems[] = "{$at}.{$option}: one of relations, details, states.";
+            if (! in_array($option, ['relations', 'details', 'states', 'children'], true)) {
+                $this->problems[] = "{$at}.{$option}: one of relations, details, states, children.";
             }
         }
         $relations = $portal['relations'] ?? ['self'];
@@ -462,6 +470,72 @@ final class ModuleDefinition
                 $this->problems[] = "{$at}.states: needs the workflow block.";
             } elseif (! is_array($portal['states']) || $portal['states'] === [] || array_diff($portal['states'], array_keys((array) ($workflow['states'] ?? []))) !== []) {
                 $this->problems[] = "{$at}.states: one or more of the workflow's states.";
+            }
+        }
+    }
+
+    /**
+     * A portal record's child records shown to the person (VB-2b): entities that link to it
+     * (belongs_to; "via" names the link when there are several), the fields shown and the
+     * states they are shown in.
+     *
+     * @param  array<mixed>  $children  @param  array<string, mixed>  $entities
+     */
+    private function portalChildren(string $at, string $parent, mixed $children, array $entities): void
+    {
+        if (! is_array($children) || $children === [] || array_is_list($children)) {
+            $this->problems[] = "{$at}: an object of the entities shown under it, like {\"due\": {\"details\": [\"amount\"]}}.";
+
+            return;
+        }
+        foreach ($children as $child => $options) {
+            $here = "{$at}.{$child}";
+            $spec = $entities[$child] ?? null;
+            if (! is_array($spec) || $child === $parent) {
+                $this->problems[] = "{$here}: another entity of the module.";
+
+                continue;
+            }
+            if (! is_array($options)) {
+                $this->problems[] = "{$here}: an object (details, states, via).";
+
+                continue;
+            }
+            foreach (array_keys($options) as $option) {
+                if (! in_array($option, ['details', 'states', 'via'], true)) {
+                    $this->problems[] = "{$here}.{$option}: one of details, states, via.";
+                }
+            }
+            $fields = (array) ($spec['fields'] ?? []);
+            $links = array_keys(array_filter($fields, fn ($field) => ($field['type'] ?? null) === 'belongs_to' && ($field['entity'] ?? null) === $parent));
+            if (isset($options['via'])) {
+                if (! in_array($options['via'], $links, true)) {
+                    $this->problems[] = "{$here}.via: a link (belongs_to) of {$child} to {$parent}.";
+                }
+            } elseif ($links === []) {
+                $this->problems[] = "{$here}: {$child} has no link (belongs_to) to {$parent}.";
+            } elseif (count($links) > 1) {
+                $this->problems[] = "{$here}.via: {$child} links to {$parent} more than once; name the link (".implode(', ', $links).').';
+            }
+            $details = $options['details'] ?? null;
+            if ($details !== null && (! is_array($details) || $details === [])) {
+                $this->problems[] = "{$here}.details: a list of the fields shown.";
+            }
+            foreach ((array) $details as $field) {
+                $type = $fields[$field]['type'] ?? null;
+                if ($type === null) {
+                    $this->problems[] = "{$here}.details.{$field}: a field of {$child}.";
+                } elseif (in_array($type, ['belongs_to', 'employee'], true)) {
+                    $this->problems[] = "{$here}.details.{$field}: a link is not shown in the portal yet; choose a field with its own value.";
+                }
+            }
+            if (isset($options['states'])) {
+                $workflow = $spec['blocks']['workflow'] ?? null;
+                if (! is_array($workflow)) {
+                    $this->problems[] = "{$here}.states: {$child} needs the workflow block.";
+                } elseif (! is_array($options['states']) || $options['states'] === [] || array_diff($options['states'], array_keys((array) ($workflow['states'] ?? []))) !== []) {
+                    $this->problems[] = "{$here}.states: one or more of {$child}'s workflow states.";
+                }
             }
         }
     }
@@ -664,6 +738,13 @@ final class ModuleDefinition
                     'relations' => array_values((array) ($portal['relations'] ?? ['self'])),
                     'details' => array_values((array) ($portal['details'] ?? [$entity['title'] ?? array_key_first($entity['fields'])])),
                     'states' => isset($portal['states']) ? array_values((array) $portal['states']) : null,
+                    // Child records shown to the person (VB-2b): entity => via (the link field), details, states.
+                    'children' => array_map(fn (string $child, array $options) => [
+                        'entity' => $child,
+                        'via' => $options['via'] ?? array_key_first(array_filter($this->data['entities'][$child]['fields'], fn ($field) => ($field['type'] ?? null) === 'belongs_to' && ($field['entity'] ?? null) === $name)),
+                        'details' => array_values((array) ($options['details'] ?? [$this->data['entities'][$child]['title'] ?? array_key_first($this->data['entities'][$child]['fields'])])),
+                        'states' => isset($options['states']) ? array_values((array) $options['states']) : null,
+                    ], array_keys((array) ($portal['children'] ?? [])), array_values((array) ($portal['children'] ?? []))),
                 ],
                 'ledger_posting' => ($ledger = $options('ledger_posting')) === null ? null : [
                     'on' => $ledger['on'], 'posts_at' => $workflow['transitions'][$ledger['on']]['to'],

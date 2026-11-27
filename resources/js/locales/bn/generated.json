@@ -37,6 +37,8 @@
     "someone": "একজন",
     "in_books": "খাতায় উঠেছে",
     "posted_back": "উল্টো পোস্ট হয়েছে",
+    "portal_text": "{org}-এ আপনার নিজের রেকর্ড।",
+    "portal_empty_text": "{org} যোগ করলে এখানে দেখা যাবে।",
     "outcome": {
         "approved": "অনুমোদিত",
         "rejected": "বাতিল",

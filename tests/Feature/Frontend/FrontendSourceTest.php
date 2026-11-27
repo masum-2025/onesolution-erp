@@ -159,7 +159,9 @@ it('gives every generated list a "How to" guide in Bangla and English', function
     // GeneratedListPage shows <namespace>.guide.<entity> for each entity of a module's schema.js.
     $checked = 0;
     foreach (glob(base_path('Modules/*/resources/js/schema.js')) as $schema) {
-        $source = file_get_contents($schema);
+        // A module made with the generation gap keeps its schema in generated/schema.js (VB-1a).
+        $generated = dirname($schema).'/generated/schema.js';
+        $source = file_get_contents(is_file($generated) ? $generated : $schema);
         preg_match('/"key":\s*"([a-z_]+)"/', $source, $key);
         preg_match_all('/\{\s*"name":\s*"([a-z_]+)",\s*"path"/', $source, $entities);
         foreach (['bn', 'en'] as $locale) {
