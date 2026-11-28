@@ -63,7 +63,7 @@ final class ModuleDefinition
     public const ACCOUNT_TYPES = ['asset', 'liability', 'equity', 'income', 'expense'];
 
     /** Columns every table has, never a field's name. */
-    private const RESERVED = ['id', 'organization_id', 'unit_id', 'version', 'op_id', 'created_by', 'submitted_by', 'journal_id', 'reversal_journal_id', 'created_at', 'updated_at', 'currency', 'deleted_at'];
+    public const RESERVED = ['id', 'organization_id', 'unit_id', 'version', 'op_id', 'created_by', 'submitted_by', 'journal_id', 'reversal_journal_id', 'created_at', 'updated_at', 'currency', 'deleted_at'];
 
     /** Entity names the blocks' own tables use. */
     private const RESERVED_ENTITIES = ['sequence', 'attached_file', 'decision'];

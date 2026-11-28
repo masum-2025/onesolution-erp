@@ -17,4 +17,15 @@ return [
     'timeout' => (int) env('AI_TIMEOUT', 8),
     // A reading of one message is short JSON.
     'max_tokens' => 1024,
+    // VB-4: the module Studio's AI draft (the platform's own tool, not a company's AI
+    // assistant): a whole blueprint is long, so a bigger model, more tokens and more time.
+    'studio' => [
+        'model' => env('AI_STUDIO_MODEL', 'sonnet'),
+        'max_tokens' => (int) env('AI_STUDIO_MAX_TOKENS', 8000),
+        'timeout' => (int) env('AI_STUDIO_TIMEOUT', 90),
+        // Drafts one Studio user may ask for in an hour.
+        'per_hour' => (int) env('AI_STUDIO_PER_HOUR', 10),
+        // Longest description accepted (characters).
+        'max_chars' => 4000,
+    ],
 ];

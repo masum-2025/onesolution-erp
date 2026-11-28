@@ -1,7 +1,7 @@
 <script setup>
 import { computed, provide, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSearch, Hammer, Save, Trash2, SearchX } from 'lucide-vue-next';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSearch, Hammer, Save, Sparkles, Trash2, SearchX, X } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppTabs } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -11,7 +11,7 @@ import { confirmAction } from '@/lib/dialogs';
 import { formatDateTime } from '@/lib/format';
 import { i18n, t } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
-import { entityOf, labelOf, normalize, tabOf } from '@/lib/studio';
+import { aiNotesOf, entityOf, forgetAiNotes, labelOf, normalize, tabOf } from '@/lib/studio';
 import StudioInfoTab from './parts/StudioInfoTab.vue';
 import StudioEntitiesTab from './parts/StudioEntitiesTab.vue';
 import StudioListTab from './parts/StudioListTab.vue';
@@ -49,6 +49,16 @@ watch(saved, (value) => {
     draft.value = normalize(value.blueprint);
     savedJson.value = JSON.stringify(draft.value);
     if (!entity.value || !draft.value.entities[entity.value]) entity.value = Object.keys(draft.value.entities)[0] ?? '';
+}, { immediate: true });
+
+// VB-4: a draft the AI just made shows its assumptions and questions until closed, and is checked at once.
+const aiNotes = ref(aiNotesOf(route.params.id));
+function closeAiNotes() {
+    forgetAiNotes(route.params.id);
+    aiNotes.value = null;
+}
+watch(saved, (value) => {
+    if (value && aiNotes.value && problems.value === null) check();
 }, { immediate: true });
 
 const dirty = computed(() => !!draft.value && JSON.stringify(draft.value) !== savedJson.value);
@@ -164,6 +174,25 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
                 <span v-if="saved.generated_at" class="text-muted">{{ t('studio.editor.generated', { when: formatDateTime(saved.generated_at) }) }}</span>
                 <AppButton size="sm" variant="ghost" :icon="FileSearch" :disabled="dirty" class="ms-auto" @click="check">{{ t('studio.editor.check') }}</AppButton>
             </div>
+
+            <section v-if="aiNotes" class="card mb-4 border-brand/40 p-4" role="note" data-test="ai-notes">
+                <div class="flex items-start gap-2">
+                    <Sparkles class="mt-0.5 size-4 shrink-0 text-brand-text" aria-hidden="true" />
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-[14px] font-semibold">{{ t('studio.ai.notes_title') }}</h2>
+                        <p class="mt-1 text-[12.5px] text-muted">{{ t('studio.ai.notes_text') }}</p>
+                    </div>
+                    <AppButton size="sm" variant="ghost" :icon="X" :aria-label="t('studio.ai.notes_close')" @click="closeAiNotes" />
+                </div>
+                <div v-if="aiNotes.assumptions.length" class="mt-3">
+                    <h3 class="text-[12.5px] font-semibold text-fg-2">{{ t('studio.ai.assumptions') }}</h3>
+                    <ul class="mt-1 list-disc ps-5 text-[13px]"><li v-for="(note, index) in aiNotes.assumptions" :key="index">{{ note }}</li></ul>
+                </div>
+                <div v-if="aiNotes.questions.length" class="mt-3">
+                    <h3 class="text-[12.5px] font-semibold text-fg-2">{{ t('studio.ai.questions') }}</h3>
+                    <ul class="mt-1 list-disc ps-5 text-[13px]"><li v-for="(note, index) in aiNotes.questions" :key="index">{{ note }}</li></ul>
+                </div>
+            </section>
 
             <section v-if="problems && problems.length" class="card mb-4 border-warn/40 p-4" role="status">
                 <h2 class="flex items-center gap-2 text-[14px] font-semibold"><AlertTriangle class="size-4 text-warn" aria-hidden="true" />{{ t('studio.problems.title', { count: problems.length }) }}</h2>

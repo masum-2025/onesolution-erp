@@ -44,6 +44,22 @@ class Blueprints
         return $this->store($partner, $actor, $blueprint, 'studio.blueprint_created');
     }
 
+    /**
+     * A blueprint the AI drafted from a description (VB-4): its key made free
+     * (key_2, key_3 …) so the draft is never lost to a name, and the audit
+     * keeps only sizes and tokens, never the description.
+     *
+     * @param  array<string, mixed>  $blueprint
+     * @param  array<string, int>  $usage
+     */
+    public function drafted(Partner $partner, User $actor, array $blueprint, array $usage): StudioBlueprint
+    {
+        unset($blueprint['$schema']);
+        $blueprint['key'] = $this->freeKey($partner->getKey(), (string) $blueprint['key']);
+
+        return $this->store($partner, $actor, $blueprint, 'studio.blueprint_ai_drafted', $usage);
+    }
+
     /** A module already in the code read back to its blueprint (module:blueprint), to change it here. */
     public function import(Partner $partner, User $actor, string $module): StudioBlueprint
     {
@@ -121,9 +137,13 @@ class Blueprints
     }
 
     /** @param  array<string, mixed>  $blueprint */
-    private function store(Partner $partner, User $actor, array $blueprint, string $action): StudioBlueprint
+    /**
+     * @param  array<string, mixed>  $blueprint
+     * @param  array<string, int>  $extra  more to audit (numbers only)
+     */
+    private function store(Partner $partner, User $actor, array $blueprint, string $action, array $extra = []): StudioBlueprint
     {
-        return $this->unique(fn () => DB::transaction(function () use ($partner, $actor, $blueprint, $action) {
+        return $this->unique(fn () => DB::transaction(function () use ($partner, $actor, $blueprint, $action, $extra) {
             $this->checkKeyFree($partner->getKey(), (string) $blueprint['key']);
             $draft = StudioBlueprint::create([
                 'partner_id' => $partner->getKey(),
@@ -134,10 +154,28 @@ class Blueprints
                 'created_by' => $actor->getKey(),
                 'updated_by' => $actor->getKey(),
             ]);
-            $this->audit->record(action: $action, target: $draft, new: $this->fingerprint($draft), actor: $actor, partnerId: $partner->getKey());
+            $this->audit->record(action: $action, target: $draft, new: [...$this->fingerprint($draft), ...$extra], actor: $actor, partnerId: $partner->getKey());
 
             return $draft;
         }));
+    }
+
+    /** The key, or the first of key_2 … key_99 no blueprint of the partner uses (at most 31 characters). */
+    private function freeKey(string $partnerId, string $key): string
+    {
+        $taken = StudioBlueprint::query()->where('partner_id', $partnerId)->where('key', 'like', mb_substr($key, 0, 27).'%')->pluck('key')->all();
+        if (! in_array($key, $taken, true)) {
+            return $key;
+        }
+        for ($n = 2; $n < 100; $n++) {
+            $suffix = '_'.$n;
+            $candidate = substr($key, 0, 31 - strlen($suffix)).$suffix;
+            if (! in_array($candidate, $taken, true)) {
+                return $candidate;
+            }
+        }
+
+        return $key;
     }
 
     private function checkKeyFree(string $partnerId, string $key, ?string $except = null): void

@@ -10,8 +10,10 @@ use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Partners\Http\Controllers\Concerns\PartnerConsole;
 use App\Platform\Studio\Exceptions\StudioException;
 use App\Platform\Studio\Http\Requests\CreateBlueprintRequest;
+use App\Platform\Studio\Http\Requests\DraftBlueprintRequest;
 use App\Platform\Studio\Http\Requests\SaveBlueprintRequest;
 use App\Platform\Studio\Models\StudioBlueprint;
+use App\Platform\Studio\Services\BlueprintDrafter;
 use App\Platform\Studio\Services\Blueprints;
 use App\Platform\Studio\Services\Workbench;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
@@ -80,6 +82,18 @@ class StudioController extends Controller
         };
 
         return response()->json(['data' => $this->payload($draft), 'message' => __('studio.messages.created')], 201);
+    }
+
+    /** VB-4: a description becomes a draft (nothing is generated), with the AI's assumptions and questions. */
+    public function draftWithAi(DraftBlueprintRequest $request, BlueprintDrafter $drafter): JsonResponse
+    {
+        $this->guard();
+        $made = $drafter->draft($this->partner(), $request->user(), (string) $request->validated('description'));
+
+        return response()->json([
+            'data' => [...$this->payload($made['draft']), 'ai' => ['assumptions' => $made['assumptions'], 'questions' => $made['questions']]],
+            'message' => __('studio.messages.ai_drafted'),
+        ], 201);
     }
 
     public function show(string $blueprint): JsonResponse

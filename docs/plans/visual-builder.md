@@ -102,8 +102,13 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
   entity/field designer, form layout, list/filters, workflow states, blocks, permissions +
   menu, rules; live preview with sample data (mobile/desktop, bn/en); module map
   (requires + events graph); "Download blueprint" and "Generate" (dev only).
-- **VB-4 AI draft** — Bangla/English description → Blueprint via the AiAssistant module;
-  user reviews in the Studio; nothing is generated without the user's confirm.
+- **VB-4 AI draft** — DONE 2026-11-29. Bangla/English description → Blueprint draft; the user
+  reviews it in the Studio; nothing is generated without the user's confirm. Decision: it goes
+  straight through the platform's AI door (`ReadsText`, `config ai.studio`), not the AiAssistant
+  module, because that module is per company (consent, monthly limit) and the Studio is the
+  platform's own. `BlueprintDrafter`, `POST …/studio/blueprints/ai` (owner, per-user hourly limit),
+  key made free (`_2`), audit with sizes and tokens only, AI notes and an immediate check in the
+  editor. Next: VB-5.
 - **VB-5 No-code runtime** — Blueprint published per organization runs without deploy:
   records in a JSON column + portable index table (MySQL/PostgreSQL), generic API +
   GeneratedListPage, all blocks enforced server-side, versioned publish with maker-checker,

@@ -519,6 +519,8 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
     Route::get('studio/blueprints/{blueprint}/plan', [StudioController::class, 'plan'])->whereUlid('blueprint');
     Route::get('studio/blueprints/{blueprint}/map', [StudioController::class, 'map'])->whereUlid('blueprint');
     Route::get('studio/blueprints/{blueprint}/download', [StudioController::class, 'download'])->whereUlid('blueprint');
+    // VB-4: an AI draft from a description (config ai.studio.per_hour).
+    Route::post('studio/blueprints/ai', [StudioController::class, 'draftWithAi'])->middleware('throttle:studio-ai');
     Route::middleware('throttle:tenancy-sensitive')->group(function () {
         Route::post('studio/blueprints', [StudioController::class, 'store']);
         Route::put('studio/blueprints/{blueprint}', [StudioController::class, 'update'])->whereUlid('blueprint');

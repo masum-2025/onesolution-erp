@@ -7104,6 +7104,20 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   calls `POST …/generate`, which asks for a recent second sign-in step, then shows the next
   commands to copy. The button is off while there are unsaved changes or problems. On a server
   the dialog shows the `make:erp-module` command to run on a developer's computer instead.
+- AI draft (VB-4): "New blueprint > Describe (AI)" takes a description in Bangla or English
+  (10–4,000 characters) and calls `POST /api/partner/studio/blueprints/ai` (house owners
+  only). `BlueprintDrafter` sends it to the platform's AI (`ReadsText`, `config('ai.studio')`:
+  sonnet, 8,000 tokens, 90 seconds) inside a `<description>` tag, with the catalogue and the
+  two example blueprints in `docs/blueprints`. The answer is checked: it must be a JSON object
+  with a valid key and both names, within the size limit. It is then saved as an ordinary
+  draft. A key already in use gets `_2`, `_3` and so on. The audit (`studio.blueprint_ai_drafted`)
+  keeps only the description's length and the tokens, never its text. The editor shows what the
+  AI assumed and asked (for this browser tab only) and checks the draft at once. No code is made:
+  that is still only the "Make code" dialog. Limited to `AI_STUDIO_PER_HOUR` (10) drafts per user
+  per hour. When the AI cannot be reached, the API answers 503 `ai_unavailable`; when its answer
+  is not a blueprint, 422 `ai_bad_draft`. In both cases no draft is saved. This does not go
+  through the companies' AI assistant module: the Studio is the platform's own tool, so no
+  company consent or monthly limit applies.
 
 ## Fleet (module `fleet`, made by make:erp-module)
 

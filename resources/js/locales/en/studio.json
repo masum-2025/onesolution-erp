@@ -26,7 +26,7 @@
     },
     "start": {
         "title": "New blueprint",
-        "text": "Start empty, from a blueprint file, or from a module that was made from a blueprint.",
+        "text": "Start empty, from a blueprint file, from a module that was made from a blueprint, or let the AI draft it from a description.",
         "how": "How to start",
         "empty": "Empty",
         "file": "File",
@@ -38,7 +38,13 @@
         "module_label": "Module",
         "module_hint": "Only modules made from a blueprint can be read back.",
         "module_pick": "Choose a module",
-        "go": "Start"
+        "go": "Start",
+        "ai": "Describe (AI)",
+        "ai_label": "What should the module do?",
+        "ai_hint": "Bangla or English: what is recorded, who uses it, approvals, files, money. {count} of {max} characters.",
+        "ai_placeholder": "For example: A society keeps its members and their monthly dues. A manager approves each payment, and members see their own dues in the portal.",
+        "ai_busy": "The AI is drafting the blueprint. This can take up to a minute.",
+        "ai_note": "The AI only makes a draft. You check it in the editor; no code is made until you choose \"Make code\"."
     },
     "info": {
         "key": "Key",
@@ -351,5 +357,12 @@
         "copied": "Commands copied.",
         "copy_failed": "Could not copy. Select the commands and copy them yourself.",
         "close": "Close"
+    },
+    "ai": {
+        "notes_title": "Draft made by the AI",
+        "notes_text": "Check every tab before you make code. The problems list shows what must be fixed.",
+        "notes_close": "Close the AI notes",
+        "assumptions": "What the AI assumed",
+        "questions": "Questions to settle"
     }
 }

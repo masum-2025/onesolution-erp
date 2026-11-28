@@ -4,6 +4,7 @@
  * record starts), so a key is renamed or moved by building the object again
  * in the new order, never by adding at the end.
  */
+import { forgetTabNote, readTabNote, writeTabNote } from './storage.js';
 
 /** snake_case names the generator accepts (fields, states, steps, entities). */
 export const NAME = /^[a-z][a-z0-9_]{0,29}$/;
@@ -323,3 +324,22 @@ export function mapColumns(map) {
         usedBy: nodes.filter((node) => !node.is_this && !reach.has(node.key)).map(withNeeds),
     };
 }
+
+// VB-4: the AI's notes beside a draft it just made, kept for this tab only (never the description).
+const aiKey = (id) => `studio-ai.${id}`;
+
+export function rememberAiNotes(id, ai) {
+    const list = (value) => (Array.isArray(value) ? value.filter((note) => typeof note === 'string' && note) : []);
+    writeTabNote(aiKey(id), JSON.stringify({ assumptions: list(ai?.assumptions), questions: list(ai?.questions) }));
+}
+
+export function aiNotesOf(id) {
+    try {
+        const notes = JSON.parse(readTabNote(aiKey(id)) ?? 'null');
+        return notes && Array.isArray(notes.assumptions) && Array.isArray(notes.questions) ? notes : null;
+    } catch {
+        return null;
+    }
+}
+
+export const forgetAiNotes = (id) => forgetTabNote(aiKey(id));

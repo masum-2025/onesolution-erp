@@ -42,3 +42,11 @@ export function writeTabNote(key, value) {
         return false;
     }
 }
+
+export function forgetTabNote(key) {
+    try {
+        window.sessionStorage.removeItem(PREFIX + key);
+    } catch {
+        // Nothing was kept.
+    }
+}

@@ -39,7 +39,7 @@ class FakeAiReader implements ReadsText
     /** @var array<string, mixed>|Throwable */
     public array|Throwable $next = [];
 
-    public function read(string $instructions, array $messages, array $schema, string $model): AiReading
+    public function read(string $instructions, array $messages, array $schema, string $model, ?int $maxTokens = null, ?int $timeout = null): AiReading
     {
         $this->calls[] = compact('instructions', 'messages', 'schema', 'model');
         if ($this->next instanceof Throwable) {

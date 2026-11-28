@@ -24,17 +24,17 @@ final class ClaudeReader implements ReadsText
         private readonly int $maxTokens,
     ) {}
 
-    public function read(string $instructions, array $messages, array $schema, string $model): AiReading
+    public function read(string $instructions, array $messages, array $schema, string $model, ?int $maxTokens = null, ?int $timeout = null): AiReading
     {
         if ($this->apiKey === null || $this->apiKey === '') {
             throw new AiUnavailable('no_key');
         }
 
-        $client = new Client(apiKey: $this->apiKey, requestOptions: ['timeout' => $this->timeout, 'maxRetries' => 1]);
+        $client = new Client(apiKey: $this->apiKey, requestOptions: ['timeout' => $timeout ?? $this->timeout, 'maxRetries' => 1]);
 
         try {
             $reply = $client->messages->create(
-                maxTokens: $this->maxTokens,
+                maxTokens: $maxTokens ?? $this->maxTokens,
                 messages: $messages,
                 model: $model,
                 system: $instructions,

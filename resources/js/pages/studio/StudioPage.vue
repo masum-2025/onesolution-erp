@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { Blocks, ChevronRight, Download, FileUp, Plus } from 'lucide-vue-next';
+import { Blocks, ChevronRight, Download, FileUp, Plus, Sparkles } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppDialog, AppField, AppSegmented, TranslatedFields } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -9,12 +9,13 @@ import { useResource } from '@/lib/useResource';
 import { formatDateTime } from '@/lib/format';
 import { i18n, t } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
-import { NAME, labelOf } from '@/lib/studio';
+import { NAME, labelOf, rememberAiNotes } from '@/lib/studio';
 
 /**
  * The module Studio (VB-3b): the platform's own blueprints. A new one starts
  * empty, from a blueprint file, or from a module made from a blueprint; each
  * opens in the editor. House partner owners only (the API checks it).
+ * VB-4: or the AI drafts it from a description; nothing is generated.
  */
 const router = useRouter();
 const list = useResource(() => api('/api/partner/studio/blueprints'));
@@ -22,13 +23,14 @@ const catalogue = useResource(() => api('/api/partner/studio/catalogue'));
 const rows = computed(() => list.data.value?.data ?? []);
 const modules = computed(() => catalogue.data.value?.data?.modules ?? []);
 
-const start = reactive({ open: false, how: 'empty', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '' });
+const start = reactive({ open: false, how: 'empty', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '' });
+const AI_MAX = 4000;
 const errors = ref({});
 const busy = ref(false);
 const keyOk = computed(() => NAME.test(start.key) && start.key.length >= 2);
 
 function openStart() {
-    Object.assign(start, { open: true, how: 'empty', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '' });
+    Object.assign(start, { open: true, how: 'empty', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '' });
     errors.value = {};
 }
 
@@ -51,13 +53,16 @@ async function readFile(event) {
 }
 
 async function create() {
-    const body = start.how === 'file' ? { blueprint: start.file }
-        : start.how === 'module' ? { from_module: start.module }
-            : { key: start.key, name: start.name };
+    const ai = start.how === 'ai';
+    const body = ai ? { description: start.description }
+        : start.how === 'file' ? { blueprint: start.file }
+            : start.how === 'module' ? { from_module: start.module }
+                : { key: start.key, name: start.name };
     busy.value = true;
     errors.value = {};
     try {
-        const response = await api('/api/partner/studio/blueprints', { method: 'POST', body });
+        const response = await api(ai ? '/api/partner/studio/blueprints/ai' : '/api/partner/studio/blueprints', { method: 'POST', body });
+        if (ai) rememberAiNotes(response.data.id, response.data.ai);
         toast.success(response.message);
         start.open = false;
         router.push(`/partner/studio/${response.data.id}`);
@@ -69,11 +74,13 @@ async function create() {
     }
 }
 
-const canCreate = computed(() => (start.how === 'empty' ? keyOk.value && start.name.en && start.name.bn : start.how === 'file' ? !!start.file : !!start.module));
+const describedEnough = computed(() => start.description.trim().length >= 10);
+const canCreate = computed(() => (start.how === 'ai' ? describedEnough.value : start.how === 'empty' ? keyOk.value && start.name.en && start.name.bn : start.how === 'file' ? !!start.file : !!start.module));
 const hows = computed(() => [
     { value: 'empty', label: t('studio.start.empty'), icon: Plus },
     { value: 'file', label: t('studio.start.file'), icon: FileUp },
     { value: 'module', label: t('studio.start.module'), icon: Download },
+    { value: 'ai', label: t('studio.start.ai'), icon: Sparkles },
 ]);
 
 const exported = computed(() => ({
@@ -133,6 +140,13 @@ const exported = computed(() => ({
                 <AppField v-else-if="start.how === 'file'" :label="t('studio.start.file_label')" :hint="start.fileName || t('studio.start.file_hint')" v-slot="{ id }">
                     <input :id="id" type="file" accept="application/json,.json" class="field-input" @change="readFile" />
                 </AppField>
+
+                <template v-else-if="start.how === 'ai'">
+                    <AppField :label="t('studio.start.ai_label')" :hint="t('studio.start.ai_hint', { count: start.description.length, max: AI_MAX })" :error="errors.description?.[0]" v-slot="{ id }">
+                        <textarea :id="id" v-model="start.description" class="field-input min-h-36" :maxlength="AI_MAX" required :placeholder="t('studio.start.ai_placeholder')" :disabled="busy" />
+                    </AppField>
+                    <p class="text-[12.5px] text-muted" role="status">{{ busy ? t('studio.start.ai_busy') : t('studio.start.ai_note') }}</p>
+                </template>
 
                 <AppField v-else :label="t('studio.start.module_label')" :hint="t('studio.start.module_hint')" :error="errors.from_module?.[0]" v-slot="{ id }">
                     <select :id="id" v-model="start.module" class="field-input" required>

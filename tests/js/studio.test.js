@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapColumns, moveKey, normalize, previewOf, problemsAt, renameEntity, renameField, renameKey, renameState, renameStep, retype, sampleRows, tabOf } from '../../resources/js/lib/studio.js';
+import { aiNotesOf, forgetAiNotes, mapColumns, moveKey, normalize, previewOf, problemsAt, renameEntity, renameField, renameKey, renameState, renameStep, rememberAiNotes, retype, sampleRows, tabOf } from '../../resources/js/lib/studio.js';
 
 const blueprint = () => normalize({
     key: 'dues',
@@ -143,5 +143,17 @@ describe('studio preview (VB-3c)', () => {
         expect(columns.needs[0].needs).toEqual(['core']);
         expect(columns.usedBy.map((node) => node.key)).toEqual(['reports']);
         expect(mapColumns(null)).toEqual({ needs: [], self: null, usedBy: [] });
+    });
+});
+
+describe('AI draft notes (VB-4)', () => {
+    it('keeps only strings, reads them back once stored, and forgets them on close', () => {
+        expect(aiNotesOf('01ABC')).toBeNull();
+        rememberAiNotes('01ABC', { assumptions: ['Dues in taka', '', 5], questions: 'not a list' });
+        expect(aiNotesOf('01ABC')).toEqual({ assumptions: ['Dues in taka'], questions: [] });
+        forgetAiNotes('01ABC');
+        expect(aiNotesOf('01ABC')).toBeNull();
+        sessionStorage.setItem('os.studio-ai.broken', '{oops');
+        expect(aiNotesOf('broken')).toBeNull();
     });
 });

@@ -43,6 +43,18 @@ class StudioException extends TenancyException
         return new self('generate_off', 403);
     }
 
+    /** VB-4: the AI cannot read now (no key, slow, refused, month's limit): no draft was made. */
+    public static function aiUnavailable(): self
+    {
+        return new self('ai_unavailable', 503);
+    }
+
+    /** VB-4: the AI answered something that is not a blueprint: no draft was made. */
+    public static function aiBadDraft(): self
+    {
+        return new self('ai_bad_draft', 422);
+    }
+
     /** The blueprint (or the code it makes) has problems: nothing was written. */
     public static function hasProblems(array $problems): self
     {
