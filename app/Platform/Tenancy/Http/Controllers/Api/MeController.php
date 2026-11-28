@@ -126,6 +126,8 @@ class MeController extends Controller
                     'id' => $context->partner()->getKey(),
                     'name' => $context->partner()->name,
                     'role' => $context->partnerUser()->role->value,
+                    // The platform's own partner: its owners also see the module Studio (VB-3).
+                    'is_house' => (bool) $context->partner()->is_house,
                     'expires_at' => $source->expiresAt($request),
                 ];
             }

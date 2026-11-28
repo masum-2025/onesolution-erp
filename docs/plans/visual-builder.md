@@ -85,6 +85,16 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     `GeneratedPortalPage.vue` (details + one paged list per child kind). Generated test: own
     records only, hidden states and fields, other record / staff / other company / other
     partner 404, portal or module off 403. `--update` adds it (code only).
+- **VB-3a** — DONE 2026-11-28. Studio backend: `studio_blueprints` (text column, so the order
+  stays), `Blueprints` + `Workbench`, `ModuleGenerator` (shared with make:erp-module; also checks
+  that required modules exist), `/api/partner/studio/…` for house owners (catalogue, CRUD with
+  base_version, check with paths, plan, map, download, generate only outside production + 2FA),
+  audited. Decisions: problem messages stay in English (they are for developers), "form layout"
+  means field order only, and "update" applies only to modules that have a blueprint lock.
+- **VB-3b** — DONE 2026-11-28. Studio screens (`pages/studio`, `lib/studio.js`): list + start
+  dialog, editor with 7 tabs, problems by place with "Show", renames carried everywhere,
+  version conflict, unsaved-changes guard, download. Menu item for house owners (`is_house`).
+  Next: VB-3c live preview (sample data, mobile/desktop, bn/en), module map, Generate dialog.
 - **VB-3 Studio UI** (platform admin, local/dev only for generating) — screens: module info,
   entity/field designer, form layout, list/filters, workflow states, blocks, permissions +
   menu, rules; live preview with sample data (mobile/desktop, bn/en); module map

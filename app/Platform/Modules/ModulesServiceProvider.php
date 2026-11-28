@@ -7,6 +7,7 @@ use App\Platform\Modules\Console\MakeErpModule;
 use App\Platform\Modules\Console\ModuleBlueprint;
 use App\Platform\Modules\Console\PurgeDueModuleData;
 use App\Platform\Modules\Events\ModuleDisabled;
+use App\Platform\Modules\Generator\ModuleGenerator;
 use App\Platform\Modules\Listeners\RevokeIntegrationTokens;
 use App\Platform\Packaging\PlanCatalog;
 use App\Platform\Tenancy\Models\Organization;
@@ -23,6 +24,9 @@ class ModulesServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(ModuleCache::class);
+
+        // Code generation (make:erp-module, the Studio) writes into the project folder.
+        $this->app->bind(ModuleGenerator::class, fn ($app) => new ModuleGenerator(base_path(), $app->make(ModuleRegistry::class)));
 
         // Per-request memo of resolved maps.
         $this->app->scoped(ModuleResolver::class);

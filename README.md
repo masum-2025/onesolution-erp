@@ -7073,6 +7073,26 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   member's dues. The person linked to the record opens it from the portal home and sees only
   their own child records, in pages, read only (`/api/portal/{slug}/{entities}/{id}/…`, with
   the client portal and the module on). See `docs/blueprints/member-dues.json`.
+- Studio backend (VB-3a): the platform's own tool, in the partner console of the house
+  partner, owners only (`/api/partner/studio/…`). Blueprints are kept in `studio_blueprints`
+  (text, not JSON, so their order stays) and saved whole against `base_version`. They can be
+  started empty, from an uploaded JSON, or from a module made from a blueprint (`from_module`).
+  `check` lists each problem with its place (`entities.x.fields.y.type`), including a required
+  module that is not in the code and the checker's problems with the code it would write.
+  `show` sums up what the manifest will say (permissions, menu, rules, events, portal kinds,
+  posting keys). `plan` lists the files it would write or rewrite, `map` shows the modules it
+  needs and the ones that need it, with their events, and `download` gives `KEY.blueprint.json`.
+  `generate` (recent 2FA) makes or updates the code through `ModuleGenerator`, the same service
+  `make:erp-module` uses. It works only outside production, and on a problem it writes no files.
+  Every change and every generation is audited (`studio.*`).
+- Studio screens (VB-3b): Partner console > Settings > Module Studio, shown to the house
+  partner's owners only (`/api/me` partner context `is_house`). The list starts a blueprint
+  three ways: empty, from a file, or from a module. The editor has seven tabs: Module, Records
+  and fields (field order = form order), List, Workflow, Blocks, Permissions and menu (read
+  only, from the last save), and Rules. It saves against the version it opened, then checks
+  again. Each problem shows next to its place and in a list with "Show" (`lib/studio.js`
+  `tabOf`). Renaming a field, entity, state or step also renames every place that uses it.
+  Download gives the JSON; leaving with unsaved changes asks first.
 
 ## Fleet (module `fleet`, made by make:erp-module)
 

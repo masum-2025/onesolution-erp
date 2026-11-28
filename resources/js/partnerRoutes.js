@@ -43,6 +43,19 @@ export default [
         meta: { context: 'partner', ns: ['partner', 'billing'] },
     },
     {
+        // The module Studio (VB-3b): the house partner's owners (the API checks every call).
+        path: 'partner/studio',
+        name: 'partner-studio',
+        component: () => import('./pages/studio/StudioPage.vue'),
+        meta: { context: 'partner', ns: ['studio'] },
+    },
+    {
+        path: 'partner/studio/:id',
+        name: 'partner-studio-editor',
+        component: () => import('./pages/studio/StudioEditorPage.vue'),
+        meta: { context: 'partner', ns: ['studio'] },
+    },
+    {
         path: 'partner/meta-app',
         name: 'partner-meta-app',
         component: () => import('./pages/partner/PartnerMetaAppPage.vue'),

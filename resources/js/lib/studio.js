@@ -1,0 +1,218 @@
+/**
+ * The module Studio's editor helpers (VB-3b). A blueprint's objects keep
+ * their order (the first field is the title, the first state is where a
+ * record starts), so a key is renamed or moved by building the object again
+ * in the new order, never by adding at the end.
+ */
+
+/** snake_case names the generator accepts (fields, states, steps, entities). */
+export const NAME = /^[a-z][a-z0-9_]{0,29}$/;
+
+export const blankLabel = () => ({ en: '', bn: '' });
+
+/** The same object with one key renamed, in the same place. */
+export function renameKey(object, from, to) {
+    if (from === to || !to || Object.hasOwn(object, to)) return object;
+    return Object.fromEntries(Object.entries(object).map(([key, value]) => [key === from ? to : key, value]));
+}
+
+/** The same object with one key moved up (-1) or down (+1). */
+export function moveKey(object, key, step) {
+    const entries = Object.entries(object);
+    const at = entries.findIndex(([name]) => name === key);
+    const to = at + step;
+    if (at < 0 || to < 0 || to >= entries.length) return object;
+    [entries[at], entries[to]] = [entries[to], entries[at]];
+    return Object.fromEntries(entries);
+}
+
+export function withoutKey(object, key) {
+    return Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
+}
+
+/** A free name: base, base_2, base_3 … */
+export function freeName(object, base) {
+    let name = base;
+    for (let i = 2; Object.hasOwn(object, name); i++) name = `${base}_${i}`;
+    return name;
+}
+
+/** A label shown in the reader's language, the other one if empty. */
+export function labelOf(label, locale) {
+    if (!label || typeof label !== 'object') return '';
+    return label[locale] || label.en || label.bn || '';
+}
+
+/**
+ * Which tab of the editor a problem's place belongs to: info, entities,
+ * list, workflow, blocks, rules, or null (the code, or no place).
+ */
+export function tabOf(path) {
+    if (!path) return null;
+    if (path.startsWith('rules')) return 'rules';
+    const entity = path.match(/^entities\.[^.]+\.(\w+)(?:\.(\w+))?/);
+    if (entity) {
+        if (entity[1] === 'blocks') return entity[2] === 'workflow' ? 'workflow' : 'blocks';
+        if (['title', 'search', 'filters', 'columns'].includes(entity[1])) return 'list';
+        return 'entities';
+    }
+    if (path.startsWith('entities')) return 'entities';
+    if (['key', 'name', 'description', 'icon', 'requires', 'sectors', 'plans'].some((key) => path === key || path.startsWith(`${key}.`))) return 'info';
+    return null;
+}
+
+/** The entity a problem's place names, if any. */
+export function entityOf(path) {
+    return path?.match(/^entities\.([^.]+)/)?.[1] ?? null;
+}
+
+/** The problems at a place or inside it ("entities.member.fields.name" also finds "….name.type"). */
+export function problemsAt(problems, prefix) {
+    return (problems ?? []).filter((problem) => problem.path === prefix || problem.path?.startsWith(`${prefix}.`));
+}
+
+/** Field types whose spec needs more than a label. */
+export const TYPE_EXTRAS = { enum: 'options', belongs_to: 'entity', text: 'max' };
+
+/** A new field of a type, with what that type needs. */
+export function blankField(type = 'text') {
+    const field = { type, label: blankLabel() };
+    if (type === 'enum') field.options = { first: blankLabel() };
+    return field;
+}
+
+/** A field changed to another type: keeps its label and required, drops what the old type needed. */
+export function retype(field, type, entities) {
+    const next = { type, label: field.label ?? blankLabel(), ...(field.required ? { required: true } : {}) };
+    if (type === 'enum') next.options = field.options ?? { first: blankLabel() };
+    if (type === 'belongs_to') next.entity = field.entity ?? entities[0] ?? '';
+    if (type === 'text' && field.max) next.max = field.max;
+    return next;
+}
+
+/** A block switched on with the options it needs to be valid as far as the editor knows. */
+export function blankBlock(block, entity) {
+    const first = Object.keys(entity.blocks?.workflow?.transitions ?? {})[0] ?? '';
+    switch (block) {
+        case 'numbering':
+            return { prefix: '' };
+        case 'workflow':
+            return {
+                states: { draft: { en: 'Draft', bn: 'খসড়া' }, done: { en: 'Done', bn: 'সম্পন্ন' } },
+                transitions: { finish: { from: ['draft'], to: 'done', label: { en: 'Mark done', bn: 'সম্পন্ন করুন' } } },
+                locked: [],
+            };
+        case 'attachments':
+            return { max_files: 10 };
+        case 'approval':
+            return { approve: first };
+        case 'portal':
+            return { relations: ['self'], details: [Object.keys(entity.fields ?? {})[0]].filter(Boolean) };
+        case 'ledger_posting':
+            return { on: first, amount: '', debit: { key: '', type: 'asset', label: blankLabel() }, credit: { key: '', type: 'income', label: blankLabel() } };
+        default:
+            return true;
+    }
+}
+
+const swap = (list, from, to) => (Array.isArray(list) ? list.map((item) => (item === from ? to : item)) : list);
+
+/**
+ * A field renamed in its entity and everywhere the entity names it: the
+ * list (title, search, filters, columns, unique), the portal's details and
+ * the blocks' amount and date, and another entity's portal children.
+ */
+export function renameField(blueprint, entityName, from, to) {
+    const entity = blueprint.entities[entityName];
+    if (!entity || from === to || !NAME.test(to) || Object.hasOwn(entity.fields, to)) return false;
+    entity.fields = renameKey(entity.fields, from, to);
+    if (entity.title === from) entity.title = to;
+    for (const key of ['search', 'filters', 'columns', 'unique']) entity[key] = swap(entity[key], from, to);
+    const blocks = entity.blocks ?? {};
+    if (blocks.portal && typeof blocks.portal === 'object') blocks.portal.details = swap(blocks.portal.details, from, to);
+    for (const block of ['approval', 'ledger_posting']) {
+        const options = blocks[block];
+        if (options && typeof options === 'object') {
+            if (options.amount === from) options.amount = to;
+            if (options.date === from) options.date = to;
+        }
+    }
+    for (const other of Object.values(blueprint.entities)) {
+        const child = other.blocks?.portal?.children?.[entityName];
+        if (child && typeof child === 'object') {
+            child.details = swap(child.details, from, to);
+            if (child.via === from) child.via = to;
+        }
+    }
+    return true;
+}
+
+/** An entity renamed, with the belongs_to fields and portal children that name it. */
+export function renameEntity(blueprint, from, to) {
+    if (from === to || !NAME.test(to) || Object.hasOwn(blueprint.entities, to)) return false;
+    blueprint.entities = renameKey(blueprint.entities, from, to);
+    for (const entity of Object.values(blueprint.entities)) {
+        for (const field of Object.values(entity.fields ?? {})) {
+            if (field.type === 'belongs_to' && field.entity === from) field.entity = to;
+        }
+        const children = entity.blocks?.portal?.children;
+        if (children && typeof children === 'object' && Object.hasOwn(children, from)) entity.blocks.portal.children = renameKey(children, from, to);
+    }
+    return true;
+}
+
+/** A workflow state renamed in its steps, locked states and the portal's states. */
+export function renameState(entity, from, to) {
+    const workflow = entity.blocks?.workflow;
+    if (!workflow || from === to || !NAME.test(to) || Object.hasOwn(workflow.states, to)) return false;
+    workflow.states = renameKey(workflow.states, from, to);
+    for (const step of Object.values(workflow.transitions)) {
+        step.from = swap(step.from, from, to);
+        if (step.to === from) step.to = to;
+    }
+    workflow.locked = swap(workflow.locked, from, to);
+    if (entity.blocks.portal && typeof entity.blocks.portal === 'object') entity.blocks.portal.states = swap(entity.blocks.portal.states, from, to);
+    return true;
+}
+
+/** A workflow step renamed where the blocks name it (approve, reject, on, reverse_on). */
+export function renameStep(entity, from, to) {
+    const workflow = entity.blocks?.workflow;
+    if (!workflow || from === to || !NAME.test(to) || to === 'files' || Object.hasOwn(workflow.transitions, to)) return false;
+    workflow.transitions = renameKey(workflow.transitions, from, to);
+    for (const [block, keys] of [['approval', ['approve', 'reject']], ['ledger_posting', ['on', 'reverse_on']]]) {
+        const options = entity.blocks[block];
+        if (options && typeof options === 'object') for (const key of keys) if (options[key] === from) options[key] = to;
+    }
+    return true;
+}
+
+/** An object, also where the server sent an empty one back as [] (PHP keeps no difference). */
+export const asObject = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+
+/** The blueprint with each named map an object again (entities, fields, options, states, steps, children). */
+export function normalize(blueprint) {
+    const out = copy(blueprint ?? {});
+    out.entities = asObject(out.entities);
+    for (const entity of Object.values(out.entities)) {
+        entity.fields = asObject(entity.fields);
+        for (const field of Object.values(entity.fields)) {
+            if (field.type === 'enum') field.options = asObject(field.options);
+        }
+        if (entity.blocks !== undefined) entity.blocks = asObject(entity.blocks);
+        const workflow = entity.blocks?.workflow;
+        if (workflow && typeof workflow === 'object') {
+            workflow.states = asObject(workflow.states);
+            workflow.transitions = asObject(workflow.transitions);
+        }
+        const portal = entity.blocks?.portal;
+        if (portal && typeof portal === 'object' && portal.children !== undefined) portal.children = asObject(portal.children);
+    }
+    for (const rule of out.rules ?? []) {
+        if (rule.type === 'enum') rule.options = asObject(rule.options);
+    }
+    return out;
+}
+
+/** A deep copy that keeps the order (blueprints are plain JSON). */
+export const copy = (value) => JSON.parse(JSON.stringify(value));

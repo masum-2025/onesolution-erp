@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Platform\Studio\Http;
+
+use App\Http\Controllers\Controller;
+use App\Platform\Billing\Http\Requests\EmptyRequest;
+use App\Platform\Modules\Generator\ModuleDefinition;
+use App\Platform\Modules\Generator\ModuleGenerator;
+use App\Platform\Modules\ModuleRegistry;
+use App\Platform\Partners\Http\Controllers\Concerns\PartnerConsole;
+use App\Platform\Studio\Exceptions\StudioException;
+use App\Platform\Studio\Http\Requests\CreateBlueprintRequest;
+use App\Platform\Studio\Http\Requests\SaveBlueprintRequest;
+use App\Platform\Studio\Models\StudioBlueprint;
+use App\Platform\Studio\Services\Blueprints;
+use App\Platform\Studio\Services\Workbench;
+use App\Platform\Tenancy\Enums\PartnerUserRole;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Partner console: the module Studio (VB-3a), the platform's own tool: the
+ * house partner's owners only, every call. Blueprints are saved, checked,
+ * summed up, mapped among the modules and downloaded anywhere; code is made
+ * from them only on a developer machine. The partner comes from the context.
+ */
+class StudioController extends Controller
+{
+    use PartnerConsole;
+
+    public function __construct(private Blueprints $blueprints, private Workbench $workbench) {}
+
+    /** What the editor offers: field types, blocks, icons, the modules a blueprint may need. */
+    public function catalogue(ModuleRegistry $registry, ModuleGenerator $generator): JsonResponse
+    {
+        $this->guard();
+        $modules = [];
+        $sectors = [];
+        foreach ($registry->all() as $key => $module) {
+            $modules[] = ['key' => $key, 'name' => ['en' => $module->label('en'), 'bn' => $module->label('bn')], 'requires' => $module->requires, 'events' => array_values($module->events)];
+            array_push($sectors, ...$module->sectors);
+        }
+
+        return response()->json(['data' => [
+            'field_types' => ModuleDefinition::TYPES,
+            'blocks' => ModuleDefinition::BLOCKS,
+            'account_types' => ModuleDefinition::ACCOUNT_TYPES,
+            'rule_types' => ['integer', 'boolean', 'string', 'enum'],
+            'icons' => $generator->icons(),
+            'modules' => $modules,
+            'sectors' => array_values(array_diff(array_unique($sectors), ['*'])),
+            'can_generate' => Workbench::canGenerate(),
+        ]]);
+    }
+
+    public function index(): JsonResponse
+    {
+        $this->guard();
+        $drafts = StudioBlueprint::query()->where('partner_id', $this->partner()->getKey())->orderByDesc('updated_at')->get();
+
+        return response()->json(['data' => $drafts->map(fn (StudioBlueprint $draft) => [
+            'id' => $draft->id,
+            'key' => $draft->key,
+            'name' => $draft->name,
+            'version' => $draft->version,
+            'entities' => count((array) ($draft->blueprint['entities'] ?? [])),
+            'generated_at' => $draft->generated_at?->toIso8601String(),
+            'updated_at' => $draft->updated_at?->toIso8601String(),
+        ])->values()]);
+    }
+
+    public function store(CreateBlueprintRequest $request): JsonResponse
+    {
+        $this->guard();
+        $data = $request->validated();
+        $draft = match (true) {
+            isset($data['from_module']) => $this->blueprints->import($this->partner(), $request->user(), $data['from_module']),
+            isset($data['blueprint']) => $this->blueprints->create($this->partner(), $request->user(), blueprint: $request->input('blueprint')),
+            default => $this->blueprints->create($this->partner(), $request->user(), $data['key'], $data['name']),
+        };
+
+        return response()->json(['data' => $this->payload($draft), 'message' => __('studio.messages.created')], 201);
+    }
+
+    public function show(string $blueprint): JsonResponse
+    {
+        $this->guard();
+
+        return response()->json(['data' => $this->payload($this->draft($blueprint))]);
+    }
+
+    public function update(SaveBlueprintRequest $request, string $blueprint): JsonResponse
+    {
+        $this->guard();
+        // The whole blueprint as sent (only its key and name are checked here; the Studio lists its problems).
+        $draft = $this->blueprints->update($this->draft($blueprint), $request->input('blueprint'), (int) $request->validated('base_version'), $request->user());
+
+        return response()->json(['data' => $this->payload($draft), 'message' => __('studio.messages.saved')]);
+    }
+
+    public function destroy(EmptyRequest $request, string $blueprint): JsonResponse
+    {
+        $this->guard();
+        $this->blueprints->delete($this->draft($blueprint), $request->user());
+
+        return response()->json(['data' => null, 'message' => __('studio.messages.deleted')]);
+    }
+
+    /** Its problems, each with its place in the blueprint (for the editor). */
+    public function check(EmptyRequest $request, string $blueprint): JsonResponse
+    {
+        $this->guard();
+        $draft = $this->draft($blueprint);
+        $problems = $this->workbench->problems($draft);
+
+        return response()->json(['data' => ['ok' => $problems === [], 'mode' => $this->workbench->mode($draft), 'problems' => $problems]]);
+    }
+
+    /** The files code generation would write (nothing is written). */
+    public function plan(string $blueprint): JsonResponse
+    {
+        $this->guard();
+
+        return response()->json(['data' => [...$this->workbench->plan($this->draft($blueprint)), 'can_generate' => Workbench::canGenerate()]]);
+    }
+
+    /** The modules it needs and that need it, with their events. */
+    public function map(string $blueprint): JsonResponse
+    {
+        $this->guard();
+
+        return response()->json(['data' => $this->workbench->map($this->draft($blueprint))]);
+    }
+
+    /** The blueprint as a JSON file (blueprint.json), to keep or to run make:erp-module on. */
+    public function download(string $blueprint): Response
+    {
+        $this->guard();
+        $draft = $this->draft($blueprint);
+        $json = json_encode($draft->blueprint, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n";
+
+        return response($json, 200, [
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$draft->key.'.blueprint.json"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /** Makes the module's code on a developer machine (every file or none). */
+    public function generate(EmptyRequest $request, string $blueprint): JsonResponse
+    {
+        $this->guard();
+        $result = $this->workbench->generate($this->draft($blueprint), $request->user());
+
+        return response()->json(['data' => $result, 'message' => __($result['mode'] === 'update' ? 'studio.messages.updated_code' : 'studio.messages.generated')]);
+    }
+
+    /** The house partner's owners only. */
+    private function guard(): void
+    {
+        if (! $this->partner()->is_house) {
+            throw StudioException::notHouse();
+        }
+        $this->requireRole(PartnerUserRole::Owner);
+    }
+
+    private function draft(string $id): StudioBlueprint
+    {
+        return StudioBlueprint::query()->where('partner_id', $this->partner()->getKey())->whereKey($id)->first()
+            ?? throw StudioException::notFound();
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(StudioBlueprint $draft): array
+    {
+        return [
+            'id' => $draft->id,
+            'key' => $draft->key,
+            'name' => $draft->name,
+            'blueprint' => $draft->blueprint,
+            'version' => $draft->version,
+            'mode' => $this->workbench->mode($draft),
+            'summary' => $this->workbench->summary($draft),
+            'generated_at' => $draft->generated_at?->toIso8601String(),
+            'updated_at' => $draft->updated_at?->toIso8601String(),
+        ];
+    }
+}

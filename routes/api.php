@@ -63,6 +63,7 @@ use App\Platform\Portal\Http\Controllers\PortalMemberController;
 use App\Platform\Rules\Http\Controllers\OrganizationRuleController;
 use App\Platform\Rules\Http\Controllers\PartnerRuleController;
 use App\Platform\Rules\Http\Controllers\RuleApprovalController;
+use App\Platform\Studio\Http\StudioController;
 use App\Platform\SupportAccess\Http\Controllers\ClientSupportController;
 use App\Platform\SupportAccess\Http\Controllers\PartnerSupportController;
 use App\Platform\Tenancy\Http\Controllers\Api\AuthController;
@@ -510,6 +511,21 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
         Route::delete('languages/{code}', [PartnerLanguageController::class, 'destroy'])->where('code', '[A-Za-z0-9-]{2,20}');
     });
     Route::post('translations/import', [PartnerLanguageController::class, 'import'])->middleware('throttle:i18n-import');
+
+    // The module Studio (VB-3a): the house partner's owners only; code is made on a developer machine only.
+    Route::get('studio/catalogue', [StudioController::class, 'catalogue']);
+    Route::get('studio/blueprints', [StudioController::class, 'index']);
+    Route::get('studio/blueprints/{blueprint}', [StudioController::class, 'show'])->whereUlid('blueprint');
+    Route::get('studio/blueprints/{blueprint}/plan', [StudioController::class, 'plan'])->whereUlid('blueprint');
+    Route::get('studio/blueprints/{blueprint}/map', [StudioController::class, 'map'])->whereUlid('blueprint');
+    Route::get('studio/blueprints/{blueprint}/download', [StudioController::class, 'download'])->whereUlid('blueprint');
+    Route::middleware('throttle:tenancy-sensitive')->group(function () {
+        Route::post('studio/blueprints', [StudioController::class, 'store']);
+        Route::put('studio/blueprints/{blueprint}', [StudioController::class, 'update'])->whereUlid('blueprint');
+        Route::delete('studio/blueprints/{blueprint}', [StudioController::class, 'destroy'])->whereUlid('blueprint');
+        Route::post('studio/blueprints/{blueprint}/check', [StudioController::class, 'check'])->whereUlid('blueprint');
+        Route::post('studio/blueprints/{blueprint}/generate', [StudioController::class, 'generate'])->whereUlid('blueprint')->middleware('two_factor.recent');
+    });
 
     // The partner's company website (MKT-1): pages of sections, published as a snapshot.
     Route::get('website', [WebsiteController::class, 'show']);

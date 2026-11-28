@@ -130,6 +130,29 @@ final class ModuleDefinition
         return $definition;
     }
 
+    /**
+     * Every problem of a definition, without throwing (the Studio shows each
+     * next to its place): "path: message" strings, empty when it is fine.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  list<string>  $icons
+     * @param  list<string>  $existingKeys
+     * @return list<string>
+     */
+    public static function problemsOf(array $data, array $icons, array $existingKeys): array
+    {
+        unset($data['$schema']);
+        $definition = new self($data);
+        try {
+            $definition->check($icons, $existingKeys);
+        } catch (\TypeError) {
+            // A value of the wrong shape deep inside (a list where an object belongs); the listed problems name it.
+            $definition->problems[] = 'blueprint: a value has the wrong shape (a list or text where an object belongs).';
+        }
+
+        return array_values(array_unique($definition->problems));
+    }
+
     public function key(): string
     {
         return $this->data['key'];
