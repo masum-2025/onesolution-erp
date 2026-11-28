@@ -1,0 +1,42 @@
+{
+    "apps": {
+        "title": "No-code apps",
+        "text": "Apps made and approved on the platform. Install one and your team can use it at once, with no new code.",
+        "empty_title": "No apps offered yet",
+        "empty_text": "When the platform publishes an app, it shows here for you to install.",
+        "name": "App",
+        "key": "Key",
+        "version": "Newest version",
+        "installed_version": "Installed version",
+        "state": "State",
+        "states": {
+            "none": "Not installed",
+            "on": "On",
+            "off": "Off"
+        },
+        "version_n": "Version {version}",
+        "new_version": "Version {version} available",
+        "retired": "No longer offered",
+        "keeps": "Keeps: {list}",
+        "needs": "Needs these modules switched on first: {list}",
+        "install": "Install",
+        "upgrade": "Upgrade",
+        "on": "Switch on",
+        "off": "Switch off",
+        "upgrade_title": "Upgrade this app?",
+        "upgrade_text": "{name} moves to version {version}. Every record is kept; new fields start empty.",
+        "off_title": "Switch this app off?",
+        "off_text": "{name} stops for everyone in your company. Its records are kept and come back when you switch it on again."
+    },
+    "guide": {
+        "apps": {
+            "title": "How to use no-code apps",
+            "steps": {
+                "1": "Press \"Install\" on an app (you need \"Install, upgrade and switch no-code apps\").",
+                "2": "Give people the app's permissions in Roles.",
+                "3": "When a newer version is available, press \"Upgrade\"; nothing is lost.",
+                "4": "@core.guide_steps.export"
+            }
+        }
+    }
+}

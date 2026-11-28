@@ -22,6 +22,7 @@ use App\Platform\Connections\Models\ConnectionMessage;
 use App\Platform\Connections\Models\ConnectionUnit;
 use App\Platform\Countries\Models\Country;
 use App\Platform\DataExport\Models\DataExport;
+use App\Platform\Demo\Models\Demo;
 use App\Platform\Identity\Models\OtpChallenge;
 use App\Platform\Identity\Models\Passkey;
 use App\Platform\Identity\Models\RecoveryCode;
@@ -39,6 +40,8 @@ use App\Platform\Marketing\Models\Page;
 use App\Platform\Marketing\Models\Redirect;
 use App\Platform\Marketing\Models\Site;
 use App\Platform\Marketing\Models\Version;
+use App\Platform\Meta\Models\MetaApp;
+use App\Platform\Meta\Models\MetaDeletionRequest;
 use App\Platform\Modules\Models\ModuleConsent;
 use App\Platform\Modules\Models\ModulePurgeRequest;
 use App\Platform\Modules\Models\OrganizationModule;
@@ -59,8 +62,6 @@ use App\Platform\Packaging\Models\PlanPrice;
 use App\Platform\Packaging\Models\SectorPackage;
 use App\Platform\Packaging\Models\Subscription;
 use App\Platform\PartnerApi\Models\PartnerApiKey;
-use App\Platform\Meta\Models\MetaApp;
-use App\Platform\Meta\Models\MetaDeletionRequest;
 use App\Platform\Partners\Models\PartnerBrand;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Partners\Models\PartnerModule;
@@ -72,6 +73,8 @@ use App\Platform\Rules\Models\RuleDefinitionRecord;
 use App\Platform\Rules\Models\RuleValue;
 use App\Platform\Rules\Models\RuleValueHistory;
 use App\Platform\Sites\SiteAddress;
+use App\Platform\Studio\Models\StudioBlueprint;
+use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\SupportAccess\Models\SupportGrant;
 use App\Platform\Tenancy\Concerns\BelongsToOrganization;
 use App\Platform\Tenancy\Databases\TenantMove;
@@ -130,6 +133,11 @@ const PLATFORM_MODELS = [
     // A partner's own Meta app and Meta's deletion requests for it (SC-1): partner-scoped (PartnerMetaAppController, PartnerConsole).
     MetaApp::class,
     MetaDeletionRequest::class,
+    // The platform's own demo accounts and the module Studio (VB-3a, VB-5a): house-partner data,
+    // partner-scoped (DemoController, StudioController, StudioPublicationController, PartnerConsole).
+    Demo::class,
+    StudioBlueprint::class,
+    StudioPublication::class,
     // Company websites (MKT-1): a partner's own marketing site, partner-scoped (WebsiteController, PartnerConsole).
     Site::class,
     Page::class,

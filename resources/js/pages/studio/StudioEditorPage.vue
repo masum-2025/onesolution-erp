@@ -1,7 +1,7 @@
 <script setup>
 import { computed, provide, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSearch, Hammer, Save, Sparkles, Trash2, SearchX, X } from 'lucide-vue-next';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSearch, Hammer, Rocket, Save, Sparkles, Trash2, SearchX, X } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppTabs } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -22,6 +22,7 @@ import StudioRulesTab from './parts/StudioRulesTab.vue';
 import StudioPreviewTab from './parts/StudioPreviewTab.vue';
 import StudioMapTab from './parts/StudioMapTab.vue';
 import StudioGenerateDialog from './parts/StudioGenerateDialog.vue';
+import StudioPublishDialog from './parts/StudioPublishDialog.vue';
 import EntityPicker from './parts/EntityPicker.vue';
 
 /**
@@ -81,6 +82,8 @@ const tabs = computed(() => [
 const perEntity = computed(() => ['entities', 'list', 'workflow', 'blocks', 'preview'].includes(tab.value));
 
 const generating = ref(false);
+// VB-5a: "Publish as an app" sends the saved draft for another owner's approval.
+const publishing = ref(false);
 // Why "Make code" is off now (unsaved changes or problems), else empty.
 const generateBlocked = computed(() => (dirty.value ? t('studio.generate.blocked_unsaved') : problems.value?.length ? t('studio.generate.blocked_problems') : ''));
 
@@ -162,6 +165,7 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
         </template>
         <template #actions>
             <AppButton :icon="Download" :disabled="!draft" @click="download">{{ t('studio.editor.download') }}</AppButton>
+            <AppButton :icon="Rocket" :disabled="!saved || !!generateBlocked" :title="generateBlocked || undefined" @click="publishing = true">{{ t('studio.editor.publish') }}</AppButton>
             <AppButton :icon="Hammer" :disabled="!saved || !!generateBlocked" :title="generateBlocked || undefined" @click="generating = true">{{ t('studio.editor.make_code') }}</AppButton>
             <AppButton :icon="Trash2" variant="danger-soft" :disabled="!saved" @click="remove">{{ t('studio.editor.delete') }}</AppButton>
             <AppButton :icon="Save" variant="primary" :loading="busy" :disabled="!dirty" @click="save">{{ t('studio.editor.save') }}</AppButton>
@@ -227,6 +231,7 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
             <StudioMapTab v-else-if="tab === 'map'" :id="saved.id" :version="saved.version" :dirty="dirty" />
             <p v-if="generateBlocked && saved" class="mt-4 text-[12.5px] text-muted">{{ generateBlocked }}</p>
         </template>
+        <StudioPublishDialog v-if="saved" :open="publishing" :id="saved.id" :version="saved.version" @close="publishing = false" @problems="(list) => (problems = list)" />
         <StudioGenerateDialog v-if="saved" :open="generating" :id="saved.id" :blueprint-key="saved.key" @close="generating = false" @generated="record.reload()" />
     </PageFrame>
 </template>

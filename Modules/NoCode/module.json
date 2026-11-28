@@ -1,0 +1,11 @@
+{
+    "name": "NoCode",
+    "alias": "nocode",
+    "description": "No-code apps: modules made in the platform's Studio, published and approved, installed by a company and run without new code.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\NoCode\\Providers\\NoCodeServiceProvider"
+    ],
+    "files": []
+}

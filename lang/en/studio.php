@@ -9,6 +9,10 @@ return [
         'generated' => 'The module\'s code was made. Run the next steps shown below.',
         'updated_code' => 'The module\'s generated code was brought up to date. Run the next steps shown below.',
         'ai_drafted' => 'The AI made a draft. Check every part before you make code.',
+        'publication_sent' => 'Sent for approval. Another owner of the platform approves it before companies can install it.',
+        'publication_approved' => 'Approved. Companies can now install this version.',
+        'publication_rejected' => 'Rejected. The draft is unchanged; fix it and send it again.',
+        'publication_retired' => 'Retired. No new installs; companies that have it keep using it.',
     ],
     'errors' => [
         'not_house' => 'The Studio is for the platform\'s own team only.',
@@ -20,6 +24,10 @@ return [
         'ai_unavailable' => 'The AI cannot be reached right now. Start from an empty blueprint, or try again in a few minutes.',
         'ai_bad_draft' => 'The AI could not make a usable blueprint from this description. Describe the module more simply (what is recorded, who uses it), then try again.',
         'has_problems' => 'Nothing was written. Fix the problems listed, then try again.',
+        'already_pending' => 'A version of this app already waits for approval. Wait for the decision, or reject it first.',
+        'own_publication' => 'You sent this version, so another owner must approve it.',
+        'publication_not_found' => 'This published version was not found.',
+        'publication_decided' => 'Someone decided this version meanwhile. Reload the list.',
     ],
     'validation' => [
         'too_big' => 'The blueprint is too large (at most :kb KB). Split it into smaller modules.',

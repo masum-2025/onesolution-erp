@@ -55,6 +55,29 @@ class StudioException extends TenancyException
         return new self('ai_bad_draft', 422);
     }
 
+    /** VB-5a: a version of this app already waits for a decision. */
+    public static function alreadyPending(): self
+    {
+        return new self('already_pending', 409);
+    }
+
+    /** VB-5a: the one who sent a version cannot approve it (maker-checker). */
+    public static function ownPublication(): self
+    {
+        return new self('own_publication', 403);
+    }
+
+    public static function publicationNotFound(): self
+    {
+        return new self('publication_not_found', 404);
+    }
+
+    /** VB-5a: someone decided (or retired) it meanwhile. */
+    public static function publicationDecided(): self
+    {
+        return new self('publication_decided', 409);
+    }
+
     /** The blueprint (or the code it makes) has problems: nothing was written. */
     public static function hasProblems(array $problems): self
     {

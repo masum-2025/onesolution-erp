@@ -113,6 +113,24 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
   records in a JSON column + portable index table (MySQL/PostgreSQL), generic API +
   GeneratedListPage, all blocks enforced server-side, versioned publish with maker-checker,
   audit; only whitelisted automation actions, never custom code.
+  Decisions (2026-11-29): sold with the business and enterprise plans and as an add-on; only
+  the house partner publishes for now (partners in VB-6); runtime rules and permissions are
+  registered in the database when an app is published (VB-5b). Module key `nocode` (`/apps/…`
+  is already the module-app placeholder route).
+  - **VB-5a** — DONE 2026-11-29. `studio_publications` (frozen copy, version per key,
+    pending, approved, rejected or retired) and `Publications`: maker-checker (the sender
+    never approves; approve and retire need a fresh second sign-in step; reject and retire need
+    a reason). Publishing is refused for generator problems, a code-module key, the
+    `portal`/`ledger_posting` blocks (VB-5d), or a version that takes something away.
+    `PublishedApps` is the read door. Module `nocode`: `nocode_installs` (tenant), install the
+    newest approved version, upgrade on purpose, switch off with records kept, required modules
+    checked, audit and events, `/no-code` page. The Studio list and editor link to "Published
+    apps".
+  - **VB-5b** — runtime engine backend: records (JSON + portable index), validation from the
+    blueprint, numbering, workflow, approval, permissions and rules from the published version,
+    isolation tests.
+  - **VB-5c** — runtime screens (GeneratedListPage from the published schema, menu, attachments).
+  - **VB-5d** — whitelisted automations, ledger_posting through the Accounting contract, portal.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.
 

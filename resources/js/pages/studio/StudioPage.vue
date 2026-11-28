@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { Blocks, ChevronRight, Download, FileUp, Plus, Sparkles } from 'lucide-vue-next';
+import { Blocks, ChevronRight, Download, FileUp, Plus, Rocket, Sparkles } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppDialog, AppField, AppSegmented, TranslatedFields } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -102,6 +102,7 @@ const exported = computed(() => ({
     <PageFrame guide="studio.guide.list" :title="t('studio.list.title')" :description="t('studio.list.text')" :resource="list"
                :empty="{ when: !rows.length, icon: Blocks, title: t('studio.list.empty_title'), text: t('studio.list.empty_text') }" :export="exported">
         <template #actions>
+            <AppButton :icon="Rocket" @click="router.push('/partner/studio/publications')">{{ t('studio.list.publications') }}</AppButton>
             <AppButton variant="primary" :icon="Plus" @click="openStart">{{ t('studio.list.new') }}</AppButton>
         </template>
 

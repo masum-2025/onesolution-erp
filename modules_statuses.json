@@ -33,6 +33,7 @@
     "FixedAssets": true,
     "Recognition": true,
     "Notices": true,
+    "NoCode": true,
     "TeacherFeedback": true,
     "Fleet": true,
     "StudentAttendance": true,

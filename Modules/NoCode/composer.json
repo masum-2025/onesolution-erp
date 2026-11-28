@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/nocode",
+    "description": "No-code apps: modules made in the platform's Studio, published and approved, installed by a company and run without new code.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\NoCode\\": "app/"
+        }
+    }
+}

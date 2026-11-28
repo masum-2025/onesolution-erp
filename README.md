@@ -7118,6 +7118,48 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   is not a blueprint, 422 `ai_bad_draft`. In both cases no draft is saved. This does not go
   through the companies' AI assistant module: the Studio is the platform's own tool, so no
   company consent or monthly limit applies.
+- Publishing a no-code app (VB-5a). In the editor, "Publish as an app" sends the saved draft,
+  at the version the editor shows, to `POST …/studio/blueprints/{id}/publish`. It is saved in
+  `studio_publications` as a frozen copy with its sha256 and a version number per key.
+  Another house owner approves it under Studio > Published apps, `POST
+  …/studio/publications/{id}/approve`; this step asks for a fresh second sign-in step.
+  - The sender can withdraw a version (reject) but never approve it.
+  - Rejecting and retiring both need a reason.
+  - A retired version offers no new installs. Companies that already have it keep it.
+  - Publishing is refused, with each problem's place, when the generator's checks fail, the
+    key is used by a module in the code, or the blueprint uses the `portal` or `ledger_posting`
+    block (the runtime does not run these yet, VB-5d).
+  - A new version is also refused when it takes away an entity, a field or a block, or
+    changes a field's type compared with the last published version.
+  - Audited as `studio.publication_submitted`, `_approved`, `_rejected` and `_retired`.
+  - Modules read published apps only through `App\Platform\Studio\Services\PublishedApps`.
+
+## No-code apps (module `nocode`, VB-5)
+
+Apps made in the Studio and approved there, installed by a company and run from their
+blueprint. The blueprint is data, never code. VB-5a covers installs only; the records
+runtime is VB-5b.
+
+- Table `nocode_installs` (in the tenant database): one row per app per company, naming the
+  approved version the company runs.
+- API under `/api/organizations/{organization}/nocode/…`. The unit in the address is mapped to
+  its company; a group answers 422 `not_company`.
+  - `GET apps`: what is offered, plus installed apps whose version was retired.
+  - `POST installs {key}`: installs the newest approved version.
+  - `POST installs/{id}/upgrade {base_version}`: moves to a newer approved version, only on
+    purpose.
+  - `POST installs/{id}/switch {on, base_version}`: off keeps every record.
+- Permissions: `nocode.view` to see, `nocode.manage` to change, both checked at the company.
+  The modules the app `requires` must be on for the company (422 `needs_modules`). The module
+  off answers 403.
+- Audit and events: audited as `nocode.app_installed`, `_upgraded`, `_switched_on` and
+  `_switched_off`. Events `nocode.app_installed` and `nocode.app_upgraded` carry ids, key and
+  version only.
+- Sold with the business and enterprise plans, and as an add-on.
+- Screen: `/no-code` (Modules/NoCode/resources/js/pages/AppsPage.vue).
+- After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
+- A new sector, country or partner needs no code change: the apps are data, and their labels
+  are texts in each blueprint.
 
 ## Fleet (module `fleet`, made by make:erp-module)
 

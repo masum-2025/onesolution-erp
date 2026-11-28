@@ -50,6 +50,13 @@ export default [
         meta: { context: 'partner', ns: ['studio'] },
     },
     {
+        // VB-5a: published no-code apps (a static path, before ":id").
+        path: 'partner/studio/publications',
+        name: 'partner-studio-publications',
+        component: () => import('./pages/studio/StudioPublicationsPage.vue'),
+        meta: { context: 'partner', ns: ['studio'] },
+    },
+    {
         path: 'partner/studio/:id',
         name: 'partner-studio-editor',
         component: () => import('./pages/studio/StudioEditorPage.vue'),

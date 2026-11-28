@@ -64,6 +64,7 @@ use App\Platform\Rules\Http\Controllers\OrganizationRuleController;
 use App\Platform\Rules\Http\Controllers\PartnerRuleController;
 use App\Platform\Rules\Http\Controllers\RuleApprovalController;
 use App\Platform\Studio\Http\StudioController;
+use App\Platform\Studio\Http\StudioPublicationController;
 use App\Platform\SupportAccess\Http\Controllers\ClientSupportController;
 use App\Platform\SupportAccess\Http\Controllers\PartnerSupportController;
 use App\Platform\Tenancy\Http\Controllers\Api\AuthController;
@@ -527,7 +528,13 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
         Route::delete('studio/blueprints/{blueprint}', [StudioController::class, 'destroy'])->whereUlid('blueprint');
         Route::post('studio/blueprints/{blueprint}/check', [StudioController::class, 'check'])->whereUlid('blueprint');
         Route::post('studio/blueprints/{blueprint}/generate', [StudioController::class, 'generate'])->whereUlid('blueprint')->middleware('two_factor.recent');
+        // VB-5a: no-code apps, maker-checker (a second owner approves, with a fresh second factor).
+        Route::post('studio/blueprints/{blueprint}/publish', [StudioPublicationController::class, 'store'])->whereUlid('blueprint');
+        Route::post('studio/publications/{publication}/approve', [StudioPublicationController::class, 'approve'])->whereUlid('publication')->middleware('two_factor.recent');
+        Route::post('studio/publications/{publication}/reject', [StudioPublicationController::class, 'reject'])->whereUlid('publication');
+        Route::post('studio/publications/{publication}/retire', [StudioPublicationController::class, 'retire'])->whereUlid('publication')->middleware('two_factor.recent');
     });
+    Route::get('studio/publications', [StudioPublicationController::class, 'index']);
 
     // The partner's company website (MKT-1): pages of sections, published as a snapshot.
     Route::get('website', [WebsiteController::class, 'show']);

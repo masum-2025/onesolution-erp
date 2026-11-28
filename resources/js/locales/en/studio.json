@@ -22,7 +22,8 @@
         "generated_at": "Code made",
         "updated_at": "Last saved",
         "made": "Code made",
-        "summary": "{entities} kinds of record · version {version} · saved {when}"
+        "summary": "{entities} kinds of record · version {version} · saved {when}",
+        "publications": "Published apps"
     },
     "start": {
         "title": "New blueprint",
@@ -93,7 +94,8 @@
         "unsaved_title": "Leave without saving?",
         "unsaved_text": "Your changes to this blueprint are not saved yet.",
         "discard": "Leave without saving",
-        "make_code": "Make code"
+        "make_code": "Make code",
+        "publish": "Publish as an app"
     },
     "problems": {
         "title": "{count} problems to fix",
@@ -293,6 +295,15 @@
                 "4": "Press \"Save\". Every problem shows with a \"Show\" button that takes you to it.",
                 "5": "When there are no problems, press \"Download\" and run make:erp-module on a developer's computer."
             }
+        },
+        "publications": {
+            "title": "How to publish an app",
+            "steps": {
+                "1": "In the Studio editor, save the blueprint and press \"Publish as an app\".",
+                "2": "Another owner opens this page and presses \"Approve\" (a second sign-in step is asked).",
+                "3": "Companies with \"No-code apps\" install it from their own \"Apps\" page.",
+                "4": "\"Retire\" stops new installs; companies that have it keep it."
+            }
         }
     },
     "preview": {
@@ -364,5 +375,53 @@
         "notes_close": "Close the AI notes",
         "assumptions": "What the AI assumed",
         "questions": "Questions to settle"
+    },
+    "publish": {
+        "title": "Publish as a no-code app",
+        "text": "Sends the saved blueprint for another owner's approval. Once approved, companies can install it and use it without new code.",
+        "note": "What changed (optional)",
+        "note_hint": "The approver reads this. At most 500 characters.",
+        "go": "Send for approval",
+        "problems": "It cannot run as an app yet. Fix these, save, and try again:",
+        "sent": "Version {version} was sent. Another owner must approve it before companies see it.",
+        "close": "Close",
+        "to_list": "Open published apps"
+    },
+    "publications": {
+        "title": "Published apps",
+        "text": "Every version sent from the Studio. Another owner approves each one; companies install only approved versions.",
+        "back": "Back to the Studio",
+        "empty_title": "Nothing published yet",
+        "empty_text": "Open a blueprint in the Studio and press \"Publish as an app\".",
+        "status_label": "Status",
+        "status": {
+            "all": "All",
+            "pending": "Waiting",
+            "approved": "Approved",
+            "rejected": "Rejected",
+            "retired": "Retired"
+        },
+        "sent": "Sent by {who}, {when} · {entities} kinds of record",
+        "decided": {
+            "approved": "approved by {who}, {when}",
+            "rejected": "rejected by {who}, {when}",
+            "pending": ""
+        },
+        "retired": "retired by {who}, {when}",
+        "note": "Note: {note}",
+        "reason": "Reason: {note}",
+        "wait_other": "You sent this version, so another owner must approve it.",
+        "approve": "Approve",
+        "reject": "Reject",
+        "withdraw": "Withdraw",
+        "retire": "Retire",
+        "why": "Reason",
+        "reject_title": "Reject this version?",
+        "reject_text": "Companies will not get it. The draft stays as it is; fix it and send it again.",
+        "retire_title": "Retire this version?",
+        "retire_text": "No company can install it any more. Companies that already have it keep using it.",
+        "sent_by": "Sent by",
+        "decided_by": "Decided by",
+        "sent_at": "Sent at"
     }
 }
