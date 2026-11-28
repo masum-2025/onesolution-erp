@@ -94,7 +94,10 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
 - **VB-3b** — DONE 2026-11-28. Studio screens (`pages/studio`, `lib/studio.js`): list + start
   dialog, editor with 7 tabs, problems by place with "Show", renames carried everywhere,
   version conflict, unsaved-changes guard, download. Menu item for house owners (`is_house`).
-  Next: VB-3c live preview (sample data, mobile/desktop, bn/en), module map, Generate dialog.
+- **VB-3c** — DONE 2026-11-29. Preview tab (live from the draft, sample rows, computer/phone,
+  bn/en, list + form + steps), Module map tab (needs / this / needed by, events, missing
+  modules), "Make code" dialog (plan first, tick, generate with step-up, next commands; on a
+  server the make:erp-module command instead). Frontend only; VB-3 complete. Next: VB-4.
 - **VB-3 Studio UI** (platform admin, local/dev only for generating) — screens: module info,
   entity/field designer, form layout, list/filters, workflow states, blocks, permissions +
   menu, rules; live preview with sample data (mobile/desktop, bn/en); module map

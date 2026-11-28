@@ -96,7 +96,8 @@ describe('syncModuleRoutes', () => {
 
     it('keeps every partner console screen in its own file, none in the first load', async () => {
         const { default: routes } = await import('@/partnerRoutes.js');
-        expect(routes.length).toBe(25);
+        // 25 + the Module Studio's list and editor (VB-3b).
+        expect(routes.length).toBe(27);
         expect(routes.every((route) => route.meta.context === 'partner' && route.path.startsWith('partner/'))).toBe(true);
         expect(routes.every((route) => typeof route.component === 'function')).toBe(true);
     });

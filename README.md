@@ -7093,6 +7093,17 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   again. Each problem shows next to its place and in a list with "Show" (`lib/studio.js`
   `tabOf`). Renaming a field, entity, state or step also renames every place that uses it.
   Download gives the JSON; leaving with unsaved changes asks first.
+- Studio preview, map and "Make code" (VB-3c): the Preview tab draws the generated list and
+  form of one kind of record from the blueprint as it is now, saved or not
+  (`previewOf`, `sampleRows`). It uses fixed sample records, can show a computer or a phone
+  screen, and Bangla or English. Money is in minor units and shown without a currency,
+  because each company uses its own. The Module map tab (`GET …/map`) shows what the module
+  needs, the module itself, and the modules that need it, each with its events; a module
+  missing from the code is marked. "Make code" opens a dialog that first lists the files from
+  `GET …/plan` (written, new hand-code files, removed, clashes, migration). After a tick it
+  calls `POST …/generate`, which asks for a recent second sign-in step, then shows the next
+  commands to copy. The button is off while there are unsaved changes or problems. On a server
+  the dialog shows the `make:erp-module` command to run on a developer's computer instead.
 
 ## Fleet (module `fleet`, made by make:erp-module)
 

@@ -61,7 +61,9 @@
         "workflow": "Workflow",
         "blocks": "Blocks",
         "access": "Permissions and menu",
-        "rules": "Rules"
+        "rules": "Rules",
+        "preview": "Preview",
+        "map": "Module map"
     },
     "editor": {
         "text": "Blueprint {key}, version {version}",
@@ -84,7 +86,8 @@
         "delete_text": "The blueprint \"{key}\" is removed. A module already made from it stays in the code. Type the key to confirm.",
         "unsaved_title": "Leave without saving?",
         "unsaved_text": "Your changes to this blueprint are not saved yet.",
-        "discard": "Leave without saving"
+        "discard": "Leave without saving",
+        "make_code": "Make code"
     },
     "problems": {
         "title": "{count} problems to fix",
@@ -285,5 +288,68 @@
                 "5": "When there are no problems, press \"Download\" and run make:erp-module on a developer's computer."
             }
         }
+    },
+    "preview": {
+        "screen": "Screen",
+        "desktop": "Computer",
+        "mobile": "Phone",
+        "language": "Language",
+        "note": "Sample records, drawn from the blueprint as it is now (saved or not). Nothing here is saved.",
+        "no_fields": "This kind of record has no fields yet. Add fields in \"Records and fields\" to see it here.",
+        "add": "Add {what}",
+        "new": "New {what}",
+        "search": "Search {fields}",
+        "status": "Status",
+        "all": "All",
+        "number": "Number",
+        "files": "Files",
+        "yes": "Yes",
+        "no": "No",
+        "save": "Save",
+        "employee": "Employee {n}",
+        "currency": "The company's currency"
+    },
+    "map": {
+        "needs": "It needs",
+        "needs_hint": "Turned on first wherever this module is used.",
+        "this": "This module",
+        "used_by": "Needed by",
+        "used_by_hint": "Modules in the code that need this one.",
+        "none": "None",
+        "missing": "This module is not in the code. Remove it from \"Modules it needs\" or add the module first.",
+        "its_needs": "Needs: {list}",
+        "events": "Events it sends",
+        "empty": "Nothing to show yet.",
+        "save_first": "You have unsaved changes. The map shows the saved blueprint; save to see your changes here."
+    },
+    "generate": {
+        "title": "Make code",
+        "text": "First see which files would be written. Code is made on a developer's computer only: every file or none.",
+        "blocked_unsaved": "Save your changes before making code.",
+        "blocked_problems": "Fix the problems listed above before making code.",
+        "off_title": "Code is not made on this server",
+        "off_text": "Download the blueprint and run this on a developer's computer, then test and deploy the code as usual:",
+        "has_problems": "The blueprint has {count} problems; no code can be made until they are fixed:",
+        "mode": {
+            "create": "A new module will be made with these files.",
+            "update": "The generated part of the module will be rewritten. Hand-written code is never touched."
+        },
+        "files": {
+            "generated": "Files written ({count})",
+            "owned": "New files for your own code ({count})",
+            "removed": "Files no longer needed ({count})",
+            "clashes": "Files that already exist ({count})"
+        },
+        "clashes_text": "These files already exist and would be overwritten, so nothing is made. Move or remove them first, or start from that module.",
+        "migration": "A new migration adds the new columns:",
+        "agree": "I have read the list. Write these files on this computer.",
+        "go": "Make code",
+        "refused": "Nothing was written:",
+        "done": "{count} files written.",
+        "next": "Next, run these in the project folder:",
+        "copy": "Copy the commands",
+        "copied": "Commands copied.",
+        "copy_failed": "Could not copy. Select the commands and copy them yourself.",
+        "close": "Close"
     }
 }

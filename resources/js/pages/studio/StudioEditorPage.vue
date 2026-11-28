@@ -1,7 +1,7 @@
 <script setup>
 import { computed, provide, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSearch, Save, Trash2, SearchX } from 'lucide-vue-next';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSearch, Hammer, Save, Trash2, SearchX } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppTabs } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -19,14 +19,17 @@ import StudioWorkflowTab from './parts/StudioWorkflowTab.vue';
 import StudioBlocksTab from './parts/StudioBlocksTab.vue';
 import StudioAccessTab from './parts/StudioAccessTab.vue';
 import StudioRulesTab from './parts/StudioRulesTab.vue';
+import StudioPreviewTab from './parts/StudioPreviewTab.vue';
+import StudioMapTab from './parts/StudioMapTab.vue';
+import StudioGenerateDialog from './parts/StudioGenerateDialog.vue';
 import EntityPicker from './parts/EntityPicker.vue';
 
 /**
  * The Studio's editor (VB-3b): one blueprint, edited in tabs (module, its
  * kinds of record and their fields, list, workflow, blocks, access and menu,
  * rules). Saved whole against the version it was opened at; after each save
- * the server checks it and every problem shows next to its place. Nothing
- * here makes code (that is VB-3c, on a developer machine only).
+ * the server checks it and every problem shows next to its place. VB-3c adds
+ * a live preview, the module map and "Make code" (a developer machine only).
  */
 const route = useRoute();
 const router = useRouter();
@@ -62,8 +65,14 @@ const tabs = computed(() => [
     { key: 'blocks', label: t('studio.tabs.blocks'), count: count('blocks') },
     { key: 'access', label: t('studio.tabs.access') },
     { key: 'rules', label: t('studio.tabs.rules'), count: count('rules') },
+    { key: 'preview', label: t('studio.tabs.preview') },
+    { key: 'map', label: t('studio.tabs.map') },
 ]);
-const perEntity = computed(() => ['entities', 'list', 'workflow', 'blocks'].includes(tab.value));
+const perEntity = computed(() => ['entities', 'list', 'workflow', 'blocks', 'preview'].includes(tab.value));
+
+const generating = ref(false);
+// Why "Make code" is off now (unsaved changes or problems), else empty.
+const generateBlocked = computed(() => (dirty.value ? t('studio.generate.blocked_unsaved') : problems.value?.length ? t('studio.generate.blocked_problems') : ''));
 
 async function check() {
     try {
@@ -143,6 +152,7 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
         </template>
         <template #actions>
             <AppButton :icon="Download" :disabled="!draft" @click="download">{{ t('studio.editor.download') }}</AppButton>
+            <AppButton :icon="Hammer" :disabled="!saved || !!generateBlocked" :title="generateBlocked || undefined" @click="generating = true">{{ t('studio.editor.make_code') }}</AppButton>
             <AppButton :icon="Trash2" variant="danger-soft" :disabled="!saved" @click="remove">{{ t('studio.editor.delete') }}</AppButton>
             <AppButton :icon="Save" variant="primary" :loading="busy" :disabled="!dirty" @click="save">{{ t('studio.editor.save') }}</AppButton>
         </template>
@@ -184,6 +194,10 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
             <StudioBlocksTab v-else-if="tab === 'blocks'" :blueprint="draft" :entity="entity" />
             <StudioAccessTab v-else-if="tab === 'access'" :blueprint="draft" :summary="saved.summary" :dirty="dirty" />
             <StudioRulesTab v-else-if="tab === 'rules'" :blueprint="draft" />
+            <StudioPreviewTab v-else-if="tab === 'preview'" :blueprint="draft" :entity="entity" />
+            <StudioMapTab v-else-if="tab === 'map'" :id="saved.id" :version="saved.version" :dirty="dirty" />
+            <p v-if="generateBlocked && saved" class="mt-4 text-[12.5px] text-muted">{{ generateBlocked }}</p>
         </template>
+        <StudioGenerateDialog v-if="saved" :open="generating" :id="saved.id" :blueprint-key="saved.key" @close="generating = false" @generated="record.reload()" />
     </PageFrame>
 </template>

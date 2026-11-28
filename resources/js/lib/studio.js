@@ -216,3 +216,110 @@ export function normalize(blueprint) {
 
 /** A deep copy that keeps the order (blueprints are plain JSON). */
 export const copy = (value) => JSON.parse(JSON.stringify(value));
+
+/**
+ * What the generated list and form of one kind of record would show (VB-3c),
+ * read from the blueprint the way the generator reads it: the title is the
+ * first field unless named, the columns the first four, and so on.
+ */
+export function previewOf(blueprint, entityName) {
+    const entity = blueprint?.entities?.[entityName];
+    if (!entity) return null;
+    const fields = Object.entries(asObject(entity.fields)).map(([name, field]) => ({ name, ...field }));
+    const names = fields.map((field) => field.name);
+    const pick = (list) => (list ?? []).filter((name) => names.includes(name));
+    const workflow = entity.blocks?.workflow && typeof entity.blocks.workflow === 'object' ? entity.blocks.workflow : null;
+    const numbering = entity.blocks?.numbering;
+    return {
+        name: entityName,
+        label: entity.label ?? blankLabel(),
+        plural: entity.plural ?? entity.label ?? blankLabel(),
+        fields,
+        title: names.includes(entity.title) ? entity.title : names[0] ?? null,
+        columns: entity.columns?.length ? pick(entity.columns) : names.slice(0, 4),
+        search: pick(entity.search),
+        filters: pick(entity.filters),
+        numbered: Boolean(numbering),
+        prefix: (numbering && typeof numbering === 'object' ? numbering.prefix : '') || '',
+        attachments: Boolean(entity.blocks?.attachments),
+        states: workflow ? Object.entries(asObject(workflow.states)).map(([key, label]) => ({ key, label: asObject(label) })) : [],
+        steps: workflow ? Object.entries(asObject(workflow.transitions)).map(([key, step]) => ({ key, from: step.from ?? [], to: step.to, label: step.label ?? blankLabel() })) : [],
+        locked: workflow?.locked ?? [],
+    };
+}
+
+/**
+ * Sample records for the preview: the same every time (no random), raw
+ * values the way the API would send them (money in minor units, dates as
+ * ISO days, enum and status as keys). A text names its field and row
+ * ("Name 1"); `number` writes the row number in the reader's digits.
+ */
+export function sampleRows(blueprint, entityName, locale, count = 5, number = String) {
+    const view = previewOf(blueprint, entityName);
+    if (!view) return [];
+    return Array.from({ length: count }, (_, index) => {
+        const n = index + 1;
+        const row = { id: `sample-${n}` };
+        if (view.numbered) row.number = `${view.prefix ? `${view.prefix}-` : ''}${String(n).padStart(5, '0')}`;
+        for (const field of view.fields) row[field.name] = sampleValue(blueprint, field, index, locale, number);
+        if (view.states.length) row.status = view.states[index % view.states.length].key;
+        return row;
+    });
+}
+
+function sampleValue(blueprint, field, index, locale, number) {
+    const n = number(index + 1);
+    const label = labelOf(field.label, locale) || field.name;
+    switch (field.type) {
+        case 'integer':
+            return (index + 1) * 10;
+        case 'quantity':
+            return `${index + 1}.5`;
+        case 'money':
+            return (index + 1) * 125000;
+        case 'date':
+            return new Date(Date.UTC(2026, 0, 5 + index * 7)).toISOString().slice(0, 10);
+        case 'boolean':
+            return index % 2 === 0;
+        case 'enum': {
+            const keys = Object.keys(asObject(field.options));
+            return keys.length ? keys[index % keys.length] : null;
+        }
+        case 'belongs_to': {
+            const other = blueprint.entities?.[field.entity];
+            return `${labelOf(other?.label, locale) || field.entity || label} ${n}`;
+        }
+        case 'employee':
+            return { employee: n };
+        case 'long_text':
+            return `${label} ${n} …`;
+        default:
+            return `${label} ${n}`;
+    }
+}
+
+/**
+ * The module map in three columns: what this module needs (and theirs),
+ * this module, and the modules that need it; each node with the modules it
+ * needs on the map.
+ */
+export function mapColumns(map) {
+    const nodes = map?.nodes ?? [];
+    const edges = map?.edges ?? [];
+    const self = nodes.find((node) => node.is_this) ?? null;
+    if (!self) return { needs: [], self: null, usedBy: [] };
+    const reach = new Set();
+    const walk = (key) => edges.filter((edge) => edge.from === key).forEach((edge) => {
+        if (!reach.has(edge.to) && edge.to !== self.key) {
+            reach.add(edge.to);
+            walk(edge.to);
+        }
+    });
+    walk(self.key);
+    const withNeeds = (node) => ({ ...node, needs: edges.filter((edge) => edge.from === node.key).map((edge) => edge.to) });
+    return {
+        needs: nodes.filter((node) => reach.has(node.key)).map(withNeeds),
+        self: withNeeds(self),
+        usedBy: nodes.filter((node) => !node.is_this && !reach.has(node.key)).map(withNeeds),
+    };
+}

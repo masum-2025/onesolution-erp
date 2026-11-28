@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveKey, normalize, problemsAt, renameEntity, renameField, renameKey, renameState, renameStep, retype, tabOf } from '../../resources/js/lib/studio.js';
+import { mapColumns, moveKey, normalize, previewOf, problemsAt, renameEntity, renameField, renameKey, renameState, renameStep, retype, sampleRows, tabOf } from '../../resources/js/lib/studio.js';
 
 const blueprint = () => normalize({
     key: 'dues',
@@ -82,5 +82,66 @@ describe('studio blueprint editing', () => {
         expect(tabOf(null)).toBe(null);
         const problems = [{ path: 'entities.member.fields.name.type' }, { path: 'entities.member.fields.names' }];
         expect(problemsAt(problems, 'entities.member.fields.name')).toHaveLength(1);
+    });
+});
+
+describe('studio preview (VB-3c)', () => {
+    const dues = () => normalize({
+        key: 'dues',
+        entities: {
+            member: { label: { en: 'Member', bn: 'সদস্য' }, fields: { name: { type: 'text', label: { en: 'Name', bn: 'নাম' } }, kind: { type: 'enum', options: { a: {}, b: {} } } } },
+            due: {
+                title: 'period',
+                columns: ['period', 'amount', 'gone'],
+                fields: {
+                    member_id: { type: 'belongs_to', entity: 'member' },
+                    period: { type: 'text', label: { en: 'Period', bn: 'সময়কাল' } },
+                    amount: { type: 'money' },
+                    due_on: { type: 'date' },
+                    paid: { type: 'boolean' },
+                },
+                blocks: { numbering: { prefix: 'DUE' }, workflow: { states: { draft: {}, done: {} }, transitions: { finish: { from: ['draft'], to: 'done' } }, locked: ['done'] } },
+            },
+        },
+    });
+
+    it('reads the list the way the generator does', () => {
+        const member = previewOf(dues(), 'member');
+        expect(member.title).toBe('name');
+        expect(member.columns).toEqual(['name', 'kind']);
+        const due = previewOf(dues(), 'due');
+        expect(due.title).toBe('period');
+        expect(due.columns).toEqual(['period', 'amount']);
+        expect(due.numbered).toBe(true);
+        expect(due.states.map((state) => state.key)).toEqual(['draft', 'done']);
+        expect(previewOf(dues(), 'nothing')).toBeNull();
+    });
+
+    it('makes the same sample records every time, money in minor units', () => {
+        const rows = sampleRows(dues(), 'due', 'en', 3);
+        expect(rows).toEqual(sampleRows(dues(), 'due', 'en', 3));
+        expect(rows[0]).toMatchObject({ number: 'DUE-00001', period: 'Period 1', member_id: 'Member 1', amount: 125000, due_on: '2026-01-05', paid: true, status: 'draft' });
+        expect(rows[1]).toMatchObject({ amount: 250000, due_on: '2026-01-12', paid: false, status: 'done' });
+        expect(Number.isInteger(rows[2].amount)).toBe(true);
+        expect(sampleRows(dues(), 'member', 'bn', 2).map((row) => row.kind)).toEqual(['a', 'b']);
+        expect(sampleRows(dues(), 'member', 'bn', 1, () => '১')[0].name).toBe('নাম ১');
+    });
+
+    it('lays the module map out as needs, this, needed by', () => {
+        const columns = mapColumns({
+            nodes: [
+                { key: 'dues', is_this: true, events: [] },
+                { key: 'accounting', events: ['X'] },
+                { key: 'core', events: [] },
+                { key: 'reports', events: [] },
+            ],
+            edges: [{ from: 'dues', to: 'accounting' }, { from: 'accounting', to: 'core' }, { from: 'reports', to: 'dues' }],
+        });
+        expect(columns.self.key).toBe('dues');
+        expect(columns.self.needs).toEqual(['accounting']);
+        expect(columns.needs.map((node) => node.key)).toEqual(['accounting', 'core']);
+        expect(columns.needs[0].needs).toEqual(['core']);
+        expect(columns.usedBy.map((node) => node.key)).toEqual(['reports']);
+        expect(mapColumns(null)).toEqual({ needs: [], self: null, usedBy: [] });
     });
 });
