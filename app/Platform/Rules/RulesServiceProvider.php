@@ -7,6 +7,7 @@ use App\Platform\Rules\Console\ExplainRule;
 use App\Platform\Rules\Console\SetRuleValue;
 use App\Platform\Rules\Console\SyncRuleDefinitions;
 use App\Platform\Rules\Enums\RuleScope;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +23,7 @@ class RulesServiceProvider extends ServiceProvider
         $this->app->singleton(RuleCatalog::class, fn ($app) => RuleCatalog::fromModules(
             $app->make(ModuleRegistry::class),
             $app->make(RuleValueValidator::class),
+            $app->make(RuntimeApps::class),
         ));
 
         // Per-request memo of resolved maps.

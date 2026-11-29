@@ -81,6 +81,9 @@ class Publications
             }
             $publication->forceFill(['status' => StudioPublication::APPROVED, 'decided_by' => $approver->getKey(), 'decided_at' => now()])->save();
             $this->audit->record(action: 'studio.publication_approved', target: $publication, new: $this->fingerprint($publication), actor: $approver, partnerId: $publication->partner_id);
+            // VB-5b: roles may now hold its permissions; the catalogs read it again.
+            app(RuntimeApps::class)->registerPermissions($this->generator->definition($publication->blueprint, true));
+            DB::afterCommit(fn () => RuntimeApps::refresh());
 
             return $publication;
         });

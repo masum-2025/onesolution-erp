@@ -10,6 +10,7 @@ use App\Platform\Modules\Events\ModuleDisabled;
 use App\Platform\Modules\Generator\ModuleGenerator;
 use App\Platform\Modules\Listeners\RevokeIntegrationTokens;
 use App\Platform\Packaging\PlanCatalog;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,9 @@ class ModulesServiceProvider extends ServiceProvider
 
         // Code generation (make:erp-module, the Studio) writes into the project folder.
         $this->app->bind(ModuleGenerator::class, fn ($app) => new ModuleGenerator(base_path(), $app->make(ModuleRegistry::class)));
+
+        // VB-5b: published no-code apps (their permissions, rules and texts), read once per process.
+        $this->app->singleton(RuntimeApps::class);
 
         // Per-request memo of resolved maps.
         $this->app->scoped(ModuleResolver::class);

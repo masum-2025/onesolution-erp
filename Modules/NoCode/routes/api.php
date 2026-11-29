@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\NoCode\Http\Controllers\AppController;
+use Modules\NoCode\Http\Controllers\RecordController;
 
 /*
 | No-code apps API (loaded by NoCodeServiceProvider under /api, group "api"):
@@ -18,5 +19,17 @@ Route::middleware(['auth:sanctum', 'org', 'module:nocode'])
             Route::post('installs', [AppController::class, 'store']);
             Route::post('installs/{install}/upgrade', [AppController::class, 'upgrade'])->whereUlid('install');
             Route::post('installs/{install}/switch', [AppController::class, 'switch'])->whereUlid('install');
+        });
+
+        // VB-5b: an installed app's records, in the generated modules' shape ("{app}.view" / "{app}.manage" in the controller).
+        Route::prefix('apps/{app}')->where(['app' => '[a-z][a-z0-9_]{1,30}', 'entity' => '[a-z][a-z0-9-]{1,40}'])->group(function () {
+            Route::get('setup', [RecordController::class, 'setup']);
+            Route::get('{entity}', [RecordController::class, 'index']);
+            Route::get('{entity}/{record}', [RecordController::class, 'show'])->whereUlid('record');
+            Route::middleware('throttle:nocode-records')->group(function () {
+                Route::post('{entity}', [RecordController::class, 'store']);
+                Route::patch('{entity}/{record}', [RecordController::class, 'update'])->whereUlid('record');
+                Route::delete('{entity}/{record}', [RecordController::class, 'destroy'])->whereUlid('record');
+            });
         });
     });

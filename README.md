@@ -7157,6 +7157,24 @@ runtime is VB-5b.
   version only.
 - Sold with the business and enterprise plans, and as an add-on.
 - Screen: `/no-code` (Modules/NoCode/resources/js/pages/AppsPage.vue).
+- Records runtime (VB-5b-1): `…/nocode/apps/{app}/setup` and `…/nocode/apps/{app}/{entity}`
+  (list with `q`, filters and pages; show; make with `op_id`; change and remove with
+  `base_version`). Same shape as a generated module, so the shared screens fit.
+  - Tables (tenant): `nocode_records` (fields in `data`, plus number, status and title
+    columns), `nocode_values` (lower-cased text, numbers and dates for search and filters;
+    `unique_value` under a unique index) and `nocode_sequences` (numbers
+    "PREFIX-2026-00001").
+  - Validation comes from the published blueprint, field type by field type. Fields the entity
+    does not have are refused. Links must point to the same company and app. A record stays
+    while others link to it (409 `in_use`).
+  - Permissions `{app}.view`, `{app}.manage` (and `{app}.approve`) and rules
+    `nocode.{app}.{rule}` come from the approved versions through
+    `App\Platform\Studio\Services\RuntimeApps`, under the `nocode` module.
+    - Their bn/en texts are the generator's own (`ModuleTextWriter::texts`).
+    - Approving a version adds the permission rows and updates the catalogs in place.
+  - The app off answers 403 `app_off` (records kept); not installed answers 404
+    `not_installed`.
+  - Audited as `{app}.{entity}_created`, `_updated` and `_deleted`.
 - After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.

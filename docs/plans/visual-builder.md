@@ -126,9 +126,18 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     newest approved version, upgrade on purpose, switch off with records kept, required modules
     checked, audit and events, `/no-code` page. The Studio list and editor link to "Published
     apps".
-  - **VB-5b** — runtime engine backend: records (JSON + portable index), validation from the
-    blueprint, numbering, workflow, approval, permissions and rules from the published version,
-    isolation tests.
+  - **VB-5b-1** — DONE 2026-11-29. `RuntimeApps` puts approved apps' permissions
+    (`{app}.view|manage|approve`, module nocode), rules (`nocode.{app}.{rule}`) and the generator's
+    bn/en texts into the catalogs and the translator (in place after an approval). Records
+    runtime: `nocode_records` + `nocode_values` (portable index, unique index) +
+    `nocode_sequences`; `Apps` (install on, its version), `RecordValidator` (generated rules,
+    unknown fields refused), `Records` (op_id, version, links to the same company, unique,
+    numbers from the prefix rule, in_use, audit), `RecordController` (setup with the screen
+    schema, list/search/filters, show, store, update, destroy). `ModuleWriter::screenSchema()`
+    is shared. Tests: CRUD, validation, prefix rule, permissions, app off, module off, unit,
+    company and partner isolation.
+  - **VB-5b-2** — workflow steps, approval (decisions, approval limit rule), employee choices
+    check in tests, record-level locks.
   - **VB-5c** — runtime screens (GeneratedListPage from the published schema, menu, attachments).
   - **VB-5d** — whitelisted automations, ledger_posting through the Accounting contract, portal.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a

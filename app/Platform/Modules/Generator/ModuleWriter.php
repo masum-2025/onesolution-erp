@@ -1734,7 +1734,13 @@ return new class extends Migration
 PHP;
     }
 
-    private function schemaJs(): string
+    /**
+     * What the shared generated screens show (schema.js), as an array; the
+     * no-code runtime (VB-5b) sends the same from its setup endpoint.
+     *
+     * @return array{key: string, slug: string, entities: list<array<string, mixed>>}
+     */
+    public function screenSchema(): array
     {
         $entities = [];
         foreach ($this->definition->entities() as $entity) {
@@ -1774,7 +1780,13 @@ PHP;
                 ],
             ], fn ($value) => $value !== null);
         }
-        $json = json_encode(['key' => $this->key, 'slug' => $this->slug, 'entities' => $entities], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return ['key' => $this->key, 'slug' => $this->slug, 'entities' => $entities];
+    }
+
+    private function schemaJs(): string
+    {
+        $json = json_encode($this->screenSchema(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $json = preg_replace('/^(?: {4})+/m', '$0', $json);
 
         return "/**\n * {$this->definition->data['name']['en']}: what the shared generated screens show (made by make:erp-module).\n * Change fields here and in the module's migration, request and presenter together.\n */\nexport default {$json};\n";

@@ -1,6 +1,9 @@
 <?php
 
+use App\Platform\Access\Models\Permission;
+use App\Platform\Access\PermissionCatalog;
 use App\Platform\Audit\AuditLog;
+use App\Platform\Rules\RuleCatalog;
 use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\Studio\Services\PublishedApps;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
@@ -65,6 +68,11 @@ it('sends a version, lets only another owner approve it, then offers it to compa
     $this->asToken($this->checker)->postJson("/api/partner/studio/publications/{$sent['id']}/approve")->assertStatus(409)->assertJsonPath('code', 'publication_decided');
 
     expect(app(PublishedApps::class)->offered()->pluck('key')->all())->toBe(['tool_desk']);
+    // VB-5b: its permissions and rules exist at once (roles can hold them), under the nocode module.
+    expect(Permission::query()->where('key', 'tool_desk.approve')->value('module_key'))->toBe('nocode')
+        ->and(app(PermissionCatalog::class)->has('tool_desk.view'))->toBeTrue()
+        ->and(app(PermissionCatalog::class)->get('tool_desk.view')->label('bn'))->not->toBe('tool_desk.view')
+        ->and(app(RuleCatalog::class)->has('nocode.tool_desk.service_request_number_prefix'))->toBeTrue();
 
     // The approved copy is frozen: later draft edits do not reach it.
     $changed = runtimeBlueprint();

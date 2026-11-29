@@ -4,6 +4,7 @@ namespace App\Platform\Access;
 
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Rules\RuleCatalog;
+use App\Platform\Studio\Services\RuntimeApps;
 
 /**
  * Every permission that exists: platform core permissions, each module's
@@ -17,7 +18,10 @@ final class PermissionCatalog
     /** @var array<string, PermissionDefinition> */
     private array $permissions = [];
 
-    public function __construct(ModuleRegistry $modules, RuleCatalog $rules)
+    /** @var list<string> keys added for published no-code apps (VB-5b) */
+    private array $runtimeKeys = [];
+
+    public function __construct(ModuleRegistry $modules, RuleCatalog $rules, ?RuntimeApps $runtime = null)
     {
         foreach (require __DIR__.'/core-permissions.php' as $entry) {
             $this->add(new PermissionDefinition(
@@ -39,6 +43,17 @@ final class PermissionCatalog
             }
         }
 
+        // Published no-code apps (VB-5b): under the module that runs them, labelled with their own texts.
+        foreach ($runtime?->permissions() ?? [] as $permission) {
+            $this->add(new PermissionDefinition(
+                key: $permission['key'],
+                moduleKey: RuntimeApps::MODULE,
+                labelKey: $permission['label'],
+                group: RuntimeApps::MODULE,
+            ));
+            $this->runtimeKeys[] = $permission['key'];
+        }
+
         // Editing a module's rules is its own permission (RuleDefinition::$editPermission).
         foreach ($rules->all() as $rule) {
             if (isset($this->permissions[$rule->editPermission])) {
@@ -54,6 +69,28 @@ final class PermissionCatalog
                 group: $rule->moduleKey === RuleCatalog::CORE_MODULE ? 'setup' : $rule->moduleKey,
                 labelReplace: ['module' => $moduleName],
             ));
+        }
+    }
+
+    /**
+     * VB-5b: puts the published no-code apps' permissions in again (after an
+     * app version is approved), in place, so every service holding the
+     * catalog sees them.
+     *
+     * @param  list<array{key: string, app: string, label: string}>  $permissions
+     */
+    public function replaceRuntimePermissions(array $permissions): void
+    {
+        foreach ($this->runtimeKeys as $key) {
+            unset($this->permissions[$key]);
+        }
+        $this->runtimeKeys = [];
+        foreach ($permissions as $permission) {
+            if (isset($this->permissions[$permission['key']])) {
+                continue;
+            }
+            $this->add(new PermissionDefinition(key: $permission['key'], moduleKey: RuntimeApps::MODULE, labelKey: $permission['label'], group: RuntimeApps::MODULE));
+            $this->runtimeKeys[] = $permission['key'];
         }
     }
 

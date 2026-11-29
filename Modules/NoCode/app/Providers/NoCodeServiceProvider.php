@@ -18,6 +18,9 @@ class NoCodeServiceProvider extends ServiceProvider
     /** Installs, upgrades and switches a person may send a minute. */
     private const WRITES_PER_MINUTE = 20;
 
+    /** Record writes a person may send a minute (VB-5b). */
+    private const RECORD_WRITES_PER_MINUTE = 120;
+
     public function boot(): void
     {
         $root = dirname(__DIR__, 2);
@@ -25,6 +28,9 @@ class NoCodeServiceProvider extends ServiceProvider
 
         RateLimiter::for('nocode-writes', fn (Request $request) => Limit::perMinute(self::WRITES_PER_MINUTE)
             ->by('nocode-writes:'.($request->user()?->getKey() ?? $request->ip())));
+        // VB-5b: record writes, as a generated module allows.
+        RateLimiter::for('nocode-records', fn (Request $request) => Limit::perMinute(self::RECORD_WRITES_PER_MINUTE)
+            ->by('nocode-records:'.($request->user()?->getKey() ?? $request->ip())));
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('api')->prefix('api')->group($root.'/routes/api.php');

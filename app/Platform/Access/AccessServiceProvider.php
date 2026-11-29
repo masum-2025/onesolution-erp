@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Platform\Access\Console\SyncAccess;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Rules\RuleCatalog;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Auth\Access\Response;
@@ -19,6 +20,7 @@ class AccessServiceProvider extends ServiceProvider
         $this->app->singleton(PermissionCatalog::class, fn ($app) => new PermissionCatalog(
             $app->make(ModuleRegistry::class),
             $app->make(RuleCatalog::class),
+            $app->make(RuntimeApps::class),
         ));
 
         // Per request / job: answers depend on the acting membership.

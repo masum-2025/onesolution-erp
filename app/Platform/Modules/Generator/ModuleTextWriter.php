@@ -105,6 +105,25 @@ final class ModuleTextWriter
 
     public function __construct(private ModuleDefinition $definition) {}
 
+    /** True while texts() runs: file() hands back the values instead of PHP source. */
+    private bool $raw = false;
+
+    /**
+     * The same texts as php(), as arrays (file name => values), for the
+     * no-code runtime (VB-5b), which loads them into the translator.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function texts(string $locale): array
+    {
+        $this->raw = true;
+        try {
+            return $this->php($locale);
+        } finally {
+            $this->raw = false;
+        }
+    }
+
     /** @return array<string, string> file name (without .php) => contents */
     public function php(string $locale): array
     {
@@ -264,8 +283,13 @@ final class ModuleTextWriter
     }
 
     /** @param  array<string, mixed>  $values */
-    private function file(string $comment, array $values): string
+    /** @return string|array<string, mixed> */
+    private function file(string $comment, array $values): string|array
     {
+        if ($this->raw) {
+            return $values;
+        }
+
         return "<?php\n\n// {$comment}\nreturn ".$this->export($values, 0).";\n";
     }
 

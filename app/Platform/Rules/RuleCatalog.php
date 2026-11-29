@@ -6,6 +6,7 @@ use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Rules\Enums\RuleScope;
 use App\Platform\Rules\Enums\RuleType;
 use App\Platform\Rules\Exceptions\RuleException;
+use App\Platform\Studio\Services\RuntimeApps;
 use InvalidArgumentException;
 use LogicException;
 
@@ -44,7 +45,31 @@ final class RuleCatalog
         uasort($this->rules, fn (RuleDefinition $a, RuleDefinition $b) => [$a->moduleKey, $a->category, $a->sortOrder, $a->key] <=> [$b->moduleKey, $b->category, $b->sortOrder, $b->key]);
     }
 
-    public static function fromModules(ModuleRegistry $modules, RuleValueValidator $validator): self
+    /**
+     * VB-5b: puts the published no-code apps' rules in again (after an app
+     * version is approved), in place, so every service holding the catalog
+     * sees them. Only "nocode.{app}.{rule}" keys are touched.
+     *
+     * @param  list<array<string, mixed>>  $definitions
+     */
+    public function replaceRuntimeRules(array $definitions, RuleValueValidator $validator): void
+    {
+        foreach (array_keys($this->rules) as $key) {
+            if (substr_count($key, '.') >= 2 && str_starts_with($key, RuntimeApps::MODULE.'.')) {
+                unset($this->rules[$key]);
+            }
+        }
+        foreach ($definitions as $definition) {
+            $rule = self::build(RuntimeApps::MODULE, $definition);
+            if (($error = $validator->validate($rule, $rule->default)) !== null) {
+                throw new LogicException("Rule [{$rule->key}] default does not match its schema: {$error}");
+            }
+            $this->rules[$rule->key] = $rule;
+        }
+        uasort($this->rules, fn (RuleDefinition $a, RuleDefinition $b) => [$a->moduleKey, $a->category, $a->sortOrder, $a->key] <=> [$b->moduleKey, $b->category, $b->sortOrder, $b->key]);
+    }
+
+    public static function fromModules(ModuleRegistry $modules, RuleValueValidator $validator, ?RuntimeApps $runtime = null): self
     {
         $core = require __DIR__.'/core-rules.php';
 
@@ -65,6 +90,10 @@ final class RuleCatalog
 
         foreach ($modules->all() as $key => $module) {
             $rulesByModule[$key] = $module->rules;
+        }
+        // Published no-code apps (VB-5b): their rules belong to the module that runs them.
+        if ($runtime !== null && isset($rulesByModule[RuntimeApps::MODULE])) {
+            $rulesByModule[RuntimeApps::MODULE] = [...$rulesByModule[RuntimeApps::MODULE], ...$runtime->rules()];
         }
 
         return new self($rulesByModule, $validator);
