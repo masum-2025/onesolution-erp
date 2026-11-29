@@ -5,6 +5,7 @@ namespace App\Platform\Modules\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Platform\Access\AccessResolver;
 use App\Platform\Access\Services\RoleService;
+use App\Platform\Modules\Contracts\MenuSource;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Modules\PageAccess;
@@ -115,6 +116,17 @@ class MenuController extends Controller
                         'icon' => $action['icon'] ?? null,
                     ];
                 }
+            }
+        }
+
+        // VB-5c: entries a module makes from its own data (e.g. installed no-code apps), only while it is on.
+        foreach (app()->tagged(MenuSource::TAG) as $source) {
+            if (! ($resolved[$source->module()]->enabled ?? false)) {
+                continue;
+            }
+            foreach ($source->items($context->organization(), $held) as $item) {
+                $section = $item['section'] ?? 'business';
+                $items[] = [...$item, 'module' => $source->module(), 'section' => $section, 'section_label' => $this->sectionLabel($section)];
             }
         }
 

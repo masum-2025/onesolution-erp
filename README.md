@@ -7186,6 +7186,12 @@ runtime is VB-5b.
   - Decisions are kept for good in `nocode_decisions` (tenant).
   - Records waiting, approved or after it (or in a locked state) are not changed or removed
     (409 `locked`). Steps are audited as `{app}.{entity}_{step}`.
+- Screens (VB-5c-1): `/no-code/{app}/{list}` (`NoCodeAppPage.vue`) shows the shared generated
+  list page with the app's API and with the texts that `setup` sends (bn/en, from the
+  generator). Each installed app that is on gets its own menu entry, for people who hold
+  `{app}.view`. The entry comes from `App\Platform\Modules\Contracts\MenuSource`, which is
+  tagged in the container and asked only while its module is on. Files on records come in
+  VB-5c-2.
 - After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.

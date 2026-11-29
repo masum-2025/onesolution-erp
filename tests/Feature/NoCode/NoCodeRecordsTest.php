@@ -181,3 +181,30 @@ it('keeps each unit, company and partner to its own records', function () {
     $this->asToken($c4)->getJson(($this->api)('machines'))->assertNotFound();
     $this->asToken($c4)->getJson(($this->api)('machines', $this->w->c4))->assertNotFound()->assertJsonPath('code', 'not_installed');
 });
+
+it('puts each installed app in the menu for people who may view it, with its screen texts in setup', function () {
+    $entry = fn (string $token) => collect($this->asToken($token)->getJson('/api/menu')->assertOk()->json('data'))->firstWhere('key', 'app_tool_desk');
+
+    expect($entry($this->viewer))->toMatchArray(['module' => 'nocode', 'label' => 'Tool desk', 'route' => '/no-code/tool_desk/machines', 'section' => 'business'])
+        ->and(collect($entry($this->viewer)['children'])->pluck('route')->all())->toBe(['/no-code/tool_desk/machines', '/no-code/tool_desk/repairs']);
+    $nobody = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['nocode.view'], 'Apps only')), $this->w->c1);
+    expect($entry($nobody))->toBeNull();
+
+    $texts = $this->asToken($this->viewer)->getJson(($this->api)('setup'))->assertOk()->json('data.texts');
+    expect($texts['en']['entities']['machine']['plural'])->toBe('Machines')
+        ->and($texts['bn']['entities']['machine']['plural'])->toBe('যন্ত্র')
+        ->and($texts['en']['fields']['machine']['number'])->not->toBeEmpty();
+
+    // Another company of the group (not installed) and another partner's company: no entry.
+    expect($entry(orgToken(createMember($this->w->c2), $this->w->c2)))->toBeNull()
+        ->and($entry(orgToken(createMember($this->w->c4), $this->w->c4)))->toBeNull();
+
+    // The app off, then the module off: gone from the menu.
+    $install = $this->asToken($this->owner)->getJson("/api/organizations/{$this->w->c1->id}/nocode/apps")->json('data.apps.0.install');
+    $this->asToken($this->owner)->postJson("/api/organizations/{$this->w->c1->id}/nocode/installs/{$install['id']}/switch", ['on' => false, 'base_version' => $install['version']])->assertOk();
+    expect($entry($this->viewer))->toBeNull();
+    $this->asToken($this->owner)->postJson("/api/organizations/{$this->w->c1->id}/nocode/installs/{$install['id']}/switch", ['on' => true, 'base_version' => $install['version'] + 1])->assertOk();
+    expect($entry($this->viewer))->not->toBeNull();
+    toggles()->disable($this->w->g1, 'nocode', 'Stop no-code apps');
+    expect($entry($this->viewer))->toBeNull();
+});

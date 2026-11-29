@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { AlertTriangle, ArrowUpCircle, Download, Package, Power } from 'lucide-vue-next';
+import { AlertTriangle, ArrowUpCircle, Download, ExternalLink, Package, Power } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -90,13 +90,16 @@ const exported = computed(() => ({
                 <p v-if="row.missing_modules.length" class="flex items-start gap-1.5 text-[12.5px] text-warn" role="note">
                     <AlertTriangle class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{{ t('nocode.apps.needs', { list: row.missing_modules.join(', ') }) }}
                 </p>
-                <footer v-if="manage" class="mt-auto flex flex-wrap gap-2">
-                    <AppButton v-if="!row.install" size="sm" variant="primary" :icon="Download" :loading="busy === row.key" :disabled="row.missing_modules.length > 0" @click="install(row)">{{ t('nocode.apps.install') }}</AppButton>
-                    <template v-else>
-                        <AppButton v-if="row.install.upgrade_to" size="sm" variant="primary" :icon="ArrowUpCircle" :loading="busy === row.key" @click="upgrade(row)">{{ t('nocode.apps.upgrade') }}</AppButton>
-                        <AppButton size="sm" :variant="row.install.is_active ? 'danger-soft' : 'secondary'" :icon="Power" :disabled="busy === row.key" @click="toggle(row)">
-                            {{ row.install.is_active ? t('nocode.apps.off') : t('nocode.apps.on') }}
-                        </AppButton>
+                <footer v-if="manage || row.install?.is_active" class="mt-auto flex flex-wrap gap-2">
+                    <AppButton v-if="row.install?.is_active" size="sm" variant="secondary" :icon="ExternalLink" :to="{ name: 'nocode-app', params: { app: row.key } }">{{ t('nocode.apps.open') }}</AppButton>
+                    <template v-if="manage">
+                        <AppButton v-if="!row.install" size="sm" variant="primary" :icon="Download" :loading="busy === row.key" :disabled="row.missing_modules.length > 0" @click="install(row)">{{ t('nocode.apps.install') }}</AppButton>
+                        <template v-else>
+                            <AppButton v-if="row.install.upgrade_to" size="sm" variant="primary" :icon="ArrowUpCircle" :loading="busy === row.key" @click="upgrade(row)">{{ t('nocode.apps.upgrade') }}</AppButton>
+                            <AppButton size="sm" :variant="row.install.is_active ? 'danger-soft' : 'secondary'" :icon="Power" :disabled="busy === row.key" @click="toggle(row)">
+                                {{ row.install.is_active ? t('nocode.apps.off') : t('nocode.apps.on') }}
+                            </AppButton>
+                        </template>
                     </template>
                 </footer>
             </article>

@@ -35,12 +35,15 @@ import GeneratedApprovalDialog from './GeneratedApprovalDialog.vue';
 const props = defineProps({
     schema: { type: Object, required: true },
     entity: { type: String, required: true },
+    // VB-5c: a no-code app's API ("/nocode/apps/{app}") and its setup, already fetched by its page.
+    apiBase: { type: String, default: null },
+    preloaded: { type: Object, default: null },
 });
 const ns = computed(() => props.schema.key);
 const meta = computed(() => props.schema.entities.find((item) => item.name === props.entity));
 // A guide that names settings also links to the module's settings page.
 const guideSettings = computed(() => (has(`${ns.value}.guide.${props.entity}.settings`) ? { name: 'module-settings', params: { module: ns.value } } : null));
-const base = computed(() => `/api/organizations/${currentOrganization().id}/${props.schema.slug}`);
+const base = computed(() => props.apiBase ?? `/api/organizations/${currentOrganization().id}/${props.schema.slug}`);
 const listBase = computed(() => `${base.value}/${meta.value.path}`);
 
 const setup = ref({});
@@ -89,7 +92,8 @@ async function load() {
         state.loading = false;
     }
 }
-loadSetup();
+if (props.preloaded) setup.value = props.preloaded;
+else loadSetup();
 load();
 let timer = null;
 watch(() => query.q, () => {

@@ -2,11 +2,13 @@
 
 namespace Modules\NoCode\Providers;
 
+use App\Platform\Modules\Contracts\MenuSource;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\NoCode\Runtime\AppMenu;
 
 /**
  * No-code apps (VB-5): modules made in the platform's Studio, published
@@ -20,6 +22,12 @@ class NoCodeServiceProvider extends ServiceProvider
 
     /** Record writes a person may send a minute (VB-5b). */
     private const RECORD_WRITES_PER_MINUTE = 120;
+
+    public function register(): void
+    {
+        // VB-5c: each installed app in the menu.
+        $this->app->tag([AppMenu::class], MenuSource::TAG);
+    }
 
     public function boot(): void
     {

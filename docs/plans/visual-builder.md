@@ -142,7 +142,16 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     kept/locked states refuse change and removal; `steps/{step}` and `decisions` endpoints.
     Tests: the whole flow, stale/wrong/unknown step, maker/submitter, limit rule, locks, step
     permissions, employee choices and links, app off, module off, company and partner isolation.
-  - **VB-5c** — runtime screens (GeneratedListPage from the published schema, menu, attachments).
+  - **VB-5c** — runtime screens, split in two (2026-11-30):
+    - **VB-5c-1** — DONE 2026-11-30. `setup` also sends the screens' bn/en texts
+      (`ModuleTextWriter::json`); `NoCodeAppPage` (`/no-code/:app/:entity?`) puts them under the
+      app's namespace and shows the shared `GeneratedListPage` (new props `apiBase`, `preloaded`;
+      code modules unchanged). Menu: the platform contract `Modules\Contracts\MenuSource`
+      (tagged, asked only while its module is on); NoCode's `AppMenu` gives one entry per active
+      install for holders of `{app}.view`, one line per list. "Open" on `/no-code`. Files button
+      hidden until 5c-2.
+    - **VB-5c-2** — attachments: `nocode_files`, type/size checks (`file_max_kb`, `max_files`),
+      outside public, signed downloads, locked states, removed with the record, audit, limits.
   - **VB-5d** — whitelisted automations, ledger_posting through the Accounting contract, portal.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.

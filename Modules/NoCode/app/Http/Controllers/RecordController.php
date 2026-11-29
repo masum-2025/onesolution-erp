@@ -3,6 +3,7 @@
 namespace Modules\NoCode\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Modules\Generator\ModuleTextWriter;
 use App\Platform\Modules\Generator\ModuleWriter;
 use App\Platform\Support\Http\PerPage;
 use App\Platform\Tenancy\Http\Controllers\Api\Concerns\FindsVisibleOrganizations;
@@ -52,6 +53,8 @@ class RecordController extends Controller
 
         return response()->json(['data' => [
             'schema' => (new ModuleWriter($workspace->definition))->screenSchema(),
+            // VB-5c: the screens' texts (a generated module ships them as files), in both languages.
+            'texts' => (object) array_map(fn (string $locale) => json_decode((new ModuleTextWriter($workspace->definition))->json($locale), true), ['en' => 'en', 'bn' => 'bn']),
             'app_version' => $workspace->install->app_version,
             'can' => [
                 'manage' => Gate::allows($workspace->permission('manage'), $workspace->unit),

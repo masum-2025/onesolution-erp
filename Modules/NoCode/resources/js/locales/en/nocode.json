@@ -26,7 +26,15 @@
         "upgrade_title": "Upgrade this app?",
         "upgrade_text": "{name} moves to version {version}. Every record is kept; new fields start empty.",
         "off_title": "Switch this app off?",
-        "off_text": "{name} stops for everyone in your company. Its records are kept and come back when you switch it on again."
+        "off_text": "{name} stops for everyone in your company. Its records are kept and come back when you switch it on again.",
+        "open": "Open"
+    },
+    "app": {
+        "title": "No-code app",
+        "empty_title": "This app has no lists",
+        "empty_text": "Ask your administrator to upgrade it to a version with lists.",
+        "missing_title": "This app is not here",
+        "missing_text": "It is not installed for your company. Install it from No-code apps first."
     },
     "guide": {
         "apps": {
