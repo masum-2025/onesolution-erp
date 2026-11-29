@@ -86,6 +86,36 @@ class NoCodeException extends TenancyException
         return new self('no_currency', 422);
     }
 
+    /** VB-5b-2: the entity has no such workflow step. */
+    public static function unknownStep(): self
+    {
+        return new self('unknown_step', 404);
+    }
+
+    /** The step does not start from the record's status. */
+    public static function wrongStatus(string $status): self
+    {
+        return new self('wrong_status', 409, [], ['status' => $status]);
+    }
+
+    /** The record's status keeps it as it is: no change, no removal. */
+    public static function locked(string $status): self
+    {
+        return new self('locked', 409, [], ['status' => $status]);
+    }
+
+    /** The one who made the record may not take this step on it. */
+    public static function notByMaker(): self
+    {
+        return new self('not_by_maker', 403);
+    }
+
+    /** The one who sent the record for approval may not decide on it. */
+    public static function notBySubmitter(): self
+    {
+        return new self('not_by_submitter', 403);
+    }
+
     /** @param  list<string>  $modules */
     public static function needsModules(array $modules): self
     {

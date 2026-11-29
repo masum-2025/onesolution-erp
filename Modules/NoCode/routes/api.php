@@ -26,7 +26,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:nocode'])
             Route::get('setup', [RecordController::class, 'setup']);
             Route::get('{entity}', [RecordController::class, 'index']);
             Route::get('{entity}/{record}', [RecordController::class, 'show'])->whereUlid('record');
+            Route::get('{entity}/{record}/decisions', [RecordController::class, 'decisions'])->whereUlid('record');
             Route::middleware('throttle:nocode-records')->group(function () {
+                // VB-5b-2: a workflow step ("{app}.manage" or "{app}.approve", as the step says).
+                Route::post('{entity}/{record}/steps/{step}', [RecordController::class, 'act'])->whereUlid('record')->where('step', '[a-z][a-z0-9_]{0,29}');
                 Route::post('{entity}', [RecordController::class, 'store']);
                 Route::patch('{entity}/{record}', [RecordController::class, 'update'])->whereUlid('record');
                 Route::delete('{entity}/{record}', [RecordController::class, 'destroy'])->whereUlid('record');

@@ -136,8 +136,12 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     schema, list/search/filters, show, store, update, destroy). `ModuleWriter::screenSchema()`
     is shared. Tests: CRUD, validation, prefix rule, permissions, app off, module off, unit,
     company and partner isolation.
-  - **VB-5b-2** — workflow steps, approval (decisions, approval limit rule), employee choices
-    check in tests, record-level locks.
+  - **VB-5b-2** — DONE 2026-11-30. `Runtime\Steps`: steps with their permission, from-states,
+    version and "not by maker"; approval (the sender kept and never decides, a note to turn
+    down, approved on sending at or under the limit rule, `nocode_decisions` kept for good);
+    kept/locked states refuse change and removal; `steps/{step}` and `decisions` endpoints.
+    Tests: the whole flow, stale/wrong/unknown step, maker/submitter, limit rule, locks, step
+    permissions, employee choices and links, app off, module off, company and partner isolation.
   - **VB-5c** — runtime screens (GeneratedListPage from the published schema, menu, attachments).
   - **VB-5d** — whitelisted automations, ledger_posting through the Accounting contract, portal.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a

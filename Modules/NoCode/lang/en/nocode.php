@@ -26,5 +26,11 @@ return [
         'bad_link' => 'Choose one of the records offered in the list.',
         'taken' => 'Another record already has this value. Use a different one.',
         'needs_modules' => 'This app needs these modules switched on first: :modules. Ask your administrator to switch them on.',
+        'unknown_step' => 'This record has no such step. Reload the page to see the steps it offers.',
+        'wrong_status' => 'This step does not fit the record\'s status now. Reload the page to see where it stands.',
+        'locked' => 'This record is closed for changes in its status. Nothing was changed.',
+        'not_by_maker' => 'The person who made this record cannot take this step. Ask someone else to do it.',
+        'not_by_submitter' => 'The person who sent this record for approval cannot decide on it. Ask another approver.',
+        'note_required' => 'Write why it is turned down, so the maker knows what to fix.',
     ],
 ];

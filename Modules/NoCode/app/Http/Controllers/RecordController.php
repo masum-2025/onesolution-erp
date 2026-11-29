@@ -12,10 +12,13 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Modules\Hrm\Directory\EmployeeDirectory;
 use Modules\Hrm\Directory\EmployeeRecord;
+use Modules\NoCode\Exceptions\NoCodeException;
+use Modules\NoCode\Http\Requests\StepRequest;
 use Modules\NoCode\Models\Record;
 use Modules\NoCode\Runtime\Apps;
 use Modules\NoCode\Runtime\Records;
 use Modules\NoCode\Runtime\RecordValidator;
+use Modules\NoCode\Runtime\Steps;
 use Modules\NoCode\Runtime\Workspace;
 
 /**
@@ -29,7 +32,7 @@ class RecordController extends Controller
 {
     use FindsVisibleOrganizations;
 
-    public function __construct(private Apps $apps, private Records $records, private RecordValidator $validator) {}
+    public function __construct(private Apps $apps, private Records $records, private RecordValidator $validator, private Steps $steps) {}
 
     /** What the screens need once: the schema, who may write, the currency, link choices. */
     public function setup(string $organization, string $app): JsonResponse
@@ -124,6 +127,28 @@ class RecordController extends Controller
         return response()->noContent();
     }
 
+    /** VB-5b-2: one workflow step, with the step's permission ("{app}.manage" or "{app}.approve") at the unit and the record's version. */
+    public function act(StepRequest $request, string $organization, string $app, string $entity, string $record, string $step): JsonResponse
+    {
+        $workspace = $this->open($organization, $app, $entity);
+        $rule = $this->steps->step($workspace, $step) ?? throw NoCodeException::unknownStep();
+        $found = $this->records->find($workspace, $record);
+        Gate::authorize($workspace->permission($rule['permission']), $workspace->unit);
+        $data = $request->validated();
+        $moved = $this->steps->move($workspace, $found, $step, (int) $data['base_version'], $request->user(), $data['note'] ?? null);
+
+        return response()->json(['data' => $this->present($workspace, $moved)]);
+    }
+
+    /** VB-5b-2: the approval decisions on a record (who, when, what, the note), read with "{app}.view". */
+    public function decisions(string $organization, string $app, string $entity, string $record): JsonResponse
+    {
+        $workspace = $this->open($organization, $app, $entity);
+        Gate::authorize($workspace->permission('view'), $workspace->unit);
+
+        return response()->json(['data' => $this->steps->decisions($workspace, $this->records->find($workspace, $record))]);
+    }
+
     private function open(string $organization, string $app, ?string $entity = null): Workspace
     {
         return $this->apps->open($this->findVisible($organization), $app, $entity);
@@ -144,6 +169,7 @@ class RecordController extends Controller
             ...$fields,
             'number' => $record->number,
             'status' => $record->status,
+            'submitted_by' => $record->submitted_by,
             'title' => $record->title,
             'currency' => $record->currency,
             'app_version' => $record->app_version,

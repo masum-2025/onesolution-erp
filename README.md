@@ -7175,6 +7175,17 @@ runtime is VB-5b.
   - The app off answers 403 `app_off` (records kept); not installed answers 404
     `not_installed`.
   - Audited as `{app}.{entity}_created`, `_updated` and `_deleted`.
+- Workflow and approval (VB-5b-2): `POST …/{entity}/{record}/steps/{step}` with
+  `base_version` (and `note`), `GET …/{entity}/{record}/decisions`
+  (`Modules\NoCode\Runtime\Steps`). They work the same way as in a generated module:
+  - Each step has its permission (`{app}.manage` or `{app}.approve`), starts from its states
+    (409 `wrong_status`), and refuses the maker where the step says so (403 `not_by_maker`).
+  - Approval: the sender is kept and never decides (403 `not_by_submitter`), and turning down
+    needs a note. At or under the limit rule `nocode.{app}.{entity}_approval_above` (money in
+    the record's currency) a record is approved when sent (outcome `auto`).
+  - Decisions are kept for good in `nocode_decisions` (tenant).
+  - Records waiting, approved or after it (or in a locked state) are not changed or removed
+    (409 `locked`). Steps are audited as `{app}.{entity}_{step}`.
 - After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.

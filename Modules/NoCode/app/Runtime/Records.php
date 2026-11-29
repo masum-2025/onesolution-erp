@@ -125,6 +125,7 @@ class Records
                     if ($record->version !== (int) $data['base_version']) {
                         throw NoCodeException::versionConflict(['version' => $record->version]);
                     }
+                    $this->guardKept($workspace, $record);
                     $old = $record->data;
                     $record->data = [...$record->data, ...$values];
                     $record->version++;
@@ -174,6 +175,7 @@ class Records
             if ($record->version !== $baseVersion) {
                 throw NoCodeException::versionConflict(['version' => $record->version]);
             }
+            $this->guardKept($workspace, $record);
             $links = [];
             foreach ($workspace->definition->entities() as $other) {
                 foreach ($other['fields'] as $field) {
@@ -238,6 +240,14 @@ class Records
         return $connection === $this->databases->central()
             ? DB::transaction($callback)
             : DB::connection($connection)->transaction(fn () => DB::transaction($callback));
+    }
+
+    /** A record in a kept state (locked, or waiting/decided under approval) is not changed or removed. */
+    private function guardKept(Workspace $workspace, Record $record): void
+    {
+        if ($record->status !== null && in_array($record->status, Steps::keptStates($workspace->entity), true)) {
+            throw NoCodeException::locked($record->status);
+        }
     }
 
     /** @return Builder<Value> */
