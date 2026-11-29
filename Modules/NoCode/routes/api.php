@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\NoCode\Http\Controllers\AppController;
 use Modules\NoCode\Http\Controllers\FileController;
+use Modules\NoCode\Http\Controllers\PortalRecordController;
 use Modules\NoCode\Http\Controllers\RecordController;
 
 /*
@@ -41,4 +42,17 @@ Route::middleware(['auth:sanctum', 'org', 'module:nocode'])
                 Route::delete('{entity}/{record}', [RecordController::class, 'destroy'])->whereUlid('record');
             });
         });
+    });
+
+/*
+| VB-5d-2: a person's own record of a no-code app in the company's portal (B2B2C): portal members
+| only (the controller refuses everyone else with the same 404), the client portal and the module
+| on, the app installed and on; read only.
+*/
+Route::middleware(['auth:sanctum', 'org', 'module:client_portal', 'module:nocode', 'throttle:nocode-portal'])
+    ->prefix('portal/no-code/{app}/{entity}/{subject}')
+    ->where(['app' => '[a-z][a-z0-9_]{1,30}', 'entity' => '[a-z][a-z0-9-]{1,40}', 'subject' => '[0-9A-Za-z]{26}', 'child' => '[a-z][a-z0-9-]{1,40}'])
+    ->group(function () {
+        Route::get('/', [PortalRecordController::class, 'show']);
+        Route::get('{child}', [PortalRecordController::class, 'children']);
     });

@@ -5,14 +5,17 @@ namespace App\Platform\Portal;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Portal\Contracts\PortalSubjectProvider;
+use App\Platform\Portal\Contracts\PortalSubjectSource;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 
 /**
  * The kinds of records portals can show, from module manifests
- * ("portal_subjects" => [ProviderClass::class, ...]). A kind is usable in an
- * organization only while its module is on there, and the portal itself.
+ * ("portal_subjects" => [ProviderClass::class, ...]) and from the tagged
+ * PortalSubjectSources (VB-5d-2, read fresh each time; a manifest's key
+ * wins). A kind is usable in an organization only while its module is on
+ * there, the portal itself, and, for a source's kind, while the source says so.
  */
 class PortalSubjects
 {
@@ -42,16 +45,14 @@ class PortalSubjects
 
     public function has(string $key): bool
     {
-        $this->load();
-
-        return isset($this->kinds[$key]);
+        return isset($this->kinds()[$key]);
     }
 
     public function provider(string $key): PortalSubjectProvider
     {
-        $this->load();
+        $kind = $this->kinds()[$key] ?? throw new LogicException("Unknown portal record kind [{$key}].");
 
-        return $this->container->make($this->kinds[$key]['provider'] ?? throw new LogicException("Unknown portal record kind [{$key}]."));
+        return $kind['instance'] ?? $this->container->make($kind['provider']);
     }
 
     /**
@@ -61,16 +62,19 @@ class PortalSubjects
      */
     public function available(Organization $organization): array
     {
-        $this->load();
-
         if (! $this->resolver->resolve('client_portal', $organization)->enabled) {
             return [];
         }
+        $on = [];
+        $usable = [];
+        foreach ($this->kinds() as $key => $kind) {
+            $on[$kind['module']] ??= $this->resolver->resolve($kind['module'], $organization)->enabled;
+            if ($on[$kind['module']] && (($kind['source'] ?? null) === null || $kind['source']->usableIn($key, $organization))) {
+                $usable[] = $key;
+            }
+        }
 
-        return array_values(array_keys(array_filter(
-            $this->kinds,
-            fn (array $kind) => $this->resolver->resolve($kind['module'], $organization)->enabled,
-        )));
+        return $usable;
     }
 
     /**
@@ -98,6 +102,27 @@ class PortalSubjects
     public function usable(string $key, Organization $organization): bool
     {
         return in_array($key, $this->available($organization), true);
+    }
+
+    /**
+     * The manifests' kinds and, after them, the sources' kinds.
+     *
+     * @return array<string, array{module: string, provider?: class-string<PortalSubjectProvider>, instance?: PortalSubjectProvider, source?: PortalSubjectSource}>
+     */
+    private function kinds(): array
+    {
+        $this->load();
+        $kinds = $this->kinds;
+        foreach ($this->container->tagged(PortalSubjectSource::TAG) as $source) {
+            /** @var PortalSubjectSource $source */
+            foreach ($source->providers() as $key => $provider) {
+                if (! isset($kinds[$key]) && $provider->key() === $key && preg_match('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $key)) {
+                    $kinds[$key] = ['module' => $source->module(), 'instance' => $provider, 'source' => $source];
+                }
+            }
+        }
+
+        return $kinds;
     }
 
     private function load(): void

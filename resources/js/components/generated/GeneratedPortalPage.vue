@@ -25,12 +25,15 @@ const props = defineProps({
     schema: { type: Object, required: true },
     entity: { type: String, required: true },
     id: { type: String, required: true },
+    // VB-5d-2: a no-code app's portal address, and the record it already read (with its schema).
+    apiBase: { type: String, default: null },
+    preloaded: { type: Object, default: null },
 });
 const ns = computed(() => props.schema.key);
 const meta = computed(() => props.schema.entities.find((item) => item.name === props.entity));
-const base = computed(() => `/api/portal/${props.schema.slug}/${meta.value.path}/${props.id}`);
+const base = computed(() => props.apiBase ?? `/api/portal/${props.schema.slug}/${meta.value.path}/${props.id}`);
 
-const resource = useResource(() => api(base.value).then((response) => response.data));
+const resource = useResource(() => (props.preloaded ? Promise.resolve(props.preloaded) : api(base.value).then((response) => response.data)));
 const data = computed(() => resource.data.value);
 
 /** Each child kind: its schema, the shown fields (number and status first) and its own pages. */

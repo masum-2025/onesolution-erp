@@ -21,9 +21,6 @@ use Illuminate\Support\Facades\DB;
  */
 class Publications
 {
-    /** Blocks the runtime does not run yet (portal: VB-5d-2). */
-    public const NOT_IN_RUNTIME = ['portal'];
-
     public function __construct(private AuditLogger $audit, private ModuleGenerator $generator) {}
 
     public function submit(StudioBlueprint $draft, User $actor, ?string $note): StudioPublication
@@ -125,13 +122,6 @@ class Publications
         $lines = $this->generator->problems($blueprint, false);
         if ($lines === []) {
             $definition = $this->generator->definition($blueprint, false);
-            foreach ($definition->entities() as $name => $entity) {
-                foreach (self::NOT_IN_RUNTIME as $block) {
-                    if (($entity['blocks'][$block] ?? null) !== null) {
-                        $lines[] = "entities.{$name}.blocks.{$block}: the no-code runtime does not run this block yet; make code for this module, or take the block away.";
-                    }
-                }
-            }
             $previous = StudioPublication::query()->where('partner_id', $partnerId)->where('key', $definition->key())
                 ->whereIn('status', [StudioPublication::APPROVED, StudioPublication::RETIRED])
                 ->when($beforeVersion !== null, fn ($query) => $query->where('version', '<', $beforeVersion))

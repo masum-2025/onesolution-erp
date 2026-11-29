@@ -7209,7 +7209,18 @@ runtime is VB-5b.
   - Accounting refusing (books not set up, a key without an account, Accounting off) leaves the
     step not taken, with Accounting's message. A posted record is not changed or removed (409 `posted`).
   - Audited as `{app}.{entity}_posted` / `_posted_back`; event `nocode.record_posted` (`RecordPosted`).
-- After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
+- In the client portal (VB-5d-2, the `portal` block):
+  - Each portal entity is a portal record kind `{app}.{entity}`. The platform contract
+    `PortalSubjectSource` (tagged) gives it to `PortalSubjects` next to the manifests' kinds, and a
+    manifest's key wins. NoCode's `PortalKinds` and `RecordSubjects` provide them.
+  - A kind is usable only while the client portal, `nocode` and the company's install are on, and the
+    version the company runs keeps the block. Staff find records in the unit and below, in the
+    listed states, and invite people as for any other kind.
+  - The member sees only the listed fields, less `client_portal.hidden_fields`. With `children`, the
+    portal home opens `/portal/no-code/{app}/{entity}/{id}`, served by
+    `GET /api/portal/no-code/{app}/{entity}/{subject}` and `…/{child}`, which are read only and
+    throttled (`nocode-portal`). Those pages show the child records in the listed states with the
+    listed fields. Any record not linked to the member gets the same 404.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.
 

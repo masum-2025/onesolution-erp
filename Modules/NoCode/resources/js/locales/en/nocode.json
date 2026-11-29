@@ -36,6 +36,11 @@
         "missing_title": "This app is not here",
         "missing_text": "It is not installed for your company. Install it from No-code apps first."
     },
+    "portal": {
+        "title": "My record",
+        "missing_title": "This record is not available",
+        "missing_text": "It may no longer be linked to you, or the company has turned it off. Go back to the portal home and open it from there."
+    },
     "guide": {
         "apps": {
             "title": "How to use no-code apps",
@@ -44,6 +49,13 @@
                 "2": "Give people the app's permissions in Roles.",
                 "3": "When a newer version is available, press \"Upgrade\"; nothing is lost.",
                 "4": "@core.guide_steps.export"
+            }
+        },
+        "portal": {
+            "title": "How to see your record",
+            "steps": {
+                "1": "Open the portal home and press your record there.",
+                "2": "If it does not open, the company may have unlinked it or turned the app off: ask them."
             }
         }
     }

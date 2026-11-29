@@ -164,7 +164,12 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       `nocode-{record}-{post|reverse}`, source module = app key, type = entity), posted back once,
       `journal_id`/`reversal_journal_id` on `nocode_records`, posted records refused change and
       removal (`posted`), audit, `RecordPosted` event. Accounting refusing rolls the step back.
-    - **VB-5d-2** — portal: a dynamic `PortalSubjectSource` contract on `PortalSubjects`; NoCode's
+    - **VB-5d-2** — DONE 2026-11-30. Publishing allows `portal` (no block is refused now). Platform
+      contract `Portal\Contracts\PortalSubjectSource` (tagged, read fresh, manifest key wins);
+      NoCode's `PortalKinds` + `RecordSubjects` (usable only with the install on and its version
+      keeping the block), `PortalRecordController` (`/api/portal/no-code/…`, throttled), shared
+      `GeneratedPortalPage` with `apiBase`/`preloaded`, `NoCodePortalPage`. Was planned as:
+      portal: a dynamic `PortalSubjectSource` contract on `PortalSubjects`; NoCode's
       kinds per app entity, unit and below, shown states and fields, children pages.
     - **VB-5d-3** — whitelisted automations: blueprint `automations` (when created / step / state;
       do set_field, notify, create_record in the same app), generator check, Studio editor,
