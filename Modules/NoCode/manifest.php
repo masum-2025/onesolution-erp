@@ -33,7 +33,7 @@ return [
         ],
     ],
     // Payloads carry ids, keys and versions only.
-    'events' => ['nocode.app_installed', 'nocode.app_upgraded'],
+    'events' => ['nocode.app_installed', 'nocode.app_upgraded', 'nocode.record_posted'],
     'notifications' => [],
     'portal_pages' => [],
     'is_core' => false,

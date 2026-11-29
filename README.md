@@ -7199,6 +7199,16 @@ runtime is VB-5b.
   - Kept on the private disk in `nocode_files` (tenant). Not changed while the record is in a
     workflow-locked state. Removed with the record.
   - Audited as `{app}.file_added`, `file_opened` and `file_removed`.
+- Posting to the books (VB-5d-1, the `ledger_posting` block; the app requires `accounting`):
+  - The app's posting keys (`{app}.{key}`) show on Accounting's posting accounts page with module
+    `nocode` (platform contract `LedgerAccountSource`, tagged); the company maps each to an account.
+  - When a step brings a record to the posting state, its money field goes into the books through
+    Accounting's `Ledger` once (op id `nocode-{record}-post`, the record's date field or the
+    company's today). The `reverse_on` step posts it back once. The journal ids are kept on
+    `nocode_records` (`journal_id`, `reversal_journal_id`).
+  - Accounting refusing (books not set up, a key without an account, Accounting off) leaves the
+    step not taken, with Accounting's message. A posted record is not changed or removed (409 `posted`).
+  - Audited as `{app}.{entity}_posted` / `_posted_back`; event `nocode.record_posted` (`RecordPosted`).
 - After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.

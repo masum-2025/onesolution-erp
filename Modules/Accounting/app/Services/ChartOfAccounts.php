@@ -4,6 +4,7 @@ namespace Modules\Accounting\Services;
 
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
+use App\Platform\Modules\Contracts\LedgerAccountSource;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Rules\RuleContextFactory;
@@ -195,6 +196,12 @@ class ChartOfAccounts
         foreach ($this->modules->all() as $module) {
             foreach ($module->ledgerAccounts as $key => $definition) {
                 $keys[$key] = ['label' => $definition['label'], 'type' => $definition['type'], 'module' => $module->key, 'cleared_by' => $definition['cleared_by'] ?? null];
+            }
+        }
+        // VB-5d-1: keys modules make from their data (published no-code apps); a manifest's key wins.
+        foreach (app()->tagged(LedgerAccountSource::TAG) as $source) {
+            foreach ($source->accounts() as $key => $definition) {
+                $keys[$key] ??= ['label' => $definition['label'], 'type' => $definition['type'], 'module' => $source->module(), 'cleared_by' => null];
             }
         }
         ksort($keys);

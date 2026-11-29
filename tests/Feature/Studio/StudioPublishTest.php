@@ -102,7 +102,7 @@ it('rejects with a reason, and retires an approved version so nobody new install
 });
 
 it('refuses blueprints the runtime cannot run, and versions that take anything away', function () {
-    // Portal and ledger posting are not in the runtime yet (VB-5d).
+    // Portal is not in the runtime yet (VB-5d-2); ledger posting runs (VB-5d-1).
     $dues = json_decode((string) file_get_contents(base_path('docs/blueprints/member-dues.json')), true);
     $dues['key'] = 'club_dues';
     $refused = publishDraft($this, draftFor($this, $dues))->assertUnprocessable()->assertJsonPath('code', 'has_problems')->json('problems');

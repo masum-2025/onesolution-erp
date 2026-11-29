@@ -259,6 +259,10 @@ class Records
         if ($record->status !== null && in_array($record->status, Steps::keptStates($workspace->entity), true)) {
             throw NoCodeException::locked($record->status);
         }
+        // VB-5d-1: a record in the books stays as it was posted.
+        if ($record->journal_id !== null) {
+            throw NoCodeException::posted();
+        }
     }
 
     /** @return Builder<Value> */

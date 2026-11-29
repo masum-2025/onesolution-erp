@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\DB;
  */
 class Publications
 {
-    /** Blocks the runtime does not run yet (VB-5d). */
-    public const NOT_IN_RUNTIME = ['portal', 'ledger_posting'];
+    /** Blocks the runtime does not run yet (portal: VB-5d-2). */
+    public const NOT_IN_RUNTIME = ['portal'];
 
     public function __construct(private AuditLogger $audit, private ModuleGenerator $generator) {}
 

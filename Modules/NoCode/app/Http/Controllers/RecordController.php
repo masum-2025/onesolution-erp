@@ -173,6 +173,8 @@ class RecordController extends Controller
             'number' => $record->number,
             'status' => $record->status,
             'submitted_by' => $record->submitted_by,
+            'journal_id' => $record->journal_id,
+            'reversal_journal_id' => $record->reversal_journal_id,
             'title' => $record->title,
             'currency' => $record->currency,
             'app_version' => $record->app_version,

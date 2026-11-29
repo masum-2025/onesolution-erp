@@ -2,6 +2,7 @@
 
 namespace Modules\NoCode\Providers;
 
+use App\Platform\Modules\Contracts\LedgerAccountSource;
 use App\Platform\Modules\Contracts\MenuSource;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\NoCode\Runtime\AppMenu;
+use Modules\NoCode\Runtime\LedgerAccounts;
 
 /**
  * No-code apps (VB-5): modules made in the platform's Studio, published
@@ -27,6 +29,8 @@ class NoCodeServiceProvider extends ServiceProvider
     {
         // VB-5c: each installed app in the menu.
         $this->app->tag([AppMenu::class], MenuSource::TAG);
+        // VB-5d-1: the apps' posting keys on Accounting's posting accounts page.
+        $this->app->tag([LedgerAccounts::class], LedgerAccountSource::TAG);
     }
 
     public function boot(): void

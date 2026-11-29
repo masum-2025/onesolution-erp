@@ -104,6 +104,12 @@ class NoCodeException extends TenancyException
         return new self('locked', 409, [], ['status' => $status]);
     }
 
+    /** VB-5d-1: the record is in the books: no change, no removal. */
+    public static function posted(): self
+    {
+        return new self('posted', 409);
+    }
+
     /** The one who made the record may not take this step on it. */
     public static function notByMaker(): self
     {

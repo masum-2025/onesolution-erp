@@ -156,7 +156,19 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       link `files/nocode/{org}/{file}` (audited), refused in workflow-locked states, removed
       with the record (stored files after the commit), audit, throttled. The shared files dialog
       works as is. VB-5c complete; next VB-5d.
-  - **VB-5d** — whitelisted automations, ledger_posting through the Accounting contract, portal.
+  - **VB-5d** — split in three (2026-11-30): 5d-1 ledger_posting, 5d-2 portal, 5d-3 automations.
+    - **VB-5d-1** — DONE 2026-11-30. Publishing allows `ledger_posting`. Platform contract
+      `Modules\Contracts\LedgerAccountSource` (tagged): NoCode's `LedgerAccounts` gives the apps'
+      posting keys to Accounting's `postingKeys()` (module nocode; a manifest's key wins).
+      `Runtime\Posting` after each step: posted once through `Ledger::post` (op id
+      `nocode-{record}-{post|reverse}`, source module = app key, type = entity), posted back once,
+      `journal_id`/`reversal_journal_id` on `nocode_records`, posted records refused change and
+      removal (`posted`), audit, `RecordPosted` event. Accounting refusing rolls the step back.
+    - **VB-5d-2** — portal: a dynamic `PortalSubjectSource` contract on `PortalSubjects`; NoCode's
+      kinds per app entity, unit and below, shown states and fields, children pages.
+    - **VB-5d-3** — whitelisted automations: blueprint `automations` (when created / step / state;
+      do set_field, notify, create_record in the same app), generator check, Studio editor,
+      runtime in the step's transaction, no chains.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.
 
