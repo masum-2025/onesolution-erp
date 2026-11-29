@@ -23,8 +23,7 @@ const setup = useResource(() => api(`${base.value}/setup`));
 watch(app, () => setup.reload());
 
 const data = computed(() => setup.data.value?.data ?? null);
-// Papers on records come with VB-5c-2; until then the files button stays hidden.
-const schema = computed(() => (data.value ? { ...data.value.schema, entities: data.value.schema.entities.map((entity) => ({ ...entity, attachments: null })) } : null));
+const schema = computed(() => data.value?.schema ?? null);
 const entity = computed(() => {
     const entities = schema.value?.entities ?? [];
     return (entities.find((item) => item.path === route.params.entity) ?? entities[0])?.name ?? null;

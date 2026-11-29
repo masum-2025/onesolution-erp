@@ -116,6 +116,17 @@ class NoCodeException extends TenancyException
         return new self('not_by_submitter', 403);
     }
 
+    /** VB-5c-2: this list keeps no papers. */
+    public static function noFiles(): self
+    {
+        return new self('no_files', 404);
+    }
+
+    public static function fileNotFound(): self
+    {
+        return new self('file_not_found', 404);
+    }
+
     /** @param  list<string>  $modules */
     public static function needsModules(array $modules): self
     {

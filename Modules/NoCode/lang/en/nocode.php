@@ -32,5 +32,10 @@ return [
         'not_by_maker' => 'The person who made this record cannot take this step. Ask someone else to do it.',
         'not_by_submitter' => 'The person who sent this record for approval cannot decide on it. Ask another approver.',
         'note_required' => 'Write why it is turned down, so the maker knows what to fix.',
+        'no_files' => 'This list keeps no files. Open the record from its list again.',
+        'file_not_found' => 'This file was not found. It may have been removed; reload the list of files.',
+        'file_type' => 'Add a :types file.',
+        'file_size' => 'The file is too big. The most is :max KB.',
+        'too_many_files' => 'This record already holds :max files. Remove one first.',
     ],
 ];

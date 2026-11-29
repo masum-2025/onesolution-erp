@@ -150,8 +150,12 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       (tagged, asked only while its module is on); NoCode's `AppMenu` gives one entry per active
       install for holders of `{app}.view`, one line per list. "Open" on `/no-code`. Files button
       hidden until 5c-2.
-    - **VB-5c-2** — attachments: `nocode_files`, type/size checks (`file_max_kb`, `max_files`),
-      outside public, signed downloads, locked states, removed with the record, audit, limits.
+    - **VB-5c-2** — DONE 2026-11-30. `Runtime\Files` + `FileController`: `nocode_files`
+      (tenant), PDF/JPG/PNG/WEBP by name and content, size rule `nocode.{app}.file_max_kb`
+      (registered by RuntimeApps), the blueprint's `max_files`, private disk, 5-minute signed
+      link `files/nocode/{org}/{file}` (audited), refused in workflow-locked states, removed
+      with the record (stored files after the commit), audit, throttled. The shared files dialog
+      works as is. VB-5c complete; next VB-5d.
   - **VB-5d** — whitelisted automations, ledger_posting through the Accounting contract, portal.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.

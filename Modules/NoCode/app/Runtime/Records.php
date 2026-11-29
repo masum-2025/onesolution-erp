@@ -15,9 +15,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Modules\Hrm\Directory\EmployeeDirectory;
 use Modules\NoCode\Exceptions\NoCodeException;
+use Modules\NoCode\Models\AttachedFile;
 use Modules\NoCode\Models\Record;
 use Modules\NoCode\Models\Sequence;
 use Modules\NoCode\Models\Value;
@@ -170,7 +172,7 @@ class Records
     public function delete(Workspace $workspace, Record $record, int $baseVersion, User $actor): void
     {
         $company = $workspace->company;
-        $this->transaction($company, function () use ($workspace, $record, $baseVersion, $actor, $company) {
+        $paths = $this->transaction($company, function () use ($workspace, $record, $baseVersion, $actor, $company) {
             $record = $this->query($workspace)->whereKey($record->getKey())->lockForUpdate()->first() ?? throw NoCodeException::recordNotFound();
             if ($record->version !== $baseVersion) {
                 throw NoCodeException::versionConflict(['version' => $record->version]);
@@ -194,8 +196,17 @@ class Records
             $this->audit->record("{$workspace->app()}.{$workspace->entityName()}_deleted", $record, old: [...$record->data, 'number' => $record->number, 'status' => $record->status],
                 actor: $actor, organizationId: $company->getKey(), partnerId: $company->partner_id);
             $this->store(Value::class, $company)->where('record_id', $record->getKey())->delete();
+            // VB-5c-2: its papers go with it (the stored files once the removal is saved).
+            $files = $this->store(AttachedFile::class, $company)->where('record_id', $record->getKey());
+            $paths = $files->pluck('file_path')->all();
+            $files->delete();
             $record->delete();
+
+            return $paths;
         });
+        if ($paths !== []) {
+            Storage::disk('local')->delete($paths);
+        }
     }
 
     /** The text a list or a link shows for a record. */

@@ -7190,8 +7190,15 @@ runtime is VB-5b.
   list page with the app's API and with the texts that `setup` sends (bn/en, from the
   generator). Each installed app that is on gets its own menu entry, for people who hold
   `{app}.view`. The entry comes from `App\Platform\Modules\Contracts\MenuSource`, which is
-  tagged in the container and asked only while its module is on. Files on records come in
-  VB-5c-2.
+  tagged in the container and asked only while its module is on.
+- Files on records (VB-5c-2): `…/{entity}/{record}/files` (list, add, remove) and
+  `…/files/{file}/link`. The link is signed and works for 5 minutes on
+  `files/nocode/{org}/{file}`.
+  - PDF or image only, checked by name and by content. The size limit is the rule
+    `nocode.{app}.file_max_kb`; the most files a record may hold is the blueprint's `max_files`.
+  - Kept on the private disk in `nocode_files` (tenant). Not changed while the record is in a
+    workflow-locked state. Removed with the record.
+  - Audited as `{app}.file_added`, `file_opened` and `file_removed`.
 - After deploy: `composer dump-autoload`, migrate (central and tenant), `access:sync`.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.

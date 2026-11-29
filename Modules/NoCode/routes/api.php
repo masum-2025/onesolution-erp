@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\NoCode\Http\Controllers\AppController;
+use Modules\NoCode\Http\Controllers\FileController;
 use Modules\NoCode\Http\Controllers\RecordController;
 
 /*
@@ -27,7 +28,12 @@ Route::middleware(['auth:sanctum', 'org', 'module:nocode'])
             Route::get('{entity}', [RecordController::class, 'index']);
             Route::get('{entity}/{record}', [RecordController::class, 'show'])->whereUlid('record');
             Route::get('{entity}/{record}/decisions', [RecordController::class, 'decisions'])->whereUlid('record');
+            // VB-5c-2: papers on a record (opened through a short-lived signed link, routes/web.php).
+            Route::get('{entity}/{record}/files', [FileController::class, 'index'])->whereUlid('record');
+            Route::get('{entity}/{record}/files/{file}/link', [FileController::class, 'link'])->whereUlid(['record', 'file']);
             Route::middleware('throttle:nocode-records')->group(function () {
+                Route::post('{entity}/{record}/files', [FileController::class, 'store'])->whereUlid('record');
+                Route::delete('{entity}/{record}/files/{file}', [FileController::class, 'destroy'])->whereUlid(['record', 'file']);
                 // VB-5b-2: a workflow step ("{app}.manage" or "{app}.approve", as the step says).
                 Route::post('{entity}/{record}/steps/{step}', [RecordController::class, 'act'])->whereUlid('record')->where('step', '[a-z][a-z0-9_]{0,29}');
                 Route::post('{entity}', [RecordController::class, 'store']);

@@ -155,6 +155,12 @@ class RuntimeApps
                 ...$label($rule['name']), 'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'], 'category' => 'general', 'sort_order' => $sort];
             $sort += 10;
         }
+        // VB-5c-2: the largest paper on a record, as a generated module has it.
+        if ($definition->uses('attachments')) {
+            $rules[] = ['key' => self::ruleKey($key, 'file_max_kb'), 'type' => 'integer', 'schema' => ['minimum' => 100, 'maximum' => 20480], 'default' => 5120,
+                ...$label('file_max_kb'), 'overridable_levels' => ['platform', 'partner', 'group', 'company'], 'category' => 'files', 'sort_order' => $sort];
+            $sort += 10;
+        }
         foreach ($definition->entities() as $entity) {
             if (($numbering = $entity['blocks']['numbering']) !== null) {
                 $rules[] = ['key' => self::ruleKey($key, $numbering['rule']), 'type' => 'string', 'schema' => ['pattern' => '^[A-Za-z0-9]{1,8}$'], 'default' => $numbering['prefix'],
