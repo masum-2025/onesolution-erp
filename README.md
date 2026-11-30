@@ -7221,6 +7221,20 @@ runtime is VB-5b.
     `GET /api/portal/no-code/{app}/{entity}/{subject}` and `…/{child}`, which are read only and
     throttled (`nocode-portal`). Those pages show the child records in the listed states with the
     listed fields. Any record not linked to the member gets the same 404.
+- Automations (VB-5d-3, an entity's `automations` list, checked by `AutomationCheck`):
+  - When: `{on: created}`, `{on: step, step}` or `{on: state, state}` (a step that brings the record
+    to that state, also when approval approves it on sending). At most 10 per entity, 5 actions each.
+  - Do, whitelisted only: `set_field` (a fixed value of the field's type, `"today"` for a date in the
+    company's time zone; never a unique field or the money/date the books or approval read);
+    `notify` (`maker`, `submitter` or `approvers`, members of the record's unit only, never the one
+    who acted; message `{en, bn}`, catalog notification `nocode.automation`, sent after commit);
+    `create_record` (an entity of the same app at the record's unit, `link` to the record, fields
+    `{value}` or `{from}` a field of the same type; checked like typed input; op id
+    `auto-{record}-{version}-{automation}-{action}`).
+  - Runs inside the make's or step's transaction, before posting: a failing automation keeps
+    nothing (422 `automation` names it). What an automation sets or makes starts no automation.
+  - Audited as `{app}.{entity}_automation`. Code generation (`make:erp-module`) refuses blueprints
+    with automations: they run only in no-code apps.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.
 

@@ -44,6 +44,14 @@ final class ModuleFiles
      */
     public function plan(ModuleDefinition $definition, ?CarbonImmutable $now = null): array
     {
+        // VB-5d-3: automations run in no-code apps only; written code would silently lose them.
+        $automated = array_keys(array_filter($definition->entities(), fn (array $entity) => ($entity['automations'] ?? []) !== []));
+        if ($automated !== []) {
+            throw new InvalidArgumentException("Nothing was written:\n - ".implode("\n - ", array_map(
+                fn (string $name) => "entities.{$name}.automations: automations run only in no-code apps (publish from the Studio); code generation does not write them yet.",
+                $automated,
+            )));
+        }
         $plan = (new GenerationGap($definition->studly()))->split((new ModuleWriter($definition, $now))->files());
         // The generator's own output keeps the platform's rules (ModuleChecker), or nothing is written.
         $problems = $this->checker?->check($definition->key(), $plan['owned'] + $plan['generated']) ?? [];

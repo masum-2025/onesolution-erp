@@ -100,11 +100,13 @@ class Records
     }
 
     /**
-     * Makes (record null) or changes a record.
+     * Makes (record null) or changes a record. A new record runs the
+     * entity's "created" automations in the same transaction (VB-5d-3),
+     * unless an automation made it ($automated: no chains).
      *
      * @param  array<string, mixed>  $data  validated by RecordValidator
      */
-    public function save(Workspace $workspace, ?Record $record, array $data, User $actor): Record
+    public function save(Workspace $workspace, ?Record $record, array $data, User $actor, bool $automated = false): Record
     {
         $company = $workspace->company;
         if ($record === null && ($data['op_id'] ?? null) !== null) {
@@ -121,7 +123,7 @@ class Records
         $this->checkLinks($workspace, $values);
 
         try {
-            return $this->transaction($company, function () use ($workspace, $record, $data, $values, $actor, $company) {
+            return $this->transaction($company, function () use ($workspace, $record, $data, $values, $actor, $company, $automated) {
                 if ($record !== null) {
                     $record = $this->query($workspace)->whereKey($record->getKey())->lockForUpdate()->first() ?? throw NoCodeException::recordNotFound();
                     if ($record->version !== (int) $data['base_version']) {
@@ -155,6 +157,9 @@ class Records
                 $this->index($workspace, $record);
                 $this->audit->record("{$workspace->app()}.{$workspace->entityName()}_".($old === null ? 'created' : 'updated'), $record,
                     old: $old ?? [], new: $record->data, actor: $actor, organizationId: $company->getKey(), partnerId: $company->partner_id);
+                if ($old === null && ! $automated) {
+                    app(Automations::class)->created($workspace, $record, $actor);
+                }
 
                 return $record;
             });
@@ -166,6 +171,17 @@ class Records
             }
             throw $exception;
         }
+    }
+
+    /**
+     * Saves fields an automation set (VB-5d-3), inside the caller's transaction: the title
+     * and the list values follow; the version stays (the step or the make already counted).
+     */
+    public function rewrite(Workspace $workspace, Record $record): void
+    {
+        $record->title = $this->titleOf($workspace, $record->data);
+        $record->save();
+        $this->index($workspace, $record);
     }
 
     /** Removed for good (the audit keeps its fields), unless other records link to it. */

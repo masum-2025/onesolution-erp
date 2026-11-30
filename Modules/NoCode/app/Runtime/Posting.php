@@ -59,7 +59,7 @@ class Posting
     }
 
     /** Today where the company is (its time zone). */
-    private function today(Workspace $workspace): string
+    public function today(Workspace $workspace): string
     {
         $zone = $this->settings->values($workspace->company)['timezone'] ?? 'UTC';
 

@@ -29,6 +29,7 @@ return [
         'unknown_step' => 'This record has no such step. Reload the page to see the steps it offers.',
         'wrong_status' => 'This step does not fit the record\'s status now. Reload the page to see where it stands.',
         'posted' => 'This record is in the books, so it stays as it was posted. Post it back with its workflow step if it was wrong.',
+        'automation_failed' => 'Automation :number could not run: :reason Fix the record or ask whoever runs the app to change the automation.',
         'locked' => 'This record is closed for changes in its status. Nothing was changed.',
         'not_by_maker' => 'The person who made this record cannot take this step. Ask someone else to do it.',
         'not_by_submitter' => 'The person who sent this record for approval cannot decide on it. Ask another approver.',

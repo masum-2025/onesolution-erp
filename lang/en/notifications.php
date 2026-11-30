@@ -256,6 +256,9 @@ If this is not right, turn the account off at once and contact your gateway.",
 
     // Example values for previews.
     'samples' => [
+        'app' => 'Club fees',
+        'record' => 'FEE-2026-00012',
+        'message' => 'Your fee was approved.',
         'event' => 'Data export requested',
         'details' => 'A full export of your data was requested.',
         'count' => '12',

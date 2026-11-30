@@ -19,7 +19,8 @@ use Modules\NoCode\Models\Record;
  * states, with the record's version; "not by maker" steps refuse the one
  * who made it; with approval, sending keeps the sender (at or under the
  * limit rule it is approved at once), the sender never decides, turning
- * down needs a note and each decision is kept for good. With ledger_posting
+ * down needs a note and each decision is kept for good. Then the step's
+ * automations run (VB-5d-3, Automations). With ledger_posting
  * the step posts the record (VB-5d-1, Posting). Records in a kept
  * state are not changed or removed (Records asks keptStates()).
  */
@@ -31,6 +32,7 @@ class Steps
         private RuleContextFactory $contexts,
         private AuditLogger $audit,
         private Posting $posting,
+        private Automations $automations,
     ) {}
 
     /**
@@ -107,6 +109,8 @@ class Steps
                     'to_status' => (string) $record->status, 'note' => $note, 'decided_by' => $actor->getKey(),
                 ])->save();
             }
+            // VB-5d-3: the step's automations, before posting (what they set is in the record posted).
+            $this->automations->stepped($workspace, $record, $step, $from, $actor);
             // VB-5d-1: into the books (or back out) when the record reaches the posting state.
             $this->posting->after($workspace, $record, $actor);
 

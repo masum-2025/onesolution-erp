@@ -52,6 +52,9 @@ use InvalidArgumentException;
  *                 through Accounting's Ledger (debit/credit posting keys the
  *                 module declares, op id per record, journal_id kept); the
  *                 state "reverse_on" leads to posts it back once
+ *
+ * Next to the blocks, an entity may list automations (VB-5d-3, run by
+ * no-code apps only): see AutomationCheck.
  */
 final class ModuleDefinition
 {
@@ -237,6 +240,8 @@ final class ModuleDefinition
                 $this->portalChildren("entities.{$name}.blocks.portal.children", (string) $name, $children, $entities);
             }
         }
+        // VB-5d-3: whitelisted automations (AutomationCheck).
+        array_push($this->problems, ...AutomationCheck::problems($entities));
         // A posting key named by two entities needs the same kind of account in both.
         $postingTypes = [];
         foreach ($entities as $name => $entity) {
@@ -778,6 +783,7 @@ final class ModuleDefinition
                     'credit' => ['key' => "{$this->data['key']}.{$ledger['credit']['key']}", 'name' => $ledger['credit']['key'], 'type' => $ledger['credit']['type'], 'label' => $ledger['credit']['label']],
                 ],
             ];
+            $entity['automations'] = AutomationCheck::normalise((array) ($this->source['entities'][$name] ?? $entity), (array) ($this->source['entities'] ?? []));
             foreach ($entity['fields'] as $field => &$spec) {
                 $spec['name'] = $field;
                 $spec['column'] = match ($spec['type']) {

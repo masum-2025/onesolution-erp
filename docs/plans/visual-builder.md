@@ -171,9 +171,14 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       `GeneratedPortalPage` with `apiBase`/`preloaded`, `NoCodePortalPage`. Was planned as:
       portal: a dynamic `PortalSubjectSource` contract on `PortalSubjects`; NoCode's
       kinds per app entity, unit and below, shown states and fields, children pages.
-    - **VB-5d-3** — whitelisted automations: blueprint `automations` (when created / step / state;
-      do set_field, notify, create_record in the same app), generator check, Studio editor,
-      runtime in the step's transaction, no chains.
+    - **VB-5d-3** — whitelisted automations, split in two (2026-11-30):
+      - **VB-5d-3a** — DONE 2026-11-30. Entity `automations` (when created / step / state; do
+        set_field, notify, create_record in the same app), checked by `AutomationCheck` (limits 10/5,
+        no unique or books/approval fields), `Runtime\Automations` in the make's or step's
+        transaction before posting, no chains, notification `nocode.automation`; code generation
+        refuses automations (no-code apps only).
+      - **VB-5d-3b** — Studio editor for automations (StudioAutomationsTab, problems by place,
+        AI drafter line).
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.
 

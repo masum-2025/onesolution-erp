@@ -34,7 +34,15 @@ return [
     ],
     // Payloads carry ids, keys and versions only.
     'events' => ['nocode.app_installed', 'nocode.app_upgraded', 'nocode.record_posted'],
-    'notifications' => [],
+    // VB-5d-3: an app's notify automation (the app's own wording in {{ message }}).
+    'notifications' => [
+        'nocode.automation' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'app', 'record', 'message', 'link'],
+            'audience' => 'client',
+            'path' => '/no-code',
+        ],
+    ],
     'portal_pages' => [],
     'is_core' => false,
     'requires_consent' => false,
