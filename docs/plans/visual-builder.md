@@ -183,6 +183,18 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
         states, fields and entities follow into automations; AI drafter line. VB-5 complete.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.
+  Split in four (2026-12-02): 6a templates, 6b packages, 6c partner Studio + sharing,
+  6d promote to code.
+  - **VB-6a** — DONE 2026-12-02. Sector templates are plain blueprints in
+    `resources/studio-templates/*.json` (their own `sectors`; file name = template id).
+    `TemplateCatalog` offers only those the generator accepts (cached an hour per file content);
+    `GET studio/templates` (with sector names bn/en from `packaging.sectors`), and
+    `POST studio/blueprints` with `from_template` makes an ordinary draft (key made free,
+    audit `studio.blueprint_from_template`). Studio "New blueprint" dialog starts on
+    "Template" with a sector filter. Six templates: asset handover (needs hrm), complaint
+    register, member dues, home sample collection (needs hrm), service desk, visitor log.
+    A new template = a new JSON file, no code change. Reading a module back to a blueprint was
+    already there (`from_module`).
 
 ## Security rules for the whole plan
 

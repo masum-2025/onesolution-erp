@@ -1,0 +1,46 @@
+{
+    "key": "visitor_log",
+    "name": { "en": "Visitor log", "bn": "দর্শনার্থী খাতা" },
+    "description": { "en": "Who came in, whom they met and when they left: kept at the gate or the front desk.", "bn": "কে এলেন, কার সাথে দেখা করলেন আর কখন গেলেন: গেট বা ফ্রন্ট ডেস্কে লেখা হয়।" },
+    "icon": "door-open",
+    "sectors": ["school", "college", "university", "madrasa", "coaching", "factory", "general"],
+    "entities": {
+        "visit": {
+            "label": { "en": "Visit", "bn": "সাক্ষাৎ" },
+            "plural": { "en": "Visits", "bn": "সাক্ষাৎ" },
+            "title": "visitor_name",
+            "search": ["visitor_name", "phone"],
+            "filters": ["purpose"],
+            "columns": ["visitor_name", "phone", "purpose", "visit_date"],
+            "fields": {
+                "visitor_name": { "type": "text", "required": true, "label": { "en": "Visitor's name", "bn": "দর্শনার্থীর নাম" } },
+                "phone": { "type": "text", "label": { "en": "Phone", "bn": "ফোন" } },
+                "purpose": {
+                    "type": "enum", "required": true, "label": { "en": "Purpose", "bn": "উদ্দেশ্য" },
+                    "options": {
+                        "meeting": { "en": "Meeting", "bn": "সাক্ষাৎ" },
+                        "delivery": { "en": "Delivery", "bn": "ডেলিভারি" },
+                        "guardian": { "en": "Guardian visit", "bn": "অভিভাবকের সাক্ষাৎ" },
+                        "other": { "en": "Other", "bn": "অন্যান্য" }
+                    }
+                },
+                "host": { "type": "text", "label": { "en": "Meeting with", "bn": "যার সাথে দেখা" } },
+                "visit_date": { "type": "date", "required": true, "label": { "en": "Date", "bn": "তারিখ" } },
+                "note": { "type": "long_text", "label": { "en": "Note", "bn": "নোট" } }
+            },
+            "blocks": {
+                "numbering": { "prefix": "VIS" },
+                "workflow": {
+                    "states": {
+                        "inside": { "en": "Inside", "bn": "ভিতরে" },
+                        "left": { "en": "Left", "bn": "চলে গেছেন" }
+                    },
+                    "transitions": {
+                        "check_out": { "from": ["inside"], "to": "left", "label": { "en": "Check out", "bn": "বিদায়" } }
+                    },
+                    "locked": ["left"]
+                }
+            }
+        }
+    }
+}

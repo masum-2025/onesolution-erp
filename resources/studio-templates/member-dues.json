@@ -1,0 +1,312 @@
+{
+    "key": "member_dues",
+    "name": {
+        "en": "Member dues",
+        "bn": "সদস্য চাঁদা"
+    },
+    "description": {
+        "en": "Members and the dues they owe: approved by a second person, posted to the books, seen by each member in the portal.",
+        "bn": "সদস্য আর তাদের দেয় চাঁদা: দ্বিতীয় একজনের অনুমোদন, হিসাবের খাতায় পোস্ট, আর প্রত্যেক সদস্য পোর্টালে নিজেরটা দেখেন।"
+    },
+    "icon": "package",
+    "sectors": [
+        "*"
+    ],
+    "requires": [
+        "accounting"
+    ],
+    "entities": {
+        "member": {
+            "label": {
+                "en": "Member",
+                "bn": "সদস্য"
+            },
+            "plural": {
+                "en": "Members",
+                "bn": "সদস্য"
+            },
+            "search": [
+                "name",
+                "phone"
+            ],
+            "filters": [
+                "kind"
+            ],
+            "columns": [
+                "name",
+                "phone",
+                "kind"
+            ],
+            "fields": {
+                "name": {
+                    "type": "text",
+                    "required": true,
+                    "label": {
+                        "en": "Name",
+                        "bn": "নাম"
+                    }
+                },
+                "phone": {
+                    "type": "text",
+                    "max": 30,
+                    "label": {
+                        "en": "Phone",
+                        "bn": "ফোন"
+                    }
+                },
+                "kind": {
+                    "type": "enum",
+                    "required": true,
+                    "label": {
+                        "en": "Kind",
+                        "bn": "ধরন"
+                    },
+                    "options": {
+                        "regular": {
+                            "en": "Regular",
+                            "bn": "সাধারণ"
+                        },
+                        "life": {
+                            "en": "Life member",
+                            "bn": "আজীবন সদস্য"
+                        }
+                    }
+                },
+                "joined_on": {
+                    "type": "date",
+                    "label": {
+                        "en": "Joined on",
+                        "bn": "যোগ দিয়েছেন"
+                    }
+                }
+            },
+            "blocks": {
+                "numbering": {
+                    "prefix": "MEM"
+                },
+                "workflow": {
+                    "states": {
+                        "pending": {
+                            "en": "Pending",
+                            "bn": "অপেক্ষমাণ"
+                        },
+                        "active": {
+                            "en": "Active",
+                            "bn": "সক্রিয়"
+                        },
+                        "left": {
+                            "en": "Left",
+                            "bn": "ছেড়ে গেছেন"
+                        }
+                    },
+                    "transitions": {
+                        "activate": {
+                            "from": [
+                                "pending"
+                            ],
+                            "to": "active",
+                            "label": {
+                                "en": "Activate",
+                                "bn": "সক্রিয় করুন"
+                            }
+                        },
+                        "leave": {
+                            "from": [
+                                "active"
+                            ],
+                            "to": "left",
+                            "label": {
+                                "en": "Mark as left",
+                                "bn": "ছেড়ে গেছেন"
+                            }
+                        }
+                    }
+                },
+                "portal": {
+                    "relations": [
+                        "self"
+                    ],
+                    "details": [
+                        "name",
+                        "phone",
+                        "kind",
+                        "joined_on"
+                    ],
+                    "states": [
+                        "active"
+                    ],
+                    "children": {
+                        "due": {
+                            "details": [
+                                "period",
+                                "amount",
+                                "due_on"
+                            ],
+                            "states": [
+                                "approved",
+                                "cancelled"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "due": {
+            "label": {
+                "en": "Due",
+                "bn": "চাঁদা"
+            },
+            "plural": {
+                "en": "Dues",
+                "bn": "চাঁদা"
+            },
+            "title": "period",
+            "search": [
+                "period"
+            ],
+            "columns": [
+                "period",
+                "member_id",
+                "amount",
+                "due_on"
+            ],
+            "fields": {
+                "period": {
+                    "type": "text",
+                    "required": true,
+                    "max": 60,
+                    "label": {
+                        "en": "Period",
+                        "bn": "সময়কাল"
+                    }
+                },
+                "member_id": {
+                    "type": "belongs_to",
+                    "entity": "member",
+                    "required": true,
+                    "label": {
+                        "en": "Member",
+                        "bn": "সদস্য"
+                    }
+                },
+                "amount": {
+                    "type": "money",
+                    "required": true,
+                    "label": {
+                        "en": "Amount",
+                        "bn": "পরিমাণ"
+                    }
+                },
+                "due_on": {
+                    "type": "date",
+                    "required": true,
+                    "label": {
+                        "en": "Due on",
+                        "bn": "দেওয়ার তারিখ"
+                    }
+                }
+            },
+            "blocks": {
+                "numbering": {
+                    "prefix": "DUE"
+                },
+                "workflow": {
+                    "states": {
+                        "draft": {
+                            "en": "Draft",
+                            "bn": "খসড়া"
+                        },
+                        "submitted": {
+                            "en": "Submitted",
+                            "bn": "জমা"
+                        },
+                        "approved": {
+                            "en": "Approved",
+                            "bn": "অনুমোদিত"
+                        },
+                        "rejected": {
+                            "en": "Turned down",
+                            "bn": "বাতিল"
+                        },
+                        "cancelled": {
+                            "en": "Cancelled",
+                            "bn": "রদ"
+                        }
+                    },
+                    "transitions": {
+                        "submit": {
+                            "from": [
+                                "draft",
+                                "rejected"
+                            ],
+                            "to": "submitted",
+                            "label": {
+                                "en": "Submit",
+                                "bn": "জমা দিন"
+                            }
+                        },
+                        "approve": {
+                            "from": [
+                                "submitted"
+                            ],
+                            "to": "approved",
+                            "label": {
+                                "en": "Approve",
+                                "bn": "অনুমোদন"
+                            }
+                        },
+                        "reject": {
+                            "from": [
+                                "submitted"
+                            ],
+                            "to": "rejected",
+                            "label": {
+                                "en": "Turn down",
+                                "bn": "বাতিল করুন"
+                            }
+                        },
+                        "cancel": {
+                            "from": [
+                                "approved"
+                            ],
+                            "to": "cancelled",
+                            "permission": "approve",
+                            "label": {
+                                "en": "Cancel",
+                                "bn": "রদ করুন"
+                            }
+                        }
+                    },
+                    "locked": [
+                        "cancelled"
+                    ]
+                },
+                "approval": {
+                    "amount": "amount"
+                },
+                "ledger_posting": {
+                    "on": "approve",
+                    "reverse_on": "cancel",
+                    "amount": "amount",
+                    "date": "due_on",
+                    "debit": {
+                        "key": "dues_receivable",
+                        "type": "asset",
+                        "label": {
+                            "en": "Member dues receivable",
+                            "bn": "সদস্যদের কাছে পাওনা চাঁদা"
+                        }
+                    },
+                    "credit": {
+                        "key": "dues_income",
+                        "type": "income",
+                        "label": {
+                            "en": "Member dues income",
+                            "bn": "চাঁদা আয়"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

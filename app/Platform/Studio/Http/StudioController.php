@@ -15,6 +15,7 @@ use App\Platform\Studio\Http\Requests\SaveBlueprintRequest;
 use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Services\BlueprintDrafter;
 use App\Platform\Studio\Services\Blueprints;
+use App\Platform\Studio\Services\TemplateCatalog;
 use App\Platform\Studio\Services\Workbench;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
 use Illuminate\Http\JsonResponse;
@@ -71,11 +72,31 @@ class StudioController extends Controller
         ])->values()]);
     }
 
-    public function store(CreateBlueprintRequest $request): JsonResponse
+    /** VB-6a: the sector templates a new blueprint may start from. */
+    public function templates(TemplateCatalog $templates): JsonResponse
+    {
+        $this->guard();
+        $list = $templates->all();
+        $sectors = [];
+        foreach (array_unique(array_merge(...array_column($list, 'sectors') ?: [[]])) as $sector) {
+            if ($sector !== '*') {
+                $sectors[$sector] = ['en' => __("packaging.sectors.{$sector}.name", [], 'en'), 'bn' => __("packaging.sectors.{$sector}.name", [], 'bn')];
+            }
+        }
+        ksort($sectors);
+
+        return response()->json(['data' => $list, 'sectors' => $sectors]);
+    }
+
+    public function store(CreateBlueprintRequest $request, TemplateCatalog $templates): JsonResponse
     {
         $this->guard();
         $data = $request->validated();
         $draft = match (true) {
+            isset($data['from_template']) => $this->blueprints->fromTemplate(
+                $this->partner(), $request->user(), $data['from_template'],
+                $templates->blueprint($data['from_template']) ?? throw StudioException::unknownTemplate(),
+            ),
             isset($data['from_module']) => $this->blueprints->import($this->partner(), $request->user(), $data['from_module']),
             isset($data['blueprint']) => $this->blueprints->create($this->partner(), $request->user(), blueprint: $request->input('blueprint')),
             default => $this->blueprints->create($this->partner(), $request->user(), $data['key'], $data['name']),

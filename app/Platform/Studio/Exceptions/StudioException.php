@@ -37,6 +37,12 @@ class StudioException extends TenancyException
         return new self('unknown_module', 422, [], ['field' => 'from_module']);
     }
 
+    /** VB-6a: no usable template by that id. */
+    public static function unknownTemplate(): self
+    {
+        return new self('unknown_template', 422, [], ['field' => 'from_template']);
+    }
+
     /** Code is made on a developer machine only. */
     public static function generateOff(): self
     {

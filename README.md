@@ -7118,6 +7118,13 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   is not a blueprint, 422 `ai_bad_draft`. In both cases no draft is saved. This does not go
   through the companies' AI assistant module: the Studio is the platform's own tool, so no
   company consent or monthly limit applies.
+- Sector templates (VB-6a): "New blueprint > Template" lists ready blueprints from
+  `resources/studio-templates/*.json` (`GET /api/partner/studio/templates`), filtered by
+  sector. Choosing one (`POST …/studio/blueprints` with `from_template`) makes an ordinary draft
+  you change in the editor; a second start of the same template gets the key `…_2`. Audited as
+  `studio.blueprint_from_template`. A template the generator refuses is not offered. To add a
+  template, add a blueprint JSON file with its `sectors` (and `requires`, e.g. `hrm` for
+  employee fields); no code change.
 - Publishing a no-code app (VB-5a). In the editor, "Publish as an app" sends the saved draft,
   at the version the editor shows, to `POST …/studio/blueprints/{id}/publish`. It is saved in
   `studio_publications` as a frozen copy with its sha256 and a version number per key.

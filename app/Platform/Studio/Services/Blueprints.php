@@ -60,6 +60,19 @@ class Blueprints
         return $this->store($partner, $actor, $blueprint, 'studio.blueprint_ai_drafted', $usage);
     }
 
+    /**
+     * VB-6a: a sector template copied into a new blueprint, its key made free
+     * (key_2 …) so a template can be started more than once.
+     *
+     * @param  array<string, mixed>  $blueprint
+     */
+    public function fromTemplate(Partner $partner, User $actor, string $template, array $blueprint): StudioBlueprint
+    {
+        $blueprint['key'] = $this->freeKey($partner->getKey(), (string) $blueprint['key']);
+
+        return $this->store($partner, $actor, $blueprint, 'studio.blueprint_from_template', ['template' => $template]);
+    }
+
     /** A module already in the code read back to its blueprint (module:blueprint), to change it here. */
     public function import(Partner $partner, User $actor, string $module): StudioBlueprint
     {
@@ -139,7 +152,7 @@ class Blueprints
     /** @param  array<string, mixed>  $blueprint */
     /**
      * @param  array<string, mixed>  $blueprint
-     * @param  array<string, int>  $extra  more to audit (numbers only)
+     * @param  array<string, int|string>  $extra  more to audit (numbers, or a template's id)
      */
     private function store(Partner $partner, User $actor, array $blueprint, string $action, array $extra = []): StudioBlueprint
     {

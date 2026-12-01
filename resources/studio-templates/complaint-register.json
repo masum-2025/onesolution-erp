@@ -1,0 +1,54 @@
+{
+    "key": "complaint_register",
+    "name": { "en": "Complaint register", "bn": "অভিযোগ খাতা" },
+    "description": { "en": "Complaints from customers, patients or guardians: who looks into each and how it was settled.", "bn": "গ্রাহক, রোগী বা অভিভাবকের অভিযোগ: কে দেখছেন আর কীভাবে মীমাংসা হলো।" },
+    "icon": "megaphone",
+    "sectors": ["*"],
+    "entities": {
+        "complaint": {
+            "label": { "en": "Complaint", "bn": "অভিযোগ" },
+            "plural": { "en": "Complaints", "bn": "অভিযোগ" },
+            "title": "subject",
+            "search": ["subject", "complainant"],
+            "filters": ["category"],
+            "columns": ["subject", "complainant", "category", "received_on"],
+            "fields": {
+                "subject": { "type": "text", "required": true, "label": { "en": "Subject", "bn": "বিষয়" } },
+                "complainant": { "type": "text", "required": true, "label": { "en": "Complained by", "bn": "অভিযোগকারী" } },
+                "phone": { "type": "text", "label": { "en": "Phone", "bn": "ফোন" } },
+                "category": {
+                    "type": "enum", "required": true, "label": { "en": "Category", "bn": "ধরন" },
+                    "options": {
+                        "service": { "en": "Service", "bn": "সেবা" },
+                        "staff": { "en": "Staff behaviour", "bn": "কর্মীর আচরণ" },
+                        "billing": { "en": "Billing", "bn": "বিল" },
+                        "other": { "en": "Other", "bn": "অন্যান্য" }
+                    }
+                },
+                "received_on": { "type": "date", "required": true, "label": { "en": "Received on", "bn": "পাওয়ার তারিখ" } },
+                "handler": { "type": "text", "label": { "en": "Handled by", "bn": "যিনি দেখছেন" } },
+                "details": { "type": "long_text", "label": { "en": "Details", "bn": "বিস্তারিত" } },
+                "resolution": { "type": "long_text", "label": { "en": "How it was settled", "bn": "কীভাবে মীমাংসা হলো" } }
+            },
+            "blocks": {
+                "numbering": { "prefix": "CMP" },
+                "workflow": {
+                    "states": {
+                        "open": { "en": "Open", "bn": "খোলা" },
+                        "in_progress": { "en": "Being looked into", "bn": "দেখা হচ্ছে" },
+                        "resolved": { "en": "Resolved", "bn": "মীমাংসিত" },
+                        "closed": { "en": "Closed", "bn": "বন্ধ" }
+                    },
+                    "transitions": {
+                        "start": { "from": ["open"], "to": "in_progress", "label": { "en": "Start", "bn": "শুরু করুন" } },
+                        "resolve": { "from": ["in_progress"], "to": "resolved", "label": { "en": "Resolve", "bn": "মীমাংসা" } },
+                        "close": { "from": ["resolved"], "to": "closed", "permission": "approve", "label": { "en": "Close", "bn": "বন্ধ করুন" } },
+                        "reopen": { "from": ["resolved"], "to": "in_progress", "label": { "en": "Reopen", "bn": "আবার খুলুন" } }
+                    },
+                    "locked": ["closed"]
+                },
+                "attachments": { "max_files": 5 }
+            }
+        }
+    }
+}

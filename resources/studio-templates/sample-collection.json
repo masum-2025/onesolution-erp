@@ -1,0 +1,54 @@
+{
+    "key": "sample_collection",
+    "name": { "en": "Home sample collection", "bn": "বাড়ি থেকে নমুনা সংগ্রহ" },
+    "description": { "en": "Requests to collect test samples at home: booked, assigned to a collector, collected and handed to the lab.", "bn": "বাড়ি থেকে পরীক্ষার নমুনা সংগ্রহের অনুরোধ: বুকিং, সংগ্রাহককে দেওয়া, সংগ্রহ আর ল্যাবে জমা।" },
+    "icon": "stethoscope",
+    "sectors": ["diagnostic", "hospital", "pharmacy"],
+    "requires": ["hrm"],
+    "entities": {
+        "collection": {
+            "label": { "en": "Collection", "bn": "সংগ্রহ" },
+            "plural": { "en": "Collections", "bn": "সংগ্রহ" },
+            "title": "patient_name",
+            "search": ["patient_name", "phone"],
+            "filters": ["slot"],
+            "columns": ["patient_name", "phone", "collect_on", "slot", "fee"],
+            "fields": {
+                "patient_name": { "type": "text", "required": true, "label": { "en": "Patient's name", "bn": "রোগীর নাম" } },
+                "phone": { "type": "text", "required": true, "label": { "en": "Phone", "bn": "ফোন" } },
+                "address": { "type": "long_text", "required": true, "label": { "en": "Address", "bn": "ঠিকানা" } },
+                "tests": { "type": "long_text", "required": true, "label": { "en": "Tests", "bn": "পরীক্ষা" } },
+                "collect_on": { "type": "date", "required": true, "label": { "en": "Collect on", "bn": "সংগ্রহের তারিখ" } },
+                "slot": {
+                    "type": "enum", "required": true, "label": { "en": "Time", "bn": "সময়" },
+                    "options": {
+                        "morning": { "en": "Morning", "bn": "সকাল" },
+                        "noon": { "en": "Noon", "bn": "দুপুর" },
+                        "evening": { "en": "Evening", "bn": "সন্ধ্যা" }
+                    }
+                },
+                "collector_id": { "type": "employee", "label": { "en": "Collector", "bn": "সংগ্রাহক" } },
+                "fee": { "type": "money", "label": { "en": "Collection fee", "bn": "সংগ্রহ ফি" } }
+            },
+            "blocks": {
+                "numbering": { "prefix": "HSC" },
+                "workflow": {
+                    "states": {
+                        "booked": { "en": "Booked", "bn": "বুকড" },
+                        "assigned": { "en": "Collector assigned", "bn": "সংগ্রাহক ঠিক" },
+                        "collected": { "en": "Collected", "bn": "সংগৃহীত" },
+                        "at_lab": { "en": "At the lab", "bn": "ল্যাবে" },
+                        "cancelled": { "en": "Cancelled", "bn": "বাতিল" }
+                    },
+                    "transitions": {
+                        "assign": { "from": ["booked"], "to": "assigned", "label": { "en": "Assign", "bn": "দায়িত্ব দিন" } },
+                        "collect": { "from": ["assigned"], "to": "collected", "label": { "en": "Collected", "bn": "সংগ্রহ হলো" } },
+                        "hand_to_lab": { "from": ["collected"], "to": "at_lab", "label": { "en": "Hand to lab", "bn": "ল্যাবে দিন" } },
+                        "cancel": { "from": ["booked", "assigned"], "to": "cancelled", "label": { "en": "Cancel", "bn": "বাতিল করুন" } }
+                    },
+                    "locked": ["at_lab", "cancelled"]
+                }
+            }
+        }
+    }
+}

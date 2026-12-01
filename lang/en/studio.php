@@ -20,6 +20,7 @@ return [
         'key_taken' => 'Another blueprint already uses this key. Choose a different key.',
         'changed_meanwhile' => 'Someone saved this blueprint while you were editing. Reload it, then make your change again.',
         'unknown_module' => 'There is no module made from a blueprint with this key. Choose one from the list.',
+        'unknown_template' => 'This template is not available. Choose one from the list.',
         'generate_off' => 'Code is made on a developer\'s computer only. Download the blueprint and run make:erp-module there.',
         'ai_unavailable' => 'The AI cannot be reached right now. Start from an empty blueprint, or try again in a few minutes.',
         'ai_bad_draft' => 'The AI could not make a usable blueprint from this description. Describe the module more simply (what is recorded, who uses it), then try again.',

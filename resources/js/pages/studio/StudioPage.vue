@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { Blocks, ChevronRight, Download, FileUp, Plus, Rocket, Sparkles } from 'lucide-vue-next';
+import { Blocks, ChevronRight, Download, FileUp, LayoutTemplate, Plus, Rocket, Sparkles } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppDialog, AppField, AppSegmented, TranslatedFields } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -16,6 +16,7 @@ import { NAME, labelOf, rememberAiNotes } from '@/lib/studio';
  * empty, from a blueprint file, or from a module made from a blueprint; each
  * opens in the editor. House partner owners only (the API checks it).
  * VB-4: or the AI drafts it from a description; nothing is generated.
+ * VB-6a: or a copy of a ready sector template (loaded when the dialog first opens).
  */
 const router = useRouter();
 const list = useResource(() => api('/api/partner/studio/blueprints'));
@@ -23,15 +24,29 @@ const catalogue = useResource(() => api('/api/partner/studio/catalogue'));
 const rows = computed(() => list.data.value?.data ?? []);
 const modules = computed(() => catalogue.data.value?.data?.modules ?? []);
 
-const start = reactive({ open: false, how: 'empty', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '' });
+const start = reactive({ open: false, how: 'template', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '', template: '', sector: '' });
+const templates = reactive({ state: 'idle', rows: [], sectors: {} });
+const shownTemplates = computed(() => templates.rows.filter((row) => !start.sector || row.sectors.includes('*') || row.sectors.includes(start.sector)));
+
+async function loadTemplates() {
+    if (templates.state === 'ready' || templates.state === 'loading') return;
+    templates.state = 'loading';
+    try {
+        const response = await api('/api/partner/studio/templates');
+        Object.assign(templates, { state: 'ready', rows: response.data ?? [], sectors: response.sectors ?? {} });
+    } catch {
+        templates.state = 'failed';
+    }
+}
 const AI_MAX = 4000;
 const errors = ref({});
 const busy = ref(false);
 const keyOk = computed(() => NAME.test(start.key) && start.key.length >= 2);
 
 function openStart() {
-    Object.assign(start, { open: true, how: 'empty', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '' });
+    Object.assign(start, { open: true, how: 'template', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '', template: '', sector: '' });
     errors.value = {};
+    loadTemplates();
 }
 
 async function readFile(event) {
@@ -55,6 +70,7 @@ async function readFile(event) {
 async function create() {
     const ai = start.how === 'ai';
     const body = ai ? { description: start.description }
+        : start.how === 'template' ? { from_template: start.template }
         : start.how === 'file' ? { blueprint: start.file }
             : start.how === 'module' ? { from_module: start.module }
                 : { key: start.key, name: start.name };
@@ -75,8 +91,9 @@ async function create() {
 }
 
 const describedEnough = computed(() => start.description.trim().length >= 10);
-const canCreate = computed(() => (start.how === 'ai' ? describedEnough.value : start.how === 'empty' ? keyOk.value && start.name.en && start.name.bn : start.how === 'file' ? !!start.file : !!start.module));
+const canCreate = computed(() => (start.how === 'ai' ? describedEnough.value : start.how === 'template' ? !!start.template : start.how === 'empty' ? keyOk.value && start.name.en && start.name.bn : start.how === 'file' ? !!start.file : !!start.module));
 const hows = computed(() => [
+    { value: 'template', label: t('studio.start.template'), icon: LayoutTemplate },
     { value: 'empty', label: t('studio.start.empty'), icon: Plus },
     { value: 'file', label: t('studio.start.file'), icon: FileUp },
     { value: 'module', label: t('studio.start.module'), icon: Download },
@@ -131,7 +148,43 @@ const exported = computed(() => ({
             <form class="grid gap-4" @submit.prevent="create">
                 <AppSegmented v-model="start.how" :options="hows" :label="t('studio.start.how')" block size="sm" />
 
-                <template v-if="start.how === 'empty'">
+                <template v-if="start.how === 'template'">
+                    <p v-if="templates.state === 'loading' || templates.state === 'idle'" class="text-[12.5px] text-muted" role="status">{{ t('studio.start.template_loading') }}</p>
+                    <div v-else-if="templates.state === 'failed'" class="flex items-center justify-between gap-3 rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-[12.5px] text-fg-2" role="alert">
+                        {{ t('studio.start.template_failed') }}
+                        <AppButton size="sm" @click="templates.state = 'idle'; loadTemplates()">{{ t('core.actions.retry') }}</AppButton>
+                    </div>
+                    <template v-else>
+                        <AppField :label="t('studio.start.template_sector')" v-slot="{ id }">
+                            <select :id="id" v-model="start.sector" class="field-input">
+                                <option value="">{{ t('studio.start.template_all') }}</option>
+                                <option v-for="(name, key) in templates.sectors" :key="key" :value="key">{{ labelOf(name, i18n.locale) }}</option>
+                            </select>
+                        </AppField>
+                        <fieldset class="grid gap-2" :aria-describedby="'template-hint'">
+                            <legend class="mb-1 text-[13px] font-medium text-fg">{{ t('studio.start.template_label') }}</legend>
+                            <p v-if="!shownTemplates.length" class="text-[12.5px] text-muted">{{ t('studio.start.template_none') }}</p>
+                            <label v-for="row in shownTemplates" :key="row.id"
+                                   class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition"
+                                   :class="start.template === row.id ? 'border-brand bg-brand-soft/60' : 'border-line hover:bg-subtle/60'">
+                                <input v-model="start.template" type="radio" name="template" :value="row.id" class="mt-1" />
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-[13.5px] font-medium text-fg">{{ labelOf(row.name, i18n.locale) }}</span>
+                                    <span class="mt-0.5 block text-[12.5px] text-muted">{{ labelOf(row.description, i18n.locale) }}</span>
+                                    <span class="mt-1.5 flex flex-wrap gap-1.5">
+                                        <AppBadge>{{ t('studio.start.template_summary', { entities: row.entities }) }}</AppBadge>
+                                        <AppBadge v-if="row.sectors.includes('*')" tone="ok">{{ t('studio.start.template_any') }}</AppBadge>
+                                        <template v-else><AppBadge v-for="sector in row.sectors" :key="sector">{{ labelOf(templates.sectors[sector], i18n.locale) || sector }}</AppBadge></template>
+                                    </span>
+                                </span>
+                            </label>
+                        </fieldset>
+                        <p id="template-hint" class="text-[12.5px] text-muted">{{ t('studio.start.template_hint') }}</p>
+                        <p v-if="errors.from_template" class="text-[12.5px] text-bad" role="alert">{{ errors.from_template[0] }}</p>
+                    </template>
+                </template>
+
+                <template v-else-if="start.how === 'empty'">
                     <AppField :label="t('studio.info.key')" :hint="t('studio.info.key_hint')" :error="errors.key?.[0]" v-slot="{ id }">
                         <input :id="id" v-model.trim="start.key" class="field-input font-mono" dir="ltr" maxlength="31" required autocomplete="off" />
                     </AppField>

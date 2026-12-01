@@ -516,6 +516,7 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
     // The module Studio (VB-3a): the house partner's owners only; code is made on a developer machine only.
     Route::get('studio/catalogue', [StudioController::class, 'catalogue']);
     Route::get('studio/blueprints', [StudioController::class, 'index']);
+    Route::get('studio/templates', [StudioController::class, 'templates']); // VB-6a
     Route::get('studio/blueprints/{blueprint}', [StudioController::class, 'show'])->whereUlid('blueprint');
     Route::get('studio/blueprints/{blueprint}/plan', [StudioController::class, 'plan'])->whereUlid('blueprint');
     Route::get('studio/blueprints/{blueprint}/map', [StudioController::class, 'map'])->whereUlid('blueprint');

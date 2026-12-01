@@ -1,0 +1,51 @@
+{
+    "key": "asset_handover",
+    "name": { "en": "Asset handover", "bn": "সম্পদ হস্তান্তর" },
+    "description": { "en": "Laptops, phones and tools handed to staff, with the signed form, and taken back when they leave.", "bn": "কর্মীদের দেওয়া ল্যাপটপ, ফোন আর যন্ত্রপাতি, সই করা ফর্মসহ, আর চলে যাওয়ার সময় ফেরত নেওয়া।" },
+    "icon": "briefcase",
+    "sectors": ["*"],
+    "requires": ["hrm"],
+    "entities": {
+        "item": {
+            "label": { "en": "Item", "bn": "জিনিস" },
+            "plural": { "en": "Items", "bn": "জিনিস" },
+            "search": ["name", "serial"],
+            "fields": {
+                "name": { "type": "text", "required": true, "label": { "en": "Name", "bn": "নাম" } },
+                "serial": { "type": "text", "unique": true, "label": { "en": "Serial number", "bn": "সিরিয়াল নম্বর" } },
+                "value": { "type": "money", "label": { "en": "Value", "bn": "মূল্য" } }
+            }
+        },
+        "handover": {
+            "label": { "en": "Handover", "bn": "হস্তান্তর" },
+            "plural": { "en": "Handovers", "bn": "হস্তান্তর" },
+            "title": "purpose",
+            "search": ["purpose"],
+            "columns": ["item_id", "employee_id", "handed_on"],
+            "fields": {
+                "purpose": { "type": "text", "required": true, "label": { "en": "Purpose", "bn": "উদ্দেশ্য" } },
+                "item_id": { "type": "belongs_to", "entity": "item", "required": true, "label": { "en": "Item", "bn": "জিনিস" } },
+                "employee_id": { "type": "employee", "required": true, "label": { "en": "Given to", "bn": "যাকে দেওয়া হলো" } },
+                "handed_on": { "type": "date", "required": true, "label": { "en": "Handed on", "bn": "দেওয়ার তারিখ" } },
+                "returned_on": { "type": "date", "label": { "en": "Returned on", "bn": "ফেরতের তারিখ" } },
+                "condition": { "type": "text", "label": { "en": "Condition", "bn": "অবস্থা" } }
+            },
+            "blocks": {
+                "numbering": { "prefix": "AH" },
+                "workflow": {
+                    "states": {
+                        "with_staff": { "en": "With the staff member", "bn": "কর্মীর কাছে" },
+                        "returned": { "en": "Returned", "bn": "ফেরত" },
+                        "lost": { "en": "Lost", "bn": "হারানো" }
+                    },
+                    "transitions": {
+                        "take_back": { "from": ["with_staff"], "to": "returned", "label": { "en": "Take back", "bn": "ফেরত নিন" } },
+                        "mark_lost": { "from": ["with_staff"], "to": "lost", "permission": "approve", "label": { "en": "Mark lost", "bn": "হারানো লিখুন" } }
+                    },
+                    "locked": ["returned", "lost"]
+                },
+                "attachments": { "max_files": 3 }
+            }
+        }
+    }
+}
