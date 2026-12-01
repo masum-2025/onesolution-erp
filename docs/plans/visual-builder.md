@@ -177,8 +177,10 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
         no unique or books/approval fields), `Runtime\Automations` in the make's or step's
         transaction before posting, no chains, notification `nocode.automation`; code generation
         refuses automations (no-code apps only).
-      - **VB-5d-3b** — Studio editor for automations (StudioAutomationsTab, problems by place,
-        AI drafter line).
+      - **VB-5d-3b** — DONE 2026-11-30. Studio tab "Automations" (StudioAutomationsTab +
+        AutomationValue): when / up to 5 actions, a value input per field type, create_record
+        fields left empty / fixed / from a same-type field, problems by place; renames of steps,
+        states, fields and entities follow into automations; AI drafter line. VB-5 complete.
 - **VB-6 Templates + packages** — sector templates from existing modules, export/import a
   Blueprint package, partner shares to its clients, promote runtime app to code.
 

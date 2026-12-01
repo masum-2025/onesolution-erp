@@ -135,6 +135,7 @@ class BlueprintDrafter
             '- Every name, description, label and option has both "en" and "bn" (natural, simple Bangla).',
             '- Field types only: '.implode(', ', ModuleDefinition::TYPES).'. Money is always "money" (never a decimal); "translatable" for names people type in two languages.',
             '- Blocks only: '.implode(', ', ModuleDefinition::BLOCKS).'. Use a block only when the description needs it (numbering for document numbers, workflow for statuses, approval for maker-checker, attachments for files, portal when members/customers see their own records, ledger_posting when money must reach accounting).',
+            '- Automations (the "automations" list of an entity) only when the description asks for something done by itself: when {on: created|step|state}, do set_field (a fixed value), notify (maker|submitter|approvers, message en/bn) or create_record (an entity of this module). Never code.',
             '- Account types for posting: '.implode(', ', ModuleDefinition::ACCOUNT_TYPES).'.',
             '- Field names never: '.implode(', ', ModuleDefinition::RESERVED).'.',
             '- requires only lists module keys from the list below (ledger_posting needs accounting; employee fields need hrm).',

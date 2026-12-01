@@ -7235,6 +7235,8 @@ runtime is VB-5b.
     nothing (422 `automation` names it). What an automation sets or makes starts no automation.
   - Audited as `{app}.{entity}_automation`. Code generation (`make:erp-module`) refuses blueprints
     with automations: they run only in no-code apps.
+  - Edited in the Studio's "Automations" tab (VB-5d-3b), per kind of record; renaming a step, state,
+    field or kind of record in the editor follows into its automations.
 - A new sector, country or partner needs no code change: the apps are data, and their labels
   are texts in each blueprint.
 

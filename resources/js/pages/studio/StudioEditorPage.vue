@@ -17,6 +17,7 @@ import StudioEntitiesTab from './parts/StudioEntitiesTab.vue';
 import StudioListTab from './parts/StudioListTab.vue';
 import StudioWorkflowTab from './parts/StudioWorkflowTab.vue';
 import StudioBlocksTab from './parts/StudioBlocksTab.vue';
+import StudioAutomationsTab from './parts/StudioAutomationsTab.vue';
 import StudioAccessTab from './parts/StudioAccessTab.vue';
 import StudioRulesTab from './parts/StudioRulesTab.vue';
 import StudioPreviewTab from './parts/StudioPreviewTab.vue';
@@ -74,12 +75,13 @@ const tabs = computed(() => [
     { key: 'list', label: t('studio.tabs.list'), count: count('list') },
     { key: 'workflow', label: t('studio.tabs.workflow'), count: count('workflow') },
     { key: 'blocks', label: t('studio.tabs.blocks'), count: count('blocks') },
+    { key: 'automations', label: t('studio.tabs.automations'), count: count('automations') },
     { key: 'access', label: t('studio.tabs.access') },
     { key: 'rules', label: t('studio.tabs.rules'), count: count('rules') },
     { key: 'preview', label: t('studio.tabs.preview') },
     { key: 'map', label: t('studio.tabs.map') },
 ]);
-const perEntity = computed(() => ['entities', 'list', 'workflow', 'blocks', 'preview'].includes(tab.value));
+const perEntity = computed(() => ['entities', 'list', 'workflow', 'blocks', 'automations', 'preview'].includes(tab.value));
 
 const generating = ref(false);
 // VB-5a: "Publish as an app" sends the saved draft for another owner's approval.
@@ -225,6 +227,7 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
             <StudioListTab v-else-if="tab === 'list'" :blueprint="draft" :entity="entity" />
             <StudioWorkflowTab v-else-if="tab === 'workflow'" :blueprint="draft" :entity="entity" />
             <StudioBlocksTab v-else-if="tab === 'blocks'" :blueprint="draft" :entity="entity" />
+            <StudioAutomationsTab v-else-if="tab === 'automations'" :blueprint="draft" :entity="entity" />
             <StudioAccessTab v-else-if="tab === 'access'" :blueprint="draft" :summary="saved.summary" :dirty="dirty" />
             <StudioRulesTab v-else-if="tab === 'rules'" :blueprint="draft" />
             <StudioPreviewTab v-else-if="tab === 'preview'" :blueprint="draft" :entity="entity" />

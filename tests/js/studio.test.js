@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiNotesOf, forgetAiNotes, mapColumns, moveKey, normalize, previewOf, problemsAt, renameEntity, renameField, renameKey, renameState, renameStep, rememberAiNotes, retype, sampleRows, tabOf } from '../../resources/js/lib/studio.js';
+import { aiNotesOf, automationsOf, blankAction, blankValue, forgetAiNotes, mapColumns, moveKey, normalize, previewOf, problemsAt, renameEntity, renameField, renameKey, renameState, renameStep, rememberAiNotes, retype, sampleRows, tabOf } from '../../resources/js/lib/studio.js';
 
 const blueprint = () => normalize({
     key: 'dues',
@@ -78,6 +78,7 @@ describe('studio blueprint editing', () => {
         expect(tabOf('entities.member.blocks.workflow.states')).toBe('workflow');
         expect(tabOf('entities.member.blocks.portal.details')).toBe('blocks');
         expect(tabOf('rules.0.name')).toBe('rules');
+        expect(tabOf('entities.member.automations.0.do.1.value')).toBe('automations');
         expect(tabOf('requires.0')).toBe('info');
         expect(tabOf(null)).toBe(null);
         const problems = [{ path: 'entities.member.fields.name.type' }, { path: 'entities.member.fields.names' }];
@@ -155,5 +156,48 @@ describe('AI draft notes (VB-4)', () => {
         expect(aiNotesOf('01ABC')).toBeNull();
         sessionStorage.setItem('os.studio-ai.broken', '{oops');
         expect(aiNotesOf('broken')).toBeNull();
+    });
+});
+
+describe('studio automations (VB-5d-3b)', () => {
+    const shop = () => normalize({
+        key: 'shop',
+        entities: {
+            order: {
+                fields: { title: { type: 'text', unique: true }, amount: { type: 'money' }, kind: { type: 'enum', options: { a: {}, b: {} } } },
+                blocks: { workflow: { states: { draft: {}, done: {} }, transitions: { finish: { from: ['draft'], to: 'done' } } } },
+                automations: [
+                    { when: { on: 'step', step: 'finish' }, do: [{ action: 'set_field', field: 'kind', value: 'a' }] },
+                    { when: { on: 'state', state: 'done' }, do: [{ action: 'create_record', entity: 'task', link: 'order_id', fields: [] }] },
+                ],
+            },
+            task: { fields: { name: { type: 'text', required: true }, order_id: { type: 'belongs_to', entity: 'order' } } },
+        },
+    });
+
+    it('starts actions with sensible choices', () => {
+        const b = shop();
+        expect(blankAction('set_field', 'order', b)).toEqual({ action: 'set_field', field: 'amount', value: 0 }); // not the unique title
+        expect(blankAction('create_record', 'order', b)).toEqual({ action: 'create_record', entity: 'task', link: 'order_id', fields: {} });
+        expect(blankAction('notify', 'order', b).message).toEqual({ en: '', bn: '' });
+        expect(blankValue({ type: 'date' })).toBe('today');
+        expect(blankValue({ type: 'enum', options: { x: {} } })).toBe('x');
+        expect(b.entities.order.automations[1].do[0].fields).toEqual({});
+    });
+
+    it('follows renamed steps, states, fields and entities', () => {
+        const b = shop();
+        const order = b.entities.order;
+        order.automations[1].do[0].fields = { name: { from: 'title' } };
+        renameStep(order, 'finish', 'close');
+        renameState(order, 'done', 'closed');
+        renameField(b, 'order', 'kind', 'sort');
+        renameField(b, 'order', 'title', 'heading');
+        renameField(b, 'task', 'order_id', 'parent_id');
+        renameField(b, 'task', 'name', 'label');
+        renameEntity(b, 'task', 'job');
+        expect(automationsOf(order)[0]).toEqual({ when: { on: 'step', step: 'close' }, do: [{ action: 'set_field', field: 'sort', value: 'a' }] });
+        expect(automationsOf(order)[1].when.state).toBe('closed');
+        expect(automationsOf(order)[1].do[0]).toEqual({ action: 'create_record', entity: 'job', link: 'parent_id', fields: { label: { from: 'heading' } } });
     });
 });

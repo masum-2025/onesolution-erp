@@ -53,6 +53,7 @@ export function tabOf(path) {
     if (path.startsWith('rules')) return 'rules';
     const entity = path.match(/^entities\.[^.]+\.(\w+)(?:\.(\w+))?/);
     if (entity) {
+        if (entity[1] === 'automations') return 'automations';
         if (entity[1] === 'blocks') return entity[2] === 'workflow' ? 'workflow' : 'blocks';
         if (['title', 'search', 'filters', 'columns'].includes(entity[1])) return 'list';
         return 'entities';
@@ -138,7 +139,20 @@ export function renameField(blueprint, entityName, from, to) {
             if (options.date === from) options.date = to;
         }
     }
+    for (const automation of automationsOf(entity)) {
+        for (const action of automation.do ?? []) {
+            if (action.action === 'set_field' && action.field === from) action.field = to;
+            if (action.action === 'create_record') for (const spec of Object.values(asObject(action.fields))) if (spec?.from === from) spec.from = to;
+        }
+    }
     for (const other of Object.values(blueprint.entities)) {
+        for (const automation of automationsOf(other)) {
+            for (const action of automation.do ?? []) {
+                if (action.action !== 'create_record' || action.entity !== entityName) continue;
+                if (action.link === from) action.link = to;
+                action.fields = renameKey(asObject(action.fields), from, to);
+            }
+        }
         const child = other.blocks?.portal?.children?.[entityName];
         if (child && typeof child === 'object') {
             child.details = swap(child.details, from, to);
@@ -158,6 +172,9 @@ export function renameEntity(blueprint, from, to) {
         }
         const children = entity.blocks?.portal?.children;
         if (children && typeof children === 'object' && Object.hasOwn(children, from)) entity.blocks.portal.children = renameKey(children, from, to);
+        for (const automation of automationsOf(entity)) {
+            for (const action of automation.do ?? []) if (action.action === 'create_record' && action.entity === from) action.entity = to;
+        }
     }
     return true;
 }
@@ -173,6 +190,7 @@ export function renameState(entity, from, to) {
     }
     workflow.locked = swap(workflow.locked, from, to);
     if (entity.blocks.portal && typeof entity.blocks.portal === 'object') entity.blocks.portal.states = swap(entity.blocks.portal.states, from, to);
+    for (const automation of automationsOf(entity)) if (automation.when?.on === 'state' && automation.when.state === from) automation.when.state = to;
     return true;
 }
 
@@ -185,7 +203,48 @@ export function renameStep(entity, from, to) {
         const options = entity.blocks[block];
         if (options && typeof options === 'object') for (const key of keys) if (options[key] === from) options[key] = to;
     }
+    for (const automation of automationsOf(entity)) if (automation.when?.on === 'step' && automation.when.step === from) automation.when.step = to;
     return true;
+}
+
+/** An entity's automations (VB-5d-3), a list (empty when it has none). */
+export const automationsOf = (entity) => (Array.isArray(entity?.automations) ? entity.automations : []);
+
+/** Most automations per entity and actions per automation (the generator's AutomationCheck). */
+export const AUTOMATION_LIMITS = { automations: 10, actions: 5 };
+
+/** Field types an automation can give a fixed value (others only "from" a field). */
+export const VALUE_TYPES = ['text', 'long_text', 'integer', 'quantity', 'money', 'date', 'boolean', 'enum'];
+
+/** A new action of a kind, with the first sensible choices filled in. */
+export function blankAction(kind, entityName, blueprint) {
+    const entity = blueprint.entities[entityName];
+    if (kind === 'notify') return { action: 'notify', to: 'maker', message: blankLabel() };
+    if (kind === 'create_record') {
+        const target = Object.keys(blueprint.entities).find((name) => name !== entityName) ?? entityName;
+        const link = Object.entries(asObject(blueprint.entities[target]?.fields)).find(([, field]) => field.type === 'belongs_to' && field.entity === entityName)?.[0];
+        return { action: 'create_record', entity: target, ...(link ? { link } : {}), fields: {} };
+    }
+    const [field, spec] = Object.entries(asObject(entity?.fields)).find(([, item]) => VALUE_TYPES.includes(item.type) && !item.unique) ?? [''];
+    return { action: 'set_field', field, value: blankValue(spec) };
+}
+
+/** A starting fixed value for a field (of its type). */
+export function blankValue(field) {
+    switch (field?.type) {
+        case 'integer':
+        case 'quantity':
+        case 'money':
+            return 0;
+        case 'boolean':
+            return true;
+        case 'date':
+            return 'today';
+        case 'enum':
+            return Object.keys(asObject(field.options))[0] ?? '';
+        default:
+            return '';
+    }
 }
 
 /** An object, also where the server sent an empty one back as [] (PHP keeps no difference). */
@@ -208,6 +267,9 @@ export function normalize(blueprint) {
         }
         const portal = entity.blocks?.portal;
         if (portal && typeof portal === 'object' && portal.children !== undefined) portal.children = asObject(portal.children);
+        for (const automation of automationsOf(entity)) {
+            for (const action of automation.do ?? []) if (action.action === 'create_record') action.fields = asObject(action.fields);
+        }
     }
     for (const rule of out.rules ?? []) {
         if (rule.type === 'enum') rule.options = asObject(rule.options);
