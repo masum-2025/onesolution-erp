@@ -13,6 +13,7 @@ return [
         'publication_approved' => 'Approved. Companies can now install this version.',
         'publication_rejected' => 'Rejected. The draft is unchanged; fix it and send it again.',
         'publication_retired' => 'Retired. No new installs; companies that have it keep using it.',
+        'package_imported' => '{1} 1 blueprint imported as a draft.|[2,*] :count blueprints imported as drafts.',
     ],
     'errors' => [
         'not_house' => 'The Studio is for the platform\'s own team only.',
@@ -29,6 +30,11 @@ return [
         'own_publication' => 'You sent this version, so another owner must approve it.',
         'publication_not_found' => 'This published version was not found.',
         'publication_decided' => 'Someone decided this version meanwhile. Reload the list.',
+        'not_package' => 'This file is not a Studio package. Choose a .ospkg.json file exported from the Studio.',
+        'package_version' => 'This package was made by a newer version of the platform. Update this installation, then import it again.',
+        'bad_package' => 'This package is damaged or edited by hand: it must have 1 to :max blueprints, each with its own key once. Export it again from the Studio.',
+        'package_item_missing' => 'The blueprint ":key" is not in this package. Choose the file again.',
+        'package_refused' => 'Nothing was imported. Some chosen blueprints are damaged or have problems; leave them out or fix them first.',
     ],
     'validation' => [
         'too_big' => 'The blueprint is too large (at most :kb KB). Split it into smaller modules.',

@@ -195,6 +195,15 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     register, member dues, home sample collection (needs hrm), service desk, visitor log.
     A new template = a new JSON file, no code change. Reading a module back to a blueprint was
     already there (`from_module`).
+  - **VB-6b** — DONE 2026-12-02. Blueprint packages: `Packages` service and three endpoints:
+    `studio/packages/export|inspect|import`, throttled with `partner-heavy`. A package is a
+    `.ospkg.json` file (format and version, `requires`, items each with its blueprint's sha256).
+    The page sends the file's text as read. Inspect saves nothing and shows new keys, damage,
+    generator problems and missing modules. Import makes new drafts only, keys made free, all
+    or none. No new table. Decisions: an existing key always gets a new copy (never
+    overwritten); only drafts are exported (not published apps); one bad item refuses the
+    whole import. The sha256 only finds a damaged file, so the generator's check and the
+    publish maker-checker remain the real gate. Next: VB-6c.
 
 ## Security rules for the whole plan
 

@@ -73,6 +73,27 @@ class Blueprints
         return $this->store($partner, $actor, $blueprint, 'studio.blueprint_from_template', ['template' => $template]);
     }
 
+    /**
+     * VB-6b: the chosen blueprints of a package, each a new draft with its key
+     * made free; all of them or none.
+     *
+     * @param  list<array<string, mixed>>  $blueprints
+     * @return list<StudioBlueprint>
+     */
+    public function fromPackage(Partner $partner, User $actor, array $blueprints, string $packageSha): array
+    {
+        return DB::transaction(function () use ($partner, $actor, $blueprints, $packageSha) {
+            $made = [];
+            foreach ($blueprints as $blueprint) {
+                $original = (string) $blueprint['key'];
+                $blueprint['key'] = $this->freeKey($partner->getKey(), $original);
+                $made[] = $this->store($partner, $actor, $blueprint, 'studio.package_imported', ['package_sha256' => $packageSha, 'key_in_package' => $original]);
+            }
+
+            return $made;
+        });
+    }
+
     /** A module already in the code read back to its blueprint (module:blueprint), to change it here. */
     public function import(Partner $partner, User $actor, string $module): StudioBlueprint
     {
@@ -173,10 +194,15 @@ class Blueprints
         }));
     }
 
-    /** The key, or the first of key_2 … key_99 no blueprint of the partner uses (at most 31 characters). */
-    private function freeKey(string $partnerId, string $key): string
+    /**
+     * The key, or the first of key_2 … key_99 no blueprint of the partner uses
+     * (at most 31 characters); $alsoTaken are keys handed out but not saved yet.
+     *
+     * @param  list<string>  $alsoTaken
+     */
+    public function freeKey(string $partnerId, string $key, array $alsoTaken = []): string
     {
-        $taken = StudioBlueprint::query()->where('partner_id', $partnerId)->where('key', 'like', mb_substr($key, 0, 27).'%')->pluck('key')->all();
+        $taken = [...StudioBlueprint::query()->where('partner_id', $partnerId)->where('key', 'like', mb_substr($key, 0, 27).'%')->pluck('key')->all(), ...$alsoTaken];
         if (! in_array($key, $taken, true)) {
             return $key;
         }

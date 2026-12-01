@@ -7125,6 +7125,21 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   `studio.blueprint_from_template`. A template the generator refuses is not offered. To add a
   template, add a blueprint JSON file with its `sectors` (and `requires`, e.g. `hrm` for
   employee fields); no code change.
+- Blueprint packages (VB-6b): tick blueprints in the Studio list and press "Export package"
+  (`POST …/studio/packages/export`, `ids`). You get one `.ospkg.json` file
+  (`format: onesolution.studio-package`, `format_version: 1`), and each item carries the
+  sha256 of its blueprint. To bring a package in, use "New blueprint > Package": the file's
+  text goes to `POST …/studio/packages/inspect`, which saves nothing. For each item it shows
+  the key it will get (`…_2` when the key is taken), whether the item is damaged, the
+  generator's problems and any modules this installation does not have. Then
+  `POST …/studio/packages/import` (`package`, `keys`) makes the chosen items into new drafts.
+  It imports all of them or none: one damaged or refused item gives 422 `package_refused`.
+  Errors: `not_package`, `package_version`, `bad_package` (unknown parts, 0 or more than 20
+  items, a key twice, a blueprint too large or too deep), `package_item_missing`. Limits: at
+  most 1 MB per file, and 10 calls a minute (`partner-heavy`). Audit entries
+  `studio.package_exported` and `studio.package_imported` keep only keys and hashes.
+  Nothing in a package is run. A no-code app still has to be published and approved by a
+  second owner.
 - Publishing a no-code app (VB-5a). In the editor, "Publish as an app" sends the saved draft,
   at the version the editor shows, to `POST …/studio/blueprints/{id}/publish`. It is saved in
   `studio_publications` as a frozen copy with its sha256 and a version number per key.

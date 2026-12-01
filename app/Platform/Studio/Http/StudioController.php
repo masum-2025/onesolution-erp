@@ -11,10 +11,14 @@ use App\Platform\Partners\Http\Controllers\Concerns\PartnerConsole;
 use App\Platform\Studio\Exceptions\StudioException;
 use App\Platform\Studio\Http\Requests\CreateBlueprintRequest;
 use App\Platform\Studio\Http\Requests\DraftBlueprintRequest;
+use App\Platform\Studio\Http\Requests\ExportPackageRequest;
+use App\Platform\Studio\Http\Requests\ImportPackageRequest;
+use App\Platform\Studio\Http\Requests\InspectPackageRequest;
 use App\Platform\Studio\Http\Requests\SaveBlueprintRequest;
 use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Services\BlueprintDrafter;
 use App\Platform\Studio\Services\Blueprints;
+use App\Platform\Studio\Services\Packages;
 use App\Platform\Studio\Services\TemplateCatalog;
 use App\Platform\Studio\Services\Workbench;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
@@ -179,6 +183,38 @@ class StudioController extends Controller
             'Content-Disposition' => 'attachment; filename="'.$draft->key.'.blueprint.json"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /**
+     * VB-6b: the chosen blueprints as one package file (.ospkg.json): its text
+     * sent as made, so the page saves exactly the bytes that were hashed.
+     */
+    public function exportPackage(ExportPackageRequest $request, Packages $packages): JsonResponse
+    {
+        $this->guard();
+        $made = $packages->export($this->partner(), $request->user(), $request->validated('ids'));
+
+        return response()->json(['data' => ['filename' => $made['filename'], 'package' => $made['json']]]);
+    }
+
+    /** VB-6b: what importing a package would do; nothing is saved. */
+    public function inspectPackage(InspectPackageRequest $request, Packages $packages): JsonResponse
+    {
+        $this->guard();
+
+        return response()->json(['data' => $packages->inspect($this->partner(), (string) $request->validated('package'))]);
+    }
+
+    /** VB-6b: the chosen items of a package become drafts (all or none). */
+    public function importPackage(ImportPackageRequest $request, Packages $packages): JsonResponse
+    {
+        $this->guard();
+        $made = $packages->import($this->partner(), $request->user(), (string) $request->validated('package'), $request->validated('keys'));
+
+        return response()->json([
+            'data' => array_map(fn (StudioBlueprint $draft) => ['id' => $draft->id, 'key' => $draft->key, 'name' => $draft->name], $made),
+            'message' => trans_choice('studio.messages.package_imported', count($made), ['count' => count($made)]),
+        ], 201);
     }
 
     /** Makes the module's code on a developer machine (every file or none). */

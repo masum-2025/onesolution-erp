@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { Blocks, ChevronRight, Download, FileUp, LayoutTemplate, Plus, Rocket, Sparkles } from 'lucide-vue-next';
+import { Blocks, ChevronRight, Download, FileUp, LayoutTemplate, Package, PackageOpen, Plus, Rocket, Sparkles } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppDialog, AppField, AppSegmented, TranslatedFields } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -9,6 +9,7 @@ import { useResource } from '@/lib/useResource';
 import { formatDateTime } from '@/lib/format';
 import { i18n, t } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
+import { downloadText } from '@/lib/csv';
 import { NAME, labelOf, rememberAiNotes } from '@/lib/studio';
 
 /**
@@ -17,6 +18,8 @@ import { NAME, labelOf, rememberAiNotes } from '@/lib/studio';
  * opens in the editor. House partner owners only (the API checks it).
  * VB-4: or the AI drafts it from a description; nothing is generated.
  * VB-6a: or a copy of a ready sector template (loaded when the dialog first opens).
+ * VB-6b: blueprints go out as one package file and come back as new drafts
+ * (looked at first: new keys, damage, problems, missing modules).
  */
 const router = useRouter();
 const list = useResource(() => api('/api/partner/studio/blueprints'));
@@ -38,6 +41,62 @@ async function loadTemplates() {
         templates.state = 'failed';
     }
 }
+// VB-6b: packages. Chosen rows go out as one file; a file comes in after a look.
+const PACKAGE_MAX = 1048576;
+const chosen = ref([]);
+const exporting = ref(false);
+const pkg = reactive({ text: '', fileName: '', state: 'idle', items: [], keys: [] });
+const importable = (item) => !item.damaged && !item.problems.length;
+
+async function exportPackage() {
+    exporting.value = true;
+    try {
+        const response = await api('/api/partner/studio/packages/export', { method: 'POST', body: { ids: chosen.value } });
+        downloadText(response.data.filename, response.data.package, 'application/json;charset=utf-8');
+        chosen.value = [];
+    } catch (error) {
+        toast.error(error.message);
+    } finally {
+        exporting.value = false;
+    }
+}
+
+async function readPackage(event) {
+    const file = event.target.files?.[0];
+    Object.assign(pkg, { text: '', fileName: file?.name ?? '', state: 'idle', items: [], keys: [] });
+    if (!file) return;
+    if (file.size > PACKAGE_MAX) {
+        toast.error(t('studio.package.too_big'));
+        return;
+    }
+    pkg.text = await file.text();
+    pkg.state = 'loading';
+    try {
+        const response = await api('/api/partner/studio/packages/inspect', { method: 'POST', body: { package: pkg.text } });
+        pkg.items = response.data.items;
+        pkg.keys = pkg.items.filter(importable).map((item) => item.key);
+        pkg.state = 'ready';
+    } catch (error) {
+        pkg.state = 'failed';
+        toast.error(error.message);
+    }
+}
+
+async function importPackage() {
+    busy.value = true;
+    try {
+        const response = await api('/api/partner/studio/packages/import', { method: 'POST', body: { package: pkg.text, keys: pkg.keys } });
+        toast.success(response.message);
+        start.open = false;
+        if (response.data.length === 1) router.push(`/partner/studio/${response.data[0].id}`);
+        else list.reload();
+    } catch (error) {
+        toast.error(error.message);
+    } finally {
+        busy.value = false;
+    }
+}
+
 const AI_MAX = 4000;
 const errors = ref({});
 const busy = ref(false);
@@ -45,6 +104,7 @@ const keyOk = computed(() => NAME.test(start.key) && start.key.length >= 2);
 
 function openStart() {
     Object.assign(start, { open: true, how: 'template', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '', template: '', sector: '' });
+    Object.assign(pkg, { text: '', fileName: '', state: 'idle', items: [], keys: [] });
     errors.value = {};
     loadTemplates();
 }
@@ -68,6 +128,7 @@ async function readFile(event) {
 }
 
 async function create() {
+    if (start.how === 'package') return importPackage();
     const ai = start.how === 'ai';
     const body = ai ? { description: start.description }
         : start.how === 'template' ? { from_template: start.template }
@@ -91,11 +152,12 @@ async function create() {
 }
 
 const describedEnough = computed(() => start.description.trim().length >= 10);
-const canCreate = computed(() => (start.how === 'ai' ? describedEnough.value : start.how === 'template' ? !!start.template : start.how === 'empty' ? keyOk.value && start.name.en && start.name.bn : start.how === 'file' ? !!start.file : !!start.module));
+const canCreate = computed(() => (start.how === 'package' ? pkg.state === 'ready' && pkg.keys.length > 0 : start.how === 'ai' ? describedEnough.value : start.how === 'template' ? !!start.template : start.how === 'empty' ? keyOk.value && start.name.en && start.name.bn : start.how === 'file' ? !!start.file : !!start.module));
 const hows = computed(() => [
     { value: 'template', label: t('studio.start.template'), icon: LayoutTemplate },
     { value: 'empty', label: t('studio.start.empty'), icon: Plus },
     { value: 'file', label: t('studio.start.file'), icon: FileUp },
+    { value: 'package', label: t('studio.start.package'), icon: PackageOpen },
     { value: 'module', label: t('studio.start.module'), icon: Download },
     { value: 'ai', label: t('studio.start.ai'), icon: Sparkles },
 ]);
@@ -119,14 +181,20 @@ const exported = computed(() => ({
     <PageFrame guide="studio.guide.list" :title="t('studio.list.title')" :description="t('studio.list.text')" :resource="list"
                :empty="{ when: !rows.length, icon: Blocks, title: t('studio.list.empty_title'), text: t('studio.list.empty_text') }" :export="exported">
         <template #actions>
+            <AppButton :icon="Package" :disabled="!chosen.length" :loading="exporting" @click="exportPackage">
+                {{ chosen.length ? t('studio.package.export_count', { count: chosen.length }) : t('studio.package.export') }}
+            </AppButton>
             <AppButton :icon="Rocket" @click="router.push('/partner/studio/publications')">{{ t('studio.list.publications') }}</AppButton>
             <AppButton variant="primary" :icon="Plus" @click="openStart">{{ t('studio.list.new') }}</AppButton>
         </template>
 
         <section class="card">
             <ul class="divide-y divide-line">
-                <li v-for="row in rows" :key="row.id">
-                    <RouterLink :to="`/partner/studio/${row.id}`" class="flex items-center gap-3 px-5 py-4 transition hover:bg-subtle/60">
+                <li v-for="row in rows" :key="row.id" class="flex items-center">
+                    <label class="grid shrink-0 place-items-center self-stretch ps-5" :title="t('studio.package.choose')">
+                        <input v-model="chosen" type="checkbox" :value="row.id" :aria-label="t('studio.package.choose_one', { name: labelOf(row.name, i18n.locale) || row.key })" />
+                    </label>
+                    <RouterLink :to="`/partner/studio/${row.id}`" class="flex min-w-0 flex-1 items-center gap-3 px-5 py-4 transition hover:bg-subtle/60">
                         <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-text"><Blocks class="size-4" aria-hidden="true" /></span>
                         <div class="min-w-0 flex-1">
                             <p class="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-fg">
@@ -194,6 +262,37 @@ const exported = computed(() => ({
                 <AppField v-else-if="start.how === 'file'" :label="t('studio.start.file_label')" :hint="start.fileName || t('studio.start.file_hint')" v-slot="{ id }">
                     <input :id="id" type="file" accept="application/json,.json" class="field-input" @change="readFile" />
                 </AppField>
+
+                <template v-else-if="start.how === 'package'">
+                    <AppField :label="t('studio.package.file_label')" :hint="pkg.fileName || t('studio.package.file_hint')" v-slot="{ id }">
+                        <input :id="id" type="file" accept=".ospkg.json,application/json,.json" class="field-input" @change="readPackage" />
+                    </AppField>
+                    <p v-if="pkg.state === 'loading'" class="text-[12.5px] text-muted" role="status">{{ t('studio.package.looking') }}</p>
+                    <p v-else-if="pkg.state === 'failed'" class="rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-[12.5px] text-fg-2" role="alert">{{ t('studio.package.failed') }}</p>
+                    <fieldset v-else-if="pkg.state === 'ready'" class="grid gap-2">
+                        <legend class="mb-1 text-[13px] font-medium text-fg">{{ t('studio.package.items') }}</legend>
+                        <label v-for="item in pkg.items" :key="item.key"
+                               class="flex items-start gap-3 rounded-lg border px-3 py-2.5"
+                               :class="importable(item) ? 'cursor-pointer border-line hover:bg-subtle/60' : 'border-bad/30 bg-bad-soft/40'">
+                            <input v-model="pkg.keys" type="checkbox" :value="item.key" :disabled="!importable(item)" class="mt-1" />
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-[13.5px] font-medium text-fg">{{ labelOf(item.name, i18n.locale) || item.key }}</span>
+                                <span class="mt-0.5 block text-[12.5px] text-muted">
+                                    <template v-if="item.new_key === item.key">{{ t('studio.package.key_same', { key: item.key }) }}</template>
+                                    <template v-else>{{ t('studio.package.key_new', { key: item.key, new: item.new_key }) }}</template>
+                                    · {{ t('studio.start.template_summary', { entities: item.entities }) }}
+                                </span>
+                                <span v-if="item.damaged" class="mt-1 block text-[12.5px] text-bad">{{ t('studio.package.damaged') }}</span>
+                                <span v-if="item.missing_modules.length" class="mt-1 block text-[12.5px] text-bad">{{ t('studio.package.missing', { modules: item.missing_modules.join(', ') }) }}</span>
+                                <details v-if="item.problems.length" class="mt-1 text-[12.5px] text-bad">
+                                    <summary class="cursor-pointer">{{ t('studio.package.problems', { count: item.problems.length }) }}</summary>
+                                    <ul class="mt-1 list-disc ps-5" dir="ltr"><li v-for="(problem, i) in item.problems" :key="i">{{ problem }}</li></ul>
+                                </details>
+                            </span>
+                        </label>
+                        <p class="text-[12.5px] text-muted">{{ t('studio.package.hint') }}</p>
+                    </fieldset>
+                </template>
 
                 <template v-else-if="start.how === 'ai'">
                     <AppField :label="t('studio.start.ai_label')" :hint="t('studio.start.ai_hint', { count: start.description.length, max: AI_MAX })" :error="errors.description?.[0]" v-slot="{ id }">

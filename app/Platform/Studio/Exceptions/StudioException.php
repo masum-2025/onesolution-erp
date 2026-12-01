@@ -2,6 +2,7 @@
 
 namespace App\Platform\Studio\Exceptions;
 
+use App\Platform\Studio\Services\Packages;
 use App\Platform\Tenancy\Exceptions\TenancyException;
 
 class StudioException extends TenancyException
@@ -41,6 +42,36 @@ class StudioException extends TenancyException
     public static function unknownTemplate(): self
     {
         return new self('unknown_template', 422, [], ['field' => 'from_template']);
+    }
+
+    /** VB-6b: the file is not a Studio package. */
+    public static function notPackage(): self
+    {
+        return new self('not_package', 422, [], ['field' => 'package']);
+    }
+
+    /** VB-6b: a package made by a newer (or unknown) format version. */
+    public static function packageVersion(): self
+    {
+        return new self('package_version', 422, [], ['field' => 'package']);
+    }
+
+    /** VB-6b: a package whose shape is wrong (unknown parts, no items, too many or too large, a key twice). */
+    public static function badPackage(): self
+    {
+        return new self('bad_package', 422, ['max' => (string) Packages::MAX_ITEMS], ['field' => 'package']);
+    }
+
+    /** VB-6b: a chosen key is not in the package. */
+    public static function packageItemMissing(string $key): self
+    {
+        return new self('package_item_missing', 422, ['key' => $key], ['field' => 'keys']);
+    }
+
+    /** VB-6b: a chosen item is damaged or has problems: nothing was imported. */
+    public static function packageRefused(array $items): self
+    {
+        return new self('package_refused', 422, [], ['items' => $items]);
     }
 
     /** Code is made on a developer machine only. */

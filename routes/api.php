@@ -536,6 +536,12 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
         Route::post('studio/publications/{publication}/retire', [StudioPublicationController::class, 'retire'])->whereUlid('publication')->middleware('two_factor.recent');
     });
     Route::get('studio/publications', [StudioPublicationController::class, 'index']);
+    // VB-6b: blueprint packages (export, look before import, import).
+    Route::middleware('throttle:partner-heavy')->group(function () {
+        Route::post('studio/packages/export', [StudioController::class, 'exportPackage']);
+        Route::post('studio/packages/inspect', [StudioController::class, 'inspectPackage']);
+        Route::post('studio/packages/import', [StudioController::class, 'importPackage']);
+    });
 
     // The partner's company website (MKT-1): pages of sections, published as a snapshot.
     Route::get('website', [WebsiteController::class, 'show']);

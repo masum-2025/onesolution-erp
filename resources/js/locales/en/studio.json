@@ -55,7 +55,8 @@
         "ai_hint": "Bangla or English: what is recorded, who uses it, approvals, files, money. {count} of {max} characters.",
         "ai_placeholder": "For example: A society keeps its members and their monthly dues. A manager approves each payment, and members see their own dues in the portal.",
         "ai_busy": "The AI is drafting the blueprint. This can take up to a minute.",
-        "ai_note": "The AI only makes a draft. You check it in the editor; no code is made until you choose \"Make code\"."
+        "ai_note": "The AI only makes a draft. You check it in the editor; no code is made until you choose \"Make code\".",
+        "package": "Package"
     },
     "info": {
         "key": "Key",
@@ -477,5 +478,23 @@
         "sent_by": "Sent by",
         "decided_by": "Decided by",
         "sent_at": "Sent at"
+    },
+    "package": {
+        "export": "Export package",
+        "export_count": "Export package ({count})",
+        "choose": "Choose for the package",
+        "choose_one": "Choose {name} for the package",
+        "file_label": "Package file (.ospkg.json)",
+        "file_hint": "A file exported from the Studio, here or on another installation.",
+        "too_big": "This file is too large (at most 1 MB).",
+        "looking": "Checking the package…",
+        "failed": "This package could not be read. Choose another file, or export it again.",
+        "items": "Blueprints in the package",
+        "key_same": "Key {key}",
+        "key_new": "Key {key} is taken here, so it becomes {new}",
+        "damaged": "Damaged: this blueprint was changed after export. Export it again.",
+        "missing": "This installation has no module: {modules}",
+        "problems": "{count} problems: see them",
+        "hint": "Each chosen blueprint becomes a new draft. Nothing is published or made into code."
     }
 }
