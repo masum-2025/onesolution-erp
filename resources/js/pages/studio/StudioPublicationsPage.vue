@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { ArrowLeft, Check, Rocket, Archive, X } from 'lucide-vue-next';
+import { ArrowLeft, Check, Rocket, Archive, X, Code2 } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppDialog, AppField, AppSegmented } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import { api } from '@/lib/http';
@@ -18,6 +18,8 @@ import { session } from '@/lib/session';
  * never approve it; approving and retiring ask for a fresh second sign-in step.
  * VB-6c: the house also sees what other partners send (the backstop: it
  * approves for a partner with one owner and can retire any app).
+ * VB-6d: the house makes an app into a code module ("Make code") on a
+ * developer's computer; it then becomes read-only where it is installed.
  */
 const isHouse = computed(() => session.me?.context?.is_house === true);
 const status = ref('');
@@ -60,6 +62,35 @@ async function decide() {
         list.reload();
     } catch (error) {
         dialog.error = error.errors?.note?.[0] ?? '';
+        toast.error(error.message);
+    } finally {
+        busy.value = '';
+    }
+}
+
+// VB-6d: promote to code. The plan is read first; writing asks for a fresh second sign-in step.
+const promote = reactive({ open: false, row: null, loading: false, plan: null, result: null, error: '' });
+
+async function askPromote(row) {
+    Object.assign(promote, { open: true, row, loading: true, plan: null, result: null, error: '' });
+    try {
+        promote.plan = (await api(`/api/partner/studio/publications/${row.id}/promote-plan`)).data;
+    } catch (error) {
+        promote.error = error.message;
+    } finally {
+        promote.loading = false;
+    }
+}
+
+async function doPromote() {
+    busy.value = promote.row.id;
+    try {
+        const response = await api(`/api/partner/studio/publications/${promote.row.id}/promote`, { method: 'POST' });
+        promote.result = response.data;
+        toast.success(response.message);
+        list.reload();
+    } catch (error) {
+        if (error.data?.problems) promote.plan = { ...promote.plan, problems: error.data.problems };
         toast.error(error.message);
     } finally {
         busy.value = '';
@@ -109,6 +140,7 @@ const exported = computed(() => ({
                             <code dir="ltr" class="rounded bg-subtle px-1.5 py-0.5 text-[11.5px] text-muted">{{ row.key }} v{{ row.version }}</code>
                             <AppBadge v-if="row.partner" tone="brand">{{ row.partner }}</AppBadge>
                             <AppBadge :tone="TONES[row.status]">{{ t(`studio.publications.status.${row.status}`) }}</AppBadge>
+                            <AppBadge v-if="row.promoted" tone="brand">{{ t('studio.publications.promoted') }}</AppBadge>
                         </p>
                         <p class="mt-0.5 text-[12.5px] text-muted">
                             {{ t('studio.publications.sent', { who: row.submitted_by || '—', when: formatDateTime(row.created_at), entities: row.entities }) }}
@@ -124,7 +156,8 @@ const exported = computed(() => ({
                             <AppButton v-if="row.can_approve" size="sm" variant="primary" :icon="Check" :loading="busy === row.id" @click="approve(row)">{{ t('studio.publications.approve') }}</AppButton>
                             <AppButton size="sm" variant="danger-soft" :icon="X" :disabled="busy === row.id" @click="ask('reject', row)">{{ row.mine ? t('studio.publications.withdraw') : t('studio.publications.reject') }}</AppButton>
                         </template>
-                        <AppButton v-else-if="row.status === 'approved'" size="sm" :icon="Archive" :disabled="busy === row.id" @click="ask('retire', row)">{{ t('studio.publications.retire') }}</AppButton>
+                        <AppButton v-else-if="row.status === 'approved' && !row.promoted" size="sm" :icon="Archive" :disabled="busy === row.id" @click="ask('retire', row)">{{ t('studio.publications.retire') }}</AppButton>
+                        <AppButton v-if="row.can_promote" size="sm" :icon="Code2" :disabled="busy === row.id" @click="askPromote(row)">{{ t('studio.publications.promote') }}</AppButton>
                     </div>
                 </li>
             </ul>
@@ -140,6 +173,32 @@ const exported = computed(() => ({
                     <AppButton type="submit" variant="danger" :loading="!!busy" :disabled="dialog.note.length < 3">{{ t(`studio.publications.${dialog.kind}`) }}</AppButton>
                 </div>
             </form>
+        </AppDialog>
+
+        <AppDialog :open="promote.open" :title="t('studio.publications.promote_title')" :description="t('studio.publications.promote_text')" @close="promote.open = false">
+            <div class="grid gap-4 text-[12.5px]">
+                <p v-if="promote.loading" class="text-muted">{{ t('studio.publications.promote_loading') }}</p>
+                <p v-else-if="promote.error" class="text-bad" role="alert">{{ promote.error }}</p>
+                <template v-else-if="promote.result">
+                    <p class="text-fg">{{ t('studio.publications.promote_done', { count: promote.result.written.length }) }}</p>
+                    <ol class="list-decimal space-y-1 ps-5" dir="ltr"><li v-for="step in promote.result.next" :key="step"><code>{{ step }}</code></li></ol>
+                    <p v-for="warning in promote.result.warnings" :key="warning" class="text-warn">{{ warning }}</p>
+                </template>
+                <template v-else-if="promote.plan">
+                    <div v-if="promote.plan.problems.length" class="rounded-xl border border-bad/25 bg-bad-soft p-3" role="alert">
+                        <p class="mb-1 font-medium text-fg">{{ t('studio.publications.promote_problems') }}</p>
+                        <ul class="list-disc space-y-0.5 ps-5"><li v-for="(problem, index) in promote.plan.problems" :key="index"><code v-if="problem.path" dir="ltr">{{ problem.path }}</code> {{ problem.message }}</li></ul>
+                    </div>
+                    <template v-else>
+                        <p class="text-fg">{{ t('studio.publications.promote_files', { count: promote.plan.files.length, key: promote.plan.key }) }}</p>
+                        <p class="text-muted">{{ t('studio.publications.promote_after') }}</p>
+                    </template>
+                </template>
+                <div class="flex justify-end gap-2">
+                    <AppButton @click="promote.open = false">{{ promote.result ? t('studio.publications.close') : t('studio.cancel') }}</AppButton>
+                    <AppButton v-if="!promote.result && promote.plan && !promote.plan.problems.length" variant="primary" :icon="Code2" :loading="!!busy" @click="doPromote">{{ t('studio.publications.promote') }}</AppButton>
+                </div>
+            </div>
         </AppDialog>
     </PageFrame>
 </template>

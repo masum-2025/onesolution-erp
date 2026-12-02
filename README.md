@@ -7161,6 +7161,21 @@ A module made now keeps the **generator's part apart from yours** (generation ga
     installed.
   - **When a company moves to another partner:** the old partner's apps stop opening; their
     records are kept.
+- Promoting a no-code app to code (VB-6d-1). Under Studio > Published apps, a house owner
+  presses "Make code" on the newest approved (or retired) version, on a developer's computer
+  only.
+  - **Endpoints:** `GET …/studio/publications/{id}/promote-plan` shows the files and what
+    stops it. `POST …/promote` (fresh second sign-in step) writes the module with the same
+    key from that frozen copy, every file or none, and marks the key in `studio_app_keys`
+    (`promoted_version`, `promoted_by`, `promoted_at`). Audited as `studio.app_promoted`;
+    event `AppPromoted`.
+  - **Refused:** a partner's app or a partner (403 `not_house`), an older version (422
+    `not_promotable`), automations (422 `has_problems`: write them as listeners), production
+    (403 `generate_off`), a second time (409 `app_promoted`).
+  - **After it:** the app is offered to nobody, gets no new versions (409 `app_promoted`), and
+    where it is installed it can be read but not changed (409 `promoted`, `setup.promoted`)
+    until its records are moved (VB-6d-2). If the code module declares the same permission,
+    the manifest's entry wins in the permission catalog.
 - Publishing a no-code app (VB-5a). In the editor, "Publish as an app" sends the saved draft,
   at the version the editor shows, to `POST …/studio/blueprints/{id}/publish`. It is saved in
   `studio_publications` as a frozen copy with its sha256 and a version number per key.

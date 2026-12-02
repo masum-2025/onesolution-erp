@@ -9,10 +9,13 @@ use App\Platform\Partners\Http\Controllers\Concerns\PartnerConsole;
 use App\Platform\Studio\Exceptions\StudioException;
 use App\Platform\Studio\Http\Requests\PublicationNoteRequest;
 use App\Platform\Studio\Http\Requests\PublishBlueprintRequest;
+use App\Platform\Studio\Models\StudioAppKey;
 use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Models\StudioPublication;
+use App\Platform\Studio\Services\Promotions;
 use App\Platform\Studio\Services\Publications;
 use App\Platform\Studio\Services\StudioAccess;
+use App\Platform\Studio\Services\Workbench;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Http\JsonResponse;
@@ -29,7 +32,10 @@ class StudioPublicationController extends Controller
 {
     use PartnerConsole;
 
-    public function __construct(private Publications $publications) {}
+    /** @var list<string> keys of promoted apps among the listed rows (VB-6d) */
+    private array $promoted = [];
+
+    public function __construct(private Publications $publications, private Promotions $promotions) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -52,6 +58,7 @@ class StudioPublicationController extends Controller
         $people = User::query()->whereKey($rows->pluck('submitted_by')->merge($rows->pluck('decided_by'))->merge($rows->pluck('retired_by'))->filter()->unique()->all())
             ->pluck('name', 'id');
 
+        $this->promoted = StudioAppKey::query()->whereNotNull('promoted_at')->whereIn('key', $rows->pluck('key')->unique()->all())->pluck('key')->all();
         $names = $partners ? Partner::query()->whereKey($rows->pluck('partner_id')->unique()->all())->pluck('name', 'id')->all() : [];
 
         return response()->json(['data' => $rows->map(fn (StudioPublication $row) => [
@@ -96,6 +103,34 @@ class StudioPublicationController extends Controller
         $retired = $this->publications->retire($this->find($publication), $request->user(), (string) $request->validated('note'));
 
         return response()->json(['data' => $this->payload($retired, $request->user()), 'message' => __('studio.messages.publication_retired')]);
+    }
+
+    /** VB-6d: what making the app a code module would write, and what stops it (house, developer's computer). */
+    public function promotePlan(string $publication): JsonResponse
+    {
+        $this->guardPromote();
+
+        return response()->json(['data' => $this->promotions->plan($this->find($publication))]);
+    }
+
+    /** VB-6d: writes the code module and makes the app read-only where installed; a fresh second sign-in step. */
+    public function promote(EmptyRequest $request, string $publication): JsonResponse
+    {
+        $this->guardPromote();
+        $result = $this->promotions->promote($this->find($publication), $request->user());
+
+        return response()->json(['data' => $result, 'message' => __('studio.messages.app_promoted')]);
+    }
+
+    private function guardPromote(): void
+    {
+        $this->guard();
+        if (! $this->partner()->is_house) {
+            throw StudioException::notHouse();
+        }
+        if (! Workbench::canGenerate()) {
+            throw StudioException::generateOff();
+        }
     }
 
     /** Owners of the house partner, or of a partner whose agreement has the Studio (VB-6c). */
@@ -143,6 +178,10 @@ class StudioPublicationController extends Controller
             'created_at' => $row->created_at?->toIso8601String(),
             'decided_at' => $row->decided_at?->toIso8601String(),
             'retired_at' => $row->retired_at?->toIso8601String(),
+            // VB-6d: the app is now a code module; the house may promote an approved or retired version on a developer's computer.
+            'promoted' => in_array($row->key, $this->promoted, true),
+            'can_promote' => $this->partner()->is_house && Workbench::canGenerate() && $row->partner_id === $this->partner()->getKey()
+                && in_array($row->status, [StudioPublication::APPROVED, StudioPublication::RETIRED], true) && ! in_array($row->key, $this->promoted, true),
         ];
     }
 }

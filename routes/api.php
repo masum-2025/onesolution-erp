@@ -534,6 +534,8 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
         Route::post('studio/publications/{publication}/approve', [StudioPublicationController::class, 'approve'])->whereUlid('publication')->middleware('two_factor.recent');
         Route::post('studio/publications/{publication}/reject', [StudioPublicationController::class, 'reject'])->whereUlid('publication');
         Route::post('studio/publications/{publication}/retire', [StudioPublicationController::class, 'retire'])->whereUlid('publication')->middleware('two_factor.recent');
+        Route::get('studio/publications/{publication}/promote-plan', [StudioPublicationController::class, 'promotePlan'])->whereUlid('publication');
+        Route::post('studio/publications/{publication}/promote', [StudioPublicationController::class, 'promote'])->whereUlid('publication')->middleware('two_factor.recent');
     });
     Route::get('studio/publications', [StudioPublicationController::class, 'index']);
     // VB-6b: blueprint packages (export, look before import, import).

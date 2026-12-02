@@ -132,4 +132,16 @@ class StudioException extends TenancyException
     {
         return new self('has_problems', 422, [], ['problems' => $problems]);
     }
+
+    /** VB-6d: the app is now a code module: no new versions; where installed it is read-only. */
+    public static function appPromoted(): self
+    {
+        return new self('app_promoted', 409);
+    }
+
+    /** VB-6d: only the newest approved (or retired) version, the one companies run, is promoted. */
+    public static function notPromotable(): self
+    {
+        return new self('not_promotable', 422);
+    }
 }

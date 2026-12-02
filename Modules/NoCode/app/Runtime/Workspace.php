@@ -5,6 +5,7 @@ namespace Modules\NoCode\Runtime;
 use App\Platform\Modules\Generator\ModuleDefinition;
 use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\Tenancy\Models\Organization;
+use Modules\NoCode\Exceptions\NoCodeException;
 use Modules\NoCode\Models\Install;
 
 /**
@@ -26,7 +27,16 @@ final readonly class Workspace
         public StudioPublication $publication,
         public ModuleDefinition $definition,
         public ?array $entity = null,
+        public bool $promoted = false,
     ) {}
+
+    /** VB-6d: the app is now a code module; its records here are read-only until they are moved. */
+    public function assertWritable(): void
+    {
+        if ($this->promoted) {
+            throw NoCodeException::promoted();
+        }
+    }
 
     public function app(): string
     {
@@ -53,6 +63,6 @@ final readonly class Workspace
     /** @param  array<string, mixed>  $entity */
     public function with(array $entity): self
     {
-        return new self($this->unit, $this->company, $this->units, $this->install, $this->publication, $this->definition, $entity);
+        return new self($this->unit, $this->company, $this->units, $this->install, $this->publication, $this->definition, $entity, $this->promoted);
     }
 }

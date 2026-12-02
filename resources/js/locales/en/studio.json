@@ -484,7 +484,17 @@
             "partners": "Partners' requests"
         },
         "partner": "Partner",
-        "one_owner": "If your partner has only one owner, One Solutions approves your version instead."
+        "one_owner": "If your partner has only one owner, One Solutions approves your version instead.",
+        "promoted": "Now a code module",
+        "promote": "Make code",
+        "promote_title": "Make this app a code module?",
+        "promote_text": "The module is written on this developer computer from this exact version. After that the app gets no new versions, and companies that have it can only read it until its records are moved.",
+        "promote_loading": "Checking what would be written…",
+        "promote_problems": "This app cannot be made into code yet. Fix these first:",
+        "promote_files": "{count} files will be written for the module \"{key}\".",
+        "promote_after": "Then run the next steps shown, deploy the module, and move the records.",
+        "promote_done": "{count} files written. Run these steps next:",
+        "close": "Close"
     },
     "package": {
         "export": "Export package",

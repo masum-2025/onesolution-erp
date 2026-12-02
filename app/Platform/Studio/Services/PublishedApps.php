@@ -2,6 +2,7 @@
 
 namespace App\Platform\Studio\Services;
 
+use App\Platform\Studio\Models\StudioAppKey;
 use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Collection;
@@ -24,6 +25,8 @@ class PublishedApps
     public function offered(?string $partnerId): Collection
     {
         return StudioPublication::query()->whereIn('partner_id', $this->owners($partnerId))->where('status', StudioPublication::APPROVED)
+            // VB-6d: an app promoted to a code module is offered to nobody (installed copies are read-only).
+            ->whereNotIn('key', StudioAppKey::query()->select('key')->whereNotNull('promoted_at'))
             ->orderBy('key')->orderByDesc('version')->get()
             ->unique('key')->values();
     }
@@ -39,6 +42,12 @@ class PublishedApps
     {
         return StudioPublication::query()->whereIn('partner_id', $this->owners($partnerId))->where('key', $key)->where('version', $version)
             ->whereIn('status', [StudioPublication::APPROVED, StudioPublication::RETIRED])->first();
+    }
+
+    /** VB-6d: the app is now a code module; where installed it is read-only until its records move. */
+    public function promoted(string $key): bool
+    {
+        return StudioAppKey::isPromoted($key);
     }
 
     /** May a company of this partner see the app published by $owner? */

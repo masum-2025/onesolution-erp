@@ -56,9 +56,11 @@ class RecordController extends Controller
             // VB-5c: the screens' texts (a generated module ships them as files), in both languages.
             'texts' => (object) array_map(fn (string $locale) => json_decode((new ModuleTextWriter($workspace->definition))->json($locale), true), ['en' => 'en', 'bn' => 'bn']),
             'app_version' => $workspace->install->app_version,
+            // VB-6d: a promoted app is read-only here until its records move into the code module.
+            'promoted' => $workspace->promoted,
             'can' => [
-                'manage' => Gate::allows($workspace->permission('manage'), $workspace->unit),
-                'approve' => $workspace->definition->needsApprove() && Gate::allows($workspace->permission('approve'), $workspace->unit),
+                'manage' => ! $workspace->promoted && Gate::allows($workspace->permission('manage'), $workspace->unit),
+                'approve' => ! $workspace->promoted && $workspace->definition->needsApprove() && Gate::allows($workspace->permission('approve'), $workspace->unit),
             ],
             'currency' => $workspace->company->currency_code ?? null,
             'options' => (object) $options,
@@ -104,6 +106,7 @@ class RecordController extends Controller
     {
         $workspace = $this->open($organization, $app, $entity);
         Gate::authorize($workspace->permission('manage'), $workspace->unit);
+        $workspace->assertWritable();
         $record = $this->records->save($workspace, null, $this->validator->validate($workspace, $request, true), $request->user());
 
         return response()->json(['data' => $this->present($workspace, $record)], $record->wasRecentlyCreated ? 201 : 200);
@@ -114,6 +117,7 @@ class RecordController extends Controller
         $workspace = $this->open($organization, $app, $entity);
         $found = $this->records->find($workspace, $record);
         Gate::authorize($workspace->permission('manage'), $workspace->unit);
+        $workspace->assertWritable();
         $saved = $this->records->save($workspace, $found, $this->validator->validate($workspace, $request, false), $request->user());
 
         return response()->json(['data' => $this->present($workspace, $saved)]);
@@ -124,6 +128,7 @@ class RecordController extends Controller
         $workspace = $this->open($organization, $app, $entity);
         $found = $this->records->find($workspace, $record);
         Gate::authorize($workspace->permission('manage'), $workspace->unit);
+        $workspace->assertWritable();
         $version = (int) $request->validate(['base_version' => ['required', 'integer', 'min:1']])['base_version'];
         $this->records->delete($workspace, $found, $version, $request->user());
 
@@ -137,6 +142,7 @@ class RecordController extends Controller
         $rule = $this->steps->step($workspace, $step) ?? throw NoCodeException::unknownStep();
         $found = $this->records->find($workspace, $record);
         Gate::authorize($workspace->permission($rule['permission']), $workspace->unit);
+        $workspace->assertWritable();
         $data = $request->validated();
         $moved = $this->steps->move($workspace, $found, $step, (int) $data['base_version'], $request->user(), $data['note'] ?? null);
 

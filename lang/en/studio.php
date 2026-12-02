@@ -13,6 +13,7 @@ return [
         'publication_approved' => 'Approved. Companies can now install this version.',
         'publication_rejected' => 'Rejected. The draft is unchanged; fix it and send it again.',
         'publication_retired' => 'Retired. No new installs; companies that have it keep using it.',
+        'app_promoted' => 'The code module was written. Run the next steps shown. Until its records are moved, companies that have the app can only read it.',
         'package_imported' => '{1} 1 blueprint imported as a draft.|[2,*] :count blueprints imported as drafts.',
     ],
     'errors' => [
@@ -36,6 +37,8 @@ return [
         'package_version' => 'This package was made by a newer version of the platform. Update this installation, then import it again.',
         'bad_package' => 'This package is damaged or edited by hand: it must have 1 to :max blueprints, each with its own key once. Export it again from the Studio.',
         'package_item_missing' => 'The blueprint ":key" is not in this package. Choose the file again.',
+        'app_promoted' => 'This app is now a code module. It gets no new versions; change the module\'s code instead.',
+        'not_promotable' => 'Only the newest approved version of a platform app, the one companies run, can be made into code.',
         'package_refused' => 'Nothing was imported. Some chosen blueprints are damaged or have problems; leave them out or fix them first.',
     ],
     'validation' => [

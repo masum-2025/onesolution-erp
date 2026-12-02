@@ -45,6 +45,10 @@ final class PermissionCatalog
 
         // Published no-code apps (VB-5b): under the module that runs them, labelled with their own texts.
         foreach ($runtime?->permissions() ?? [] as $permission) {
+            // VB-6d: a promoted app's code module declares the same permission; the manifest's wins.
+            if (isset($this->permissions[$permission['key']])) {
+                continue;
+            }
             $this->add(new PermissionDefinition(
                 key: $permission['key'],
                 moduleKey: RuntimeApps::MODULE,

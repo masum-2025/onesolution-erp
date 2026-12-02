@@ -2,9 +2,11 @@
 
 use App\Platform\Audit\AuditLog;
 use App\Platform\Modules\Generator\ModuleGenerator;
+use App\Platform\Studio\Models\StudioAppKey;
 use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Models\Partner;
+use Modules\NoCode\Models\Install;
 use Modules\NoCode\Models\Record;
 use Modules\NoCode\Models\Value;
 
@@ -207,4 +209,30 @@ it('puts each installed app in the menu for people who may view it, with its scr
     expect($entry($this->viewer))->not->toBeNull();
     toggles()->disable($this->w->g1, 'nocode', 'Stop no-code apps');
     expect($entry($this->viewer))->toBeNull();
+});
+
+it('is read-only once the app is promoted to a code module (VB-6d)', function () {
+    $made = ($this->machine)()->assertCreated()->json('data');
+    StudioAppKey::query()->forceCreate([
+        'key' => 'tool_desk', 'partner_id' => Partner::query()->where('is_house', true)->value('id'),
+        'promoted_version' => 1, 'promoted_at' => now(),
+    ]);
+
+    $setup = $this->asToken($this->owner)->getJson(($this->api)('setup'))->assertOk()->json('data');
+    expect($setup['promoted'])->toBeTrue()->and($setup['can']['manage'])->toBeFalse();
+    // Reading goes on.
+    $this->asToken($this->viewer)->getJson(($this->api)('machines'))->assertOk()->assertJsonCount(1, 'data');
+    $this->asToken($this->viewer)->getJson(($this->api)("machines/{$made['id']}"))->assertOk();
+    // Nothing changes until the records are moved.
+    ($this->machine)(['name' => 'Another'])->assertStatus(409)->assertJsonPath('code', 'promoted');
+    $this->asToken($this->owner)->patchJson(($this->api)("machines/{$made['id']}"), ['name' => 'Renamed', 'base_version' => 1])->assertStatus(409)->assertJsonPath('code', 'promoted');
+    $this->asToken($this->owner)->deleteJson(($this->api)("machines/{$made['id']}?base_version=1"))->assertStatus(409)->assertJsonPath('code', 'promoted');
+    expect(Record::inTenantOf($this->w->c1)->whereKey($made['id'])->value('version'))->toBe(1);
+
+    // No upgrade, and no new company installs it.
+    $install = Install::inTenantOf($this->w->c1)->where('app_key', 'tool_desk')->first();
+    $this->asToken($this->owner)->postJson("/api/organizations/{$this->w->c1->id}/nocode/installs/{$install->id}/upgrade", ['base_version' => $install->version])
+        ->assertStatus(409)->assertJsonPath('code', 'promoted');
+    $other = orgToken(createMember($this->w->c2), $this->w->c2);
+    $this->asToken($other)->postJson("/api/organizations/{$this->w->c2->id}/nocode/installs", ['key' => 'tool_desk'])->assertNotFound()->assertJsonPath('code', 'app_not_offered');
 });

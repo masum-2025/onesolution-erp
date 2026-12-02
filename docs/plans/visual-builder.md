@@ -220,6 +220,20 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       shows for owners when on); "From a module" and "AI" start options and "Make code" are
       house-only (catalogue `is_house`); Publications: the house has "Ours / Partners'
       requests" with the partner's name; a partner sees the one-owner note. Next: VB-6d.
+  - **VB-6d** — promote a runtime app to code. Decisions (2026-12-02, the proposed defaults):
+    split in two; automations are refused (the developer writes listeners); house apps only.
+    - **VB-6d-1** — DONE 2026-12-02. `Promotions` (plan, promote): the newest approved or
+      retired version's frozen blueprint → `ModuleGenerator::create()` with the same key, in one
+      transaction with `studio_app_keys.promoted_*`; dev only, house only, fresh second step,
+      audit `studio.app_promoted`, event `AppPromoted`. Then `PublishedApps::offered()` leaves
+      it out, publish/approve refuse it, NoCode writes (records, steps, files, upgrade) answer
+      409 `promoted`, `setup.promoted` shows a read-only notice. Manifest permissions win over
+      runtime ones. Publications screen: "Make code" dialog (plan, problems, next steps).
+    - **VB-6d-2** — next: `nocode:move-to-code {app} [--org=]` after deploy and migrate:
+      records into the module's tables with the same ULIDs (numbers, status, version, op_id,
+      decisions, files, sequences, journals), all or none per company, install switched off,
+      no-code rows kept, `nocode_moves` (tenant) and audit `nocode.records_moved`; counts of
+      installs per company in the plan.
 
 ## Security rules for the whole plan
 

@@ -27,7 +27,7 @@ class Apps
         $publication = $this->published->version($install->app_key, $install->app_version, $company->partner_id) ?? throw NoCodeException::appOff();
         $definition = $this->runtime->definition($publication) ?? throw NoCodeException::appOff();
         $units = Organization::query()->subtreeOf($unit)->pluck('id')->map(fn ($id) => (string) $id)->all();
-        $workspace = new Workspace($unit, $company, $units, $install, $publication, $definition);
+        $workspace = new Workspace($unit, $company, $units, $install, $publication, $definition, promoted: $this->published->promoted($install->app_key));
         if ($path === null) {
             return $workspace;
         }

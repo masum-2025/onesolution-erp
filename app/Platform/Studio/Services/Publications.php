@@ -29,6 +29,9 @@ class Publications
     {
         $blueprint = $draft->blueprint;
         $key = (string) ($blueprint['key'] ?? '');
+        if (StudioAppKey::isPromoted($key)) {
+            throw StudioException::appPromoted();
+        }
         $problems = $this->problems($draft->partner_id, $blueprint);
         if ($problems !== []) {
             throw StudioException::hasProblems($problems);
@@ -73,6 +76,9 @@ class Publications
             $publication = $this->locked($publication, StudioPublication::PENDING);
             if ($publication->submitted_by === $approver->getKey()) {
                 throw StudioException::ownPublication();
+            }
+            if (StudioAppKey::isPromoted($publication->key)) {
+                throw StudioException::appPromoted();
             }
             // A module it needs may have left the code since it was sent.
             $problems = $this->problems($publication->partner_id, $publication->blueprint, $publication->version);

@@ -138,4 +138,10 @@ class NoCodeException extends TenancyException
     {
         return new self('needs_modules', 422, ['modules' => implode(', ', $modules)], ['modules' => $modules]);
     }
+
+    /** VB-6d: the app is now a code module; its records are read-only until they are moved into it. */
+    public static function promoted(): self
+    {
+        return new self('promoted', 409);
+    }
 }

@@ -90,6 +90,9 @@ class FileController extends Controller
         $this->files->block($workspace);
         $found = $this->records->find($workspace, $record);
         Gate::authorize($workspace->permission($permission), $workspace->unit);
+        if ($permission === 'manage') {
+            $workspace->assertWritable();
+        }
 
         return [$workspace, $found];
     }

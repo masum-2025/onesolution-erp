@@ -39,7 +39,11 @@ watch(data, (value) => {
 </script>
 
 <template>
-    <GeneratedListPage v-if="schema && entity" :key="`${app}/${entity}`" :schema="schema" :entity="entity" :api-base="base" :preloaded="data" />
+    <div v-if="schema && entity">
+        <!-- VB-6d: the app is being moved into a code module; read-only here until its records move. -->
+        <p v-if="data.promoted" role="status" class="mx-auto mb-3 max-w-6xl rounded-xl border border-warn/25 bg-warn-soft px-4 py-3 text-[12.5px] text-fg">{{ t('nocode.app.promoted') }}</p>
+        <GeneratedListPage :key="`${app}/${entity}`" :schema="schema" :entity="entity" :api-base="base" :preloaded="data" />
+    </div>
     <PageFrame
         v-else
         :title="t('nocode.app.title')"

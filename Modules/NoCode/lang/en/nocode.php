@@ -16,6 +16,7 @@ return [
         'changed_meanwhile' => 'Someone changed this app meanwhile. Reload the list, then try again.',
         'up_to_date' => 'This app already runs the newest version.',
         'not_installed' => 'This app is not installed for your company. Install it from No-code apps first.',
+        'promoted' => 'This app is being moved into a full module. Until its records are moved you can only read them; try again later.',
         'app_off' => 'This app is switched off for your company. Its records are kept; ask your administrator to switch it on.',
         'unknown_entity' => 'This app has no such list. Open it again from the menu.',
         'record_not_found' => 'This record was not found. It may have been removed.',

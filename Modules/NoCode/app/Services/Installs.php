@@ -116,6 +116,9 @@ class Installs
 
     public function upgrade(Organization $company, Install $install, int $baseVersion, User $actor): Install
     {
+        if ($this->published->promoted($install->app_key)) {
+            throw NoCodeException::promoted();
+        }
         $newest = $this->published->newest($install->app_key, $company->partner_id);
         if ($newest === null || $newest->version <= $install->app_version) {
             throw NoCodeException::upToDate();
