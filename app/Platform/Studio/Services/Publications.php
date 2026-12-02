@@ -7,6 +7,7 @@ use App\Platform\Audit\AuditLogger;
 use App\Platform\Modules\Generator\ModuleDefinition;
 use App\Platform\Modules\Generator\ModuleGenerator;
 use App\Platform\Studio\Exceptions\StudioException;
+use App\Platform\Studio\Models\StudioAppKey;
 use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Models\StudioPublication;
 use Illuminate\Database\QueryException;
@@ -14,7 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Publishing a blueprint for the no-code runtime (VB-5a), maker-checker:
- * one house owner sends a frozen copy, another approves or rejects it. An
+ * one owner sends a frozen copy, another approves or rejects it (VB-6c: a
+ * partner's owners for its own apps, or a house owner as the backstop). An
  * approved version never changes; retiring one stops new installs only.
  * A new version may only add: an entity, a field or a block taken away,
  * or a field's type changed, would leave companies' records behind.
@@ -31,6 +33,7 @@ class Publications
         if ($problems !== []) {
             throw StudioException::hasProblems($problems);
         }
+        $this->claim($draft->partner_id, $key, $actor);
 
         try {
             return DB::transaction(function () use ($draft, $actor, $note, $blueprint, $key) {
@@ -172,6 +175,32 @@ class Publications
         }
 
         return $lines;
+    }
+
+    /**
+     * VB-6c: the key becomes the partner's on its first publish, for the whole
+     * platform (permissions, rules and texts are registered by it); a key
+     * another partner owns is refused. Two claims at once: the unique index decides.
+     */
+    private function claim(string $partnerId, string $key, User $actor): void
+    {
+        $owner = fn () => StudioAppKey::query()->where('key', $key)->value('partner_id');
+        $current = $owner();
+        if ($current === null) {
+            try {
+                DB::transaction(fn () => StudioAppKey::create(['key' => $key, 'partner_id' => $partnerId, 'claimed_by' => $actor->getKey()]));
+
+                return;
+            } catch (QueryException $exception) {
+                if (! in_array($exception->errorInfo[0] ?? null, ['23000', '23505'], true)) {
+                    throw $exception;
+                }
+                $current = $owner();
+            }
+        }
+        if ($current !== $partnerId) {
+            throw StudioException::keyOwnedElsewhere();
+        }
     }
 
     private function locked(StudioPublication $publication, string $status): StudioPublication

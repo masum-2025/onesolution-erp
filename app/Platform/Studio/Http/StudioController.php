@@ -19,6 +19,7 @@ use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Services\BlueprintDrafter;
 use App\Platform\Studio\Services\Blueprints;
 use App\Platform\Studio\Services\Packages;
+use App\Platform\Studio\Services\StudioAccess;
 use App\Platform\Studio\Services\TemplateCatalog;
 use App\Platform\Studio\Services\Workbench;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
@@ -26,8 +27,9 @@ use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Partner console: the module Studio (VB-3a), the platform's own tool: the
- * house partner's owners only, every call. Blueprints are saved, checked,
+ * Partner console: the module Studio (VB-3a): the house partner's owners,
+ * and since VB-6c the owners of partners whose agreement has it (no code,
+ * no module read back, no AI draft for them). Blueprints are saved, checked,
  * summed up, mapped among the modules and downloaded anywhere; code is made
  * from them only on a developer machine. The partner comes from the context.
  */
@@ -56,7 +58,9 @@ class StudioController extends Controller
             'icons' => $generator->icons(),
             'modules' => $modules,
             'sectors' => array_values(array_diff(array_unique($sectors), ['*'])),
-            'can_generate' => Workbench::canGenerate(),
+            'can_generate' => $this->canGenerate(),
+            // VB-6c: a partner's Studio makes no code, reads no code module back and has no AI draft.
+            'is_house' => (bool) $this->partner()->is_house,
         ]]);
     }
 
@@ -94,8 +98,8 @@ class StudioController extends Controller
 
     public function store(CreateBlueprintRequest $request, TemplateCatalog $templates): JsonResponse
     {
-        $this->guard();
         $data = $request->validated();
+        $this->guard(houseOnly: isset($data['from_module']));
         $draft = match (true) {
             isset($data['from_template']) => $this->blueprints->fromTemplate(
                 $this->partner(), $request->user(), $data['from_template'],
@@ -112,7 +116,7 @@ class StudioController extends Controller
     /** VB-4: a description becomes a draft (nothing is generated), with the AI's assumptions and questions. */
     public function draftWithAi(DraftBlueprintRequest $request, BlueprintDrafter $drafter): JsonResponse
     {
-        $this->guard();
+        $this->guard(houseOnly: true);
         $made = $drafter->draft($this->partner(), $request->user(), (string) $request->validated('description'));
 
         return response()->json([
@@ -160,7 +164,7 @@ class StudioController extends Controller
     {
         $this->guard();
 
-        return response()->json(['data' => [...$this->workbench->plan($this->draft($blueprint)), 'can_generate' => Workbench::canGenerate()]]);
+        return response()->json(['data' => [...$this->workbench->plan($this->draft($blueprint)), 'can_generate' => $this->canGenerate()]]);
     }
 
     /** The modules it needs and that need it, with their events. */
@@ -220,19 +224,31 @@ class StudioController extends Controller
     /** Makes the module's code on a developer machine (every file or none). */
     public function generate(EmptyRequest $request, string $blueprint): JsonResponse
     {
-        $this->guard();
+        $this->guard(houseOnly: true);
         $result = $this->workbench->generate($this->draft($blueprint), $request->user());
 
         return response()->json(['data' => $result, 'message' => __($result['mode'] === 'update' ? 'studio.messages.updated_code' : 'studio.messages.generated')]);
     }
 
-    /** The house partner's owners only. */
-    private function guard(): void
+    /**
+     * The owners of the house partner, or of a partner whose agreement has
+     * the Studio (VB-6c); some actions stay the house's own.
+     */
+    private function guard(bool $houseOnly = false): void
     {
-        if (! $this->partner()->is_house) {
+        $partner = $this->partner();
+        if (! StudioAccess::allowed($partner)) {
+            throw StudioException::studioOff();
+        }
+        if ($houseOnly && ! $partner->is_house) {
             throw StudioException::notHouse();
         }
         $this->requireRole(PartnerUserRole::Owner);
+    }
+
+    private function canGenerate(): bool
+    {
+        return (bool) $this->partner()->is_house && Workbench::canGenerate();
     }
 
     private function draft(string $id): StudioBlueprint

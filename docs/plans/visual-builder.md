@@ -204,6 +204,20 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
     overwritten); only drafts are exported (not published apps); one bad item refuses the
     whole import. The sha256 only finds a damaged file, so the generator's check and the
     publish maker-checker remain the real gate. Next: VB-6c.
+  - **VB-6c** — partner Studio and sharing. Decisions (2026-12-02): (ক) partners publish
+    themselves, maker-checker inside the partner, with the house as the backstop (it approves
+    for a partner with one owner and can retire any app); only partners whose agreement has
+    the Studio; house apps stay open to all clients; partners hide them with module on/off;
+    sub-partners are not included for now.
+    - **VB-6c-1** — DONE 2026-12-02 (backend). `StudioAccess` (`partners.settings.studio`,
+      `partners:studio` command, audited); house-only actions (code, `from_module`, AI);
+      `studio_app_keys` (keys unique platform-wide, house keys backfilled);
+      `PublishedApps` takes the company's partner (house + own); `RuntimeApps` reads every
+      partner's apps and `hiddenFrom()` filters the role permissions, rules pages and
+      granting. Open: Accounting's posting-key list (`LedgerAccountSource::accounts()`)
+      is still platform-wide, so another partner's posting-key names can show there.
+    - **VB-6c-2** — screens: the Studio in the partner menu when on, house-only buttons
+      hidden, the house's "partners' requests" filter with the partner's name.
 
 ## Security rules for the whole plan
 

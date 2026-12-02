@@ -3,6 +3,7 @@
 namespace App\Platform\Partners;
 
 use App\Platform\Partners\Console\SetPartnerStatus;
+use App\Platform\Partners\Console\SetPartnerStudio;
 use App\Platform\Partners\Contracts\DnsTxtLookup;
 use App\Platform\Partners\Services\SystemDnsTxtLookup;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,7 +28,7 @@ class PartnersServiceProvider extends ServiceProvider
             ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SetPartnerStatus::class]);
+            $this->commands([SetPartnerStatus::class, SetPartnerStudio::class]);
         }
     }
 }

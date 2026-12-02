@@ -8,6 +8,7 @@ use App\Platform\Modules\ModuleResolver;
 use App\Platform\Modules\ResolvedModule;
 use App\Platform\Rules\Enums\RuleMode;
 use App\Platform\Rules\Enums\RuleValueStatus;
+use App\Platform\Rules\Exceptions\RuleException;
 use App\Platform\Rules\Http\Requests\PreviewRuleRequest;
 use App\Platform\Rules\Http\Requests\ResetRuleRequest;
 use App\Platform\Rules\Http\Requests\RollbackRuleRequest;
@@ -21,6 +22,7 @@ use App\Platform\Rules\RuleResolver;
 use App\Platform\Rules\RuleTarget;
 use App\Platform\Rules\RuleTargets;
 use App\Platform\Rules\Services\RuleService;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Http\Controllers\Api\Concerns\FindsVisibleOrganizations;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -45,6 +47,7 @@ class OrganizationRuleController extends Controller
         private RulePresenter $presenter,
         private ModuleResolver $modules,
         private AccessResolver $access,
+        private RuntimeApps $runtime,
     ) {}
 
     /**
@@ -64,7 +67,7 @@ class OrganizationRuleController extends Controller
             $total = 0;
             $own = 0;
             foreach ($this->catalog->all() as $key => $rule) {
-                if (is_string($moduleFilter) && $moduleFilter !== '' && $rule->moduleKey !== $moduleFilter) {
+                if ((is_string($moduleFilter) && $moduleFilter !== '' && $rule->moduleKey !== $moduleFilter) || $this->runtime->hiddenFrom($key, $organization->partner_id)) {
                     continue;
                 }
                 $total++;
@@ -82,7 +85,7 @@ class OrganizationRuleController extends Controller
         $grouped = [];
 
         foreach ($this->catalog->all() as $key => $rule) {
-            if (is_string($moduleFilter) && $moduleFilter !== '' && $rule->moduleKey !== $moduleFilter) {
+            if ((is_string($moduleFilter) && $moduleFilter !== '' && $rule->moduleKey !== $moduleFilter) || $this->runtime->hiddenFrom($key, $organization->partner_id)) {
                 continue;
             }
 
@@ -115,7 +118,7 @@ class OrganizationRuleController extends Controller
     public function show(string $organization, string $key): JsonResponse
     {
         [$organization, $target] = $this->load($organization, 'view');
-        $rule = $this->catalog->get($key);
+        $rule = $this->known($key, $organization);
         $resolved = $this->resolver->explain($key, $target->context);
 
         return response()->json(['data' => [
@@ -190,8 +193,8 @@ class OrganizationRuleController extends Controller
 
     public function history(string $organization, string $key): JsonResponse
     {
-        [, $target] = $this->load($organization, 'view');
-        $this->catalog->get($key);
+        [$organization, $target] = $this->load($organization, 'view');
+        $this->known($key, $organization);
 
         $entries = RuleValueHistory::query()
             ->where('rule_key', $key)
@@ -243,7 +246,7 @@ class OrganizationRuleController extends Controller
     {
         [$organization, $target] = $this->load($organizationId, 'view');
 
-        if (! $this->mayEdit($this->catalog->get($key), $organization)) {
+        if (! $this->mayEdit($this->known($key, $organization), $organization)) {
             throw new AuthorizationException(__('tenancy.errors.forbidden'));
         }
 
@@ -268,6 +271,16 @@ class OrganizationRuleController extends Controller
             ->where(fn ($q) => $q->whereNull('effective_to')->orWhere('effective_to', '>', now()))
             ->orderBy('effective_from')
             ->get();
+    }
+
+    /** VB-6c: a rule of another partner's no-code app is unknown here. */
+    private function known(string $key, Organization $organization): RuleDefinition
+    {
+        if ($this->runtime->hiddenFrom($key, $organization->partner_id)) {
+            throw RuleException::unknownRule();
+        }
+
+        return $this->catalog->get($key);
     }
 
     /**

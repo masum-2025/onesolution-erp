@@ -121,7 +121,7 @@ it('keeps AI drafts to the house partner\'s owners, each in its own partner', fu
 
     $otherOwner = partnerToken(createPartnerStaff($this->w->partnerA, PartnerUserRole::Owner), $this->w->partnerA);
     $this->asToken($otherOwner)->postJson('/api/partner/studio/blueprints/ai', ['description' => AI_WISH])
-        ->assertForbidden()->assertJsonPath('code', 'not_house');
+        ->assertForbidden()->assertJsonPath('code', 'studio_off');
 
     $staff = orgToken(createMember($this->w->c1), $this->w->c1);
     $this->asToken($staff)->postJson('/api/partner/studio/blueprints/ai', ['description' => AI_WISH])->assertForbidden();

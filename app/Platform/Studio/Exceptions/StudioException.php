@@ -18,6 +18,18 @@ class StudioException extends TenancyException
         return new self('not_house', 403);
     }
 
+    /** VB-6c: the partner's agreement does not have the Studio. */
+    public static function studioOff(): self
+    {
+        return new self('studio_off', 403);
+    }
+
+    /** VB-6c: another partner already published an app with this key. */
+    public static function keyOwnedElsewhere(): self
+    {
+        return new self('key_owned_elsewhere', 422, [], ['field' => 'key']);
+    }
+
     public static function notFound(): self
     {
         return new self('not_found', 404);

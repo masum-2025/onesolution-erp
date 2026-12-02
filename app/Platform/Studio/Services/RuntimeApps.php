@@ -59,9 +59,9 @@ class RuntimeApps
             if (! Schema::hasTable('studio_publications')) {
                 return collect();
             }
-            $house = Partner::query()->where('is_house', true)->value('id');
 
-            return $house === null ? collect() : StudioPublication::query()->where('partner_id', $house)
+            // VB-6c: every partner's apps (keys are unique platform-wide, studio_app_keys).
+            return StudioPublication::query()
                 ->whereIn('status', [StudioPublication::APPROVED, StudioPublication::RETIRED])
                 ->orderBy('key')->orderByDesc('version')->get()->unique('key');
         }, collect(), false);
@@ -74,6 +74,34 @@ class RuntimeApps
         }
 
         return $this->apps;
+    }
+
+    /**
+     * VB-6c: the partner whose app owns a catalog key: a permission
+     * ("{app}.view") or a rule ("nocode.{app}.…"); null when the key is no app's.
+     */
+    public function ownerOfKey(string $key): ?string
+    {
+        $apps = $this->all();
+        $app = str_starts_with($key, self::MODULE.'.') && substr_count($key, '.') >= 2
+            ? explode('.', $key, 3)[1]
+            : strstr($key, '.', true);
+        if ($app === false || ! isset($apps[$app])) {
+            return null;
+        }
+
+        return (string) $apps[$app]['publication']->partner_id;
+    }
+
+    /**
+     * VB-6c: lists shown to a company (role permissions, rules) leave out the
+     * apps of other partners; the house partner's apps are for everybody.
+     */
+    public function hiddenFrom(string $key, ?string $partnerId): bool
+    {
+        $owner = $this->ownerOfKey($key);
+
+        return $owner !== null && ! PublishedApps::visible($owner, $partnerId);
     }
 
     /** The blueprint of one version, read as the generator reads it (null when it no longer reads). */

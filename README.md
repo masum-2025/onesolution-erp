@@ -7140,6 +7140,27 @@ A module made now keeps the **generator's part apart from yours** (generation ga
   `studio.package_exported` and `studio.package_imported` keep only keys and hashes.
   Nothing in a package is run. A no-code app still has to be published and approved by a
   second owner.
+- Partners in the Studio (VB-6c). The platform turns the Studio on for a partner when its
+  agreement includes it: `php artisan partners:studio enable|disable {slug} --reason="…"`
+  (audited as `studio.partner_enabled` / `studio.partner_disabled`, stored in
+  `partners.settings.studio`). Without it, every Studio call answers 403 `studio_off`.
+  - **What the partner's owners can do:** make blueprints, start from templates, move
+    packages, and publish no-code apps for their own client companies. Another owner of the
+    same partner approves.
+  - **When the partner has one owner:** a house owner approves. The house finds these under
+    `GET …/studio/publications?scope=partners`, and can retire any partner's app.
+  - **House-only (403 `not_house`):** making code, reading a code module back, and the AI
+    draft.
+  - **App keys:** a key belongs, platform-wide, to the partner that publishes it first
+    (`studio_app_keys`). Another partner using the same key gets 422 `key_owned_elsewhere`.
+  - **What a company sees:** the house's apps and its own partner's apps
+    (`PublishedApps::offered($partnerId)`). The apps list, install, upgrade, opening an app
+    and the menu all check this. Role permissions, the rules pages and granting a permission
+    leave out another partner's apps.
+  - **When the agreement ends:** apps already approved keep running where they are
+    installed.
+  - **When a company moves to another partner:** the old partner's apps stop opening; their
+    records are kept.
 - Publishing a no-code app (VB-5a). In the editor, "Publish as an app" sends the saved draft,
   at the version the editor shows, to `POST …/studio/blueprints/{id}/publish`. It is saved in
   `studio_publications` as a frozen copy with its sha256 and a version number per key.

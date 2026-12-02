@@ -8,44 +8,52 @@ use Illuminate\Support\Collection;
 
 /**
  * The public, read-only door to published no-code apps (VB-5a), for the
- * NoCode module: the house partner's approved versions. A retired version
- * still runs where it is installed, but is offered to nobody.
+ * NoCode module. A company sees the house partner's apps and (VB-6c) its
+ * own partner's, never another partner's: every call names the company's
+ * partner. A retired version still runs where it is installed, but is
+ * offered to nobody. A company moved to another partner loses the old
+ * partner's apps (they no longer open); its records stay.
  */
 class PublishedApps
 {
     /**
-     * The newest approved version of every app (what a company may install).
+     * The newest approved version of every app the partner's companies may install.
      *
      * @return Collection<int, StudioPublication>
      */
-    public function offered(): Collection
+    public function offered(?string $partnerId): Collection
     {
-        $partner = $this->house();
-        if ($partner === null) {
-            return collect();
-        }
-
-        return StudioPublication::query()->where('partner_id', $partner)->where('status', StudioPublication::APPROVED)
+        return StudioPublication::query()->whereIn('partner_id', $this->owners($partnerId))->where('status', StudioPublication::APPROVED)
             ->orderBy('key')->orderByDesc('version')->get()
             ->unique('key')->values();
     }
 
     /** The newest approved version of one app, or null. */
-    public function newest(string $key): ?StudioPublication
+    public function newest(string $key, ?string $partnerId): ?StudioPublication
     {
-        return $this->offered()->firstWhere('key', $key);
+        return $this->offered($partnerId)->firstWhere('key', $key);
     }
 
     /** One approved (or retired) version, as installed companies run it. */
-    public function version(string $key, int $version): ?StudioPublication
+    public function version(string $key, int $version, ?string $partnerId): ?StudioPublication
     {
-        $partner = $this->house();
-
-        return $partner === null ? null : StudioPublication::query()->where('partner_id', $partner)->where('key', $key)->where('version', $version)
+        return StudioPublication::query()->whereIn('partner_id', $this->owners($partnerId))->where('key', $key)->where('version', $version)
             ->whereIn('status', [StudioPublication::APPROVED, StudioPublication::RETIRED])->first();
     }
 
-    private function house(): ?string
+    /** May a company of this partner see the app published by $owner? */
+    public static function visible(string $owner, ?string $partnerId): bool
+    {
+        return $owner === $partnerId || $owner === self::house();
+    }
+
+    /** @return list<string> the house partner and the company's own partner */
+    private function owners(?string $partnerId): array
+    {
+        return array_values(array_unique(array_filter([self::house(), $partnerId])));
+    }
+
+    private static function house(): ?string
     {
         return Partner::query()->where('is_house', true)->value('id');
     }

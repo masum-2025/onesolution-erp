@@ -107,7 +107,7 @@ it('keeps the Studio to the house partner\'s owners, and another partner\'s blue
     $this->asToken($support)->getJson("/api/partner/studio/blueprints/{$draft['id']}")->assertForbidden();
 
     $otherOwner = partnerToken(createPartnerStaff($this->w->partnerA, PartnerUserRole::Owner), $this->w->partnerA);
-    $this->asToken($otherOwner)->getJson('/api/partner/studio/catalogue')->assertForbidden()->assertJsonPath('code', 'not_house');
+    $this->asToken($otherOwner)->getJson('/api/partner/studio/catalogue')->assertForbidden()->assertJsonPath('code', 'studio_off');
     $this->asToken($otherOwner)->postJson('/api/partner/studio/blueprints', ['blueprint' => studioBlueprint('other_dues')])->assertForbidden();
     $this->asToken($otherOwner)->getJson("/api/partner/studio/blueprints/{$draft['id']}/download")->assertForbidden();
 

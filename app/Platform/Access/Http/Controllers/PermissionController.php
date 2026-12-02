@@ -10,6 +10,7 @@ use App\Platform\Access\PermissionDefinition;
 use App\Platform\Access\Services\RoleService;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Http\Controllers\Api\Concerns\FindsVisibleOrganizations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,7 @@ class PermissionController extends Controller
         private ModuleRegistry $registry,
         private ModuleResolver $modules,
         private RoleService $roles,
+        private RuntimeApps $runtime,
     ) {}
 
     public function index(string $organization): JsonResponse
@@ -44,6 +46,10 @@ class PermissionController extends Controller
 
             // Modules the plan or sector never offers here are left out entirely.
             if (! $permission->isCore() && ($module === null || ! $module->available)) {
+                continue;
+            }
+            // VB-6c: another partner's no-code apps are never named here.
+            if ($this->runtime->hiddenFrom($permission->key, $organization->partner_id)) {
                 continue;
             }
 

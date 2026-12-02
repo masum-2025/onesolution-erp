@@ -24,7 +24,7 @@ class Apps
         if (! $install->is_active) {
             throw NoCodeException::appOff();
         }
-        $publication = $this->published->version($install->app_key, $install->app_version) ?? throw NoCodeException::appOff();
+        $publication = $this->published->version($install->app_key, $install->app_version, $company->partner_id) ?? throw NoCodeException::appOff();
         $definition = $this->runtime->definition($publication) ?? throw NoCodeException::appOff();
         $units = Organization::query()->subtreeOf($unit)->pluck('id')->map(fn ($id) => (string) $id)->all();
         $workspace = new Workspace($unit, $company, $units, $install, $publication, $definition);

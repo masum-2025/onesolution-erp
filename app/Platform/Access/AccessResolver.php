@@ -5,6 +5,7 @@ namespace App\Platform\Access;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Models\Organization;
@@ -146,6 +147,8 @@ class AccessResolver
     {
         return match (true) {
             ! $this->catalog->has($permission) => 'unknown',
+            // VB-6c: another partner's no-code app is unknown to this company.
+            app(RuntimeApps::class)->hiddenFrom($permission, $at->partner_id) => 'unknown',
             ! $this->moduleEnabled($permission, $at) => 'module_disabled',
             ! $this->isOwner() && ! $this->holds($permission) => 'not_held',
             default => null,

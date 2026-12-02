@@ -58,7 +58,7 @@ it('sends a version, lets only another owner approve it, then offers it to compa
         ->assertJsonPath('data.status', 'pending')->assertJsonPath('data.version', 1)->assertJsonPath('data.mine', true)->assertJsonPath('data.can_approve', false)
         ->json('data');
     publishDraft($this, $draft)->assertStatus(409)->assertJsonPath('code', 'already_pending');
-    expect(app(PublishedApps::class)->offered())->toHaveCount(0);
+    expect(app(PublishedApps::class)->offered(null))->toHaveCount(0);
 
     // Maker-checker: the sender never approves.
     $this->asToken($this->maker)->postJson("/api/partner/studio/publications/{$sent['id']}/approve")->assertForbidden()->assertJsonPath('code', 'own_publication');
@@ -67,7 +67,7 @@ it('sends a version, lets only another owner approve it, then offers it to compa
     $this->asToken($this->checker)->postJson("/api/partner/studio/publications/{$sent['id']}/approve")->assertOk()->assertJsonPath('data.status', 'approved');
     $this->asToken($this->checker)->postJson("/api/partner/studio/publications/{$sent['id']}/approve")->assertStatus(409)->assertJsonPath('code', 'publication_decided');
 
-    expect(app(PublishedApps::class)->offered()->pluck('key')->all())->toBe(['tool_desk']);
+    expect(app(PublishedApps::class)->offered(null)->pluck('key')->all())->toBe(['tool_desk']);
     // VB-5b: its permissions and rules exist at once (roles can hold them), under the nocode module.
     expect(Permission::query()->where('key', 'tool_desk.approve')->value('module_key'))->toBe('nocode')
         ->and(app(PermissionCatalog::class)->has('tool_desk.view'))->toBeTrue()
@@ -95,9 +95,9 @@ it('rejects with a reason, and retires an approved version so nobody new install
     $this->asToken($this->checker)->postJson("/api/partner/studio/publications/{$again['id']}/approve")->assertOk();
     $this->asToken($this->maker)->postJson("/api/partner/studio/publications/{$again['id']}/retire", ['note' => 'Replaced by stock'])->assertOk()->assertJsonPath('data.status', 'retired');
 
-    expect(app(PublishedApps::class)->offered())->toHaveCount(0)
-        ->and(app(PublishedApps::class)->version('tool_desk', 2))->not->toBeNull()
-        ->and(app(PublishedApps::class)->version('tool_desk', 1))->toBeNull();
+    expect(app(PublishedApps::class)->offered(null))->toHaveCount(0)
+        ->and(app(PublishedApps::class)->version('tool_desk', 2, null))->not->toBeNull()
+        ->and(app(PublishedApps::class)->version('tool_desk', 1, null))->toBeNull();
     expect(AuditLog::query()->where('action', 'studio.publication_retired')->value('reason'))->toBe('Replaced by stock');
 });
 
@@ -141,7 +141,7 @@ it('is the house partner\'s owners only', function () {
     // Another partner's owner reaches neither the studio nor the house's versions.
     $sent = publishDraft($this, $draft)->assertCreated()->json('data');
     $other = partnerToken(createPartnerStaff($this->w->partnerA, PartnerUserRole::Owner), $this->w->partnerA);
-    $this->asToken($other)->getJson('/api/partner/studio/publications')->assertForbidden()->assertJsonPath('code', 'not_house');
+    $this->asToken($other)->getJson('/api/partner/studio/publications')->assertForbidden()->assertJsonPath('code', 'studio_off');
     $this->asToken($other)->postJson("/api/partner/studio/publications/{$sent['id']}/approve")->assertForbidden();
     expect(StudioPublication::query()->find($sent['id'])->status)->toBe('pending');
 });

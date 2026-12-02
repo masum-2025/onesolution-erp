@@ -101,7 +101,7 @@ it('hides a template the generator refuses', function () {
 it('keeps templates to the house partner\'s owners', function () {
     $partner = Partner::factory()->create();
     $other = partnerToken(createPartnerStaff($partner, PartnerUserRole::Owner), $partner);
-    $this->asToken($other)->getJson('/api/partner/studio/templates')->assertForbidden()->assertJsonPath('code', 'not_house');
+    $this->asToken($other)->getJson('/api/partner/studio/templates')->assertForbidden()->assertJsonPath('code', 'studio_off');
     $this->asToken($other)->postJson('/api/partner/studio/blueprints', ['from_template' => 'visitor-log'])->assertForbidden();
 
     $staff = partnerToken(createPartnerStaff($this->house, PartnerUserRole::Support), $this->house);

@@ -43,7 +43,7 @@ class AppMenu implements MenuSource
             if (! in_array("{$install->app_key}.view", $held, true)) {
                 continue;
             }
-            $publication = $this->published->version($install->app_key, $install->app_version);
+            $publication = $this->published->version($install->app_key, $install->app_version, $company->partner_id);
             $definition = $publication === null ? null : $this->runtime->definition($publication);
             if ($definition === null) {
                 continue;

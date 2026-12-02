@@ -81,7 +81,7 @@ class Installs
 
     public function install(Organization $company, string $key, User $actor): Install
     {
-        $publication = $this->published->newest($key) ?? throw NoCodeException::appNotOffered();
+        $publication = $this->published->newest($key, $company->partner_id) ?? throw NoCodeException::appNotOffered();
         $this->assertModules($publication, $company);
 
         try {
@@ -116,7 +116,7 @@ class Installs
 
     public function upgrade(Organization $company, Install $install, int $baseVersion, User $actor): Install
     {
-        $newest = $this->published->newest($install->app_key);
+        $newest = $this->published->newest($install->app_key, $company->partner_id);
         if ($newest === null || $newest->version <= $install->app_version) {
             throw NoCodeException::upToDate();
         }
@@ -139,7 +139,7 @@ class Installs
     public function switch(Organization $company, Install $install, bool $on, int $baseVersion, User $actor): Install
     {
         if ($on) {
-            $running = $this->published->version($install->app_key, $install->app_version) ?? throw NoCodeException::appNotOffered();
+            $running = $this->published->version($install->app_key, $install->app_version, $company->partner_id) ?? throw NoCodeException::appNotOffered();
             $this->assertModules($running, $company);
         }
 

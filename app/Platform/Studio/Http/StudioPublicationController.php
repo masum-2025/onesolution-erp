@@ -12,14 +12,17 @@ use App\Platform\Studio\Http\Requests\PublishBlueprintRequest;
 use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\Studio\Services\Publications;
+use App\Platform\Studio\Services\StudioAccess;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
+use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * Partner console: publishing Studio blueprints as no-code apps (VB-5a),
- * the house partner's owners only. One owner sends a version, another
- * approves or rejects it; an approved version can be retired (no new
+ * the owners of the house partner or (VB-6c) of a partner whose agreement
+ * has the Studio, for its own clients. One owner sends a version, another
+ * of the same partner (or a house owner) approves or rejects it; an approved version can be retired (no new
  * installs). The partner comes from the context, never from the request.
  */
 class StudioPublicationController extends Controller
@@ -34,15 +37,27 @@ class StudioPublicationController extends Controller
         $filters = $request->validate([
             'key' => ['nullable', 'string', 'regex:/^[a-z][a-z0-9_]{1,30}$/'],
             'status' => ['nullable', 'in:pending,approved,rejected,retired'],
+            // VB-6c: the house also sees what partners send (to approve for a partner with one owner, or to retire).
+            'scope' => ['nullable', 'in:own,partners'],
         ]);
-        $rows = StudioPublication::query()->where('partner_id', $this->partner()->getKey())
+        $partners = ($filters['scope'] ?? 'own') === 'partners';
+        if ($partners && ! $this->partner()->is_house) {
+            throw StudioException::notHouse();
+        }
+        $rows = StudioPublication::query()
+            ->when($partners, fn ($query) => $query->where('partner_id', '!=', $this->partner()->getKey()), fn ($query) => $query->where('partner_id', $this->partner()->getKey()))
             ->when($filters['key'] ?? null, fn ($query, $key) => $query->where('key', $key))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->orderByDesc('created_at')->orderByDesc('version')->limit(200)->get();
         $people = User::query()->whereKey($rows->pluck('submitted_by')->merge($rows->pluck('decided_by'))->merge($rows->pluck('retired_by'))->filter()->unique()->all())
             ->pluck('name', 'id');
 
-        return response()->json(['data' => $rows->map(fn (StudioPublication $row) => $this->payload($row, $request->user(), $people->all()))->values()]);
+        $names = $partners ? Partner::query()->whereKey($rows->pluck('partner_id')->unique()->all())->pluck('name', 'id')->all() : [];
+
+        return response()->json(['data' => $rows->map(fn (StudioPublication $row) => [
+            ...$this->payload($row, $request->user(), $people->all()),
+            'partner' => $partners ? ($names[$row->partner_id] ?? null) : null,
+        ])->values()]);
     }
 
     /** Sends the draft as the editor shows it; refused with its problems when it cannot run as an app. */
@@ -83,19 +98,21 @@ class StudioPublicationController extends Controller
         return response()->json(['data' => $this->payload($retired, $request->user()), 'message' => __('studio.messages.publication_retired')]);
     }
 
-    /** The house partner's owners only. */
+    /** Owners of the house partner, or of a partner whose agreement has the Studio (VB-6c). */
     private function guard(): void
     {
-        if (! $this->partner()->is_house) {
-            throw StudioException::notHouse();
+        if (! StudioAccess::allowed($this->partner())) {
+            throw StudioException::studioOff();
         }
         $this->requireRole(PartnerUserRole::Owner);
     }
 
+    /** A partner reaches its own versions; the house reaches every partner's (the backstop). */
     private function find(string $id): StudioPublication
     {
-        return StudioPublication::query()->where('partner_id', $this->partner()->getKey())->whereKey($id)->first()
-            ?? throw StudioException::publicationNotFound();
+        return StudioPublication::query()->whereKey($id)
+            ->when(! $this->partner()->is_house, fn ($query) => $query->where('partner_id', $this->partner()->getKey()))
+            ->first() ?? throw StudioException::publicationNotFound();
     }
 
     /**

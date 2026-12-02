@@ -154,7 +154,7 @@ it('keeps packages to the house partner\'s owners', function () {
 
     $partner = Partner::factory()->create();
     $other = partnerToken(createPartnerStaff($partner, PartnerUserRole::Owner), $partner);
-    $this->asToken($other)->postJson('/api/partner/studio/packages/inspect', ['package' => $text])->assertForbidden()->assertJsonPath('code', 'not_house');
+    $this->asToken($other)->postJson('/api/partner/studio/packages/inspect', ['package' => $text])->assertForbidden()->assertJsonPath('code', 'studio_off');
     $this->asToken($other)->postJson('/api/partner/studio/packages/import', ['package' => $text, 'keys' => ['visitor_log']])->assertForbidden();
     $this->asToken($other)->postJson('/api/partner/studio/packages/export', ['ids' => [$mine['id']]])->assertForbidden();
 

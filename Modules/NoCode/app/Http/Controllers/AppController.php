@@ -31,7 +31,7 @@ class AppController extends Controller
     {
         $company = $this->company($organization, ['nocode.view', 'nocode.manage']);
         $installed = $this->installs->query($company)->get()->keyBy('app_key');
-        $offered = $this->published->offered()->keyBy('key');
+        $offered = $this->published->offered($company->partner_id)->keyBy('key');
 
         $rows = [];
         foreach ($offered as $key => $publication) {
@@ -39,7 +39,7 @@ class AppController extends Controller
         }
         // Installed apps no longer offered (their newest version retired) still show, at the version they run.
         foreach ($installed as $key => $install) {
-            if (! $offered->has($key) && ($running = $this->published->version($key, $install->app_version)) !== null) {
+            if (! $offered->has($key) && ($running = $this->published->version($key, $install->app_version, $company->partner_id)) !== null) {
                 $rows[] = $this->row($company, $running, $install, offered: false);
             }
         }

@@ -16,7 +16,9 @@ return [
         'package_imported' => '{1} 1 blueprint imported as a draft.|[2,*] :count blueprints imported as drafts.',
     ],
     'errors' => [
-        'not_house' => 'The Studio is for the platform\'s own team only.',
+        'not_house' => 'This part of the Studio is for the platform\'s own team only.',
+        'studio_off' => 'The Studio is not part of your partner agreement. Ask One Solutions to turn it on.',
+        'key_owned_elsewhere' => 'Another partner already publishes an app with this key. Change the key in the editor (for example add your short name), then send it again.',
         'not_found' => 'This blueprint was not found. It may have been removed.',
         'key_taken' => 'Another blueprint already uses this key. Choose a different key.',
         'changed_meanwhile' => 'Someone saved this blueprint while you were editing. Reload it, then make your change again.',

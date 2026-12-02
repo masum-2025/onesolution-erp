@@ -18,6 +18,7 @@ use App\Platform\Rules\RuleResolver;
 use App\Platform\Rules\RuleTarget;
 use App\Platform\Rules\RuleTargets;
 use App\Platform\Rules\Services\RuleService;
+use App\Platform\Studio\Services\RuntimeApps;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
 use Illuminate\Http\JsonResponse;
@@ -37,6 +38,7 @@ class PartnerRuleController extends Controller
         private RuleTargets $targets,
         private RuleService $rules,
         private RulePresenter $presenter,
+        private RuntimeApps $runtime,
     ) {}
 
     public function index(): JsonResponse
@@ -47,7 +49,8 @@ class PartnerRuleController extends Controller
 
         return response()->json(['data' => array_values(array_map(
             fn ($rule) => $this->presenter->present($rule, $resolved[$rule->key], $target, $own->get($rule->key, new Collection), true, platformOnly: ! $rule->partnerEditable),
-            array_filter($this->catalog->all(), fn ($rule) => $rule->allowsLevel(RuleScope::Partner)),
+            // VB-6c: another partner's no-code apps are left out.
+            array_filter($this->catalog->all(), fn ($rule) => $rule->allowsLevel(RuleScope::Partner) && ! $this->runtime->hiddenFrom($rule->key, $this->context->partner()->getKey())),
         ))]);
     }
 
@@ -124,6 +127,9 @@ class PartnerRuleController extends Controller
      */
     private function assertPartnerEditable(string $key): void
     {
+        if ($this->runtime->hiddenFrom($key, $this->context->partner()->getKey())) {
+            throw RuleException::unknownRule();
+        }
         abort_unless($this->catalog->get($key)->partnerEditable, 403, __('rules.errors.platform_only'));
     }
 
