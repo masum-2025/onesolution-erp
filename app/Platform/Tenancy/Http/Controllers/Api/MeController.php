@@ -11,6 +11,7 @@ use App\Platform\Legal\Services\LegalService;
 use App\Platform\Localization\LocalizationState;
 use App\Platform\Modules\PageAccess;
 use App\Platform\Partners\HostContext;
+use App\Platform\Studio\Services\StudioAccess;
 use App\Platform\Tenancy\Actions\ListAvailableContexts;
 use App\Platform\Tenancy\Context\ContextResolver;
 use App\Platform\Tenancy\Context\ContextSource;
@@ -128,6 +129,8 @@ class MeController extends Controller
                     'role' => $context->partnerUser()->role->value,
                     // The platform's own partner: its owners also see the module Studio (VB-3).
                     'is_house' => (bool) $context->partner()->is_house,
+                    // VB-6c: the house, or a partner whose agreement has the Studio.
+                    'studio' => StudioAccess::allowed($context->partner()),
                     'expires_at' => $source->expiresAt($request),
                 ];
             }

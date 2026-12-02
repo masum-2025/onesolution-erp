@@ -135,3 +135,12 @@ it('keeps an app key to the partner that published it first', function () {
     // The owner sends its next version under the same key.
     $this->asToken($this->checker)->getJson('/api/partner/studio/publications')->assertOk()->assertJsonCount(1, 'data');
 });
+
+it('tells the app whether the partner\'s Studio is on, for its menu item (VB-6c-2)', function () {
+    $this->asToken($this->houseOwner)->getJson('/api/me')->assertOk()->assertJsonPath('data.context.studio', true);
+    $this->asToken($this->maker)->getJson('/api/me')->assertOk()->assertJsonPath('data.context.studio', false);
+    ($this->enable)($this->w->partnerA);
+    $this->asToken($this->maker)->getJson('/api/me')->assertOk()->assertJsonPath('data.context.studio', true)->assertJsonPath('data.context.is_house', false);
+    ($this->enable)($this->w->partnerA, 'disable');
+    $this->asToken($this->maker)->getJson('/api/me')->assertOk()->assertJsonPath('data.context.studio', false);
+});

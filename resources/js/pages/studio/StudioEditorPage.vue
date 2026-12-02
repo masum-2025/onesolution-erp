@@ -66,6 +66,8 @@ watch(saved, (value) => {
 const dirty = computed(() => !!draft.value && JSON.stringify(draft.value) !== savedJson.value);
 const entityNames = computed(() => Object.keys(draft.value?.entities ?? {}));
 
+// VB-6c: a partner's Studio makes no code; only the house sees "Make code".
+const isHouse = computed(() => catalogue.data.value?.data?.is_house === true);
 provide('studio', { problems, catalogue: computed(() => catalogue.data.value?.data ?? null) });
 
 const count = (name) => (problems.value ?? []).filter((problem) => tabOf(problem.path) === name).length || undefined;
@@ -168,7 +170,7 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
         <template #actions>
             <AppButton :icon="Download" :disabled="!draft" @click="download">{{ t('studio.editor.download') }}</AppButton>
             <AppButton :icon="Rocket" :disabled="!saved || !!generateBlocked" :title="generateBlocked || undefined" @click="publishing = true">{{ t('studio.editor.publish') }}</AppButton>
-            <AppButton :icon="Hammer" :disabled="!saved || !!generateBlocked" :title="generateBlocked || undefined" @click="generating = true">{{ t('studio.editor.make_code') }}</AppButton>
+            <AppButton v-if="isHouse" :icon="Hammer" :disabled="!saved || !!generateBlocked" :title="generateBlocked || undefined" @click="generating = true">{{ t('studio.editor.make_code') }}</AppButton>
             <AppButton :icon="Trash2" variant="danger-soft" :disabled="!saved" @click="remove">{{ t('studio.editor.delete') }}</AppButton>
             <AppButton :icon="Save" variant="primary" :loading="busy" :disabled="!dirty" @click="save">{{ t('studio.editor.save') }}</AppButton>
         </template>
@@ -235,6 +237,6 @@ watch(() => saved.value?.id, (id) => { if (id) check(); }, { immediate: true });
             <p v-if="generateBlocked && saved" class="mt-4 text-[12.5px] text-muted">{{ generateBlocked }}</p>
         </template>
         <StudioPublishDialog v-if="saved" :open="publishing" :id="saved.id" :version="saved.version" @close="publishing = false" @problems="(list) => (problems = list)" />
-        <StudioGenerateDialog v-if="saved" :open="generating" :id="saved.id" :blueprint-key="saved.key" @close="generating = false" @generated="record.reload()" />
+        <StudioGenerateDialog v-if="saved && isHouse" :open="generating" :id="saved.id" :blueprint-key="saved.key" @close="generating = false" @generated="record.reload()" />
     </PageFrame>
 </template>

@@ -216,8 +216,10 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       partner's apps and `hiddenFrom()` filters the role permissions, rules pages and
       granting. Open: Accounting's posting-key list (`LedgerAccountSource::accounts()`)
       is still platform-wide, so another partner's posting-key names can show there.
-    - **VB-6c-2** — screens: the Studio in the partner menu when on, house-only buttons
-      hidden, the house's "partners' requests" filter with the partner's name.
+    - **VB-6c-2** — DONE 2026-12-02 (screens). `/api/me` context has `studio` (the menu item
+      shows for owners when on); "From a module" and "AI" start options and "Make code" are
+      house-only (catalogue `is_house`); Publications: the house has "Ours / Partners'
+      requests" with the partner's name; a partner sees the one-owner note. Next: VB-6d.
 
 ## Security rules for the whole plan
 

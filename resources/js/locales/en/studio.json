@@ -477,7 +477,14 @@
         "retire_text": "No company can install it any more. Companies that already have it keep using it.",
         "sent_by": "Sent by",
         "decided_by": "Decided by",
-        "sent_at": "Sent at"
+        "sent_at": "Sent at",
+        "scope_label": "Whose apps",
+        "scope": {
+            "own": "Ours",
+            "partners": "Partners' requests"
+        },
+        "partner": "Partner",
+        "one_owner": "If your partner has only one owner, One Solutions approves your version instead."
     },
     "package": {
         "export": "Export package",

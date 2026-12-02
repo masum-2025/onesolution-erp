@@ -10,15 +10,21 @@ import { formatDateTime } from '@/lib/format';
 import { i18n, t } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
 import { labelOf } from '@/lib/studio';
+import { session } from '@/lib/session';
 
 /**
  * Published no-code apps (VB-5a): every version sent from the Studio, with
  * its status. Maker-checker: the one who sent a version may withdraw it but
  * never approve it; approving and retiring ask for a fresh second sign-in step.
+ * VB-6c: the house also sees what other partners send (the backstop: it
+ * approves for a partner with one owner and can retire any app).
  */
+const isHouse = computed(() => session.me?.context?.is_house === true);
 const status = ref('');
-const list = useResource(() => api('/api/partner/studio/publications', { query: status.value ? { status: status.value } : {} }));
-watch(status, () => list.reload());
+const scope = ref('own');
+const list = useResource(() => api('/api/partner/studio/publications', { query: { ...(status.value ? { status: status.value } : {}), ...(scope.value === 'partners' ? { scope: 'partners' } : {}) } }));
+watch([status, scope], () => list.reload());
+const scopes = computed(() => ['own', 'partners'].map((value) => ({ value, label: t(`studio.publications.scope.${value}`) })));
 const rows = computed(() => list.data.value?.data ?? []);
 const TONES = { pending: 'warn', approved: 'ok', rejected: 'bad', retired: 'neutral' };
 const filters = computed(() => ['', 'pending', 'approved', 'rejected', 'retired'].map((value) => ({ value, label: t(`studio.publications.status.${value || 'all'}`) })));
@@ -64,6 +70,7 @@ const exported = computed(() => ({
     module: 'partner',
     page: 'partner.studio.publications',
     columns: [
+        ...(scope.value === 'partners' ? [{ key: 'partner', label: t('studio.publications.partner') }] : []),
         { key: 'key', label: t('studio.list.key') },
         { key: 'name', label: t('studio.list.name'), value: (row) => labelOf(row.name, i18n.locale) },
         { key: 'version', label: t('studio.list.version'), type: 'number' },
@@ -85,7 +92,11 @@ const exported = computed(() => ({
             </RouterLink>
         </template>
         <template #top>
-            <AppSegmented v-model="status" :options="filters" :label="t('studio.publications.status_label')" size="sm" class="mb-4" />
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                <AppSegmented v-if="isHouse" v-model="scope" :options="scopes" :label="t('studio.publications.scope_label')" size="sm" />
+                <AppSegmented v-model="status" :options="filters" :label="t('studio.publications.status_label')" size="sm" />
+            </div>
+            <p v-if="!isHouse" class="mb-4 text-[12.5px] text-muted">{{ t('studio.publications.one_owner') }}</p>
         </template>
 
         <section class="card">
@@ -96,6 +107,7 @@ const exported = computed(() => ({
                         <p class="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-fg">
                             {{ labelOf(row.name, i18n.locale) || row.key }}
                             <code dir="ltr" class="rounded bg-subtle px-1.5 py-0.5 text-[11.5px] text-muted">{{ row.key }} v{{ row.version }}</code>
+                            <AppBadge v-if="row.partner" tone="brand">{{ row.partner }}</AppBadge>
                             <AppBadge :tone="TONES[row.status]">{{ t(`studio.publications.status.${row.status}`) }}</AppBadge>
                         </p>
                         <p class="mt-0.5 text-[12.5px] text-muted">

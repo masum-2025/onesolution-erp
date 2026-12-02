@@ -25,6 +25,7 @@ const router = useRouter();
 const list = useResource(() => api('/api/partner/studio/blueprints'));
 const catalogue = useResource(() => api('/api/partner/studio/catalogue'));
 const rows = computed(() => list.data.value?.data ?? []);
+const isHouse = computed(() => catalogue.data.value?.data?.is_house === true);
 const modules = computed(() => catalogue.data.value?.data?.modules ?? []);
 
 const start = reactive({ open: false, how: 'template', key: '', name: { en: '', bn: '' }, module: '', file: null, fileName: '', description: '', template: '', sector: '' });
@@ -158,8 +159,11 @@ const hows = computed(() => [
     { value: 'empty', label: t('studio.start.empty'), icon: Plus },
     { value: 'file', label: t('studio.start.file'), icon: FileUp },
     { value: 'package', label: t('studio.start.package'), icon: PackageOpen },
-    { value: 'module', label: t('studio.start.module'), icon: Download },
-    { value: 'ai', label: t('studio.start.ai'), icon: Sparkles },
+    // Reading a module back and the AI draft stay the house's own (VB-6c).
+    ...(isHouse.value ? [
+        { value: 'module', label: t('studio.start.module'), icon: Download },
+        { value: 'ai', label: t('studio.start.ai'), icon: Sparkles },
+    ] : []),
 ]);
 
 const exported = computed(() => ({

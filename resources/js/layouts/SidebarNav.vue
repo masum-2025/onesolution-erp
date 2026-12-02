@@ -102,8 +102,8 @@ const platformSections = computed(() => {
                     { to: '/partner/rules', label: t('core.nav.partner_rules'), icon: SlidersHorizontal },
                     ...(context?.role === 'owner' ? [{ to: '/partner/api-keys', label: t('core.nav.partner_api'), icon: Code }] : []),
                     ...(context?.role === 'owner' ? [{ to: '/partner/meta-app', label: t('core.nav.partner_meta'), icon: Facebook }] : []),
-                    // The platform's own module Studio (VB-3): the house partner's owners.
-                    ...(context?.role === 'owner' && context?.is_house ? [{ to: '/partner/studio', label: t('core.nav.partner_studio'), icon: PencilRuler }] : []),
+                    // The module Studio (VB-3): owners of the house, or of a partner whose agreement has it (VB-6c).
+                    ...(context?.role === 'owner' && context?.studio ? [{ to: '/partner/studio', label: t('core.nav.partner_studio'), icon: PencilRuler }] : []),
                 ],
             },
         ];
