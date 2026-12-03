@@ -143,7 +143,9 @@ const exported = computed(() => ({
                         </thead>
                         <tbody class="divide-y divide-line">
                             <tr v-for="line in order.lines" :key="line.id">
-                                <td class="px-4 py-2"><span class="block font-medium">{{ line.item_name }}</span><span class="font-mono text-[12px] text-muted" dir="ltr">{{ line.sku }}</span></td>
+                                <td class="px-4 py-2"><span class="block font-medium">{{ line.item_name }}
+                                    <AppBadge v-if="line.is_free" tone="ok" class="ms-1">{{ t('dealer_sales.order.free') }}</AppBadge></span><span class="font-mono text-[12px] text-muted" dir="ltr">{{ line.sku }}</span>
+                                    <span v-if="line.scheme_discount_minor > 0" class="block text-[12px] text-ok">{{ t('dealer_sales.order.scheme_off', { amount: money(line.scheme_discount_minor, order.currency) }) }}</span></td>
                                 <td class="px-4 py-2 text-end tabular-nums">{{ qty(line.quantity_milli) }}</td>
                                 <td class="px-4 py-2 text-end tabular-nums">{{ money(line.unit_price_minor, order.currency) }}
                                     <span v-if="line.list_price_minor !== null && line.list_price_minor !== line.unit_price_minor" class="block text-[12px] text-muted line-through">{{ money(line.list_price_minor, order.currency) }}</span></td>
@@ -154,6 +156,22 @@ const exported = computed(() => ({
                         </tbody>
                     </table>
                 </div>
+            </section>
+
+            <!-- DL-4b: trade schemes the order was given; staff also see budget notes and schemes not reached. -->
+            <section v-if="order.schemes?.applied?.length || order.schemes?.skipped?.length" class="card mb-5">
+                <h2 class="border-b border-line px-5 py-3 text-[14.5px] font-semibold">{{ t('dealer_sales.order.schemes') }}</h2>
+                <ul class="divide-y divide-line text-[13.5px]">
+                    <li v-for="row in order.schemes.applied" :key="row.scheme_id" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5">
+                        <span class="flex-1">{{ row.name }} <span class="font-mono text-[12px] text-muted" dir="ltr">{{ row.number }}</span></span>
+                        <AppBadge v-if="row.over_budget" tone="warn" dot>{{ t('dealer_sales.order.over_budget') }}</AppBadge>
+                        <span class="font-medium tabular-nums">{{ money(row.cost_minor, order.currency) }}</span>
+                    </li>
+                    <li v-for="row in order.schemes.skipped" :key="`skip-${row.scheme_id}`" class="flex flex-wrap items-center gap-x-3 px-5 py-2.5 text-muted">
+                        <span class="flex-1">{{ row.name }} <span class="font-mono text-[12px]" dir="ltr">{{ row.number }}</span></span>
+                        <span class="text-[12.5px]">{{ t(row.reason === 'combo_incomplete' ? 'dealer_sales.order.scheme_combo' : row.reason === 'below_slab' ? 'dealer_sales.order.scheme_below' : 'dealer_sales.order.scheme_skipped') }}</span>
+                    </li>
+                </ul>
             </section>
 
             <section v-if="order.deliveries.length" class="card mb-5">

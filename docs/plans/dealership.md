@@ -42,6 +42,12 @@ credit notes (posting key `trade_schemes.claims`, contra-income); approved retur
 (new Dealer sales event `DealerGoodsReturned`). Defaults taken: commission paid as a credit note,
 achievement net of returns, bounced cheques out of collections, no run before the period ends.
 Known limit: goods returned after a cash-back claim was made are not taken off that claim.
+DL-4b split (2026-12-04): 4b-1 schemes + budgets screens, 4b-2 targets, commission, claims and the
+portal. DL-4b-1 built 2026-12-04: Schemes list / scheme page (slabs, items, cost by kind, steps,
+cash-back claim), scheme form (kinds, basis, for, budget, items or categories, slabs with the
+discount cap from the rule), Budgets list / budget page (used bar, schemes spending from it, close),
+budget form; scheme badges and the schemes given on the dealer order page; new `lookups` and `items`
+endpoints in Trade schemes (trade_schemes.view only) and `DealerDirectory::choices()`.
 
 DL-2a notes: invoices and credit notes are drafts in Accounting (an accountant posts them); the
 credit check adds goods owed on open orders and deliveries with an unposted invoice to Accounting's
@@ -215,7 +221,7 @@ error, Export / Print on lists; `MoneyInput`, `DateInput`.
 | DL-1a ✅ / 1b ✅ | `dealer_sales` part 1: price lists, **price waterfall + channel margin**, credit limits / days / holds (maker-checker), security deposits |
 | DL-2a ✅ / 2b ✅ | `dealer_sales` part 2: primary orders → approval → delivery → invoice, returns & damage claims, **suggested order (stock norm days)** |
 | DL-3a ✅ / 3b ✅ | `dealer_sales` part 3: collections (cheque life-cycle, MFS, deposit slip), dealer ledger + ageing, statement, **dealer health score + early warning + auto hold** |
-| DL-4a-1 ✅ / 4a-2 ✅ / 4b | `trade_schemes` part 1: schemes, targets, achievement, commission (invoice / collection, each active / inactive), **trade budget + accrual**, claim settlement |
+| DL-4a-1 ✅ / 4a-2 ✅ / 4b-1 ✅ / 4b-2 | `trade_schemes` part 1: schemes, targets, achievement, commission (invoice / collection, each active / inactive), **trade budget + accrual**, claim settlement |
 | DL-5a/b | `trade_schemes` part 2: flash sales & company offers (caps, countdown, reserve on claim, portal + SR notice), **new product launch campaigns** |
 | DL-6a/b | `field_force` part 1: routes / beats, visits (GPS check-in, offline), secondary orders, dealer stock reports, **MSL, strike rate, van sales + van settlement**, loading alert |
 | DL-7a/b | `field_force` part 2: GPS tracking (active / inactive, live map, route replay), field surveys (form builder, campaigns, competitor price, price-war alert), **anti-fraud (mock GPS, old / duplicate photos, short visits)** |

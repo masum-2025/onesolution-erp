@@ -1,0 +1,238 @@
+{
+    "common": {
+        "saved": "Saved.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "edit": "Change",
+        "remove": "Remove",
+        "any_status": "Any status",
+        "any_kind": "Any kind",
+        "loading": "Loading…"
+    },
+    "fields": {
+        "number": "Number",
+        "name": "Name",
+        "kind": "Kind",
+        "basis": "Slabs count",
+        "for": "For",
+        "tier": "Dealer kind",
+        "territory": "Territory",
+        "dealer": "Dealer",
+        "budget": "Budget",
+        "starts_on": "Starts on",
+        "ends_on": "Ends on",
+        "days": "Days",
+        "note": "Note",
+        "category": "Category",
+        "free_item": "Free item",
+        "free_qty": "Free quantity",
+        "status": "Status",
+        "spent": "Cost so far",
+        "left": "Left",
+        "over": "Over budget by",
+        "used": "Used",
+        "amount": "Amount",
+        "created_by": "Made by",
+        "submitted_by": "Sent by",
+        "approved_by": "Approved by"
+    },
+    "for": {
+        "all": "Every dealer"
+    },
+    "for_choice": {
+        "all": "Every dealer",
+        "group": "Kind / territory",
+        "dealer": "One dealer"
+    },
+    "kinds": {
+        "slab_discount": "Slab discount",
+        "free_goods": "Free goods",
+        "cash_back": "Cash-back",
+        "combo": "Combo"
+    },
+    "kind_hints": {
+        "slab_discount": "A percent off the dealer price when an order reaches a slab.",
+        "free_goods": "Free items added to the order when it reaches a slab.",
+        "cash_back": "A percent paid back after the scheme ends, as a credit note; nothing comes off the invoice.",
+        "combo": "Given only when the order has every named item, each at its least quantity."
+    },
+    "bases": {
+        "quantity": "Quantity",
+        "value": "Value"
+    },
+    "basis_hints": {
+        "quantity": "Slabs count the pieces ordered of the scheme's items.",
+        "value": "Slabs count the order value of the scheme's items at the dealer price."
+    },
+    "rewards": {
+        "discount": "% off",
+        "cash_back": "Cash-back",
+        "goods": "Free goods",
+        "discount_pct": "% off",
+        "cash_back_pct": "Cash-back %",
+        "discount_text": "{pct} off",
+        "cash_back_text": "{pct} cash-back",
+        "goods_text": "{qty} × {item} free",
+        "goods_repeat_text": "{qty} × {item} free for every slab reached"
+    },
+    "spent_kinds": {
+        "discount": "Discount",
+        "cash_back": "Cash-back",
+        "free": "Free goods"
+    },
+    "scheme_status": {
+        "draft": "Draft",
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "rejected": "Sent back",
+        "ended": "Ended"
+    },
+    "budget_status": {
+        "active": "Open",
+        "closed": "Closed"
+    },
+    "schemes": {
+        "title": "Trade schemes",
+        "text": "Discounts, free goods and cash-back on dealer orders, approved before they apply.",
+        "none": "No schemes yet",
+        "none_text": "Tap \"New scheme\" to give dealers a slab discount, free goods or cash-back.",
+        "none_text_read": "Schemes made by your trade marketing team show here.",
+        "new": "New scheme",
+        "find": "Find by number or name"
+    },
+    "scheme": {
+        "title": "Scheme",
+        "sent_back": "Sent back: {reason}",
+        "ended_because": "Ended: {reason}",
+        "waiting": "Waiting for someone else to approve it.",
+        "claim": "Claim cash-back",
+        "claim_title": "Claim the cash-back of \"{name}\"?",
+        "claim_text": "A claim is made for each dealer that earned cash-back. Each claim is approved and then settled as a credit note.",
+        "claimed": "{count} claims made. Approve them on the claims page.",
+        "from": "From {amount}",
+        "every_item": "Every item counts.",
+        "category": "Every item in {name}",
+        "at_least": "at least {qty}",
+        "cost": "What it has cost",
+        "no_cost": "Nothing yet: the cost is counted when goods are delivered."
+    },
+    "scheme_steps": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "reject": "Send back",
+        "end": "End scheme",
+        "submit_title": "Send \"{name}\" for approval?",
+        "submit_text": "Someone else approves it. It cannot be changed while it waits.",
+        "submit_done": "Sent for approval.",
+        "approve_title": "Approve \"{name}\"?",
+        "approve_text": "From its start day it applies to new orders of the dealers it is for.",
+        "approve_done": "Approved. It applies from its start day.",
+        "reject_title": "Send \"{name}\" back?",
+        "reject_text": "Write what should change. The maker can change it and send it again.",
+        "reject_done": "Sent back.",
+        "end_title": "End \"{name}\"?",
+        "end_text": "New orders stop getting it. Orders already priced keep what they were given.",
+        "end_done": "Scheme ended."
+    },
+    "scheme_form": {
+        "new_title": "New scheme",
+        "edit_title": "Change scheme",
+        "text": "It is saved as a draft; send it for approval when it is ready.",
+        "any_tier": "Any dealer kind",
+        "any_territory": "Any territory",
+        "need_group": "Choose a dealer kind, a territory or both.",
+        "choose_dealer": "Choose a dealer",
+        "dates_wrong": "The end day cannot be before the start day.",
+        "no_budget": "No budget",
+        "items": "Items it counts",
+        "items_hint": "Leave empty to count every item. Add items or whole categories to count only those.",
+        "items_combo_hint": "Add at least two items, each with its least quantity. The order needs all of them.",
+        "choose_category": "Choose a category",
+        "min_qty": "Least quantity",
+        "add_item": "Add item",
+        "add_category": "Add category",
+        "slabs": "Slabs",
+        "slabs_hint": "The highest slab reached is given. Discounts can be at most {cap}.",
+        "from_qty": "From quantity",
+        "from_value": "From value",
+        "reward": "Gives",
+        "choose_free": "Tap to choose the item",
+        "repeat": "For every slab reached",
+        "add_slab": "Add slab",
+        "threshold_twice": "Two slabs start at the same amount. Change one of them.",
+        "find_item": "Find an item to add",
+        "find_free": "Find the free item",
+        "no_items": "No item found. Try the SKU or another word.",
+        "need_threshold": "Write where this slab starts.",
+        "need_free": "Choose the free item and its quantity.",
+        "need_percent": "Write a percent between 0.01 and 100.",
+        "over_cap": "Discounts can be at most {cap} (rule).",
+        "need_category": "Choose the category of each category row.",
+        "combo_items": "A combo needs at least two items, each with its least quantity."
+    },
+    "budgets": {
+        "title": "Trade budgets",
+        "text": "What each territory and brand may spend on schemes, and what the schemes have cost so far.",
+        "none": "No open budgets",
+        "none_closed": "No closed budgets",
+        "none_text": "A budget limits what the schemes spending from it can cost.",
+        "new": "New budget",
+        "active_tab": "Open",
+        "closed_tab": "Closed",
+        "covers": "Covers",
+        "left": "{left} left",
+        "over": "{left} over",
+        "left_short": "{left} left",
+        "used_aria": "{pct} used"
+    },
+    "budget": {
+        "title": "Budget",
+        "close": "Close budget",
+        "close_title": "Close \"{name}\"?",
+        "close_text": "No scheme can be added to it any more. What it has cost stays for reports.",
+        "closed": "Budget closed.",
+        "schemes": "Schemes spending from it",
+        "no_schemes": "No scheme spends from this budget yet. Choose it when making a scheme."
+    },
+    "budget_form": {
+        "new_title": "New budget",
+        "edit_title": "Change budget",
+        "text": "Schemes that spend from this budget count what they cost on each delivery.",
+        "all_territories": "All territories",
+        "all_categories": "All categories",
+        "below_spent": "This is less than the {spent} already spent."
+    },
+    "guide": {
+        "schemes": {
+            "title": "Working with schemes",
+            "steps": {
+                "1": "Tap \"New scheme\", choose its kind and who it is for, and write its slabs.",
+                "2": "Open the scheme and send it for approval; someone else approves it.",
+                "3": "From its start day, dealer orders get the highest slab they reach."
+            }
+        },
+        "scheme": {
+            "title": "One scheme",
+            "steps": {
+                "1": "A draft or sent-back scheme can be changed; an active one only ended.",
+                "2": "What it costs is counted on each delivery and taken off its budget.",
+                "3": "When a cash-back scheme ends, tap \"Claim cash-back\" to make a claim for each dealer."
+            }
+        },
+        "budgets": {
+            "title": "Trade budgets",
+            "steps": {
+                "1": "Tap \"New budget\" and write the territory, category, days and amount.",
+                "2": "Choose the budget when you make a scheme.",
+                "3": "The bar turns amber at 80% and red when the budget is spent."
+            }
+        },
+        "budget": {
+            "title": "One budget",
+            "steps": {
+                "1": "See what each scheme has cost: discount, free goods and cash-back.",
+                "2": "Close the budget at the end of its days; it stays for reports."
+            }
+        }
+    }
+}

@@ -414,7 +414,14 @@
         "deliveries": "Deliveries",
         "invoice_draft": "Invoice draft {number}",
         "invoice_posted": "Invoice {number}",
-        "returns": "Returns and damage claims"
+        "returns": "Returns and damage claims",
+        "free": "Free",
+        "scheme_off": "Scheme: {amount} off each",
+        "schemes": "Trade schemes on this order",
+        "over_budget": "Over budget",
+        "scheme_combo": "Not given: the combo items are not all on the order",
+        "scheme_below": "Not given: below the first slab",
+        "scheme_skipped": "Not given"
     },
     "order_steps": {
         "submit": "Send",

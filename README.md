@@ -8009,6 +8009,13 @@ depends on this module.
   show, `POST claims/{id}/approve|reject|settle`), `POST schemes/{id}/claims`; portal
   `GET /api/portal/trade-schemes?record=` (the dealer's own target lines and claims). Permission
   `trade_schemes.settle` (role `credit_controller` gets view + settle).
+- **DL-4b-1 screens:** menu Trade schemes → Schemes (`/trade-schemes/schemes`, list, scheme page
+  with slabs, items, cost by kind, approval steps and the cash-back claim; form with the discount
+  cap from the rule) and Budgets (`/trade-schemes/budgets`, used bar, schemes spending from it,
+  close). The dealer order page shows free lines, scheme discounts and the schemes given (staff
+  also see over-budget notes and schemes not reached). `GET lookups` (kinds, statuses, form rules,
+  tiers, territories, categories, the dealers the person may see) and `GET items?q=` need only
+  `trade_schemes.view`; tiers and territories come from `DealerDirectory::choices()`.
 - **Future expansion:** a new sector, country or partner needs no code: kinds, slabs, caps, budget
   checks, commission bases and rates are data and rules. A sector that pays field staff (SR / TSO)
   incentives adds them in DL-6; the chart template of a new country maps `trade_schemes.claims`.

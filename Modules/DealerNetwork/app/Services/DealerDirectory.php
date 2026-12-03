@@ -136,6 +136,22 @@ class DealerDirectory
         return ['tiers' => $tiers, 'territories' => $territories];
     }
 
+    /**
+     * Active tiers and territories in the locale, for choosing in forms
+     * (Trade schemes: a scheme or budget for a tier or territory).
+     *
+     * @return array{tiers: list<array{id: string, name: string}>, territories: list<array{id: string, name: string}>}
+     */
+    public function choices(Organization $company, ?string $locale = null): array
+    {
+        $tiers = $this->network->query(Tier::class, $company)->where('is_active', true)->orderBy('sort_order')->orderBy('code')->get()
+            ->map(fn (Tier $tier) => ['id' => (string) $tier->getKey(), 'name' => (string) $tier->textIn('name', $locale)])->values()->all();
+        $territories = $this->network->query(Territory::class, $company)->where('is_active', true)->orderBy('code')->get()
+            ->map(fn (Territory $territory) => ['id' => (string) $territory->getKey(), 'name' => (string) $territory->textIn('name', $locale)])->values()->all();
+
+        return ['tiers' => $tiers, 'territories' => $territories];
+    }
+
     /** @return array<string, mixed> */
     private function data(Organization $company, Dealer $dealer): array
     {

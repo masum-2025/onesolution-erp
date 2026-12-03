@@ -414,7 +414,14 @@
         "deliveries": "মাল পাঠানো",
         "invoice_draft": "ইনভয়েস খসড়া {number}",
         "invoice_posted": "ইনভয়েস {number}",
-        "returns": "ফেরত আর ক্ষতির দাবি"
+        "returns": "ফেরত আর ক্ষতির দাবি",
+        "free": "ফ্রি",
+        "scheme_off": "স্কিম: প্রতিটায় {amount} ছাড়",
+        "schemes": "এই অর্ডারে ট্রেড স্কিম",
+        "over_budget": "বাজেটের বেশি",
+        "scheme_combo": "পাওয়া যায়নি: কম্বোর সব পণ্য অর্ডারে নেই",
+        "scheme_below": "পাওয়া যায়নি: প্রথম স্ল্যাবের নিচে",
+        "scheme_skipped": "পাওয়া যায়নি"
     },
     "order_steps": {
         "submit": "পাঠান",

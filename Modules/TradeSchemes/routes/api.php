@@ -5,6 +5,7 @@ use Modules\TradeSchemes\Http\Controllers\BudgetController;
 use Modules\TradeSchemes\Http\Controllers\ClaimController;
 use Modules\TradeSchemes\Http\Controllers\CommissionPlanController;
 use Modules\TradeSchemes\Http\Controllers\CommissionRunController;
+use Modules\TradeSchemes\Http\Controllers\LookupController;
 use Modules\TradeSchemes\Http\Controllers\PortalTradeSchemesController;
 use Modules\TradeSchemes\Http\Controllers\SchemeController;
 use Modules\TradeSchemes\Http\Controllers\TargetController;
@@ -20,6 +21,9 @@ use Modules\TradeSchemes\Http\Controllers\TargetController;
 Route::middleware(['auth:sanctum', 'org', 'module:dealer_network', 'module:dealer_sales', 'module:trade_schemes'])
     ->prefix('organizations/{organization}/trade-schemes')
     ->group(function () {
+        // DL-4b: what the screens choose from.
+        Route::get('lookups', [LookupController::class, 'index']);
+        Route::get('items', [LookupController::class, 'items']);
         Route::get('schemes', [SchemeController::class, 'index']);
         Route::get('schemes/{scheme}', [SchemeController::class, 'show']);
         Route::get('dealers/{dealer}/schemes', [SchemeController::class, 'forDealer']);

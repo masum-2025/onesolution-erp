@@ -286,6 +286,13 @@ it('keeps schemes to territories, the portal to what it was given, permissions, 
     expect(collect(($this->tsGet)($this->officer, "dealers/{$this->d1['id']}/schemes")->assertOk()->json('data'))->pluck('number')->all())->toBe([$scheme['number']]);
     ($this->tsGet)($this->officer, "dealers/{$this->d2['id']}/schemes")->assertNotFound()->assertJsonPath('code', 'dealer_not_found');
 
+    // DL-4b lookups: the officer chooses only from the dealers it looks after; territories and items with trade_schemes.view alone.
+    $look = ($this->tsGet)($this->officer, 'lookups')->assertOk()->json('data');
+    expect(collect($look['dealers'])->pluck('name')->all())->toBe(['Rahim Traders'])
+        ->and(collect($look['territories'])->pluck('name')->all())->toContain('T-MIRPUR name')
+        ->and($look)->toMatchArray(['currency' => 'BDT', 'max_discount_pct' => 20, 'budget_check' => 'warn']);
+    expect(collect(($this->tsGet)($this->officer, 'items?q=SOAP')->assertOk()->json('data'))->pluck('sku')->all())->toBe(['SOAP-100']);
+
     // Portal: Rahim's owner sees what the order was given, without budget notes or schemes left out.
     $owner = User::factory()->create(['email_verified_at' => now()]);
     app(AddMember::class)->handle($this->w->c1, $owner, MembershipType::Portal, AccessScope::Own);
@@ -308,6 +315,7 @@ it('keeps schemes to territories, the portal to what it was given, permissions, 
     ($this->ts)($this->officer, 'budgets', ['name' => ['en' => 'Mine'], 'starts_on' => '2026-12-01', 'ends_on' => '2026-12-31', 'amount_minor' => 1000])->assertForbidden();
     $hr = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['dealer_network.view', 'dealer_sales.view'], 'Sales only')), $this->w->c1);
     ($this->tsGet)($hr, 'schemes')->assertForbidden();
+    ($this->tsGet)($hr, 'lookups')->assertForbidden();
 
     // Another company of the same partner, and another partner's client: not found; their lists empty.
     $c2 = orgToken(staffWithRoles($this->w->c2, makeRole($this->w->c2, ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'trade_schemes.view', 'trade_schemes.edit', 'trade_schemes.approve'], 'Elsewhere')), $this->w->c2);
@@ -315,6 +323,8 @@ it('keeps schemes to territories, the portal to what it was given, permissions, 
     ($this->tsGet)($c2, "schemes/{$scheme['id']}", $this->w->c2)->assertNotFound();
     ($this->ts)($c2, "schemes/{$scheme['id']}/end", ['base_version' => $scheme['version']], $this->w->c2)->assertNotFound();
     expect(($this->tsGet)($c2, 'schemes', $this->w->c2)->assertOk()->json('data'))->toBe([]);
+    ($this->tsGet)($c2, 'lookups')->assertNotFound();
+    expect(($this->tsGet)($c2, 'items?q=SOAP', $this->w->c2)->assertOk()->json('data'))->toBe([]);
     $c4 = orgToken(staffWithRoles($this->w->c4, makeRole($this->w->c4, ['dealer_network.view', 'dealer_sales.view', 'trade_schemes.view'], 'Other partner')), $this->w->c4);
     ($this->tsGet)($c4, 'schemes')->assertNotFound();
     expect(($this->tsGet)($c4, 'schemes', $this->w->c4)->assertOk()->json('data'))->toBe([]);
@@ -322,6 +332,7 @@ it('keeps schemes to territories, the portal to what it was given, permissions, 
     // Module off at the group: the API is refused and orders get no scheme; data kept.
     toggles()->disable($this->w->g1, 'trade_schemes', 'Test', confirm: true);
     ($this->tsGet)($this->manager, 'schemes')->assertForbidden();
+    ($this->tsGet)($this->manager, 'lookups')->assertForbidden();
     expect(($this->paid)(($this->order)($this->d1, [[$this->soap, 20]]), $this->soap)['unit_price_minor'])->toBe(9000);
     toggles()->enable($this->w->g1, 'trade_schemes', 'Test');
     expect(($this->tsGet)($this->manager, 'schemes')->assertOk()->json('meta.total'))->toBe(1);
