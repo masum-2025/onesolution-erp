@@ -7,4 +7,7 @@ return [
     'menu' => 'Trade schemes',
     'menu_schemes' => 'Schemes',
     'menu_budgets' => 'Trade budgets',
+    'menu_targets' => 'Targets',
+    'menu_commission' => 'Commission',
+    'menu_claims' => 'Claims',
 ];

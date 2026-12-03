@@ -72,4 +72,46 @@ class TradeSchemesException extends TenancyException
     {
         return new self('below_accrued', 422, ['accrued' => $accrued]);
     }
+
+    /** DL-4a-2: a target sent for approval needs at least one dealer line. */
+    public static function noTargetLines(): self
+    {
+        return new self('no_target_lines', 422);
+    }
+
+    /** Commission on this basis is switched off by rule. */
+    public static function basisOff(string $basis): self
+    {
+        return new self("basis_off_{$basis}", 422);
+    }
+
+    /** A commission run only for a period that has ended. */
+    public static function periodOpen(string $until): self
+    {
+        return new self('period_open', 422, ['until' => $until]);
+    }
+
+    /** The plan already has a run for this period that is not sent back. */
+    public static function runExists(string $number): self
+    {
+        return new self('run_exists', 409, ['number' => $number]);
+    }
+
+    /** No cash-back is owed on this scheme that is not already claimed. */
+    public static function nothingToClaim(): self
+    {
+        return new self('nothing_to_claim', 422);
+    }
+
+    /** The dealer has no customer record to put a credit note on. */
+    public static function dealerNoContact(): self
+    {
+        return new self('dealer_no_contact', 422);
+    }
+
+    /** The claim is settled by someone other than the one who approved it. */
+    public static function ownSettlement(): self
+    {
+        return new self('own_settlement', 403);
+    }
 }

@@ -18,4 +18,24 @@ return [
         'label' => 'Scheme number prefix',
         'description' => 'Letters before each scheme number (SCH-2026-0001).',
     ],
+    'commission_on_invoice' => [
+        'label' => 'Commission on invoiced sales',
+        'description' => 'Active: dealer commission plans may pay on what dealers were invoiced (delivered less returns). Inactive: no new plan or run on this basis.',
+    ],
+    'commission_on_collection' => [
+        'label' => 'Commission on collections',
+        'description' => 'Active: dealer commission plans may pay on what dealers paid (cleared money; bounced cheques do not count). Inactive: no new plan or run on this basis.',
+    ],
+    'target_prefix' => [
+        'label' => 'Target number prefix',
+        'description' => 'Letters before each target number (TGT-2026-0001).',
+    ],
+    'commission_prefix' => [
+        'label' => 'Commission number prefix',
+        'description' => 'Letters before each commission plan number (COM-2026-0001); a commission run adds R (COMR-2026-0001).',
+    ],
+    'claim_prefix' => [
+        'label' => 'Claim number prefix',
+        'description' => 'Letters before each dealer claim number (CLM-2026-0001).',
+    ],
 ];

@@ -7,4 +7,7 @@ return [
     'menu' => 'ট্রেড স্কিম',
     'menu_schemes' => 'স্কিম',
     'menu_budgets' => 'ট্রেড বাজেট',
+    'menu_targets' => 'টার্গেট',
+    'menu_commission' => 'কমিশন',
+    'menu_claims' => 'ক্লেইম',
 ];

@@ -137,6 +137,8 @@ return [
         'dealer_sales.bank' => '1120',
         'dealer_sales.mfs' => '1130',
         'dealer_sales.bounce_fees' => '4900',
+        // DL-4a-2: cash-back and commission settled for dealers.
+        'trade_schemes.claims' => '4100',
         'projects.services' => '4100',
         'compliance.audit_fees' => '5900',
         'education_fees.tuition_income' => '4200',

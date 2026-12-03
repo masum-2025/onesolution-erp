@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\Accounting\Services\Customers;
+use Modules\DealerSales\Events\DealerGoodsReturned;
 use Modules\DealerSales\Exceptions\DealerSalesException;
 use Modules\DealerSales\Models\Delivery;
 use Modules\DealerSales\Models\DeliveryLine;
@@ -146,7 +147,7 @@ class Returns
             throw ValidationException::withMessages(['reason' => __('dealer_sales::dealer_sales.validation.reason_needed')]);
         }
 
-        return $this->books->transaction($company, function () use ($company, $return, $dealer, $step, $baseVersion, $note, $actor) {
+        $done = $this->books->transaction($company, function () use ($company, $return, $dealer, $step, $baseVersion, $note, $actor) {
             $return = $this->books->locked($company, $return, $baseVersion, ['pending']);
             if ($step === 'approve' && $return->requested_by === $actor->getKey()) {
                 throw DealerSalesException::ownApproval();
@@ -162,6 +163,11 @@ class Returns
 
             return $return;
         });
+        if ($done->status === 'approved') {
+            DealerGoodsReturned::dispatch((string) $company->getKey(), $done->dealer_id, (string) $done->getKey());
+        }
+
+        return $done;
     }
 
     /** Goods back into stock (a return) at what they cost, cost of sales reversed, and the dealer's credit note. */

@@ -2,7 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\TradeSchemes\Http\Controllers\BudgetController;
+use Modules\TradeSchemes\Http\Controllers\ClaimController;
+use Modules\TradeSchemes\Http\Controllers\CommissionPlanController;
+use Modules\TradeSchemes\Http\Controllers\CommissionRunController;
+use Modules\TradeSchemes\Http\Controllers\PortalTradeSchemesController;
 use Modules\TradeSchemes\Http\Controllers\SchemeController;
+use Modules\TradeSchemes\Http\Controllers\TargetController;
 
 /*
 | Trade schemes API (loaded by TradeSchemesServiceProvider under /api, group
@@ -20,14 +25,43 @@ Route::middleware(['auth:sanctum', 'org', 'module:dealer_network', 'module:deale
         Route::get('dealers/{dealer}/schemes', [SchemeController::class, 'forDealer']);
         Route::get('budgets', [BudgetController::class, 'index']);
         Route::get('budgets/{budget}', [BudgetController::class, 'show']);
+        // DL-4a-2: targets with achievement, commission plans and runs, claims.
+        Route::get('targets', [TargetController::class, 'index']);
+        Route::get('targets/{target}', [TargetController::class, 'show']);
+        Route::get('commission-plans', [CommissionPlanController::class, 'index']);
+        Route::get('commission-plans/{plan}', [CommissionPlanController::class, 'show']);
+        Route::get('commission-runs', [CommissionRunController::class, 'index']);
+        Route::get('commission-runs/{run}', [CommissionRunController::class, 'show']);
+        Route::get('claims', [ClaimController::class, 'index']);
+        Route::get('claims/{claim}', [ClaimController::class, 'show']);
 
         Route::middleware('throttle:tenancy-sensitive')->group(function () {
             Route::post('schemes', [SchemeController::class, 'store']);
             Route::patch('schemes/{scheme}', [SchemeController::class, 'update']);
+            Route::post('schemes/{scheme}/claims', [ClaimController::class, 'fromScheme']);
             // Unknown steps are refused by the controller, after the organization checks.
             Route::post('schemes/{scheme}/{step}', [SchemeController::class, 'step']);
             Route::post('budgets', [BudgetController::class, 'store']);
             Route::patch('budgets/{budget}', [BudgetController::class, 'update']);
             Route::post('budgets/{budget}/close', [BudgetController::class, 'close']);
+            Route::post('targets', [TargetController::class, 'store']);
+            Route::patch('targets/{target}', [TargetController::class, 'update']);
+            Route::post('targets/{target}/{step}', [TargetController::class, 'step']);
+            Route::post('commission-plans', [CommissionPlanController::class, 'store']);
+            Route::patch('commission-plans/{plan}', [CommissionPlanController::class, 'update']);
+            Route::post('commission-plans/{plan}/{step}', [CommissionPlanController::class, 'step']);
+            Route::post('commission-runs', [CommissionRunController::class, 'store']);
+            Route::post('commission-runs/{run}/{step}', [CommissionRunController::class, 'step']);
+            Route::post('claims/{claim}/{step}', [ClaimController::class, 'step']);
         });
+    });
+
+/*
+| DL-4a-2: a dealer's own targets and claims in the client's portal (B2B2C):
+| portal members only, with the portal, Dealer network, Dealer sales and
+| Trade schemes on.
+*/
+Route::middleware(['auth:sanctum', 'org', 'module:client_portal', 'module:dealer_network', 'module:dealer_sales', 'module:trade_schemes'])
+    ->group(function () {
+        Route::get('portal/trade-schemes', [PortalTradeSchemesController::class, 'show']);
     });

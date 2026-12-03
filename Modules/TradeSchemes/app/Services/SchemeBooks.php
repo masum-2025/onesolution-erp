@@ -134,7 +134,7 @@ class SchemeBooks
     }
 
     /** The next scheme number: the prefix rule, the year and a running number ("SCH-2026-0001"); inside the caller's transaction. */
-    public function nextNumber(Organization $company, Organization $unit, string $kind = 'scheme'): string
+    public function nextNumber(Organization $company, Organization $unit, string $kind = 'scheme', ?string $prefix = null): string
     {
         $year = (int) $this->today($company)->format('Y');
         $sequence = $this->query(Sequence::class, $company)->where('kind', $kind)->where('year', $year)->lockForUpdate()->first()
@@ -143,6 +143,6 @@ class SchemeBooks
         $sequence->next = $number + 1;
         $sequence->save();
 
-        return sprintf('%s-%d-%04d', (string) $this->rule("{$kind}_prefix", $unit), $year, $number);
+        return sprintf('%s-%d-%04d', $prefix ?? (string) $this->rule("{$kind}_prefix", $unit), $year, $number);
     }
 }

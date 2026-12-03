@@ -62,6 +62,52 @@ class Accruals
     }
 
     /**
+     * DL-4a-2: goods sent back (an approved return or damage claim) take
+     * back what the schemes gave on them, at the same per-unit amounts, as
+     * new rows below zero; the same return is never counted twice.
+     *
+     * @return int How many accrual rows were written.
+     */
+    public function fromReturn(Organization $company, string $returnId): int
+    {
+        $return = $this->facts->salesReturn($company, $returnId);
+        if ($return === null) {
+            return 0;
+        }
+        $totals = [];
+        foreach ($return['lines'] as $line) {
+            foreach ($line['schemes'] as $given) {
+                $key = $given['id'].'|'.$given['kind'];
+                $totals[$key] = ($totals[$key] ?? 0) - SchemeEngine::amount($line['quantity_milli'], (int) $given['minor']);
+            }
+        }
+        if ($totals === []) {
+            return 0;
+        }
+        $budgets = $this->books->query(Scheme::class, $company)->whereKey(array_unique(array_map(fn (string $key) => explode('|', $key)[0], array_keys($totals))))
+            ->pluck('budget_id', 'id');
+
+        return $this->books->transaction($company, function () use ($company, $return, $totals, $budgets) {
+            $made = 0;
+            foreach ($totals as $key => $amount) {
+                [$schemeId, $kind] = explode('|', $key);
+                if (! $budgets->has($schemeId) || $amount === 0 || $this->books->query(Accrual::class, $company)->where('scheme_id', $schemeId)
+                    ->where('source_type', 'return')->where('source_id', $return['id'])->where('kind', $kind)->exists()) {
+                    continue;
+                }
+                (new Accrual([
+                    'organization_id' => $company->getKey(), 'scheme_id' => $schemeId, 'budget_id' => $budgets[$schemeId], 'dealer_id' => $return['dealer_id'],
+                    'source_type' => 'return', 'source_id' => $return['id'], 'kind' => $kind, 'amount_minor' => $amount,
+                    'currency' => $return['currency'], 'accrued_on' => $return['decided_on'],
+                ]))->save();
+                $made++;
+            }
+
+            return $made;
+        });
+    }
+
+    /**
      * Accrued per budget or per scheme.
      *
      * @param  'budget_id'|'scheme_id'  $by

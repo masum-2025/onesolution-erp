@@ -7,7 +7,8 @@
 | approved by someone other than the maker, applied when Dealer sales prices
 | an order (through its SchemeSource contract); trade budgets per territory
 | and category (brand) with what the schemes cost accrued on each delivery
-| (DL-4a-1). Targets, achievement, commission and claims come in DL-4a-2.
+| (DL-4a-1); targets with achievement, dealer commission on invoice or
+| collection, and claims (cash-back, commission) settled as credit notes (DL-4a-2).
 */
 
 return [
@@ -20,8 +21,9 @@ return [
     'requires' => ['dealer_sales'],
     'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'retail', 'pharmacy', 'general'],
     'plans' => ['*'],
-    // budget = make and change trade budgets; approve = approve, send back and end schemes (never one's own).
-    'permissions' => ['trade_schemes.view', 'trade_schemes.edit', 'trade_schemes.approve', 'trade_schemes.budget'],
+    // budget = make and change trade budgets; approve = approve, send back and end schemes, targets, plans, runs and claims (never one's own);
+    // settle = work out commission runs, claim an ended scheme's cash-back and settle approved claims as credit notes (never ones you approved).
+    'permissions' => ['trade_schemes.view', 'trade_schemes.edit', 'trade_schemes.approve', 'trade_schemes.budget', 'trade_schemes.settle'],
     'rules' => [
         [
             'key' => 'trade_schemes.max_discount_pct',
@@ -70,6 +72,63 @@ return [
             'category' => 'numbering',
             'sort_order' => 40,
         ],
+        [
+            'key' => 'trade_schemes.commission_on_invoice',
+            'type' => 'enum',
+            'schema' => ['enum' => ['active', 'inactive']],
+            'default' => 'active',
+            'label' => 'trade_schemes::rules.commission_on_invoice.label',
+            'description' => 'trade_schemes::rules.commission_on_invoice.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'sensitive' => true,
+            'category' => 'commission',
+            'sort_order' => 50,
+        ],
+        [
+            'key' => 'trade_schemes.commission_on_collection',
+            'type' => 'enum',
+            'schema' => ['enum' => ['active', 'inactive']],
+            'default' => 'inactive',
+            'label' => 'trade_schemes::rules.commission_on_collection.label',
+            'description' => 'trade_schemes::rules.commission_on_collection.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'sensitive' => true,
+            'category' => 'commission',
+            'sort_order' => 60,
+        ],
+        [
+            'key' => 'trade_schemes.target_prefix',
+            'type' => 'string',
+            'schema' => ['pattern' => '^[A-Za-z0-9]{1,8}$'],
+            'default' => 'TGT',
+            'label' => 'trade_schemes::rules.target_prefix.label',
+            'description' => 'trade_schemes::rules.target_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'numbering',
+            'sort_order' => 70,
+        ],
+        [
+            'key' => 'trade_schemes.commission_prefix',
+            'type' => 'string',
+            'schema' => ['pattern' => '^[A-Za-z0-9]{1,8}$'],
+            'default' => 'COM',
+            'label' => 'trade_schemes::rules.commission_prefix.label',
+            'description' => 'trade_schemes::rules.commission_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'numbering',
+            'sort_order' => 80,
+        ],
+        [
+            'key' => 'trade_schemes.claim_prefix',
+            'type' => 'string',
+            'schema' => ['pattern' => '^[A-Za-z0-9]{1,8}$'],
+            'default' => 'CLM',
+            'label' => 'trade_schemes::rules.claim_prefix.label',
+            'description' => 'trade_schemes::rules.claim_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'numbering',
+            'sort_order' => 90,
+        ],
     ],
     'menu' => [
         [
@@ -82,11 +141,18 @@ return [
             'children' => [
                 ['key' => 'schemes', 'label' => 'trade_schemes::module.menu_schemes', 'route' => '/trade-schemes/schemes', 'permission' => 'trade_schemes.view'],
                 ['key' => 'budgets', 'label' => 'trade_schemes::module.menu_budgets', 'route' => '/trade-schemes/budgets', 'permission' => 'trade_schemes.view'],
+                ['key' => 'targets', 'label' => 'trade_schemes::module.menu_targets', 'route' => '/trade-schemes/targets', 'permission' => 'trade_schemes.view'],
+                ['key' => 'commission', 'label' => 'trade_schemes::module.menu_commission', 'route' => '/trade-schemes/commission', 'permission' => 'trade_schemes.view'],
+                ['key' => 'claims', 'label' => 'trade_schemes::module.menu_claims', 'route' => '/trade-schemes/claims', 'permission' => 'trade_schemes.view'],
             ],
         ],
     ],
     // Other modules listen to these; payloads carry ids only.
-    'events' => ['trade_schemes.scheme.activated', 'trade_schemes.scheme.ended'],
+    'events' => ['trade_schemes.scheme.activated', 'trade_schemes.scheme.ended', 'trade_schemes.claim.approved'],
+    // DL-4a-2: settled claims (cash-back, commission) reduce sales on the dealer's credit note (a contra-income account).
+    'ledger_accounts' => [
+        'trade_schemes.claims' => ['label' => 'trade_schemes::trade_schemes.posting_keys.claims', 'type' => 'income'],
+    ],
     'is_core' => false,
     'requires_consent' => false,
     'dashboard' => ['widgets' => []],

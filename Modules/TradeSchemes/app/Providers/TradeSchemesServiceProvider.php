@@ -6,8 +6,12 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\DealerSales\Contracts\SchemeSource;
+use Modules\DealerSales\Events\DealerGoodsReturned;
 use Modules\DealerSales\Events\PrimaryOrderDelivered;
+use Modules\TradeSchemes\Events\SchemeEnded;
 use Modules\TradeSchemes\Listeners\AccrueDeliveredSchemes;
+use Modules\TradeSchemes\Listeners\ClaimEndedCashBack;
+use Modules\TradeSchemes\Listeners\ReverseReturnedSchemes;
 use Modules\TradeSchemes\Services\SchemeEngine;
 
 /**
@@ -31,6 +35,8 @@ class TradeSchemesServiceProvider extends ServiceProvider
         $root = dirname(__DIR__, 2);
         $this->loadTranslationsFrom($root.'/lang', 'trade_schemes');
         Event::listen(PrimaryOrderDelivered::class, AccrueDeliveredSchemes::class);
+        Event::listen(DealerGoodsReturned::class, ReverseReturnedSchemes::class);
+        Event::listen(SchemeEnded::class, ClaimEndedCashBack::class);
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('api')->prefix('api')->group($root.'/routes/api.php');

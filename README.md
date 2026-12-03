@@ -7945,7 +7945,7 @@ come in DL-2, collections and the dealer ledger in DL-3.
 - VAT on dealer invoices (Mushak 6.3) comes from Accounting tax codes per country; Field force
   (DL-6) binds `DealerStockSource` for secondary sales and dealer stock without changing orders.
 
-## Trade schemes (module `trade_schemes`, DL-4a-1 backend)
+## Trade schemes (module `trade_schemes`, DL-4a-1 + DL-4a-2 backend)
 
 Requires `dealer_sales`. Schemes are given on dealer orders through Dealer sales' `SchemeSource`
 contract (Dealer sales binds `NoSchemes`; Trade schemes binds `SchemeEngine`), so Dealer sales never
@@ -7981,9 +7981,37 @@ depends on this module.
   scheme and kind, `POST`, `PATCH`, `POST budgets/{id}/close`).
 - **Events:** `trade_schemes.scheme.activated`, `trade_schemes.scheme.ended`; listens to
   `PrimaryOrderDelivered`. Audit `trade_schemes.scheme_*`, `trade_schemes.budget_*`.
-- **Future expansion:** a new sector, country or partner needs no code: kinds, slabs, caps and
-  budget checks are data and rules. Targets, achievement, commission and claims come in DL-4a-2;
-  returns do not yet reverse accruals (DL-4a-2).
+- **Returns (DL-4a-2):** an approved return or damage claim (Dealer sales event
+  `DealerGoodsReturned`) takes back what the schemes gave on those units as accrual rows below zero
+  (`source_type` `return`, once per return).
+- **Targets (DL-4a-2)** (`ts_targets`, `ts_target_lines`): by `value` or `quantity`, `monthly` or
+  `quarterly` (the month or quarter of `starts_on`); per dealer for all items, one item or one
+  category. Draft → pending → active → closed, approved by someone else. Achievement = delivered
+  less approved returns in the period (free goods not counted), from `SalesFacts::dealerTotals`;
+  shown per line with `achievement_bp`. Numbers `TGT-…` (rule `target_prefix`).
+- **Commission (DL-4a-2)** (`ts_commission_plans`, `ts_commission_slabs`, `ts_commission_runs`,
+  `ts_commission_lines`): basis `invoice` (delivered less returns) or `collection` (cleared money,
+  bounced cheques out; `SalesFacts::collected`), each only while rule
+  `trade_schemes.commission_on_invoice` / `commission_on_collection` is `active` (defaults active /
+  inactive). With a target the plan takes its dates and dealers and the rate is the highest slab
+  reached (`min_achievement_pct`); without one, the dealers of the unit (tier / territory) get one
+  flat rate. A run works a finished period out (`period_open` before), one per plan and period
+  (`run_exists`) unless sent back; made by `settle`, approved by someone else with `approve`.
+  Numbers `COM-…` / runs `COMR-…` (rule `commission_prefix`).
+- **Claims (DL-4a-2)** (`ts_claims`, amount never changes): cash-back of a scheme when it ends
+  (made by the system; again with `POST schemes/{id}/claims` for what is still owed) and commission
+  of an approved run. Pending → approved → settled (a draft credit note in Accounting on posting
+  key `trade_schemes.claims`, a contra-income account: general 4100, retail 4120 Sales discounts)
+  or rejected. Approved by someone other than its maker, settled by someone other than the
+  approver (`own_settlement`). Event `trade_schemes.claim.approved`. Numbers `CLM-…`.
+- **DL-4a-2 API:** `targets`, `commission-plans` (list, show, `POST`, `PATCH`, `POST …/{id}/{step}`),
+  `commission-runs` (list, show, `POST`, `POST …/{id}/submit|approve|reject`), `claims` (list,
+  show, `POST claims/{id}/approve|reject|settle`), `POST schemes/{id}/claims`; portal
+  `GET /api/portal/trade-schemes?record=` (the dealer's own target lines and claims). Permission
+  `trade_schemes.settle` (role `credit_controller` gets view + settle).
+- **Future expansion:** a new sector, country or partner needs no code: kinds, slabs, caps, budget
+  checks, commission bases and rates are data and rules. A sector that pays field staff (SR / TSO)
+  incentives adds them in DL-6; the chart template of a new country maps `trade_schemes.claims`.
 
 ## Releases and upgrades (RELEASE-1)
 

@@ -276,7 +276,7 @@ return [
         ['subject' => 'dealer_network.dealer', 'label' => 'dealer_sales::module.portal_page', 'route' => '/portal/dealer-sales/{record}'],
     ],
     // Other modules listen to these; payloads carry ids only.
-    'events' => ['dealer_sales.price_list.activated', 'dealer_sales.credit.changed', 'dealer_sales.order.confirmed', 'dealer_sales.order.delivered', 'dealer_sales.invoice.posted', 'dealer_sales.collection.received', 'dealer_sales.collection.bounced', 'dealer_sales.health.warning'],
+    'events' => ['dealer_sales.price_list.activated', 'dealer_sales.credit.changed', 'dealer_sales.order.confirmed', 'dealer_sales.order.delivered', 'dealer_sales.invoice.posted', 'dealer_sales.collection.received', 'dealer_sales.collection.bounced', 'dealer_sales.health.warning', 'dealer_sales.goods.returned'],
     // Goods sold to dealers (delivery invoices) and taken back (returns and damage claims: credit notes).
     'ledger_accounts' => [
         'dealer_sales.sales' => ['label' => 'dealer_sales::dealer_sales.posting_keys.sales', 'type' => 'income'],
