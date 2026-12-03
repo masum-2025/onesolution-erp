@@ -1,5 +1,15 @@
 <?php
 
+use App\Models\User;
+use App\Platform\Portal\Models\PortalLink;
+use App\Platform\Tenancy\Actions\AddMember;
+use App\Platform\Tenancy\Enums\AccessScope;
+use App\Platform\Tenancy\Enums\MembershipType;
+use App\Platform\Tenancy\Models\OrganizationMembership;
+use Modules\DealerNetwork\Portal\DealerSubjects;
+use Modules\DealerSales\Events\DealerCreditChanged;
+use Modules\DealerSales\Events\DealerHealthWarning;
+use Modules\DealerSales\Models\HealthScore;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
@@ -20,6 +30,9 @@ use Modules\DealerSales\Models\DealerCollection;
  * receipts and may charge the fee rule. Same op_id once; methods by rule;
  * the slip on the private disk behind a signed link; permissions,
  * territories, module off, and company and partner isolation.
+ * DL-3a-2: the dealer ledger (books + cheques in hand + on account),
+ * ageing, DSO per territory, the dealer's own statement in the portal, and
+ * the nightly health score with its warning and auto hold by rule.
  */
 
 beforeEach(function () {
@@ -32,7 +45,7 @@ beforeEach(function () {
         $company->forceFill(['sector_key' => 'distribution'])->save();
     }
     foreach ([$this->w->g1, $this->w->g3] as $group) {
-        foreach (['crm', 'accounting', 'inventory', 'dealer_network', 'dealer_sales'] as $module) {
+        foreach (['crm', 'accounting', 'inventory', 'dealer_network', 'dealer_sales', 'client_portal'] as $module) {
             toggles()->enable($group, $module, 'Test setup');
         }
     }
@@ -66,14 +79,14 @@ beforeEach(function () {
     $t1 = $territory('territory', 'T-MIRPUR', $area);
     $t2 = $territory('territory', 'T-PALLABI', $area);
     ($this->dn)('assignments', ['user_id' => $this->officerUser->id, 'territory_id' => $t1['id']])->assertCreated();
-    $dealer = function (string $name, array $territory) use ($tiers) {
-        $made = ($this->dn)('dealers', ['territory_id' => $territory['id'], 'tier_id' => $tiers['distributor']['id'], 'name' => $name, 'phone' => '01712345678'])->assertCreated()->json('data');
+    $dealer = function (string $name, array $territory, string $phone) use ($tiers) {
+        $made = ($this->dn)('dealers', ['territory_id' => $territory['id'], 'tier_id' => $tiers['distributor']['id'], 'name' => $name, 'phone' => $phone])->assertCreated()->json('data');
         $sent = ($this->dn)("dealers/{$made['id']}/submit", ['base_version' => $made['version']])->assertOk()->json('data');
 
         return $this->asToken($this->approver)->postJson(($this->url)('dealer-network', "dealers/{$made['id']}/approve"), ['base_version' => $sent['version']])->assertOk()->json('data');
     };
-    $this->d1 = $dealer('Rahim Traders', $t1);
-    $this->d2 = $dealer('Pallabi Agency', $t2);
+    $this->d1 = $dealer('Rahim Traders', $t1, '01712345678');
+    $this->d2 = $dealer('Pallabi Agency', $t2, '01812345678');
 
     // Stock, a price list (soap: dealer price 90.00) and generous credit.
     $inv = fn (string $path, array $data) => $this->asToken($this->manager)->postJson(($this->url)('inventory', $path), $data)->assertCreated()->json('data');
@@ -237,4 +250,97 @@ it('keeps collections to the territories, the permissions, the module, the compa
     toggles()->disable($this->w->g1, 'dealer_sales', 'Test');
     ($this->get)($this->viewer, 'collections')->assertForbidden();
     expect(DealerCollection::inTenantOf($this->w->c1)->withoutGlobalScope(OrganizationScope::class)->where('organization_id', $this->w->c1->id)->count())->toBe(2);
+});
+
+it('shows a dealer ledger with cheques in hand, ageing and DSO per territory, and the dealer its own statement', function () {
+    $invoice = ($this->deliver)(10);
+    ($this->postInvoice)($invoice);
+    ($this->collect)($this->officer, ['method' => 'cash', 'amount_minor' => 30000])->assertCreated();
+    ($this->collect)($this->officer, ['method' => 'cheque', 'amount_minor' => 20000, 'bank_name' => 'Sonali Bank', 'cheque_no' => 'CHQ-9', 'cheque_date' => '2026-12-10'])->assertCreated();
+
+    $ledger = ($this->get)($this->officer, "dealers/{$this->d1['id']}/ledger?from=2026-12-01")->assertOk()->json('data');
+    expect($ledger)->toMatchArray(['from' => '2026-12-01', 'to' => '2026-12-03', 'currency' => 'BDT', 'cheques_in_hand_minor' => 20000, 'on_account_minor' => 0, 'deposit_minor' => 0])
+        ->and($ledger['books'])->toMatchArray(['opening_minor' => 0, 'closing_minor' => 60000])
+        ->and(collect($ledger['books']['rows'])->pluck('kind')->all())->toBe(['invoice', 'receipt'])
+        ->and($ledger['cheques_in_hand'][0])->toMatchArray(['cheque_no' => 'CHQ-9', 'status' => 'received']);
+    ($this->get)($this->officer, "dealers/{$this->d1['id']}/ledger?from=2026-12-03&to=2026-12-01")->assertUnprocessable()->assertJsonValidationErrors('to');
+    ($this->get)($this->officer, "dealers/{$this->d2['id']}/ledger")->assertNotFound();
+
+    $ageing = ($this->get)($this->viewer, 'ageing')->assertOk()->json('data');
+    expect($ageing['rows'])->toHaveCount(1)->and($ageing['rows'][0])->toMatchArray(['dealer_id' => $this->d1['id'], 'net_minor' => 60000])
+        ->and($ageing['totals']['net_minor'])->toBe(60000);
+    $dso = ($this->get)($this->viewer, 'dso?days=90')->assertOk()->json('data.rows');
+    $mirpur = collect($dso)->firstWhere('territory_id', $this->d1['territory_id']);
+    expect($mirpur)->toMatchArray(['owed_minor' => 60000, 'delivered_minor' => 90000, 'dso_days' => 60, 'territory' => 'T-MIRPUR name'])
+        ->and(collect($dso)->firstWhere('territory_id', $this->d2['territory_id'])['dso_days'])->toBeNull();
+
+    // The dealer's owner in the portal: its own statement only.
+    $owner = User::factory()->create(['email_verified_at' => now()]);
+    app(AddMember::class)->handle($this->w->c1, $owner, MembershipType::Portal, AccessScope::Own);
+    $membership = OrganizationMembership::query()->where('user_id', $owner->id)->where('organization_id', $this->w->c1->id)->sole();
+    $link = (new PortalLink)->forceFill([
+        'organization_id' => $this->w->c1->id, 'membership_id' => $membership->id, 'user_id' => $owner->id,
+        'subject_type' => DealerSubjects::KEY, 'subject_id' => $this->d1['id'], 'relation' => 'self', 'status' => PortalLink::ACTIVE, 'linked_via' => 'invitation',
+    ]);
+    $link->save();
+    $portal = orgToken($owner, $this->w->c1);
+    $this->withHeader('Origin', config('app.url'));
+    $mine = $this->asToken($portal)->getJson("/api/portal/dealer-sales/statement?record={$link->id}&from=2026-12-01")->assertOk()->json('data');
+    expect($mine['books']['closing_minor'])->toBe(60000)->and($mine['cheques_in_hand_minor'])->toBe(20000);
+    $this->asToken($portal)->getJson(($this->url)('dealer-sales', "dealers/{$this->d1['id']}/ledger"))->assertForbidden();
+    $this->asToken($this->manager)->getJson("/api/portal/dealer-sales/statement?record={$link->id}")->assertNotFound();
+});
+
+it('scores dealer health each night from payments, bounces, growth, returns and credit use, warns and holds by rule', function () {
+    Event::fake([DealerHealthWarning::class, DealerCreditChanged::class]);
+    $invoice = ($this->deliver)(10);
+    ($this->postInvoice)($invoice);
+    // Two bounced cheques: the bounce part falls to 20.
+    foreach (['CHQ-1', 'CHQ-2'] as $no) {
+        $cheque = ($this->collect)($this->officer, ['method' => 'cheque', 'amount_minor' => 1000, 'bank_name' => 'Sonali Bank', 'cheque_no' => $no, 'cheque_date' => '2026-12-03'])->json('data');
+        $deposited = ($this->post)($this->clerk, "collections/{$cheque['id']}/deposit", ['base_version' => 1])->json('data');
+        ($this->post)($this->clerk, "collections/{$cheque['id']}/bounce", ['base_version' => $deposited['version'], 'note' => 'No funds'])->assertOk();
+    }
+
+    // Defaults: no warning (score above 50), no auto hold (rule empty).
+    $this->artisan('dealer-sales:score-health')->expectsOutputToContain('Scored 2 dealer(s)')->assertSuccessful();
+    $health = ($this->get)($this->officer, "dealers/{$this->d1['id']}/health")->assertOk()->json('data');
+    expect($health['latest']['parts']['bounces'])->toMatchArray(['score' => 20, 'count' => 2])
+        ->and($health['latest']['parts']['payment_days']['score'])->toBe(100)
+        ->and($health['latest'])->toMatchArray(['warned' => false, 'held' => false])
+        ->and($health['warning_below'])->toBe(50)->and($health['hold_below'])->toBeNull();
+    // Equal weights would give (100 + 20 + 100 + 100 + 100) / 5 = 84; the defaults weigh bounces 25 %.
+    expect($health['latest']['score'])->toBe(80);
+    Event::assertNotDispatched(DealerHealthWarning::class);
+
+    // Running again the same day changes nothing.
+    $this->artisan('dealer-sales:score-health')->assertSuccessful();
+    expect(HealthScore::inTenantOf($this->w->c1)->withoutGlobalScope(OrganizationScope::class)->where('organization_id', $this->w->c1->id)->count())->toBe(2);
+
+    // The next day, stricter rules: warned and put on hold at once, audited; the order desk sees the hold.
+    $this->travel(1)->days();
+    // Tokens do not outlive the day: sign in again.
+    $c1 = $this->w->c1;
+    $this->viewer = orgToken(staffWithRoles($c1, makeRole($c1, ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view'], 'Viewer, next day')), $c1);
+    $this->officer = orgToken($this->officerUser, $c1);
+    orgRule($this->w->c1, 'dealer_sales.health_warning_below', 90);
+    trustedOrgRule($this->w->c1, 'dealer_sales.auto_hold_below_score', 85);
+    $this->artisan('dealer-sales:score-health', ['--company' => [$this->w->c1->id]])->assertSuccessful();
+    $health = ($this->get)($this->viewer, "dealers/{$this->d1['id']}/health")->assertOk()->json('data');
+    expect($health['latest'])->toMatchArray(['scored_on' => '2026-12-04', 'warned' => true, 'held' => true])->and($health['history'])->toHaveCount(2);
+    expect(($this->get)($this->viewer, "dealers/{$this->d1['id']}/credit")->json('data.credit.on_hold'))->toBeTrue();
+    Event::assertDispatched(DealerHealthWarning::class, fn (DealerHealthWarning $event) => $event->dealerId === $this->d1['id'] && $event->held);
+    Event::assertDispatched(DealerCreditChanged::class, fn (DealerCreditChanged $event) => $event->kind === 'auto_hold');
+    expect(AuditLog::query()->where('action', 'dealer_sales.credit_auto_hold')->exists())->toBeTrue();
+
+    // Early warning list: lowest first, only below the asked score; the officer sees only its territory.
+    $list = ($this->get)($this->viewer, 'health?below=90')->assertOk()->json('data');
+    expect(collect($list)->pluck('dealer_id')->all())->toBe([$this->d1['id']]);
+    expect(collect(($this->get)($this->viewer, 'health')->json('data'))->pluck('dealer_id')->all())->toBe([$this->d1['id'], $this->d2['id']]);
+    ($this->get)($this->officer, "dealers/{$this->d2['id']}/health")->assertNotFound();
+
+    // Dealer sales off: the night skips the company.
+    toggles()->disable($this->w->g1, 'dealer_sales', 'Test');
+    $this->travel(1)->days();
+    $this->artisan('dealer-sales:score-health')->expectsOutputToContain('Scored 0 dealer(s)')->assertSuccessful();
 });

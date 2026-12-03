@@ -257,6 +257,44 @@ class Customers
     }
 
     /**
+     * The contact's customer statement between two days (opening, each
+     * invoice, credit note and receipt with the running balance, closing):
+     * a module's ledger view (Dealer sales). Null without books or a customer.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function statementFor(Organization $company, string $contactId, string $from, string $to): ?array
+    {
+        $party = $this->available($company) ? $this->partyOf($company, $contactId) : null;
+
+        return $party === null ? null : $this->receivables->statement($company, $this->books->query(Party::class, $company)->findOrFail($party), 'sales', $from, $to);
+    }
+
+    /**
+     * What customers owe on a day by how late it is (the company's aging
+     * buckets), for customers that are CRM contacts, keyed by contact id.
+     * Empty without books.
+     *
+     * @return array{buckets: list<string>, currency: string|null, rows: array<string, array{buckets: array<string, int>, credits_minor: int, net_minor: int}>}
+     */
+    public function agingByContact(Organization $company, string $asOf): array
+    {
+        if (! $this->available($company)) {
+            return ['buckets' => [], 'currency' => null, 'rows' => []];
+        }
+        $aging = $this->receivables->aging($company, 'sales', $asOf);
+        $contacts = $this->books->query(Party::class, $company)->whereKey(array_column($aging['rows'], 'party_id'))->whereNotNull('crm_contact_id')->pluck('crm_contact_id', 'id');
+        $rows = [];
+        foreach ($aging['rows'] as $row) {
+            if (isset($contacts[$row['party_id']])) {
+                $rows[(string) $contacts[$row['party_id']]] = ['buckets' => $row['buckets'], 'credits_minor' => $row['credits_minor'], 'net_minor' => $row['net_minor']];
+            }
+        }
+
+        return ['buckets' => $aging['buckets'], 'currency' => $aging['currency'], 'rows' => $rows];
+    }
+
+    /**
      * One sales invoice in full, with its lines: what another module sends
      * on (Projects: to a connected client). Null when unknown.
      *

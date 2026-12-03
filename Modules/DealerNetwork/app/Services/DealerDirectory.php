@@ -73,6 +73,25 @@ class DealerDirectory
     }
 
     /**
+     * The company's trading dealers (approved or suspended, not prospects or
+     * closed), optionally only these ids, for whole-company work (Dealer
+     * sales: ageing, health scores): id => [unit, number, name, territory, contact].
+     *
+     * @param  list<string>|null  $ids  null = every dealer
+     * @return array<string, array{id: string, unit_id: string, number: string, name: string, status: string, territory_id: string, crm_contact_id: ?string}>
+     */
+    public function trading(Organization $company, ?array $ids = null): array
+    {
+        return $this->network->query(Dealer::class, $company)->whereIn('status', ['active', 'suspended'])
+            ->when($ids !== null, fn ($query) => $query->whereKey(array_values(array_unique($ids))))
+            ->orderBy('number')->get(['id', 'unit_id', 'number', 'name', 'status', 'territory_id', 'crm_contact_id'])
+            ->mapWithKeys(fn (Dealer $dealer) => [(string) $dealer->getKey() => [
+                'id' => (string) $dealer->getKey(), 'unit_id' => (string) $dealer->unit_id, 'number' => $dealer->number, 'name' => $dealer->name,
+                'status' => $dealer->status, 'territory_id' => (string) $dealer->territory_id, 'crm_contact_id' => $dealer->crm_contact_id,
+            ]])->all();
+    }
+
+    /**
      * The territory and every territory above it, nearest first.
      *
      * @return list<string>

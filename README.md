@@ -7894,6 +7894,34 @@ come in DL-2, collections and the dealer ledger in DL-3.
 - Accounting's chart templates map the new posting keys (1110, 1120, 1130, 4900). For companies that
   set up books earlier, run `php artisan accounting:map-postings`.
 
+### Dealer ledger and health score (DL-3a-2 backend)
+
+- **Ledger:** `GET …/dealer-sales/dealers/{dealer}/ledger?from&to` (default: this month so far).
+  It shows the statement from the books (Accounting `Customers::statementFor()`: opening, each
+  invoice, credit note and receipt with the running balance, closing), plus what the books do not
+  hold yet: cheques in hand, money on account and the security deposit. The dealer sees its own
+  at `GET /api/portal/dealer-sales/statement?record=…`.
+- **Ageing:** `GET …/dealer-sales/ageing?as_of`, in the company's aging buckets
+  (`Customers::agingByContact()`).
+- **DSO:** `GET …/dealer-sales/dso?days=90` per territory: what its dealers owe now × days ÷ what
+  was delivered to them in those days.
+- **Health score:** `php artisan dealer-sales:score-health` runs each night at 02:30 (scheduled by
+  the module; skipped where Dealer sales is off; one score per dealer and day in
+  `ds_health_scores`). It scores 0–100 from five parts over the last 90 days:
+  - payment days against credit days;
+  - bounced cheques (−40 each);
+  - growth against the 90 days before;
+  - returns against deliveries (0 at 20 %);
+  - credit use (100 up to 80 %, 0 at 120 %).
+
+  Weights come from the rule `dealer_sales.health_score_weights`.
+  - Below `dealer_sales.health_warning_below` (default 50): event `DealerHealthWarning`.
+  - Below `dealer_sales.auto_hold_below_score` (sensitive; empty = never): credit hold at once,
+    audited `dealer_sales.credit_auto_hold`, event `DealerCreditChanged` with kind `auto_hold`.
+    Lifting it is the usual release request with approval.
+  - `GET …/dealers/{dealer}/health` (newest + history) and `GET …/dealer-sales/health?below=`
+    (early warning list, lowest first).
+
 ### Future expansion (Dealer sales)
 
 - A new sector or country needs no code: prices, currency, credit days and the check mode are data

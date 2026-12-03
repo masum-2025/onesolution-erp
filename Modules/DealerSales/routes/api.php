@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\DealerSales\Http\Controllers\CollectionController;
 use Modules\DealerSales\Http\Controllers\CreditRequestController;
 use Modules\DealerSales\Http\Controllers\DealerCreditController;
+use Modules\DealerSales\Http\Controllers\LedgerController;
 use Modules\DealerSales\Http\Controllers\OrderController;
 use Modules\DealerSales\Http\Controllers\PortalDealerSalesController;
 use Modules\DealerSales\Http\Controllers\PriceListController;
@@ -35,6 +36,12 @@ Route::middleware(['auth:sanctum', 'org', 'module:dealer_network', 'module:deale
         Route::get('returns', [ReturnController::class, 'index']);
         Route::get('returns/{return}', [ReturnController::class, 'show']);
         Route::get('collections', [CollectionController::class, 'index']);
+        // DL-3a-2: ledger, ageing, DSO, health scores.
+        Route::get('dealers/{dealer}/ledger', [LedgerController::class, 'ledger']);
+        Route::get('dealers/{dealer}/health', [LedgerController::class, 'health']);
+        Route::get('health', [LedgerController::class, 'healthList']);
+        Route::get('ageing', [LedgerController::class, 'ageing']);
+        Route::get('dso', [LedgerController::class, 'dso']);
         Route::get('collections/{collection}', [CollectionController::class, 'show'])->whereUlid('collection');
 
         Route::middleware('throttle:tenancy-sensitive')->group(function () {
@@ -67,4 +74,5 @@ Route::middleware(['auth:sanctum', 'org', 'module:client_portal', 'module:dealer
     ->group(function () {
         Route::get('portal/dealer-sales', [PortalDealerSalesController::class, 'show']);
         Route::get('portal/dealer-sales/orders', [PortalDealerSalesController::class, 'orders']);
+        Route::get('portal/dealer-sales/statement', [PortalDealerSalesController::class, 'statement']);
     });

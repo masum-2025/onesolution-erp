@@ -209,6 +209,49 @@ return [
             'category' => 'collections',
             'sort_order' => 63,
         ],
+        [
+            'key' => 'dealer_sales.health_score_weights',
+            'type' => 'json',
+            // How much each part counts in the dealer health score (all zero = equal).
+            'schema' => ['type' => 'object', 'additionalProperties' => false, 'properties' => [
+                'payment_days' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+                'bounces' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+                'growth' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+                'returns' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+                'credit_use' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+            ]],
+            'default' => ['payment_days' => 30, 'bounces' => 25, 'growth' => 15, 'returns' => 15, 'credit_use' => 15],
+            'label' => 'dealer_sales::rules.health_score_weights.label',
+            'description' => 'dealer_sales::rules.health_score_weights.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'health',
+            'sort_order' => 70,
+        ],
+        [
+            'key' => 'dealer_sales.health_warning_below',
+            'type' => 'integer',
+            'schema' => ['minimum' => 0, 'maximum' => 100],
+            'default' => 50,
+            'label' => 'dealer_sales::rules.health_warning_below.label',
+            'description' => 'dealer_sales::rules.health_warning_below.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'health',
+            'sort_order' => 71,
+        ],
+        [
+            'key' => 'dealer_sales.auto_hold_below_score',
+            'type' => 'integer',
+            // Below this score the dealer is put on credit hold at once; empty = never.
+            'schema' => ['minimum' => 0, 'maximum' => 100],
+            'nullable' => true,
+            'default' => null,
+            'label' => 'dealer_sales::rules.auto_hold_below_score.label',
+            'description' => 'dealer_sales::rules.auto_hold_below_score.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'sensitive' => true,
+            'category' => 'health',
+            'sort_order' => 72,
+        ],
     ],
     'menu' => [
         [
@@ -232,7 +275,7 @@ return [
         ['subject' => 'dealer_network.dealer', 'label' => 'dealer_sales::module.portal_page', 'route' => '/portal/dealer-sales/{record}'],
     ],
     // Other modules listen to these; payloads carry ids only.
-    'events' => ['dealer_sales.price_list.activated', 'dealer_sales.credit.changed', 'dealer_sales.order.confirmed', 'dealer_sales.order.delivered', 'dealer_sales.invoice.posted', 'dealer_sales.collection.received', 'dealer_sales.collection.bounced'],
+    'events' => ['dealer_sales.price_list.activated', 'dealer_sales.credit.changed', 'dealer_sales.order.confirmed', 'dealer_sales.order.delivered', 'dealer_sales.invoice.posted', 'dealer_sales.collection.received', 'dealer_sales.collection.bounced', 'dealer_sales.health.warning'],
     // Goods sold to dealers (delivery invoices) and taken back (returns and damage claims: credit notes).
     'ledger_accounts' => [
         'dealer_sales.sales' => ['label' => 'dealer_sales::dealer_sales.posting_keys.sales', 'type' => 'income'],

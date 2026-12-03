@@ -66,4 +66,16 @@ return [
         'label' => 'Largest deposit slip (KB)',
         'description' => 'The largest photo or PDF of a deposit slip or cheque that can be added to a collection.',
     ],
+    'health_score_weights' => [
+        'label' => 'Health score weights',
+        'description' => 'How much each part counts in the health score of a dealer: payment days, bounced cheques, growth, returns, credit use.',
+    ],
+    'health_warning_below' => [
+        'label' => 'Warn below this health score',
+        'description' => 'A dealer whose score falls below this shows on the early warning list.',
+    ],
+    'auto_hold_below_score' => [
+        'label' => 'Put on hold below this health score',
+        'description' => 'A dealer whose score falls below this is put on credit hold at once. Leave empty to never hold by score.',
+    ],
 ];

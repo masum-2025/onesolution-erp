@@ -69,6 +69,7 @@ return [
     'credit_note_damage' => 'ডেলিভারি :delivery-এর নষ্ট মালের দাবি :return।',
     'collection_memo' => 'ডিলারের টাকা আদায় :number',
     'bounce_fee_line' => 'বাউন্স হওয়া চেক :cheque এর ফি (আদায় :number)',
+    'auto_hold_reason' => 'স্বাস্থ্য স্কোরের কারণে হোল্ডে রাখা হয়েছে (:score)।',
     'posting_keys' => [
         'sales' => 'ডিলারদের কাছে বিক্রি',
         'returns' => 'ডিলারদের ফেরত ও নষ্ট মালের দাবি',

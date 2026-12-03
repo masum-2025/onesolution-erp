@@ -15,6 +15,7 @@ use Modules\DealerSales\Exceptions\DealerSalesException;
 use Modules\DealerSales\Http\DealerSalesPresenter;
 use Modules\DealerSales\Http\OrderPresenter;
 use Modules\DealerSales\Services\Credit;
+use Modules\DealerSales\Services\DealerLedger;
 use Modules\DealerSales\Services\Orders;
 use Modules\DealerSales\Services\SalesBooks;
 
@@ -28,6 +29,7 @@ use Modules\DealerSales\Services\SalesBooks;
 class PortalDealerSalesController extends Controller
 {
     public function __construct(
+        private DealerLedger $ledger,
         private CurrentContext $context,
         private PortalAccess $portal,
         private SalesBooks $books,
@@ -70,6 +72,23 @@ class PortalDealerSalesController extends Controller
         $lookups = $this->orderPresenter->lookups($company, $items, false);
 
         return response()->json(['data' => $items->map(fn ($item) => $this->orderPresenter->order($item, $lookups))->values()]);
+    }
+
+    /**
+     * DL-3a-2: the dealer's own statement between two days (default: this
+     * month so far), with its cheques in hand and money on account.
+     */
+    public function statement(Request $request): JsonResponse
+    {
+        [$company, $dealer] = $this->dealer($request);
+        $data = $request->validate([
+            'record' => ['nullable', 'string'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $today = $this->books->today($company);
+
+        return response()->json(['data' => $this->ledger->statement($company, $dealer, $data['from'] ?? $today->startOfMonth()->toDateString(), $data['to'] ?? $today->toDateString())]);
     }
 
     /**

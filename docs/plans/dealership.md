@@ -19,6 +19,9 @@ DL-3a split (2026-12-03): 3a-1 collections + cheque life-cycle, 3a-2 ledger/agei
 health score. Decisions (defaults taken): money on draft invoices waits on account and is applied
 when the books post (listener on Accounting's `JournalPosted`); the collector never clears a cheque;
 the bounce fee is a money rule (empty = none) charged as a draft invoice. DL-3a-1 built 2026-12-03.
+DL-3a-2 built 2026-12-03: ledger (books statement + cheques in hand + on account + deposit), ageing,
+DSO per territory, portal statement, nightly health score (5 parts, weights rule), warning and auto
+hold by rule (hold written directly, no credit request; release is the usual approved request).
 
 DL-2a notes: invoices and credit notes are drafts in Accounting (an accountant posts them); the
 credit check adds goods owed on open orders and deliveries with an unposted invoice to Accounting's

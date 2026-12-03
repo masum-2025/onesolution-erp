@@ -35,4 +35,5 @@ return [
     'collection_cancelled' => 'ডিলারের টাকা আদায় বাতিল হয়েছে',
     'collection_slip_added' => 'টাকা আদায়ে জমা স্লিপ যোগ হয়েছে',
     'collection_slip_opened' => 'জমা স্লিপ খোলা হয়েছে',
+    'credit_auto_hold' => 'স্বাস্থ্য স্কোরের কারণে ডিলারকে ক্রেডিট হোল্ডে রাখা হয়েছে',
 ];

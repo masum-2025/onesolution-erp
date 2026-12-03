@@ -2,10 +2,12 @@
 
 namespace Modules\DealerSales\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Accounting\Events\JournalPosted;
+use Modules\DealerSales\Console\ScoreDealerHealth;
 use Modules\DealerSales\Contracts\DealerStockSource;
 use Modules\DealerSales\Listeners\ApplyWaitingCollections;
 use Modules\DealerSales\Services\NoDealerStock;
@@ -33,6 +35,14 @@ class DealerSalesServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom($root.'/lang', 'dealer_sales');
         // DL-3a-1: money waiting on account goes to invoices as the books post them.
         Event::listen(JournalPosted::class, ApplyWaitingCollections::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ScoreDealerHealth::class]);
+        }
+        // DL-3a-2: dealer health scores each night (companies with Dealer sales off are skipped).
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('dealer-sales:score-health')->dailyAt('02:30')->withoutOverlapping()->onOneServer();
+        });
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('api')->prefix('api')->group($root.'/routes/api.php');

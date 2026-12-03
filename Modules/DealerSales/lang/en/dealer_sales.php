@@ -69,6 +69,7 @@ return [
     'credit_note_damage' => 'Damage claim :return on delivery :delivery.',
     'collection_memo' => 'Dealer collection :number',
     'bounce_fee_line' => 'Fee for bounced cheque :cheque (collection :number)',
+    'auto_hold_reason' => 'Put on hold by the health score (:score).',
     'posting_keys' => [
         'sales' => 'Sales to dealers',
         'returns' => 'Returns and damage claims from dealers',

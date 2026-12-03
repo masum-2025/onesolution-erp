@@ -35,4 +35,5 @@ return [
     'collection_cancelled' => 'Dealer collection cancelled',
     'collection_slip_added' => 'Deposit slip added to a collection',
     'collection_slip_opened' => 'Deposit slip opened',
+    'credit_auto_hold' => 'Dealer put on credit hold by its health score',
 ];
