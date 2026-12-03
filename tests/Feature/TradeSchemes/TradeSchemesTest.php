@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Platform\Audit\AuditLog;
+use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Portal\Models\PortalLink;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Enums\AccessScope;
@@ -492,6 +493,9 @@ it('keeps targets and claims to territories, the portal to its own dealer, permi
         ->and($seen['targets'][0]['lines'])->toBe([['item_id' => null, 'sku' => null, 'item_name' => null, 'category_id' => null, 'category_name' => null, 'amount' => 200000, 'achieved' => 0, 'achievement_bp' => 0]])
         ->and($seen['claims'])->toBe([]);
     $this->asToken($portal)->getJson('/api/portal/trade-schemes?record=01ARZ3NDEKTSV4RRFFQ69G5FAV')->assertNotFound();
+    // DL-4b-2: the dealer opens it from its record in the portal.
+    $pages = collect(app(ModuleRegistry::class)->get('trade_schemes')->portalPages);
+    expect($pages->pluck('route')->all())->toBe(['/portal/trade-schemes/{record}'])->and($pages->first()['subject'])->toBe(DealerSubjects::KEY);
     ($this->tsGet)($portal, 'targets')->assertForbidden();
     $this->asToken($this->manager)->getJson("/api/portal/trade-schemes?record={$link->id}")->assertNotFound();
 

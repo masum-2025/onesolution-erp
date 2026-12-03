@@ -24,5 +24,30 @@ export function tradeSchemesApi(organizationId) {
         createBudget: (body) => api(`${base}/budgets`, { method: 'POST', body }),
         updateBudget: (id, body) => api(`${base}/budgets/${id}`, { method: 'PATCH', body }),
         closeBudget: (id, body) => api(`${base}/budgets/${id}/close`, { method: 'POST', body }),
+
+        targets: (query = {}) => api(`${base}/targets`, { query }),
+        target: (id) => api(`${base}/targets/${id}`),
+        createTarget: (body) => api(`${base}/targets`, { method: 'POST', body }),
+        updateTarget: (id, body) => api(`${base}/targets/${id}`, { method: 'PATCH', body }),
+        targetStep: (id, step, body) => api(`${base}/targets/${id}/${step}`, { method: 'POST', body }),
+
+        plans: (query = {}) => api(`${base}/commission-plans`, { query }),
+        plan: (id) => api(`${base}/commission-plans/${id}`),
+        createPlan: (body) => api(`${base}/commission-plans`, { method: 'POST', body }),
+        updatePlan: (id, body) => api(`${base}/commission-plans/${id}`, { method: 'PATCH', body }),
+        planStep: (id, step, body) => api(`${base}/commission-plans/${id}/${step}`, { method: 'POST', body }),
+
+        runs: (query = {}) => api(`${base}/commission-runs`, { query }),
+        run: (id) => api(`${base}/commission-runs/${id}`),
+        createRun: (body) => api(`${base}/commission-runs`, { method: 'POST', body }),
+        runStep: (id, step, body) => api(`${base}/commission-runs/${id}/${step}`, { method: 'POST', body }),
+
+        claims: (query = {}) => api(`${base}/claims`, { query }),
+        claimStep: (id, step, body) => api(`${base}/claims/${id}/${step}`, { method: 'POST', body }),
     };
 }
+
+/** A dealer's own targets and claims in the client's portal (the portal record it is linked to). */
+export const portalTradeSchemesApi = {
+    show: (record) => api('/api/portal/trade-schemes', { query: { record } }),
+};

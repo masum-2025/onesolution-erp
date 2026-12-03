@@ -147,6 +147,10 @@ return [
             ],
         ],
     ],
+    // DL-4b-2: a dealer opens its own targets and claims from its record in the client's portal.
+    'portal_pages' => [
+        ['subject' => 'dealer_network.dealer', 'label' => 'trade_schemes::module.portal_page', 'route' => '/portal/trade-schemes/{record}'],
+    ],
     // Other modules listen to these; payloads carry ids only.
     'events' => ['trade_schemes.scheme.activated', 'trade_schemes.scheme.ended', 'trade_schemes.claim.approved'],
     // DL-4a-2: settled claims (cash-back, commission) reduce sales on the dealer's credit note (a contra-income account).

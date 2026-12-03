@@ -15,6 +15,29 @@ export function budgetTone(status) {
     return { active: 'ok', closed: 'neutral' }[status] ?? 'neutral';
 }
 
+/** Targets and commission plans share the scheme life-cycle (a target closes instead of ending). */
+export function targetTone(status) {
+    return { draft: 'neutral', pending: 'warn', active: 'ok', rejected: 'bad', closed: 'neutral', ended: 'neutral' }[status] ?? 'neutral';
+}
+
+export function runTone(status) {
+    return { draft: 'neutral', pending: 'warn', approved: 'ok', rejected: 'bad' }[status] ?? 'neutral';
+}
+
+export function claimTone(status) {
+    return { pending: 'warn', approved: 'brand', rejected: 'bad', settled: 'ok' }[status] ?? 'neutral';
+}
+
+/** How far a target has got (basis points) as a tone: reached ok, half way warn, below bad. */
+export function reachedTone(bp) {
+    return bp >= 10000 ? 'ok' : bp >= 5000 ? 'warn' : 'bad';
+}
+
+/** A target amount as text: money for a value target, a quantity for a quantity target. */
+export function targetAmount(amount, basis, currency) {
+    return basis === 'value' ? money(amount, currency) : qty(amount);
+}
+
 /** How much of a budget is used (basis points) as a tone: over 100 % bad, over 80 % warn. */
 export function usedTone(bp) {
     return bp > 10000 ? 'bad' : bp >= 8000 ? 'warn' : 'ok';

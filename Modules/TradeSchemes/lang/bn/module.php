@@ -9,5 +9,6 @@ return [
     'menu_budgets' => 'ট্রেড বাজেট',
     'menu_targets' => 'টার্গেট',
     'menu_commission' => 'কমিশন',
+    'portal_page' => 'টার্গেট ও ক্লেইম',
     'menu_claims' => 'ক্লেইম',
 ];

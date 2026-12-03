@@ -34,7 +34,20 @@
         "amount": "Amount",
         "created_by": "Made by",
         "submitted_by": "Sent by",
-        "approved_by": "Approved by"
+        "approved_by": "Approved by",
+        "target_basis": "Counts",
+        "period": "Period",
+        "target_amount": "Target",
+        "achieved": "Reached so far",
+        "reached": "Reached",
+        "dealer_number": "Dealer number",
+        "target": "Target",
+        "commission_basis": "Paid on",
+        "rate": "Rate",
+        "commission": "Commission",
+        "plan": "Plan",
+        "period_from": "From",
+        "period_to": "To"
     },
     "for": {
         "all": "Every dealer"
@@ -233,6 +246,297 @@
                 "1": "See what each scheme has cost: discount, free goods and cash-back.",
                 "2": "Close the budget at the end of its days; it stays for reports."
             }
+        },
+        "targets": {
+            "title": "Dealer targets",
+            "steps": {
+                "1": "Tap \"New target\", choose value or quantity and the month or quarter.",
+                "2": "Add a line per dealer, or \"Add every dealer\", with the amount to reach.",
+                "3": "Open it and send it for approval; someone else approves it."
+            }
+        },
+        "target": {
+            "title": "One target",
+            "steps": {
+                "1": "Each bar shows goods delivered less returns against the target.",
+                "2": "Amber from 50%, green at 100%.",
+                "3": "Close it when it is over; it stays for reports."
+            }
+        },
+        "commission": {
+            "title": "Dealer commission",
+            "steps": {
+                "1": "Make a plan: by a target's slabs or one flat rate, on invoiced sales or collections.",
+                "2": "When its period is over, open the plan and tap \"Work out commission\".",
+                "3": "Send the run; someone else approves it and a claim is made per dealer."
+            }
+        },
+        "plan": {
+            "title": "One plan",
+            "steps": {
+                "1": "A draft or sent-back plan can be changed; an active one only ended.",
+                "2": "\"Work out commission\" makes a run for a finished period."
+            }
+        },
+        "run": {
+            "title": "One commission run",
+            "steps": {
+                "1": "Check each dealer's base, how much of the target it reached and the rate.",
+                "2": "Send it; someone else approves it and the claims are made."
+            }
+        },
+        "claims": {
+            "title": "Dealer claims",
+            "steps": {
+                "1": "Approve or send back each waiting claim; not your own.",
+                "2": "Someone other than the approver settles it as a credit note.",
+                "3": "The accountant posts the credit note; it lowers what the dealer owes."
+            }
+        },
+        "portal": {
+            "title": "Your targets and claims",
+            "steps": {
+                "1": "Each bar shows how far you have got this period.",
+                "2": "Approved cash-back and commission are credited to your account."
+            }
         }
+    },
+    "target_bases": {
+        "value": "Value",
+        "quantity": "Quantity"
+    },
+    "periods": {
+        "monthly": "Monthly",
+        "quarterly": "Quarterly"
+    },
+    "target_status": {
+        "draft": "Draft",
+        "pending": "Waiting for approval",
+        "active": "Running",
+        "rejected": "Sent back",
+        "closed": "Closed"
+    },
+    "plan_status": {
+        "draft": "Draft",
+        "pending": "Waiting for approval",
+        "active": "Active",
+        "rejected": "Sent back",
+        "ended": "Ended"
+    },
+    "run_status": {
+        "draft": "Worked out",
+        "pending": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Sent back"
+    },
+    "claim_status": {
+        "pending": "Waiting for approval",
+        "approved": "Approved, to settle",
+        "rejected": "Sent back",
+        "settled": "Settled"
+    },
+    "claim_kinds": {
+        "cash_back": "Cash-back",
+        "commission": "Commission"
+    },
+    "commission_bases": {
+        "invoice": "Invoiced sales",
+        "collection": "Collections"
+    },
+    "targets": {
+        "title": "Dealer targets",
+        "text": "What each dealer should buy in a month or quarter, and how far it has got.",
+        "none": "No targets yet",
+        "none_text": "Tap \"New target\" to set what each dealer should reach.",
+        "none_text_read": "Targets set by your sales team show here.",
+        "new": "New target",
+        "any_period": "Any period"
+    },
+    "target": {
+        "title": "Target",
+        "lines": "Dealers and targets",
+        "all_items": "All items",
+        "closed_because": "Closed: {reason}",
+        "achieved_hint": "Reached = goods delivered in the period less goods returned.",
+        "no_lines": "No dealer lines you look after.",
+        "reached_aria": "{pct} reached"
+    },
+    "target_steps": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "reject": "Send back",
+        "close": "Close target",
+        "submit_title": "Send \"{name}\" for approval?",
+        "submit_text": "Someone else approves it. It cannot be changed while it waits.",
+        "submit_done": "Sent for approval.",
+        "approve_title": "Approve \"{name}\"?",
+        "approve_text": "Dealers see their lines in the portal and commission plans can use it.",
+        "approve_done": "Target approved.",
+        "reject_title": "Send \"{name}\" back?",
+        "reject_text": "Write what should change. The maker can change it and send it again.",
+        "reject_done": "Sent back.",
+        "close_title": "Close \"{name}\"?",
+        "close_text": "It stays for reports and commission already worked out. It cannot be opened again.",
+        "close_done": "Target closed."
+    },
+    "target_form": {
+        "new_title": "New target",
+        "edit_title": "Change target",
+        "text": "It is saved as a draft; send it for approval when it is ready.",
+        "period_hint_monthly": "The month of this day.",
+        "period_hint_quarterly": "The quarter of this day.",
+        "lines_hint": "One line per dealer: all items, one item or one category, and the amount to reach.",
+        "counts": "Counts",
+        "what_all": "All items",
+        "what_item": "One item",
+        "what_category": "One category",
+        "choose_item": "Tap to choose the item",
+        "add_line": "Add line",
+        "add_every": "Add every dealer",
+        "twice": "Two lines are the same dealer and the same items. Remove one.",
+        "find_item": "Find the item",
+        "need_dealer": "Choose the dealer.",
+        "need_item": "Choose the item.",
+        "need_category": "Choose the category.",
+        "need_amount": "Write the amount to reach."
+    },
+    "commission": {
+        "title": "Dealer commission",
+        "text": "Commission plans for dealers, and the runs worked out for each finished period.",
+        "plans_tab": "Plans",
+        "runs_tab": "Runs",
+        "by_target": "By target {target}",
+        "no_plans": "No commission plans yet",
+        "no_plans_text": "A plan pays dealers a rate on invoiced sales or collections, by how much of a target they reached.",
+        "no_runs": "No runs yet",
+        "no_runs_text": "Open an active plan and tap \"Work out commission\" when its period is over.",
+        "new_plan": "New plan"
+    },
+    "plan": {
+        "title": "Commission plan",
+        "work_out": "Work out commission",
+        "no_slabs": "No rates yet.",
+        "from_reached": "From {pct}% of the target",
+        "flat": "Every dealer it covers",
+        "rate_of": "{rate} of {basis}",
+        "runs": "Runs",
+        "no_runs": "No run worked out yet."
+    },
+    "plan_steps": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "reject": "Send back",
+        "end": "End plan",
+        "submit_title": "Send \"{name}\" for approval?",
+        "submit_text": "Someone else approves it. It cannot be changed while it waits.",
+        "submit_done": "Sent for approval.",
+        "approve_title": "Approve \"{name}\"?",
+        "approve_text": "Commission can then be worked out for its finished periods.",
+        "approve_done": "Plan approved.",
+        "reject_title": "Send \"{name}\" back?",
+        "reject_text": "Write what should change. The maker can change it and send it again.",
+        "reject_done": "Sent back.",
+        "end_title": "End \"{name}\"?",
+        "end_text": "Runs already worked out stay. Commission can still be worked out for its finished periods.",
+        "end_done": "Plan ended."
+    },
+    "plan_form": {
+        "new_title": "New commission plan",
+        "edit_title": "Change commission plan",
+        "text": "It is saved as a draft; send it for approval when it is ready.",
+        "basis_off": "Commission on this is turned off by rule. Ask your admin, or choose the other.",
+        "basis_hint_invoice": "Counts posted delivery invoices less returns in the period.",
+        "basis_hint_collection": "Counts money collected in the period; bounced cheques do not count.",
+        "by": "Who and how",
+        "by_target": "By a target",
+        "by_dates": "Flat rate",
+        "target_hint": "The plan takes the target's days and dealers.",
+        "choose_target": "Choose a running target",
+        "no_targets": "No running target: approve one first",
+        "slabs_hint": "The highest slab reached is paid. Add a 0% slab to pay something below the first.",
+        "from_pct": "From % of target",
+        "pct_twice": "Two slabs start at the same percent. Change one of them.",
+        "flat_rate": "Rate",
+        "flat_hint": "One rate for every dealer it covers, with no target.",
+        "example": "Example: a dealer that reaches {pct}% of its target gets {rate}.",
+        "need_pct": "Write a whole percent from 0 to 1000.",
+        "need_rate": "Write a rate between 0 and 100."
+    },
+    "run_form": {
+        "title": "Work out commission: {name}",
+        "text": "For a period that is over. Each dealer's line is worked out; you then send it for approval.",
+        "target_days": "The target {target}'s days: {from} – {to}.",
+        "submit": "Work out",
+        "done": "Commission worked out."
+    },
+    "run": {
+        "title": "Commission run",
+        "title_of": "Commission run {number}",
+        "base_invoice": "Invoiced sales",
+        "base_collection": "Collected",
+        "claims_made": "A claim was made for each dealer.",
+        "see_claims": "See the claims",
+        "worked_out_by": "Worked out by",
+        "lines": "Dealers",
+        "no_lines": "No dealer lines you look after."
+    },
+    "run_steps": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "reject": "Send back",
+        "submit_title": "Send {name} for approval?",
+        "submit_text": "Someone else checks and approves it.",
+        "submit_done": "Sent for approval.",
+        "approve_title": "Approve {name}?",
+        "approve_text": "A claim is made for each dealer. Each is then settled as a credit note.",
+        "approve_done": "Approved. Claims made.",
+        "reject_title": "Send {name} back?",
+        "reject_text": "Write why. It can be worked out again.",
+        "reject_done": "Sent back."
+    },
+    "claims": {
+        "title": "Dealer claims",
+        "text": "Cash-back and commission owed to dealers, approved and then settled as credit notes.",
+        "none": "No claims here",
+        "none_text": "Claims come from ended cash-back schemes and approved commission runs.",
+        "from": "From",
+        "from_run": "Commission run {number}",
+        "made_on": "Made on",
+        "one_run": "Claims of one run.",
+        "one_scheme": "Claims of one scheme.",
+        "show_all": "Show all",
+        "page_total": "On this page: {amount}",
+        "settled_text": "Credit note made on {date} by {name}; the accountant posts it.",
+        "approved_text": "Approved by {name}; someone else settles it."
+    },
+    "claim_steps": {
+        "approve": "Approve",
+        "reject": "Send back",
+        "settle": "Settle as credit note",
+        "approve_title": "Approve claim {name}?",
+        "approve_text": "Someone other than you then settles it.",
+        "approve_done": "Claim approved.",
+        "reject_title": "Send claim {name} back?",
+        "reject_text": "Write why. The dealer is not paid this claim.",
+        "reject_done": "Claim sent back.",
+        "settle_title": "Settle claim {name}?",
+        "settle_text": "A draft credit note is made for the dealer. The accountant posts it to the books.",
+        "settle_done": "Credit note made."
+    },
+    "portal": {
+        "title": "Targets and claims",
+        "text": "{name}'s targets and what it is owed.",
+        "no_dealer": "This dealer record was not found",
+        "targets": "Your targets",
+        "no_targets": "No targets for you yet.",
+        "target_active": "Running",
+        "target_closed": "Closed",
+        "claims": "Your cash-back and commission",
+        "no_claims": "Nothing claimed for you yet.",
+        "credited_on": "credited {date}",
+        "claim_pending": "Being checked",
+        "claim_approved": "Approved",
+        "claim_rejected": "Not paid",
+        "claim_settled": "Credited"
     }
 }

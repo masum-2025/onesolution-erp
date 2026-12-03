@@ -122,9 +122,10 @@ const exported = computed(() => ({
                     <div v-if="scheme.approved_by"><dt class="text-muted">{{ t('trade_schemes.fields.approved_by') }}</dt><dd>{{ scheme.approved_by }} · {{ formatDate(scheme.approved_at) }}</dd></div>
                     <div v-if="scheme.note" class="sm:col-span-3"><dt class="text-muted">{{ t('trade_schemes.fields.note') }}</dt><dd class="whitespace-pre-line">{{ scheme.note }}</dd></div>
                 </dl>
-                <div v-if="steps.length || mayClaim" class="mt-5 flex flex-wrap gap-2 border-t border-line pt-4 print:hidden">
+                <div v-if="steps.length || mayClaim || (scheme.kind === 'cash_back' && scheme.status === 'ended')" class="mt-5 flex flex-wrap gap-2 border-t border-line pt-4 print:hidden">
                     <AppButton v-for="name in steps" :key="name" :variant="STEP_VARIANTS[name]" :icon="STEP_ICONS[name]" :loading="busy === name" @click="step(name)">{{ t(`trade_schemes.scheme_steps.${name}`) }}</AppButton>
                     <AppButton v-if="mayClaim" variant="secondary" :icon="HandCoins" :loading="busy === 'claim'" @click="claim">{{ t('trade_schemes.scheme.claim') }}</AppButton>
+                    <AppButton v-if="scheme.kind === 'cash_back' && scheme.status === 'ended'" variant="ghost" :to="{ name: 'trade-schemes-claims', query: { scheme_id: scheme.id } }">{{ t('trade_schemes.run.see_claims') }}</AppButton>
                 </div>
             </section>
 
