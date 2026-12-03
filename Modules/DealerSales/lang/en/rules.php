@@ -46,4 +46,24 @@ return [
         'label' => 'Return number prefix',
         'description' => 'Letters before each return or damage claim number (RTN-2026-0001).',
     ],
+    'collection_prefix' => [
+        'label' => 'Collection number prefix',
+        'description' => 'Letters before each collection number (COL-2026-0001).',
+    ],
+    'collection_methods' => [
+        'label' => 'Ways dealers may pay',
+        'description' => 'Which ways of paying can be recorded: cash, cheque, mobile wallet, bank deposit.',
+    ],
+    'mfs_providers' => [
+        'label' => 'Mobile wallet providers',
+        'description' => 'The mobile wallet services a dealer may pay through, by code (for example bkash).',
+    ],
+    'cheque_bounce_fee' => [
+        'label' => 'Bounced cheque fee',
+        'description' => 'Charged to the dealer as a draft invoice when a cheque bounces. Leave empty for no fee.',
+    ],
+    'slip_max_kb' => [
+        'label' => 'Largest deposit slip (KB)',
+        'description' => 'The largest photo or PDF of a deposit slip or cheque that can be added to a collection.',
+    ],
 ];

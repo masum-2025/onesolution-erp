@@ -28,4 +28,11 @@ return [
     'return_requested' => 'Return or damage claim asked for',
     'return_approve' => 'Return or damage claim approved',
     'return_reject' => 'Return or damage claim sent back',
+    'collection_received' => 'Money collected from a dealer',
+    'collection_deposited' => 'Dealer cheque deposited in the bank',
+    'collection_cleared' => 'Dealer cheque cleared',
+    'collection_bounced' => 'Dealer cheque bounced',
+    'collection_cancelled' => 'Dealer collection cancelled',
+    'collection_slip_added' => 'Deposit slip added to a collection',
+    'collection_slip_opened' => 'Deposit slip opened',
 ];

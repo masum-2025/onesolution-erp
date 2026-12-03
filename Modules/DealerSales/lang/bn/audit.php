@@ -28,4 +28,11 @@ return [
     'return_requested' => 'ফেরত বা নষ্ট মালের দাবি করা হয়েছে',
     'return_approve' => 'ফেরত বা নষ্ট মালের দাবি অনুমোদন হয়েছে',
     'return_reject' => 'ফেরত বা নষ্ট মালের দাবি ফেরত পাঠানো হয়েছে',
+    'collection_received' => 'ডিলারের কাছ থেকে টাকা নেওয়া হয়েছে',
+    'collection_deposited' => 'ডিলারের চেক ব্যাংকে জমা হয়েছে',
+    'collection_cleared' => 'ডিলারের চেক ক্লিয়ার হয়েছে',
+    'collection_bounced' => 'ডিলারের চেক বাউন্স হয়েছে',
+    'collection_cancelled' => 'ডিলারের টাকা আদায় বাতিল হয়েছে',
+    'collection_slip_added' => 'টাকা আদায়ে জমা স্লিপ যোগ হয়েছে',
+    'collection_slip_opened' => 'জমা স্লিপ খোলা হয়েছে',
 ];

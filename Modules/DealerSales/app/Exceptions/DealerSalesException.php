@@ -144,4 +144,22 @@ class DealerSalesException extends TenancyException
     {
         return new self('over_return', 422, extra: ['item_id' => $itemId, 'left_milli' => $leftMilli]);
     }
+
+    /** DL-3a-1: this way of paying is switched off here (rule dealer_sales.collection_methods). */
+    public static function methodOff(string $method): self
+    {
+        return new self('method_off', 422, ['method' => $method], extra: ['method' => $method]);
+    }
+
+    /** DL-3a-1: the person who collected a cheque never clears it. */
+    public static function ownCollection(): self
+    {
+        return new self('own_collection', 403);
+    }
+
+    /** DL-3a-1: a receipt of this cheque still waits for approval in Accounting: reject it there, then mark the bounce. */
+    public static function receiptWaiting(): self
+    {
+        return new self('receipt_waiting', 409);
+    }
 }

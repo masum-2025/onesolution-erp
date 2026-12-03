@@ -13,7 +13,7 @@ use Modules\DealerSales\Models\Sequence;
  */
 class Numbers
 {
-    public const KINDS = ['price_list', 'order', 'delivery', 'return'];
+    public const KINDS = ['price_list', 'order', 'delivery', 'return', 'collection'];
 
     public function __construct(private SalesBooks $books) {}
 

@@ -7867,6 +7867,33 @@ come in DL-2, collections and the dealer ledger in DL-3.
   suggested order. Portal page adds *My orders* (opened in place: lines, received, deliveries with
   due day, returns).
 
+### Collections (DL-3a-1 backend)
+
+- `POST …/dealer-sales/collections` (`dealer_sales.collect` at the dealer's unit; offline safe by
+  `op_id`): a dealer, a method, the amount in minor units and the day (not later than today).
+  - **Methods:** `cash`, `cheque` (bank, number, date), `mfs` (provider, transaction id),
+    `bank_deposit` (slip number). Which are allowed: rule `dealer_sales.collection_methods`
+    (refused with 422 `method_off`). Wallet providers: rule `dealer_sales.mfs_providers` (country
+    value for BD: bkash, nagad, rocket, upay).
+  - **Life-cycle:** cash, wallet and bank deposit are `cleared` at once. A cheque is `received`,
+    then `POST …/collections/{id}/deposit|clear|bounce|cancel` (`dealer_sales.clear`,
+    `base_version`, optional `on` day, `note` needed for bounce and cancel). The collector never
+    clears (403 `own_collection`). Every move is kept in `ds_collection_events`.
+  - **Into the books:** cleared money goes to the dealer's posted invoices, oldest due first, one
+    receipt each through Accounting's `Customers::receiveFor()`. The money account comes from the
+    posting keys `dealer_sales.cash | bank | mfs`. What finds no posted invoice (a draft, the books
+    off, a posting account not mapped) stays `on_account_minor` and is applied when Accounting posts
+    a document (`JournalPosted` → `ApplyWaitingCollections`).
+  - **Bounce:** the receipts are voided and the invoices are owed again (409 `receipt_waiting` while
+    a receipt still waits for approval in Accounting). Rule `dealer_sales.cheque_bounce_fee` (money,
+    empty = none) adds a draft invoice on `dealer_sales.bounce_fees`.
+  - **Slip:** `POST …/collections/{id}/slip` (PDF/JPG/PNG/WEBP, rule `dealer_sales.slip_max_kb`) on
+    the private disk, opened by a 5-minute signed link (`/files/dealer-sales/…`, audited).
+  - Amounts never change and collections are never removed. Events `CollectionReceived`,
+    `CollectionBounced`. Audit `dealer_sales.collection_*`.
+- Accounting's chart templates map the new posting keys (1110, 1120, 1130, 4900). For companies that
+  set up books earlier, run `php artisan accounting:map-postings`.
+
 ### Future expansion (Dealer sales)
 
 - A new sector or country needs no code: prices, currency, credit days and the check mode are data

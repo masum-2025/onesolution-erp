@@ -2,9 +2,12 @@
 
 namespace Modules\DealerSales\Providers;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Accounting\Events\JournalPosted;
 use Modules\DealerSales\Contracts\DealerStockSource;
+use Modules\DealerSales\Listeners\ApplyWaitingCollections;
 use Modules\DealerSales\Services\NoDealerStock;
 
 /**
@@ -28,9 +31,12 @@ class DealerSalesServiceProvider extends ServiceProvider
     {
         $root = dirname(__DIR__, 2);
         $this->loadTranslationsFrom($root.'/lang', 'dealer_sales');
+        // DL-3a-1: money waiting on account goes to invoices as the books post them.
+        Event::listen(JournalPosted::class, ApplyWaitingCollections::class);
 
         if (! $this->app->routesAreCached()) {
             Route::middleware('api')->prefix('api')->group($root.'/routes/api.php');
+            Route::middleware('web')->group($root.'/routes/web.php');
         }
     }
 }

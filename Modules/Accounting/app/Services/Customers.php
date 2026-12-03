@@ -234,6 +234,29 @@ class Customers
     }
 
     /**
+     * The contact's posted sales invoices that still owe money, oldest due
+     * first (then oldest issued): what a module applies a payment to
+     * (Dealer sales collections). Empty without books or a customer.
+     *
+     * @return list<array{id: string, number: string|null, balance_minor: int, currency_code: string, due_date: string|null}>
+     */
+    public function openInvoices(Organization $company, string $contactId): array
+    {
+        $party = $this->available($company) ? $this->partyOf($company, $contactId) : null;
+        if ($party === null) {
+            return [];
+        }
+
+        return $this->books->query(Document::class, $company)->where('party_id', $party)->where('type', DocumentType::Invoice->value)
+            ->whereIn('status', [DocumentStatus::Posted->value, DocumentStatus::PartlyPaid->value])
+            ->orderBy('due_date')->orderBy('issue_date')->orderBy('id')->get()
+            ->map(fn (Document $invoice) => [
+                'id' => $invoice->getKey(), 'number' => $invoice->number, 'balance_minor' => $invoice->balance(),
+                'currency_code' => $invoice->currency_code, 'due_date' => $invoice->due_date?->toDateString(),
+            ])->filter(fn (array $invoice) => $invoice['balance_minor'] > 0)->values()->all();
+    }
+
+    /**
      * One sales invoice in full, with its lines: what another module sends
      * on (Projects: to a connected client). Null when unknown.
      *

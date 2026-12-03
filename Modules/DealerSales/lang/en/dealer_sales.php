@@ -40,6 +40,10 @@ return [
         'delivery_not_found' => 'Delivery not found here.',
         'delivery_line_not_found' => 'This item is not on the delivery. Open the delivery again.',
         'return_not_found' => 'Return or damage claim not found here.',
+        'collection_not_found' => 'Collection not found here.',
+        'method_off' => 'Payments by :method are switched off here. Choose another way, or ask your administrator to allow it.',
+        'own_collection' => 'You collected this cheque, so someone else must mark it cleared.',
+        'receipt_waiting' => 'A receipt of this cheque still waits for approval in Accounting. Reject it there first, then mark the bounce.',
     ],
     'validation' => [
         'item_unknown' => 'This item is not in your active stock list. Choose another one.',
@@ -51,6 +55,10 @@ return [
         'future_day' => 'The day cannot be later than today.',
         'order_item_twice' => 'Each item can be on an order only once. Change the quantity instead.',
         'before_order' => 'The delivery day cannot be before the order day.',
+        'mfs_provider' => 'Choose a mobile wallet provider from the list.',
+        'before_collected' => 'The day cannot be before the day the money was collected.',
+        'slip_type' => 'The slip must be a :types file.',
+        'slip_size' => 'The slip must be :max KB or smaller.',
     ],
     'narration' => [
         'delivery' => 'Cost of goods delivered :number (order :of)',
@@ -59,8 +67,14 @@ return [
     'invoice_note' => 'Goods delivered :delivery against dealer order :order.',
     'credit_note_return' => 'Goods returned :return from delivery :delivery.',
     'credit_note_damage' => 'Damage claim :return on delivery :delivery.',
+    'collection_memo' => 'Dealer collection :number',
+    'bounce_fee_line' => 'Fee for bounced cheque :cheque (collection :number)',
     'posting_keys' => [
         'sales' => 'Sales to dealers',
         'returns' => 'Returns and damage claims from dealers',
+        'cash' => 'Cash collected from dealers',
+        'bank' => 'Cheques and bank deposits from dealers',
+        'mfs' => 'Mobile wallet payments from dealers',
+        'bounce_fees' => 'Bounced cheque fees charged to dealers',
     ],
 ];

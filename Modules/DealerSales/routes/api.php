@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\DealerSales\Http\Controllers\CollectionController;
 use Modules\DealerSales\Http\Controllers\CreditRequestController;
 use Modules\DealerSales\Http\Controllers\DealerCreditController;
 use Modules\DealerSales\Http\Controllers\OrderController;
@@ -33,6 +34,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:dealer_network', 'module:deale
         Route::get('deliveries/{delivery}', [ReturnController::class, 'delivery']);
         Route::get('returns', [ReturnController::class, 'index']);
         Route::get('returns/{return}', [ReturnController::class, 'show']);
+        Route::get('collections', [CollectionController::class, 'index']);
+        Route::get('collections/{collection}', [CollectionController::class, 'show'])->whereUlid('collection');
 
         Route::middleware('throttle:tenancy-sensitive')->group(function () {
             Route::post('price-lists', [PriceListController::class, 'store']);
@@ -49,6 +52,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:dealer_network', 'module:deale
             Route::post('orders/{order}/{step}', [OrderController::class, 'step']);
             Route::post('deliveries/{delivery}/returns', [ReturnController::class, 'store']);
             Route::post('returns/{return}/{step}', [ReturnController::class, 'step']);
+            // DL-3a-1: collections (offline safe by op_id); unknown steps are refused by the controller.
+            Route::post('collections', [CollectionController::class, 'store']);
+            Route::post('collections/{collection}/slip', [CollectionController::class, 'slip'])->whereUlid('collection');
+            Route::post('collections/{collection}/{step}', [CollectionController::class, 'step'])->whereUlid('collection');
         });
     });
 

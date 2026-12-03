@@ -124,8 +124,8 @@ return [
     [
         'key' => 'credit_controller',
         'sector' => null,
-        // Watches dealer credit: asks for limits and holds, approves others' requests, keeps security deposits.
-        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'dealer_sales.deposits', 'accounting.view'],
+        // Watches dealer credit: asks for limits and holds, approves others' requests, keeps security deposits, collects and clears dealer money.
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'dealer_sales.deposits', 'dealer_sales.collect', 'dealer_sales.clear', 'accounting.view'],
     ],
     [
         'key' => 'cashier',

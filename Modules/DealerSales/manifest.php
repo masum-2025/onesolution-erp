@@ -7,8 +7,8 @@
 | and holds changed with approval by someone else, and security deposits
 | (DL-1); primary orders with the credit check, deliveries out of Inventory
 | with a draft invoice in Accounting, returns and damage claims with a
-| draft credit note, and the suggested order (DL-2). Collections and the
-| dealer ledger come in DL-3.
+| draft credit note, and the suggested order (DL-2); collections with the
+| cheque life-cycle, applied to invoices in Accounting (DL-3a-1).
 */
 
 return [
@@ -22,7 +22,8 @@ return [
     'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'retail', 'pharmacy', 'general'],
     'plans' => ['*'],
     // Which dealers a person sees follows Dealer network (their territories, or all with dealer_network.view_all).
-    'permissions' => ['dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'dealer_sales.deposits', 'dealer_sales.deliver'],
+    // DL-3a-1: collect = record money from dealers; clear = deposit, clear, bounce or cancel cheques (never one's own collection).
+    'permissions' => ['dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'dealer_sales.deposits', 'dealer_sales.deliver', 'dealer_sales.collect', 'dealer_sales.clear'],
     'rules' => [
         [
             'key' => 'dealer_sales.credit_check',
@@ -147,6 +148,67 @@ return [
             'category' => 'numbering',
             'sort_order' => 33,
         ],
+        [
+            'key' => 'dealer_sales.collection_prefix',
+            'type' => 'string',
+            'schema' => ['pattern' => '^[A-Za-z0-9]{1,8}$'],
+            'default' => 'COL',
+            'label' => 'dealer_sales::rules.collection_prefix.label',
+            'description' => 'dealer_sales::rules.collection_prefix.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'numbering',
+            'sort_order' => 34,
+        ],
+        [
+            'key' => 'dealer_sales.collection_methods',
+            'type' => 'multi_enum',
+            // How dealers may pay here: cash, cheque, mobile wallet (mfs), bank deposit.
+            'schema' => ['items' => ['enum' => ['cash', 'cheque', 'mfs', 'bank_deposit']], 'minItems' => 1],
+            'default' => ['cash', 'cheque', 'mfs', 'bank_deposit'],
+            'label' => 'dealer_sales::rules.collection_methods.label',
+            'description' => 'dealer_sales::rules.collection_methods.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'collections',
+            'sort_order' => 60,
+        ],
+        [
+            'key' => 'dealer_sales.mfs_providers',
+            'type' => 'json',
+            // Mobile wallet providers a dealer may pay through, by code (country values in database/seeders/data/rule-values.php).
+            'schema' => ['type' => 'array', 'items' => ['type' => 'string', 'pattern' => '^[a-z][a-z0-9_]{1,29}$'], 'maxItems' => 12, 'uniqueItems' => true],
+            'default' => [],
+            'label' => 'dealer_sales::rules.mfs_providers.label',
+            'description' => 'dealer_sales::rules.mfs_providers.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'country_specific' => true,
+            'category' => 'collections',
+            'sort_order' => 61,
+        ],
+        [
+            'key' => 'dealer_sales.cheque_bounce_fee',
+            'type' => 'money',
+            // Charged to the dealer (a draft invoice) when a cheque bounces; empty = no fee.
+            'schema' => ['properties' => ['amount' => ['minimum' => 0]]],
+            'nullable' => true,
+            'default' => null,
+            'label' => 'dealer_sales::rules.cheque_bounce_fee.label',
+            'description' => 'dealer_sales::rules.cheque_bounce_fee.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'sensitive' => true,
+            'category' => 'collections',
+            'sort_order' => 62,
+        ],
+        [
+            'key' => 'dealer_sales.slip_max_kb',
+            'type' => 'integer',
+            'schema' => ['minimum' => 100, 'maximum' => 10240],
+            'default' => 2048,
+            'label' => 'dealer_sales::rules.slip_max_kb.label',
+            'description' => 'dealer_sales::rules.slip_max_kb.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'collections',
+            'sort_order' => 63,
+        ],
     ],
     'menu' => [
         [
@@ -161,6 +223,7 @@ return [
                 ['key' => 'orders', 'label' => 'dealer_sales::module.menu_orders', 'route' => '/dealer-sales/orders', 'permission' => 'dealer_sales.view'],
                 ['key' => 'returns', 'label' => 'dealer_sales::module.menu_returns', 'route' => '/dealer-sales/returns', 'permission' => 'dealer_sales.view'],
                 ['key' => 'credit', 'label' => 'dealer_sales::module.menu_credit', 'route' => '/dealer-sales/credit', 'permission' => 'dealer_sales.view'],
+                ['key' => 'collections', 'label' => 'dealer_sales::module.menu_collections', 'route' => '/dealer-sales/collections', 'permission' => 'dealer_sales.view'],
             ],
         ],
     ],
@@ -169,11 +232,16 @@ return [
         ['subject' => 'dealer_network.dealer', 'label' => 'dealer_sales::module.portal_page', 'route' => '/portal/dealer-sales/{record}'],
     ],
     // Other modules listen to these; payloads carry ids only.
-    'events' => ['dealer_sales.price_list.activated', 'dealer_sales.credit.changed', 'dealer_sales.order.confirmed', 'dealer_sales.order.delivered', 'dealer_sales.invoice.posted'],
+    'events' => ['dealer_sales.price_list.activated', 'dealer_sales.credit.changed', 'dealer_sales.order.confirmed', 'dealer_sales.order.delivered', 'dealer_sales.invoice.posted', 'dealer_sales.collection.received', 'dealer_sales.collection.bounced'],
     // Goods sold to dealers (delivery invoices) and taken back (returns and damage claims: credit notes).
     'ledger_accounts' => [
         'dealer_sales.sales' => ['label' => 'dealer_sales::dealer_sales.posting_keys.sales', 'type' => 'income'],
         'dealer_sales.returns' => ['label' => 'dealer_sales::dealer_sales.posting_keys.returns', 'type' => 'income'],
+        // DL-3a-1: where collected money lands, by how it was paid, and the bounced-cheque fee.
+        'dealer_sales.cash' => ['label' => 'dealer_sales::dealer_sales.posting_keys.cash', 'type' => 'asset'],
+        'dealer_sales.bank' => ['label' => 'dealer_sales::dealer_sales.posting_keys.bank', 'type' => 'asset'],
+        'dealer_sales.mfs' => ['label' => 'dealer_sales::dealer_sales.posting_keys.mfs', 'type' => 'asset'],
+        'dealer_sales.bounce_fees' => ['label' => 'dealer_sales::dealer_sales.posting_keys.bounce_fees', 'type' => 'income'],
     ],
     'is_core' => false,
     'requires_consent' => false,

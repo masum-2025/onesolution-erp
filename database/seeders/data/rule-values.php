@@ -31,6 +31,12 @@ return [
         'reason' => 'Bangladesh Labour Act 2006: casual 10 days (s.115), sick 14 days (s.116), earned one day per 18 days worked, kept up to 40 days (s.117), maternity 8 weeks before and 8 after birth (s.46). PLACEHOLDER: a lawyer must confirm for each sector (shops, factories and services differ).',
     ],
     [
+        'key' => 'dealer_sales.mfs_providers',
+        'country' => 'BD',
+        'value' => ['bkash', 'nagad', 'rocket', 'upay'],
+        'reason' => 'Mobile financial services licensed by Bangladesh Bank that dealers commonly pay through.',
+    ],
+    [
         'key' => 'student_attendance.weekend_days',
         'country' => 'BD',
         'value' => ['fri', 'sat'],

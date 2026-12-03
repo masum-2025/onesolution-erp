@@ -9,5 +9,6 @@ return [
     'menu_orders' => 'ডিলারের অর্ডার',
     'menu_returns' => 'ফেরত আর ক্ষতি',
     'menu_credit' => 'ডিলারের ক্রেডিট',
+    'menu_collections' => 'টাকা আদায়',
     'portal_page' => 'দাম, ক্রেডিট আর অর্ডার',
 ];

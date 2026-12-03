@@ -15,6 +15,11 @@ service); the territory scope stays Dealer network's (`dealer_network.view_all`)
 lifting a hold wait for approval; lowering and holding take effect at once. Deposits are not yet
 posted to Accounting (DL-3); `approval_over_limit_pct` moves to DL-2 (orders).
 
+DL-3a split (2026-12-03): 3a-1 collections + cheque life-cycle, 3a-2 ledger/ageing/statement +
+health score. Decisions (defaults taken): money on draft invoices waits on account and is applied
+when the books post (listener on Accounting's `JournalPosted`); the collector never clears a cheque;
+the bounce fee is a money rule (empty = none) charged as a draft invoice. DL-3a-1 built 2026-12-03.
+
 DL-2a notes: invoices and credit notes are drafts in Accounting (an accountant posts them); the
 credit check adds goods owed on open orders and deliveries with an unposted invoice to Accounting's
 dues. Damage claims give a credit note but no stock back. New permission `dealer_sales.deliver`

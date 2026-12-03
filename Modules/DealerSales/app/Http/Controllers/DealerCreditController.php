@@ -12,6 +12,7 @@ use Modules\DealerSales\Http\Requests\CreditChangeRequest;
 use Modules\DealerSales\Http\Requests\DepositRequest;
 use Modules\DealerSales\Http\Requests\PriceListRequest;
 use Modules\DealerSales\Models\CreditRequest;
+use Modules\DealerSales\Models\DealerCollection;
 use Modules\DealerSales\Models\Deposit;
 use Modules\DealerSales\Models\Order;
 use Modules\DealerSales\Models\SalesReturn;
@@ -58,6 +59,10 @@ class DealerCreditController extends Controller
             'return_statuses' => SalesReturn::STATUSES,
             'allow_partial_delivery' => (bool) $this->books->rule('allow_partial_delivery', $unit),
             'approval_over_limit_pct' => (int) $this->books->rule('approval_over_limit_pct', $unit),
+            // DL-3a-1: collections.
+            'collection_methods' => array_values((array) $this->books->rule('collection_methods', $unit)),
+            'mfs_providers' => array_values((array) $this->books->rule('mfs_providers', $unit)),
+            'collection_statuses' => DealerCollection::STATUSES,
             'return_window_days' => (int) $this->books->rule('return_window_days', $unit),
             'stock_norm_days' => (int) $this->books->rule('stock_norm_days', $unit),
         ]]);

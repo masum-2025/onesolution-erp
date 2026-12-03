@@ -132,6 +132,11 @@ return [
         'crm.sales' => '4100',
         'dealer_sales.sales' => '4100',
         'dealer_sales.returns' => '4100',
+        // DL-3a-1: where dealers' money lands, by how it was paid, and the fee for a bounced cheque.
+        'dealer_sales.cash' => '1110',
+        'dealer_sales.bank' => '1120',
+        'dealer_sales.mfs' => '1130',
+        'dealer_sales.bounce_fees' => '4900',
         'projects.services' => '4100',
         'compliance.audit_fees' => '5900',
         'education_fees.tuition_income' => '4200',
