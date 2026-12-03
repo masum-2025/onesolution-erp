@@ -59,6 +59,8 @@ class SchemesPresenter
             'for' => $scheme->dealer_id !== null ? 'dealer' : ($scheme->territory_id !== null || $scheme->tier_id !== null ? 'group' : 'all'),
             'budget_id' => $scheme->budget_id, 'budget_name' => $scheme->budget_id === null ? null : ($lookups['budgets'][$scheme->budget_id] ?? null),
             'starts_on' => $scheme->starts_on->toDateString(), 'ends_on' => $scheme->ends_on->toDateString(), 'note' => $scheme->note,
+            'is_flash' => $scheme->is_flash, 'starts_at' => $scheme->starts_at?->toIso8601String(), 'ends_at' => $scheme->ends_at?->toIso8601String(),
+            'total_cap_milli' => $scheme->total_cap_milli, 'dealer_cap_milli' => $scheme->dealer_cap_milli,
             'spent_minor' => $lookups['spent'][(string) $scheme->getKey()] ?? 0,
             'created_by' => $by($scheme->created_by), 'submitted_by' => $by($scheme->submitted_by),
             'approved_by' => $by($scheme->approved_by), 'approved_at' => $scheme->approved_at?->toIso8601String(),

@@ -10,5 +10,6 @@ return [
     'menu_targets' => 'Targets',
     'menu_commission' => 'Commission',
     'menu_claims' => 'Claims',
+    'menu_flash' => 'Flash offers',
     'portal_page' => 'Targets and claims',
 ];

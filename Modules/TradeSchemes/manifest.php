@@ -129,6 +129,40 @@ return [
             'category' => 'numbering',
             'sort_order' => 90,
         ],
+        // DL-5a-1: flash offers (time-boxed, capped, claimed by dealers).
+        [
+            'key' => 'trade_schemes.flash_offers',
+            'type' => 'boolean',
+            'default' => true,
+            'label' => 'trade_schemes::rules.flash_offers.label',
+            'description' => 'trade_schemes::rules.flash_offers.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'sensitive' => true,
+            'category' => 'flash',
+            'sort_order' => 100,
+        ],
+        [
+            'key' => 'trade_schemes.flash_max_hours',
+            'type' => 'integer',
+            'schema' => ['minimum' => 1, 'maximum' => 720],
+            'default' => 72,
+            'label' => 'trade_schemes::rules.flash_max_hours.label',
+            'description' => 'trade_schemes::rules.flash_max_hours.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'flash',
+            'sort_order' => 110,
+        ],
+        [
+            'key' => 'trade_schemes.flash_claim_hold_hours',
+            'type' => 'integer',
+            'schema' => ['minimum' => 1, 'maximum' => 168],
+            'default' => 24,
+            'label' => 'trade_schemes::rules.flash_claim_hold_hours.label',
+            'description' => 'trade_schemes::rules.flash_claim_hold_hours.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'flash',
+            'sort_order' => 120,
+        ],
     ],
     'menu' => [
         [
@@ -144,6 +178,7 @@ return [
                 ['key' => 'targets', 'label' => 'trade_schemes::module.menu_targets', 'route' => '/trade-schemes/targets', 'permission' => 'trade_schemes.view'],
                 ['key' => 'commission', 'label' => 'trade_schemes::module.menu_commission', 'route' => '/trade-schemes/commission', 'permission' => 'trade_schemes.view'],
                 ['key' => 'claims', 'label' => 'trade_schemes::module.menu_claims', 'route' => '/trade-schemes/claims', 'permission' => 'trade_schemes.view'],
+                ['key' => 'flash', 'label' => 'trade_schemes::module.menu_flash', 'route' => '/trade-schemes/flash', 'permission' => 'trade_schemes.view'],
             ],
         ],
     ],
@@ -152,7 +187,16 @@ return [
         ['subject' => 'dealer_network.dealer', 'label' => 'trade_schemes::module.portal_page', 'route' => '/portal/trade-schemes/{record}'],
     ],
     // Other modules listen to these; payloads carry ids only.
-    'events' => ['trade_schemes.scheme.activated', 'trade_schemes.scheme.ended', 'trade_schemes.claim.approved'],
+    'events' => ['trade_schemes.scheme.activated', 'trade_schemes.scheme.ended', 'trade_schemes.claim.approved', 'trade_schemes.flash_offer.published', 'trade_schemes.flash_offer.claimed'],
+    // DL-5a-1: a flash offer going live is told to the dealers' portal members and the staff who look after them.
+    'notifications' => [
+        'trade_schemes.flash_offer' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'offer', 'ends', 'link'],
+            'audience' => 'client',
+            'path' => '/trade-schemes/flash',
+        ],
+    ],
     // DL-4a-2: settled claims (cash-back, commission) reduce sales on the dealer's credit note (a contra-income account).
     'ledger_accounts' => [
         'trade_schemes.claims' => ['label' => 'trade_schemes::trade_schemes.posting_keys.claims', 'type' => 'income'],

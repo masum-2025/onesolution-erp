@@ -5,10 +5,12 @@ namespace Modules\TradeSchemes\Services;
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Tenancy\Models\Organization;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\Inventory\Services\Stock;
+use Modules\TradeSchemes\Events\FlashOfferPublished;
 use Modules\TradeSchemes\Events\SchemeActivated;
 use Modules\TradeSchemes\Events\SchemeEnded;
 use Modules\TradeSchemes\Exceptions\TradeSchemesException;
@@ -26,13 +28,15 @@ use Modules\TradeSchemes\Models\SchemeSlab;
  * item, each its least quantity) % off or free goods. Made and changed as a
  * draft, sent for approval, approved by someone other than the one who made
  * or sent it; only then does it give. An active scheme is never changed: it
- * is ended and a new one made. Every step is in the audit log.
+ * is ended and a new one made. Every step is in the audit log. DL-5a-1: a
+ * flash offer is a scheme open by the time, capped in quantity, claimed by
+ * dealers (FlashOffers); approving one puts it live and tells the dealers.
  */
 class Schemes
 {
     public const STEPS = ['submit', 'approve', 'reject', 'end'];
 
-    private const FIELDS = ['kind', 'basis', 'tier_id', 'territory_id', 'dealer_id', 'budget_id', 'starts_on', 'ends_on', 'note'];
+    private const FIELDS = ['kind', 'basis', 'tier_id', 'territory_id', 'dealer_id', 'budget_id', 'starts_on', 'ends_on', 'note', 'total_cap_milli', 'dealer_cap_milli'];
 
     public function __construct(
         private SchemeBooks $books,
@@ -94,6 +98,8 @@ class Schemes
                 'currency' => $this->books->currency($company), ...array_intersect_key($data, array_flip(self::FIELDS)),
             ]);
             $scheme->putTexts('name', $data['name']);
+            $scheme->is_flash = (bool) ($data['is_flash'] ?? false);
+            $this->putTimes($company, $scheme, $data);
             $scheme->fill(['number' => $this->books->nextNumber($company, $unit), 'status' => 'draft', 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null]);
             $this->check($company, $unit, $scheme);
             $scheme->save();
@@ -121,6 +127,7 @@ class Schemes
             if (isset($data['name'])) {
                 $scheme->putTexts('name', $data['name']);
             }
+            $this->putTimes($company, $scheme, $data);
             $this->check($company, $unit, $scheme);
             $scheme->fill(['status' => 'draft', 'status_reason' => null]);
             $scheme->version++;
@@ -161,6 +168,9 @@ class Schemes
         });
         if ($step === 'approve') {
             SchemeActivated::dispatch((string) $company->getKey(), (string) $done->getKey());
+            if ($done->is_flash) {
+                FlashOfferPublished::dispatch((string) $company->getKey(), (string) $done->getKey());
+            }
         } elseif ($step === 'end') {
             SchemeEnded::dispatch((string) $company->getKey(), (string) $done->getKey());
         }
@@ -187,12 +197,69 @@ class Schemes
             throw TradeSchemesException::ownApproval();
         }
         $this->check($company, $this->books->unit($scheme->unit_id), $scheme);
+        // A flash offer whose time is over is not put live (made again with new times).
+        if ($scheme->is_flash && $scheme->ends_at->lessThanOrEqualTo(now())) {
+            throw TradeSchemesException::flashOver();
+        }
         $scheme->fill(['status' => 'active', 'approved_by' => $actor->getKey(), 'approved_at' => now(), 'status_reason' => null]);
+    }
+
+    /**
+     * DL-5a-1: a flash offer's times (read in the company's timezone when
+     * they carry no offset, kept in UTC) and the days they fall on; any
+     * other scheme keeps no times or quantities.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function putTimes(Organization $company, Scheme $scheme, array $data): void
+    {
+        if (! $scheme->is_flash) {
+            $scheme->fill(['starts_at' => null, 'ends_at' => null, 'total_cap_milli' => null, 'dealer_cap_milli' => null]);
+
+            return;
+        }
+        $zone = $this->books->timezone($company);
+        foreach (['starts_at' => 'starts_on', 'ends_at' => 'ends_on'] as $time => $day) {
+            if (($data[$time] ?? null) !== null) {
+                $at = CarbonImmutable::parse($data[$time], $zone);
+                $scheme->{$time} = $at->utc();
+                $scheme->{$day} = $at->setTimezone($zone)->toDateString();
+            }
+        }
+    }
+
+    /**
+     * DL-5a-1: a flash offer gives a price off or free goods, while rule
+     * flash_offers is on, for at most rule flash_max_hours, and no dealer may
+     * take more than the whole offer.
+     */
+    private function checkFlash(Organization $unit, Scheme $scheme): void
+    {
+        if (! $scheme->is_flash) {
+            return;
+        }
+        if (! (bool) $this->books->rule('flash_offers', $unit)) {
+            throw TradeSchemesException::flashOff();
+        }
+        if (! in_array($scheme->kind, Scheme::FLASH_KINDS, true)) {
+            throw ValidationException::withMessages(['kind' => __('trade_schemes::trade_schemes.validation.flash_kind')]);
+        }
+        if ($scheme->ends_at->lessThanOrEqualTo($scheme->starts_at)) {
+            throw ValidationException::withMessages(['ends_at' => __('trade_schemes::trade_schemes.validation.ends_before_start')]);
+        }
+        $most = (int) $this->books->rule('flash_max_hours', $unit);
+        if ($scheme->starts_at->diffInMinutes($scheme->ends_at) > $most * 60) {
+            throw ValidationException::withMessages(['ends_at' => __('trade_schemes::trade_schemes.validation.flash_too_long', ['hours' => $most])]);
+        }
+        if ($scheme->dealer_cap_milli !== null && $scheme->dealer_cap_milli > $scheme->total_cap_milli) {
+            throw ValidationException::withMessages(['dealer_cap_milli' => __('trade_schemes::trade_schemes.validation.dealer_cap_over_total')]);
+        }
     }
 
     /** Dates in order, and a budget that is open, in the same currency and covers the scheme's dates. */
     private function check(Organization $company, Organization $unit, Scheme $scheme): void
     {
+        $this->checkFlash($unit, $scheme);
         if ($scheme->ends_on !== null && $scheme->starts_on !== null && $scheme->ends_on->lessThan($scheme->starts_on)) {
             throw ValidationException::withMessages(['ends_on' => __('trade_schemes::trade_schemes.validation.ends_before_start')]);
         }
@@ -297,6 +364,8 @@ class Schemes
             'number' => $scheme->number, 'name' => $scheme->texts('name'), 'status' => $scheme->status, 'kind' => $scheme->kind, 'basis' => $scheme->basis,
             'currency' => $scheme->currency, 'tier_id' => $scheme->tier_id, 'territory_id' => $scheme->territory_id, 'dealer_id' => $scheme->dealer_id,
             'budget_id' => $scheme->budget_id, 'starts_on' => $scheme->starts_on?->toDateString(), 'ends_on' => $scheme->ends_on?->toDateString(),
+            'is_flash' => $scheme->is_flash, 'starts_at' => $scheme->starts_at?->toIso8601String(), 'ends_at' => $scheme->ends_at?->toIso8601String(),
+            'total_cap_milli' => $scheme->total_cap_milli, 'dealer_cap_milli' => $scheme->dealer_cap_milli,
             'items' => $this->items($company, $scheme)->map(fn (SchemeItem $item) => [$item->item_id, $item->category_id, $item->min_quantity_milli])->values()->all(),
             'slabs' => $this->slabs($company, $scheme)->map(fn (SchemeSlab $slab) => [$slab->threshold, $slab->discount_bp, $slab->cash_back_bp, $slab->free_item_id, $slab->free_quantity_milli, $slab->repeat])->values()->all(),
         ];

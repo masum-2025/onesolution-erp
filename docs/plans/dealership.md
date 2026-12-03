@@ -57,6 +57,18 @@ row, filtered by run or scheme), portal page "Targets and claims" (manifest `por
 Known limit: a person who sees only some dealers and changes a target sends only those lines, and
 lines replace all, so target editing should stay with people who see every dealer of the target.
 
+DL-5 split (2026-12-04): 5a-1 flash offers, 5a-2 new product launch campaigns, then 5b-1 / 5b-2
+screens. Defaults taken: "stock reserved on claim" = the offer's own total set aside (Inventory has
+no reservations; the staff list shows stock on hand to compare); a held claim applies to the
+dealer's orders by itself. DL-5a-1 built 2026-12-04: a flash offer is a scheme with `is_flash`
+(slab discount / free goods), times in UTC, total and per-dealer caps, maker-checker as any scheme;
+claims (`ts_flash_claims`) taken on the locked offer, held for rule `flash_claim_hold_hours`, given
+on orders only on what is held, used on delivery (`ts_flash_claim_uses`), given back by staff or
+the hourly job; notice (mail) to the dealers' portal members and their territory staff (new
+`DealerDirectory::audience()` / `staffCovering()`); portal list and claim. Rules `flash_offers`,
+`flash_max_hours`, `flash_claim_hold_hours`. Known limit: an order sent while held but delivered
+after expiry keeps its discount and uses the expired claim.
+
 DL-2a notes: invoices and credit notes are drafts in Accounting (an accountant posts them); the
 credit check adds goods owed on open orders and deliveries with an unposted invoice to Accounting's
 dues. Damage claims give a credit note but no stock back. New permission `dealer_sales.deliver`
@@ -230,7 +242,7 @@ error, Export / Print on lists; `MoneyInput`, `DateInput`.
 | DL-2a ✅ / 2b ✅ | `dealer_sales` part 2: primary orders → approval → delivery → invoice, returns & damage claims, **suggested order (stock norm days)** |
 | DL-3a ✅ / 3b ✅ | `dealer_sales` part 3: collections (cheque life-cycle, MFS, deposit slip), dealer ledger + ageing, statement, **dealer health score + early warning + auto hold** |
 | DL-4a-1 ✅ / 4a-2 ✅ / 4b-1 ✅ / 4b-2 ✅ | `trade_schemes` part 1: schemes, targets, achievement, commission (invoice / collection, each active / inactive), **trade budget + accrual**, claim settlement |
-| DL-5a/b | `trade_schemes` part 2: flash sales & company offers (caps, countdown, reserve on claim, portal + SR notice), **new product launch campaigns** |
+| DL-5a-1 ✅ / 5a-2 / 5b-1 / 5b-2 | `trade_schemes` part 2: flash sales & company offers (caps, countdown, reserve on claim, portal + SR notice), **new product launch campaigns** |
 | DL-6a/b | `field_force` part 1: routes / beats, visits (GPS check-in, offline), secondary orders, dealer stock reports, **MSL, strike rate, van sales + van settlement**, loading alert |
 | DL-7a/b | `field_force` part 2: GPS tracking (active / inactive, live map, route replay), field surveys (form builder, campaigns, competitor price, price-war alert), **anti-fraud (mock GPS, old / duplicate photos, short visits)** |
 | DL-8a/b | `trade_assets`: outlet assets, agreements, audits, POSM with proof |

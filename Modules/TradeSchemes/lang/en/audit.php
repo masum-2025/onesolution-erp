@@ -31,4 +31,6 @@ return [
     'claim_approve' => 'Dealer claim approved',
     'claim_reject' => 'Dealer claim sent back',
     'claim_settle' => 'Dealer claim settled (credit note)',
+    'flash_claimed' => 'Flash offer claimed',
+    'flash_released' => 'Flash offer claim given back',
 ];

@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Modules\ModuleRegistry;
+use App\Platform\Notifications\Models\NotificationDelivery;
 use App\Platform\Portal\Models\PortalLink;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Enums\AccessScope;
@@ -11,7 +12,10 @@ use App\Platform\Tenancy\Models\OrganizationMembership;
 use Carbon\CarbonImmutable;
 use Modules\DealerNetwork\Portal\DealerSubjects;
 use Modules\Inventory\Services\Stock;
+use Modules\TradeSchemes\Models\FlashClaimUse;
 use Modules\TradeSchemes\Services\Accruals;
+use Modules\TradeSchemes\Services\FlashOffers;
+use Modules\TradeSchemes\Services\SchemeBooks;
 
 /*
  * DL-4a-1: trade schemes part 1. Schemes (slab discount, free goods,
@@ -523,4 +527,139 @@ it('keeps targets and claims to territories, the portal to its own dealer, permi
     $this->asToken($portal)->getJson("/api/portal/trade-schemes?record={$link->id}")->assertForbidden();
     toggles()->enable($this->w->g1, 'trade_schemes', 'Test');
     expect(($this->tsGet)($this->manager, 'targets')->assertOk()->json('meta.total'))->toBe(1);
+});
+
+/*
+ * DL-5a-1: flash offers. A scheme open by the time with a quantity set aside
+ * and a most per dealer; claims first come, first served and held for the
+ * dealer; given on orders only on what is held; used up on delivery; given
+ * back when not ordered in time or by staff; notices to the dealers' portal
+ * members and their staff; rules, scope, portal, permissions, module off and
+ * isolation.
+ */
+it('makes a flash offer, takes claims within the caps, gives it only on what is held, and uses it up on delivery', function () {
+    $flash = ['name' => ['en' => 'Soap flash'], 'is_flash' => true, 'kind' => 'slab_discount', 'basis' => 'quantity', 'items' => [['item_id' => $this->soap['id']]],
+        'starts_at' => '2026-12-04T04:00:00Z', 'ends_at' => '2026-12-05T04:00:00Z', 'total_cap_milli' => 30000, 'dealer_cap_milli' => 20000,
+        'slabs' => [['threshold' => 1000, 'discount_bp' => 1000]]];
+
+    // Validation: a price off or free goods only, at most flash_max_hours (72) long, a dealer's most within the whole, times needed.
+    ($this->ts)($this->manager, 'schemes', [...$flash, 'kind' => 'cash_back', 'slabs' => [['threshold' => 1000, 'cash_back_bp' => 500]]])->assertUnprocessable()->assertJsonValidationErrors('kind');
+    ($this->ts)($this->manager, 'schemes', [...$flash, 'ends_at' => '2026-12-07T05:00:00Z'])->assertUnprocessable()->assertJsonValidationErrors('ends_at');
+    ($this->ts)($this->manager, 'schemes', [...$flash, 'dealer_cap_milli' => 40000])->assertUnprocessable()->assertJsonValidationErrors('dealer_cap_milli');
+    ($this->ts)($this->manager, 'schemes', [...$flash, 'starts_at' => null, 'total_cap_milli' => null])->assertUnprocessable()->assertJsonValidationErrors(['starts_at', 'total_cap_milli']);
+
+    $offer = ($this->scheme)($flash);
+    expect($offer)->toMatchArray(['is_flash' => true, 'status' => 'active', 'total_cap_milli' => 30000, 'dealer_cap_milli' => 20000])
+        ->and($offer['starts_at'])->toStartWith('2026-12-04T04:00:00');
+
+    // Live with its countdown and the stock on hand; nobody gets it without a claim.
+    $live = ($this->tsGet)($this->manager, 'flash-offers')->assertOk()->json('data.0');
+    expect($live)->toMatchArray(['id' => $offer['id'], 'state' => 'live', 'left_milli' => 30000, 'seconds_left' => 86400, 'on_hand_milli' => 100000]);
+    expect(($this->paid)(($this->order)($this->d1, [[$this->soap, 20]]), $this->soap)['unit_price_minor'])->toBe(9000);
+
+    // Claims: the same op_id once; a dealer's most; what is left in all.
+    $claim = ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d1['id'], 'quantity_milli' => 15000, 'op_id' => 'tab-1:f-1'])->assertCreated()->json('data');
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d1['id'], 'quantity_milli' => 15000, 'op_id' => 'tab-1:f-1'])->assertOk()->assertJsonPath('data.id', $claim['id']);
+    expect($claim)->toMatchArray(['status' => 'held', 'quantity_milli' => 15000, 'left_milli' => 15000, 'via' => 'staff', 'dealer_name' => 'Rahim Traders'])
+        ->and(AuditLog::query()->where('action', 'trade_schemes.flash_claimed')->where('target_id', $claim['id'])->exists())->toBeTrue();
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d1['id'], 'quantity_milli' => 10000])->assertStatus(409)
+        ->assertJsonPath('code', 'flash_dealer_cap')->assertJsonFragment(['message' => 'This dealer can claim only 5 more of this offer.']);
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d2['id'], 'quantity_milli' => 20000])->assertStatus(409)->assertJsonPath('code', 'flash_sold_out');
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d2['id'], 'quantity_milli' => 15000, 'unknown' => 1])->assertUnprocessable()->assertJsonValidationErrors('unknown');
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d2['id'], 'quantity_milli' => 15000])->assertCreated();
+    expect(($this->tsGet)($this->manager, 'flash-offers')->json('data.0.left_milli'))->toBe(0);
+
+    // 20 soaps for Rahim: 10 % off on the 15 held, spread over the line (675 of 9000 each).
+    $order = ($this->order)($this->d1, [[$this->soap, 20]]);
+    expect(($this->paid)($order, $this->soap))->toMatchArray(['unit_price_minor' => 8325, 'scheme_discount_minor' => 675])
+        ->and($order['schemes']['applied'][0])->toMatchArray(['scheme_id' => $offer['id'], 'cost_minor' => 13500]);
+    expect(collect(($this->tsGet)($this->manager, "dealers/{$this->d1['id']}/flash-offers")->assertOk()->json('data'))->first())
+        ->toMatchArray(['held_milli' => 15000, 'may_claim_milli' => 0]);
+
+    // Delivered: the claim is used up, the cost accrued; the next order gets nothing.
+    ($this->credit)($this->d1);
+    $delivery = ($this->deliver)($this->d1, [[$this->soap, 20]]);
+    $claims = collect(($this->tsGet)($this->manager, "schemes/{$offer['id']}/flash-claims")->assertOk()->json('data'))->keyBy('dealer_id');
+    expect($claims[$this->d1['id']])->toMatchArray(['status' => 'used', 'used_milli' => 15000, 'left_milli' => 0])
+        ->and(app(Accruals::class)->totals($this->w->c1, 'scheme_id', [$offer['id']])[$offer['id']])->toBe(13500);
+    // The same delivery is never counted twice.
+    expect(app(FlashOffers::class)->useFromDelivery($this->w->c1, $delivery['delivery_id']))->toBe(0)
+        ->and(app(SchemeBooks::class)->query(FlashClaimUse::class, $this->w->c1)->where('delivery_id', $delivery['delivery_id'])->count())->toBe(1);
+    expect(($this->paid)(($this->order)($this->d1, [[$this->soap, 20]]), $this->soap)['unit_price_minor'])->toBe(9000);
+});
+
+it('gives back claims not ordered in time, keeps flash offers to their rules, dealers, the portal, permissions, the module and the company', function () {
+    // Rahim's owner in the portal before the offer goes live, to be told.
+    $owner = User::factory()->create(['email_verified_at' => now()]);
+    app(AddMember::class)->handle($this->w->c1, $owner, MembershipType::Portal, AccessScope::Own);
+    $membership = OrganizationMembership::query()->where('user_id', $owner->id)->where('organization_id', $this->w->c1->id)->sole();
+    $link = (new PortalLink)->forceFill([
+        'organization_id' => $this->w->c1->id, 'membership_id' => $membership->id, 'user_id' => $owner->id,
+        'subject_type' => DealerSubjects::KEY, 'subject_id' => $this->d1['id'], 'relation' => 'self', 'status' => PortalLink::ACTIVE, 'linked_via' => 'invitation',
+    ]);
+    $link->save();
+
+    // Rule hierarchy: the company shortens flash offers to 12 hours.
+    $flash = ['name' => ['en' => 'Mirpur flash'], 'is_flash' => true, 'kind' => 'slab_discount', 'basis' => 'quantity', 'territory_id' => $this->t1['id'],
+        'items' => [['item_id' => $this->soap['id']]], 'starts_at' => '2026-12-04T04:00:00Z', 'ends_at' => '2026-12-06T04:00:00Z', 'total_cap_milli' => 10000,
+        'slabs' => [['threshold' => 1000, 'discount_bp' => 1000]]];
+    orgRule($this->w->c1, 'trade_schemes.flash_max_hours', 12);
+    ($this->ts)($this->manager, 'schemes', $flash)->assertUnprocessable()->assertJsonValidationErrors('ends_at');
+    orgRule($this->w->c1, 'trade_schemes.flash_max_hours', 72);
+    $offer = ($this->scheme)($flash);
+    $mine = ($this->scheme)([...$flash, 'name' => ['en' => 'Pallabi only'], 'territory_id' => null, 'dealer_id' => $this->d2['id']]);
+
+    // Told: the officer who looks after Mirpur and Rahim's portal member (to its own page).
+    $told = NotificationDelivery::query()->where('notification_key', 'trade_schemes.flash_offer')->get();
+    expect($told->pluck('user_id')->unique()->sort()->values()->all())->toBe(collect([$this->officerUser->id, $owner->id])->sort()->values()->all());
+
+    // Only dealers it is for; the officer reads but cannot claim, and sees only its dealers.
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d2['id'], 'quantity_milli' => 1000])->assertForbidden()->assertJsonPath('code', 'flash_not_for_dealer');
+    ($this->ts)($this->officer, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d1['id'], 'quantity_milli' => 1000])->assertForbidden();
+    ($this->tsGet)($this->officer, "dealers/{$this->d2['id']}/flash-offers")->assertNotFound();
+
+    // Portal: its own live offers; claims for itself only (no dealer from the body), an offer for another dealer is not found.
+    $portal = orgToken($owner, $this->w->c1);
+    $this->withHeader('Origin', config('app.url'));
+    $seen = $this->asToken($portal)->getJson("/api/portal/trade-schemes/flash-offers?record={$link->id}")->assertOk()->json('data');
+    expect(collect($seen)->pluck('id')->all())->toBe([$offer['id']])->and($seen[0])->toMatchArray(['may_claim_milli' => 10000, 'held_milli' => 0])
+        ->and($seen[0])->not->toHaveKeys(['budget_id', 'note', 'created_by']);
+    $claimUrl = fn (string $id) => "/api/portal/trade-schemes/flash-offers/{$id}/claim?record={$link->id}";
+    $this->asToken($portal)->postJson($claimUrl($offer['id']), ['quantity_milli' => 4000, 'dealer_id' => $this->d2['id']])->assertUnprocessable()->assertJsonValidationErrors('dealer_id');
+    $this->asToken($portal)->postJson($claimUrl($mine['id']), ['quantity_milli' => 1000])->assertNotFound();
+    $got = $this->asToken($portal)->postJson($claimUrl($offer['id']), ['quantity_milli' => 4000, 'op_id' => 'p-1'])->assertCreated()->json('data');
+    expect($got['claim'])->toMatchArray(['status' => 'held', 'quantity_milli' => 4000])->and($got['offer'])->toMatchArray(['held_milli' => 4000, 'left_milli' => 6000]);
+    ($this->tsGet)($portal, 'flash-offers')->assertForbidden();
+
+    // Staff give a claim back; it returns to the offer.
+    $staff = ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d1['id'], 'quantity_milli' => 3000])->assertCreated()->json('data');
+    ($this->ts)($this->manager, "flash-claims/{$staff['id']}/release", ['base_version' => $staff['version']])->assertOk()->assertJsonPath('data.status', 'released');
+    ($this->ts)($this->manager, "flash-claims/{$staff['id']}/release", ['base_version' => $staff['version']])->assertStatus(409);
+    expect(($this->tsGet)($this->manager, 'flash-offers')->json('data.0.left_milli'))->toBe(6000);
+
+    // Not ordered within flash_claim_hold_hours (24): the hourly job gives it back.
+    $this->travelTo(CarbonImmutable::parse('2026-12-05 05:00:00', 'UTC'));
+    $this->artisan('trade-schemes:expire-flash-claims')->assertSuccessful();
+    $this->manager = orgToken($this->managerUser, $this->w->c1);
+    $portal = orgToken($owner, $this->w->c1);
+    expect(collect(($this->tsGet)($this->manager, "schemes/{$offer['id']}/flash-claims")->json('data'))->pluck('status')->sort()->values()->all())->toBe(['expired', 'released'])
+        ->and(($this->tsGet)($this->manager, 'flash-offers')->json('data.0.left_milli'))->toBe(10000);
+
+    // Rule off: no new offers, no claims.
+    trustedOrgRule($this->w->c1, 'trade_schemes.flash_offers', false);
+    ($this->ts)($this->manager, "schemes/{$offer['id']}/flash-claims", ['dealer_id' => $this->d1['id'], 'quantity_milli' => 1000])->assertUnprocessable()->assertJsonPath('code', 'flash_off');
+    ($this->ts)($this->manager, 'schemes', [...$flash, 'starts_at' => '2026-12-05T06:00:00Z', 'ends_at' => '2026-12-05T10:00:00Z'])->assertUnprocessable()->assertJsonPath('code', 'flash_off');
+
+    // Another company of the same partner and another partner's client: not found.
+    $c2 = orgToken(staffWithRoles($this->w->c2, makeRole($this->w->c2, ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'trade_schemes.view', 'trade_schemes.edit'], 'Elsewhere')), $this->w->c2);
+    ($this->tsGet)($c2, "schemes/{$offer['id']}/flash-claims", $this->w->c2)->assertNotFound();
+    ($this->ts)($c2, "flash-claims/{$staff['id']}/release", ['base_version' => 2], $this->w->c2)->assertNotFound();
+    expect(($this->tsGet)($c2, 'flash-offers', $this->w->c2)->assertOk()->json('data'))->toBe([]);
+    $c4 = orgToken(staffWithRoles($this->w->c4, makeRole($this->w->c4, ['dealer_network.view', 'dealer_sales.view', 'trade_schemes.view'], 'Other partner')), $this->w->c4);
+    ($this->tsGet)($c4, 'flash-offers')->assertNotFound();
+
+    // Module off at the group: refused, data kept.
+    toggles()->disable($this->w->g1, 'trade_schemes', 'Test', confirm: true);
+    ($this->tsGet)($this->manager, 'flash-offers')->assertForbidden();
+    $this->asToken($portal)->getJson("/api/portal/trade-schemes/flash-offers?record={$link->id}")->assertForbidden();
 });

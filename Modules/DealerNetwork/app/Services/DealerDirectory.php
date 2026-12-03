@@ -4,6 +4,7 @@ namespace Modules\DealerNetwork\Services;
 
 use App\Models\User;
 use App\Platform\Tenancy\Models\Organization;
+use Modules\DealerNetwork\Models\Assignment;
 use Modules\DealerNetwork\Models\Dealer;
 use Modules\DealerNetwork\Models\Territory;
 use Modules\DealerNetwork\Models\Tier;
@@ -150,6 +151,59 @@ class DealerDirectory
             ->map(fn (Territory $territory) => ['id' => (string) $territory->getKey(), 'name' => (string) $territory->textIn('name', $locale)])->values()->all();
 
         return ['tiers' => $tiers, 'territories' => $territories];
+    }
+
+    /**
+     * DL-5a-1: ids of the trading dealers an offer is for: one dealer, or
+     * those of a tier and / or in a territory (or one below it); nothing
+     * named = every trading dealer. Only dealers of these units when given.
+     *
+     * @param  list<string>|null  $unitIds
+     * @return list<string>
+     */
+    public function audience(Organization $company, ?string $tierId, ?string $territoryId, ?string $dealerId, ?array $unitIds = null): array
+    {
+        $query = $this->network->query(Dealer::class, $company)->whereIn('status', ['active', 'suspended'])
+            ->when($unitIds !== null, fn ($query) => $query->whereIn('unit_id', $unitIds));
+        if ($dealerId !== null) {
+            return $query->whereKey($dealerId)->pluck('id')->map(fn ($id) => (string) $id)->all();
+        }
+        $dealers = $query->when($tierId !== null, fn ($query) => $query->where('tier_id', $tierId))->get(['id', 'territory_id']);
+        if ($territoryId === null) {
+            return $dealers->pluck('id')->map(fn ($id) => (string) $id)->all();
+        }
+        $parents = $this->network->query(Territory::class, $company)->pluck('parent_id', 'id')->all();
+
+        return $dealers->filter(function (Dealer $dealer) use ($parents, $territoryId) {
+            $at = (string) $dealer->territory_id;
+            for ($guard = 0; $at !== '' && $guard < 50; $guard++) {
+                if ($at === $territoryId) {
+                    return true;
+                }
+                $at = (string) ($parents[$at] ?? '');
+            }
+
+            return false;
+        })->pluck('id')->map(fn ($id) => (string) $id)->values()->all();
+    }
+
+    /**
+     * DL-5a-1: staff who look after these dealers (assigned to a dealer's
+     * territory or one above it), for notices such as a flash offer.
+     *
+     * @param  list<string>  $dealerIds
+     * @return list<string> user ids
+     */
+    public function staffCovering(Organization $company, array $dealerIds): array
+    {
+        if ($dealerIds === []) {
+            return [];
+        }
+        $territories = $this->network->query(Dealer::class, $company)->whereKey(array_values(array_unique($dealerIds)))->pluck('territory_id')->unique();
+        $paths = $territories->flatMap(fn ($id) => $this->territoryPath($company, (string) $id))->unique()->values()->all();
+
+        return $this->network->query(Assignment::class, $company)->whereIn('territory_id', $paths)->pluck('user_id')
+            ->map(fn ($id) => (string) $id)->unique()->values()->all();
     }
 
     /** @return array<string, mixed> */

@@ -38,4 +38,16 @@ return [
         'label' => 'Claim number prefix',
         'description' => 'Letters before each dealer claim number (CLM-2026-0001).',
     ],
+    'flash_offers' => [
+        'label' => 'Flash offers',
+        'description' => 'When on, the company may push time-boxed offers with a quantity set aside, which dealers claim first come, first served.',
+    ],
+    'flash_max_hours' => [
+        'label' => 'Longest flash offer (hours)',
+        'description' => 'A flash offer may be open for at most this many hours.',
+    ],
+    'flash_claim_hold_hours' => [
+        'label' => 'Hold a flash claim for (hours)',
+        'description' => 'What a dealer claims is kept for it this many hours; not ordered by then, it goes back to the offer.',
+    ],
 ];

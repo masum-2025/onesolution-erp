@@ -13,9 +13,13 @@ use Modules\DealerNetwork\Portal\DealerSubjects;
 use Modules\DealerNetwork\Services\DealerDirectory;
 use Modules\TradeSchemes\Exceptions\TradeSchemesException;
 use Modules\TradeSchemes\Http\CommissionPresenter;
+use Modules\TradeSchemes\Http\FlashPresenter;
+use Modules\TradeSchemes\Http\Requests\FlashClaimRequest;
+use Modules\TradeSchemes\Models\Scheme;
 use Modules\TradeSchemes\Models\Target;
 use Modules\TradeSchemes\Models\TargetLine;
 use Modules\TradeSchemes\Services\Claims;
+use Modules\TradeSchemes\Services\FlashOffers;
 use Modules\TradeSchemes\Services\SchemeBooks;
 use Modules\TradeSchemes\Services\Targets;
 
@@ -61,6 +65,30 @@ class PortalTradeSchemesController extends Controller
             })->values()->all(),
             'claims' => $this->presenter->claims($company, $claims, null, false),
         ]]);
+    }
+
+    /** DL-5a-1: the flash offers live now for the member's own dealer: what is left, what it holds, the countdown. */
+    public function flashOffers(Request $request): JsonResponse
+    {
+        [$company, $dealer] = $this->dealer($request);
+
+        return response()->json(['data' => app(FlashPresenter::class)->forDealer($company, app(FlashOffers::class)->forDealer($company, $dealer), $dealer['id'])]);
+    }
+
+    /** DL-5a-1: the dealer claims part of a live offer for itself (an offer not for it is the same 404). */
+    public function claimFlash(FlashClaimRequest $request, string $scheme): JsonResponse
+    {
+        [$company, $dealer] = $this->dealer($request);
+        $offers = app(FlashOffers::class);
+        $offer = $offers->forDealer($company, $dealer)->first(fn (Scheme $live) => $live->getKey() === $scheme)
+            ?? throw TradeSchemesException::notFound('scheme');
+        $claim = $offers->claim($company, $offer, $dealer, (int) $request->validated('quantity_milli'), $request->validated('op_id'), $request->user(), 'portal');
+        $offer->refresh();
+
+        return response()->json(['data' => [
+            'claim' => array_intersect_key(app(FlashPresenter::class)->claims($company, collect([$claim]))[0], array_flip(['id', 'quantity_milli', 'used_milli', 'left_milli', 'status', 'hold_until'])),
+            'offer' => app(FlashPresenter::class)->forDealer($company, collect([$offer]), $dealer['id'])[0],
+        ]], $claim->wasRecentlyCreated ? 201 : 200);
     }
 
     /**

@@ -13,7 +13,8 @@ use Modules\TradeSchemes\Models\Scheme;
  * alone), its budget and dates, the items or categories that count, and
  * its slabs (each threshold once). What reward a slab may carry follows the
  * kind (checked by Schemes). Changing needs the version seen; sending items
- * or slabs replaces all of them.
+ * or slabs replaces all of them. DL-5a-1: a flash offer (is_flash, only when
+ * made) is open by the time (starts_at, ends_at) and capped in quantity.
  */
 class SchemeRequest extends StrictFormRequest
 {
@@ -42,8 +43,14 @@ class SchemeRequest extends StrictFormRequest
             'territory_id' => ['sometimes', 'nullable', ...$id, 'prohibits:dealer_id'],
             'dealer_id' => ['sometimes', 'nullable', ...$id],
             'budget_id' => ['sometimes', 'nullable', ...$id],
-            'starts_on' => [$required, 'date_format:Y-m-d'],
-            'ends_on' => [$required, 'date_format:Y-m-d'],
+            'starts_on' => [$creating ? 'required_unless:is_flash,true' : 'sometimes', 'date_format:Y-m-d'],
+            'ends_on' => [$creating ? 'required_unless:is_flash,true' : 'sometimes', 'date_format:Y-m-d'],
+            // DL-5a-1: a flash offer: open from a time to a time, a total quantity set aside, a most per dealer (checked by Schemes).
+            'is_flash' => [$creating ? 'sometimes' : 'prohibited', 'boolean'],
+            'starts_at' => [$creating ? 'required_if:is_flash,true' : 'sometimes', 'date'],
+            'ends_at' => [$creating ? 'required_if:is_flash,true' : 'sometimes', 'date'],
+            'total_cap_milli' => [$creating ? 'required_if:is_flash,true' : 'sometimes', 'integer', 'min:1', 'max:'.self::MAX],
+            'dealer_cap_milli' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:'.self::MAX],
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'items' => ['sometimes', 'array', 'max:500'],
             'items.*' => ['array:item_id,category_id,min_quantity_milli'],

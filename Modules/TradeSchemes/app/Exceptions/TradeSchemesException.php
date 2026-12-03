@@ -114,4 +114,40 @@ class TradeSchemesException extends TenancyException
     {
         return new self('own_settlement', 403);
     }
+
+    /** DL-5a-1: rule trade_schemes.flash_offers is off where the offer is made or claimed. */
+    public static function flashOff(): self
+    {
+        return new self('flash_off', 422);
+    }
+
+    /** A flash offer whose end has passed is not put live. */
+    public static function flashOver(): self
+    {
+        return new self('flash_over', 422);
+    }
+
+    /** Claims only while the offer is live (approved, between its times). */
+    public static function flashNotOpen(): self
+    {
+        return new self('flash_not_open', 409);
+    }
+
+    /** More than the offer has left. */
+    public static function flashSoldOut(string $left): self
+    {
+        return new self('flash_sold_out', 409, ['left' => $left]);
+    }
+
+    /** More than one dealer may take of the offer. */
+    public static function flashDealerCap(string $left): self
+    {
+        return new self('flash_dealer_cap', 409, ['left' => $left]);
+    }
+
+    /** The offer is not for this dealer. */
+    public static function flashNotForDealer(): self
+    {
+        return new self('flash_not_for_dealer', 403);
+    }
 }

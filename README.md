@@ -8016,8 +8016,29 @@ depends on this module.
   also see over-budget notes and schemes not reached). `GET lookups` (kinds, statuses, form rules,
   tiers, territories, categories, the dealers the person may see) and `GET items?q=` need only
   `trade_schemes.view`; tiers and territories come from `DealerDirectory::choices()`.
+- **Flash offers (DL-5a-1):** a scheme made with `is_flash` (slab discount or free goods only),
+  open from `starts_at` to `ends_at` (UTC; a time without offset is read in the company's
+  timezone), with `total_cap_milli` set aside and an optional `dealer_cap_milli`; approved like any
+  scheme (maker-checker). A dealer it is for claims a quantity (`ts_flash_claims`): the offer row
+  is locked while what is left is counted, so it never over-gives; the same `op_id` claims once.
+  The claim is held for rule `flash_claim_hold_hours` (24); while held, the dealer's orders get the
+  offer only on what is still held (spread over the line's unit price); deliveries use the claim
+  up (`ts_flash_claim_uses`, never twice per delivery); `trade-schemes:expire-flash-claims` (hourly)
+  gives back what was not ordered in time; staff may give a claim back. "Set aside" is the offer's
+  own total; the staff list shows the stock on hand of its items to compare. Rules
+  `flash_offers` (on, sensitive), `flash_max_hours` (72), `flash_claim_hold_hours` (24). Events
+  `trade_schemes.flash_offer.published` / `.claimed`; notification `trade_schemes.flash_offer` (mail)
+  to the dealers' portal members and the staff assigned to their territories
+  (`DealerDirectory::audience()` / `staffCovering()`). Audit `trade_schemes.flash_claimed` /
+  `flash_released`. API: `GET flash-offers`, `GET dealers/{id}/flash-offers`,
+  `GET|POST schemes/{id}/flash-claims` (claim: `trade_schemes.edit` at the dealer's unit),
+  `POST flash-claims/{id}/release`; portal `GET /api/portal/trade-schemes/flash-offers?record=` and
+  `POST …/flash-offers/{scheme}/claim?record=` (rate limited, dealer from the portal link only).
+  Known limit: an order sent while a claim was held but delivered after it expired still takes
+  its discount, and the delivery uses the expired claim (the offer may then give a little more
+  than its total if others claimed the freed quantity meanwhile).
 - **Future expansion:** a new sector, country or partner needs no code: kinds, slabs, caps, budget
-  checks, commission bases and rates are data and rules. A sector that pays field staff (SR / TSO)
+  checks, commission bases, rates and flash offer limits are data and rules. A sector that pays field staff (SR / TSO)
   incentives adds them in DL-6; the chart template of a new country maps `trade_schemes.claims`.
 
 ## Releases and upgrades (RELEASE-1)

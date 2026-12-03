@@ -11,4 +11,5 @@ return [
     'menu_commission' => 'কমিশন',
     'portal_page' => 'টার্গেট ও ক্লেইম',
     'menu_claims' => 'ক্লেইম',
+    'menu_flash' => 'ফ্ল্যাশ অফার',
 ];

@@ -11,6 +11,7 @@ use Modules\DealerSales\Services\Pricing;
 use Modules\Inventory\Services\Stock;
 use Modules\TradeSchemes\Models\Accrual;
 use Modules\TradeSchemes\Models\Budget;
+use Modules\TradeSchemes\Models\FlashClaim;
 use Modules\TradeSchemes\Models\Scheme;
 use Modules\TradeSchemes\Models\SchemeItem;
 use Modules\TradeSchemes\Models\SchemeSlab;
@@ -29,7 +30,8 @@ use Modules\TradeSchemes\Models\SchemeSlab;
  * max_discount_pct of its dealer price. A scheme with a budget that cannot
  * pay for it gives nothing when rule budget_check says block, and gives
  * marked over budget when it says warn. With Trade schemes off at the
- * dealer's unit nothing is given.
+ * dealer's unit nothing is given. DL-5a-1: a flash offer is given only to a
+ * dealer holding a claim on it, and only on the quantity still held.
  */
 class SchemeEngine implements SchemeSource
 {
@@ -48,6 +50,12 @@ class SchemeEngine implements SchemeSource
             return $none;
         }
         $schemes = $this->running($company, $unit, $dealer, $on->toDateString());
+        // DL-5a-1: flash offers the dealer holds a claim on, whatever the order day (only on what is still held).
+        $held = $this->held($company, $dealer['id']);
+        if ($held !== []) {
+            $schemes = $schemes->union($this->books->query(Scheme::class, $company)->whereKey(array_keys($held))->where('is_flash', true)->where('status', 'active')
+                ->orderBy('number')->get()->keyBy(fn (Scheme $scheme) => (string) $scheme->getKey()));
+        }
         if ($schemes->isEmpty()) {
             return $none;
         }
@@ -63,6 +71,9 @@ class SchemeEngine implements SchemeSource
         $skipped = [];
         foreach ($schemes as $id => $scheme) {
             $counted = $this->counted($scheme, $items[$id] ?? collect(), $byItem, $categories);
+            if ($counted !== null && $scheme->is_flash) {
+                $counted = self::capTo($counted, $held[$id] ?? 0);
+            }
             $measure = $counted === null ? 0 : $this->measure($scheme, $counted);
             $slab = $counted === null ? null : ($slabs[$id] ?? collect())->first(fn (SchemeSlab $slab) => $slab->threshold <= $measure);
             if ($slab === null) {
@@ -71,7 +82,15 @@ class SchemeEngine implements SchemeSource
 
                 continue;
             }
-            $offers[] = $this->offer($scheme, $slab, $counted, $measure, $freePrices);
+            $offer = $this->offer($scheme, $slab, $counted, $measure, $freePrices);
+            if ($scheme->is_flash) {
+                // What the held quantity gets, spread over the whole line (the order prices a line at one unit price).
+                foreach ($offer['per_unit'] as $itemId => $minor) {
+                    $offer['per_unit'][$itemId] = intdiv($minor * $counted[$itemId]['quantity_milli'], max(1, $byItem[$itemId]['quantity_milli']));
+                }
+                $offer['per_unit'] = array_filter($offer['per_unit']);
+            }
+            $offers[] = $offer;
         }
         usort($offers, fn (array $a, array $b) => [$b['cost'], $a['scheme']->number] <=> [$a['cost'], $b['scheme']->number]);
 
@@ -155,7 +174,7 @@ class SchemeEngine implements SchemeSource
     {
         $path = array_values($dealer['territory_path'] ?? []);
 
-        return $this->books->query(Scheme::class, $company)->where('status', 'active')->whereIn('unit_id', $this->books->upwardIds($company, $unit))
+        return $this->books->query(Scheme::class, $company)->where('status', 'active')->where('is_flash', false)->whereIn('unit_id', $this->books->upwardIds($company, $unit))
             ->where('starts_on', '<=', $day)->where('ends_on', '>=', $day)
             ->where(fn ($query) => $query->where('dealer_id', $dealer['id'])->orWhere(fn ($open) => $open->whereNull('dealer_id')
                 ->where(fn ($tier) => $tier->whereNull('tier_id')->orWhere('tier_id', $dealer['tier_id'] ?? '-'))
@@ -171,7 +190,7 @@ class SchemeEngine implements SchemeSource
      * @param  Collection<string, ?string>  $categories
      * @return Collection<string, array<string, mixed>>|null
      */
-    private function counted(Scheme $scheme, Collection $items, Collection $lines, Collection $categories): ?Collection
+    public function counted(Scheme $scheme, Collection $items, Collection $lines, Collection $categories): ?Collection
     {
         if ($scheme->kind === 'combo') {
             foreach ($items as $item) {
@@ -189,6 +208,37 @@ class SchemeEngine implements SchemeSource
         $categoryIds = $items->pluck('category_id')->filter()->all();
 
         return $lines->filter(fn (array $line) => in_array($line['item_id'], $itemIds, true) || in_array($categories[$line['item_id']] ?? null, $categoryIds, true));
+    }
+
+    /**
+     * DL-5a-1: the counted lines cut down to a held quantity, first lines first.
+     *
+     * @param  Collection<string, array<string, mixed>>  $counted
+     * @return Collection<string, array<string, mixed>>
+     */
+    private static function capTo(Collection $counted, int $left): Collection
+    {
+        return $counted->map(function (array $line) use (&$left) {
+            $quantity = min((int) $line['quantity_milli'], max(0, $left));
+            $left -= $quantity;
+
+            return [...$line, 'quantity_milli' => $quantity];
+        })->filter(fn (array $line) => $line['quantity_milli'] > 0);
+    }
+
+    /**
+     * DL-5a-1: what the dealer still holds of each flash offer (claims held and not yet used, in time).
+     *
+     * @return array<string, int> scheme id => milli
+     */
+    private function held(Organization $company, string $dealerId): array
+    {
+        $held = [];
+        foreach ($this->books->query(FlashClaim::class, $company)->where('dealer_id', $dealerId)->where('status', 'held')->where('hold_until', '>', now())->get() as $claim) {
+            $held[$claim->scheme_id] = ($held[$claim->scheme_id] ?? 0) + $claim->left();
+        }
+
+        return array_filter($held);
     }
 
     /** @param  Collection<string, array<string, mixed>>  $counted */

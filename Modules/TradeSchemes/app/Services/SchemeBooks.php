@@ -130,7 +130,13 @@ class SchemeBooks
     /** Today in the company's own timezone. */
     public function today(Organization $company): CarbonImmutable
     {
-        return CarbonImmutable::now(($this->settings->values($company)['timezone'] ?? null) ?: 'UTC')->startOfDay();
+        return CarbonImmutable::now($this->timezone($company))->startOfDay();
+    }
+
+    /** DL-5a-1: the company's own timezone (times without an offset are read in it). */
+    public function timezone(Organization $company): string
+    {
+        return ($this->settings->values($company)['timezone'] ?? null) ?: 'UTC';
     }
 
     /** The next scheme number: the prefix rule, the year and a running number ("SCH-2026-0001"); inside the caller's transaction. */
