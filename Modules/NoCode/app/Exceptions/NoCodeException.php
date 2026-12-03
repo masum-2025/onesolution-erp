@@ -144,4 +144,33 @@ class NoCodeException extends TenancyException
     {
         return new self('promoted', 409);
     }
+
+    /** VB-6d-2: only an app promoted to a code module has records to move. */
+    public static function notPromoted(): self
+    {
+        return new self('not_promoted', 422);
+    }
+
+    /** VB-6d-2: the code module is not in this installation yet (deploy it first). */
+    public static function moduleNotDeployed(): self
+    {
+        return new self('module_not_deployed', 422);
+    }
+
+    public static function alreadyMoved(): self
+    {
+        return new self('already_moved', 409);
+    }
+
+    /** @return list<string> the problems a refused move lists */
+    public function problems(): array
+    {
+        return array_values((array) ($this->extra['problems'] ?? []));
+    }
+
+    /** @param  list<string>  $problems */
+    public static function cannotMove(array $problems): self
+    {
+        return new self('cannot_move', 422, [], ['problems' => $problems]);
+    }
 }

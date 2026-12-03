@@ -229,7 +229,10 @@ The Studio edits a **Blueprint** (the generator definition, grown up, stored as 
       it out, publish/approve refuse it, NoCode writes (records, steps, files, upgrade) answer
       409 `promoted`, `setup.promoted` shows a read-only notice. Manifest permissions win over
       runtime ones. Publications screen: "Make code" dialog (plan, problems, next steps).
-    - **VB-6d-2** — next: `nocode:move-to-code {app} [--org=]` after deploy and migrate:
+    - **VB-6d-2** — DONE 2026-12-03. `Runtime\MoveToCode` + `nocode:move-to-code` (dry run,
+      reason, skips moved companies). Tested against the generator's own migration (test fixture
+      `tests/Fixtures/migrations/tenant/…move_desk…`). VB-6 complete. Was planned as:
+      `nocode:move-to-code {app} [--org=]` after deploy and migrate:
       records into the module's tables with the same ULIDs (numbers, status, version, op_id,
       decisions, files, sequences, journals), all or none per company, install switched off,
       no-code rows kept, `nocode_moves` (tenant) and audit `nocode.records_moved`; counts of

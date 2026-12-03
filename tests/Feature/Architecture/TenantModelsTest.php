@@ -73,6 +73,7 @@ use App\Platform\Rules\Models\RuleDefinitionRecord;
 use App\Platform\Rules\Models\RuleValue;
 use App\Platform\Rules\Models\RuleValueHistory;
 use App\Platform\Sites\SiteAddress;
+use App\Platform\Studio\Models\StudioAppKey;
 use App\Platform\Studio\Models\StudioBlueprint;
 use App\Platform\Studio\Models\StudioPublication;
 use App\Platform\SupportAccess\Models\SupportGrant;
@@ -136,6 +137,7 @@ const PLATFORM_MODELS = [
     // The platform's own demo accounts and the module Studio (VB-3a, VB-5a): house-partner data,
     // partner-scoped (DemoController, StudioController, StudioPublicationController, PartnerConsole).
     Demo::class,
+    StudioAppKey::class,
     StudioBlueprint::class,
     StudioPublication::class,
     // Company websites (MKT-1): a partner's own marketing site, partner-scoped (WebsiteController, PartnerConsole).

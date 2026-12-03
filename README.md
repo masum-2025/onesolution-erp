@@ -7176,6 +7176,20 @@ A module made now keeps the **generator's part apart from yours** (generation ga
     where it is installed it can be read but not changed (409 `promoted`, `setup.promoted`)
     until its records are moved (VB-6d-2). If the code module declares the same permission,
     the manifest's entry wins in the permission catalog.
+- Moving a promoted app's records into its code module (VB-6d-2). After the module is
+  deployed and `php artisan migrate` has run: `php artisan nocode:move-to-code {app}
+  [--org=ULID ...] [--dry-run] --reason="…"`.
+  - **Per company, all or none:** records keep their ULID, number, status, version, op id,
+    maker, links and journals; approval decisions, file rows (the stored files stay where
+    they are) and number sequences go too. Then the install is switched off; the no-code
+    rows are kept. Recorded in `nocode_moves` (tenant), audited as `nocode.records_moved`,
+    event `RecordsMoved`.
+  - **Refused (nothing written for that company):** the app is not promoted, the module is
+    not deployed, a module table is missing or already has rows for the company, or a
+    record lacks a value the module requires. A moved company is skipped on the next run.
+  - **After it:** switch the module on for the company and give roles its permissions.
+  - This is the one place NoCode writes another module's tables: both sides are made by the
+    generator from one blueprint.
 - Publishing a no-code app (VB-5a). In the editor, "Publish as an app" sends the saved draft,
   at the version the editor shows, to `POST …/studio/blueprints/{id}/publish`. It is saved in
   `studio_publications` as a frozen copy with its sha256 and a version number per key.

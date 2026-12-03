@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\NoCode\Console\MoveAppToCode;
 use Modules\NoCode\Runtime\AppMenu;
 use Modules\NoCode\Runtime\LedgerAccounts;
 use Modules\NoCode\Runtime\PortalKinds;
@@ -44,6 +45,10 @@ class NoCodeServiceProvider extends ServiceProvider
     {
         $root = dirname(__DIR__, 2);
         $this->loadTranslationsFrom($root.'/lang', 'nocode');
+        if ($this->app->runningInConsole()) {
+            // VB-6d-2: a promoted app's records into its code module.
+            $this->commands([MoveAppToCode::class]);
+        }
 
         RateLimiter::for('nocode-writes', fn (Request $request) => Limit::perMinute(self::WRITES_PER_MINUTE)
             ->by('nocode-writes:'.($request->user()?->getKey() ?? $request->ip())));
