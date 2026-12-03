@@ -45,6 +45,22 @@ export function dealerSalesApi(organizationId) {
         salesReturn: (id) => api(`${base}/returns/${id}`),
         createReturn: (deliveryId, body) => api(`${base}/deliveries/${deliveryId}/returns`, { method: 'POST', body }),
         returnStep: (id, step, body) => api(`${base}/returns/${id}/${step}`, { method: 'POST', body }),
+
+        // DL-3: collections and the cheque life-cycle, ledger, ageing, DSO, health scores.
+        collections: (query = {}) => api(`${base}/collections`, { query }),
+        collection: (id) => api(`${base}/collections/${id}`),
+        recordCollection: (body) => api(`${base}/collections`, { method: 'POST', body }),
+        collectionStep: (id, step, body) => api(`${base}/collections/${id}/${step}`, { method: 'POST', body }),
+        addSlip: (id, file) => {
+            const body = new FormData();
+            body.append('file', file);
+            return api(`${base}/collections/${id}/slip`, { method: 'POST', body });
+        },
+        ledger: (dealerId, query = {}) => api(`${base}/dealers/${dealerId}/ledger`, { query }),
+        health: (dealerId) => api(`${base}/dealers/${dealerId}/health`),
+        healthList: (query = {}) => api(`${base}/health`, { query }),
+        ageing: (query = {}) => api(`${base}/ageing`, { query }),
+        dso: (query = {}) => api(`${base}/dso`, { query }),
     };
 }
 
@@ -53,4 +69,5 @@ export const portalDealerSalesApi = {
     show: (record) => api('/api/portal/dealer-sales', { query: { record } }),
     orders: (record) => api('/api/portal/dealer-sales/orders', { query: { record } }),
     order: (record, order) => api('/api/portal/dealer-sales/orders', { query: { record, order } }),
+    statement: (record, query = {}) => api('/api/portal/dealer-sales/statement', { query: { record, ...query } }),
 };

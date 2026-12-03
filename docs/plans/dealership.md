@@ -22,6 +22,8 @@ the bounce fee is a money rule (empty = none) charged as a draft invoice. DL-3a-
 DL-3a-2 built 2026-12-03: ledger (books statement + cheques in hand + on account + deposit), ageing,
 DSO per territory, portal statement, nightly health score (5 parts, weights rule), warning and auto
 hold by rule (hold written directly, no credit request; release is the usual approved request).
+DL-3b built 2026-12-04: Collections page (cheque steps, slip), Dues page (ageing, DSO, health
+warning), Statement and Health tabs on the dealer account, portal statement; menu `dues`.
 
 DL-2a notes: invoices and credit notes are drafts in Accounting (an accountant posts them); the
 credit check adds goods owed on open orders and deliveries with an unposted invoice to Accounting's

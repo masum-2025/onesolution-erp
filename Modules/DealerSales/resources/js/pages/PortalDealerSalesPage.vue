@@ -1,12 +1,13 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { Lock, Store, Tags } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { PageFrame, localToday } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { formatDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { portalDealerSalesApi } from '../api';
+import LedgerView from '../components/LedgerView.vue';
 import PortalOrders from '../components/PortalOrders.vue';
 import PriceTable from '../components/PriceTable.vue';
 import { money } from '../lib';
@@ -14,13 +15,19 @@ import { money } from '../lib';
 /**
  * A dealer in the client's portal (B2B2C): its own prices today (with the
  * waterfall and its margin), its credit (limit, owed, left, days, hold and
- * why), its security deposit and its orders (DL-2). Staff names and other dealers never come
+ * why), its security deposit, its orders (DL-2) and its statement (DL-3). Staff names and other dealers never come
  * here; the server picks the dealer from the portal record alone.
  */
 const route = useRoute();
 const resource = useResource(() => portalDealerSalesApi.show(route.params.record));
 const data = computed(() => resource.data.value?.data ?? null);
 const credit = computed(() => data.value?.credit ?? null);
+
+// Its own statement between two days (this month so far by default).
+const from = ref(localToday().slice(0, 8) + '01');
+const to = ref(localToday());
+const statement = useResource(() => portalDealerSalesApi.statement(route.params.record, { from: from.value, to: to.value }));
+watch([from, to], () => { if (from.value && to.value && from.value <= to.value) statement.reload(); });
 </script>
 
 <template>
@@ -40,6 +47,11 @@ const credit = computed(() => data.value?.credit ?? null);
             </section>
 
             <PortalOrders :record="route.params.record" />
+
+            <section class="mb-5">
+                <h2 class="mb-3 text-[15px] font-semibold">{{ t('dealer_sales.portal.statement') }}</h2>
+                <LedgerView v-model:from="from" v-model:to="to" :data="statement.data.value?.data ?? null" :loading="statement.loading.value" :error="statement.error.value" />
+            </section>
 
             <section class="card mb-5">
                 <h2 class="border-b border-line px-5 py-3 text-[14.5px] font-semibold">{{ t('dealer_sales.portal.prices') }}</h2>

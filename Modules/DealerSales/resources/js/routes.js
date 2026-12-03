@@ -13,6 +13,8 @@ export default [
     { path: 'dealer-sales/orders', name: 'dealer-sales-orders', component: () => import('./pages/OrdersPage.vue'), meta },
     { path: 'dealer-sales/orders/:id', name: 'dealer-sales-order', component: () => import('./pages/OrderPage.vue'), meta },
     { path: 'dealer-sales/returns', name: 'dealer-sales-returns', component: () => import('./pages/ReturnsPage.vue'), meta },
+    { path: 'dealer-sales/collections', name: 'dealer-sales-collections', component: () => import('./pages/CollectionsPage.vue'), meta },
+    { path: 'dealer-sales/dues', name: 'dealer-sales-dues', component: () => import('./pages/DuesPage.vue'), meta },
     // A dealer's own prices, credit, deposit and orders in the client's portal (B2B2C), from its portal record.
     { path: 'portal/dealer-sales/:record', name: 'dealer-sales-portal', component: () => import('./pages/PortalDealerSalesPage.vue'), meta: { ...meta, portal: true } },
 ];

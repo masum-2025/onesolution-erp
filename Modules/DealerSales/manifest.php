@@ -267,6 +267,7 @@ return [
                 ['key' => 'returns', 'label' => 'dealer_sales::module.menu_returns', 'route' => '/dealer-sales/returns', 'permission' => 'dealer_sales.view'],
                 ['key' => 'credit', 'label' => 'dealer_sales::module.menu_credit', 'route' => '/dealer-sales/credit', 'permission' => 'dealer_sales.view'],
                 ['key' => 'collections', 'label' => 'dealer_sales::module.menu_collections', 'route' => '/dealer-sales/collections', 'permission' => 'dealer_sales.view'],
+                ['key' => 'dues', 'label' => 'dealer_sales::module.menu_dues', 'route' => '/dealer-sales/dues', 'permission' => 'dealer_sales.view'],
             ],
         ],
     ],

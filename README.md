@@ -7922,6 +7922,22 @@ come in DL-2, collections and the dealer ledger in DL-3.
   - `GET …/dealers/{dealer}/health` (newest + history) and `GET …/dealer-sales/health?below=`
     (early warning list, lowest first).
 
+### Collections, ledger and health screens (DL-3b)
+
+- Menu *Collections* `/dealer-sales/collections`: filter by status and method (and one dealer from
+  its account, `?dealer=`). A row opens in place: where the money went, money on account, history,
+  the cheque steps the person may take (buttons follow `can.*`; the collector sees why they cannot
+  clear), and the deposit slip (add or replace; opened by its signed link). *Record collection*
+  asks only for the fields the chosen method needs and carries an `op_id`.
+- Menu *Dues and dealer health* `/dealer-sales/dues`: tabs *Ageing* (on a day, the company's
+  buckets, totals), *Days owed (DSO)* (window 30–365 days) and *Health warning* (lowest score
+  first, warned / held marked). A row opens the dealer's account. Every tab exports.
+- Dealer account: new tabs *Statement* (`LedgerView`: between two days, books with running
+  balance, cheques in hand, on account, deposit; exports) and *Health* (`HealthPanel`: score, the
+  five parts with what each is made of, warning and hold lines, history bars), plus *Collections*
+  and *Record collection* buttons.
+- Portal page: *My statement* with the same `LedgerView`, from the dealer's portal record.
+
 ### Future expansion (Dealer sales)
 
 - A new sector or country needs no code: prices, currency, credit days and the check mode are data

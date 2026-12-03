@@ -38,6 +38,27 @@ export function lineAmount(quantityMilli, priceMinor) {
     return Math.floor((quantityMilli * priceMinor + 500) / 1000);
 }
 
+export const COLLECTION_STATUSES = ['received', 'deposited', 'cleared', 'bounced', 'cancelled'];
+export const COLLECTION_METHODS = ['cash', 'cheque', 'mfs', 'bank_deposit'];
+export const HEALTH_PARTS = ['payment_days', 'bounces', 'growth', 'returns', 'credit_use'];
+
+export function collectionTone(status) {
+    return { received: 'warn', deposited: 'brand', cleared: 'ok', bounced: 'bad', cancelled: 'neutral' }[status] ?? 'neutral';
+}
+
+/** A health score's tone against the warning line (colour always shown with the number). */
+export function healthTone(score, warnBelow = 50) {
+    if (score === null || score === undefined) return 'neutral';
+    return score < warnBelow ? 'bad' : score < warnBelow + 20 ? 'warn' : 'ok';
+}
+
+/** An ageing bucket key ("current", "upto_30", "over_90") as words. */
+export function bucketLabel(key, t) {
+    const [kind, days] = key.split('_');
+    if (key === 'current') return t('dealer_sales.ageing.current');
+    return t(kind === 'over' ? 'dealer_sales.ageing.over' : 'dealer_sales.ageing.upto', { days });
+}
+
 export function requestTone(status) {
     return { pending: 'warn', approved: 'ok', rejected: 'bad', cancelled: 'neutral' }[status] ?? 'neutral';
 }

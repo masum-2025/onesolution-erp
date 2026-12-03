@@ -10,5 +10,6 @@ return [
     'menu_returns' => 'ফেরত আর ক্ষতি',
     'menu_credit' => 'ডিলারের ক্রেডিট',
     'menu_collections' => 'টাকা আদায়',
+    'menu_dues' => 'বাকি আর ডিলারের স্বাস্থ্য',
     'portal_page' => 'দাম, ক্রেডিট আর অর্ডার',
 ];

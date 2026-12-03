@@ -1,16 +1,19 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, Lock, LockOpen, Pencil, Plus, ShoppingCart, Tags, Undo2 } from 'lucide-vue-next';
+import { ArrowLeft, HandCoins, Lock, LockOpen, Pencil, Plus, ShoppingCart, Tags, Undo2 } from 'lucide-vue-next';
 import { AppBadge, AppButton, AppTabs, DateInput, PageFrame, confirmAction, localToday, toast } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { can, currentOrganization, session } from '@/lib/session';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { dealerSalesApi } from '../api';
+import CollectionDialog from '../components/CollectionDialog.vue';
 import CreditChangeDialog from '../components/CreditChangeDialog.vue';
 import CreditRequestRow from '../components/CreditRequestRow.vue';
 import DepositDialog from '../components/DepositDialog.vue';
+import HealthPanel from '../components/HealthPanel.vue';
+import LedgerView from '../components/LedgerView.vue';
 import OrderDialog from '../components/OrderDialog.vue';
 import PriceTable from '../components/PriceTable.vue';
 import SuggestedOrder from '../components/SuggestedOrder.vue';
@@ -21,12 +24,13 @@ import { money } from '../lib';
  * where they come from, hold and why) with changes asked and approved by
  * someone else; its prices on a day as a waterfall; and its security
  * deposit (entries never changed, a wrong one undone with a reason); and
- * the order it should place to hold its stock norm days (DL-2).
+ * the order it should place to hold its stock norm days (DL-2); its
+ * statement between two days and its health score (DL-3).
  */
 const ds = dealerSalesApi(currentOrganization().id);
 const route = useRoute();
 const router = useRouter();
-const TABS = ['credit', 'prices', 'deposits', 'suggested'];
+const TABS = ['credit', 'ledger', 'health', 'prices', 'deposits', 'suggested'];
 const tab = ref(TABS.includes(route.query.tab) ? route.query.tab : 'credit');
 watch(tab, (value) => router.replace({ query: value === 'credit' ? {} : { tab: value } }));
 const tabs = computed(() => TABS.map((key) => ({ key, label: t(`dealer_sales.account.${key}_tab`) })));
@@ -99,7 +103,41 @@ function ordered(order) {
     router.push({ name: 'dealer-sales-order', params: { id: order.id } });
 }
 
-const exported = computed(() => (tab.value !== 'prices' ? null : {
+// Statement between two days (this month so far by default) and health score.
+const ledgerFrom = ref(localToday().slice(0, 8) + '01');
+const ledgerTo = ref(localToday());
+const ledger = useResource(() => ds.ledger(route.params.id, { from: ledgerFrom.value, to: ledgerTo.value }), { immediate: false });
+watch([tab, ledgerFrom, ledgerTo], ([value]) => {
+    if (value === 'ledger' && ledgerFrom.value && ledgerTo.value && ledgerFrom.value <= ledgerTo.value) ledger.reload();
+}, { immediate: true });
+const health = useResource(() => ds.health(route.params.id), { immediate: false });
+watch(tab, (value) => { if (value === 'health' && !health.data.value) health.reload(); }, { immediate: true });
+const mayCollect = can('dealer_sales.collect');
+const collecting = ref(false);
+function collected(row) {
+    collecting.value = false;
+    router.push({ name: 'dealer-sales-collections', query: { dealer: dealer.value.id, open: row.id } });
+}
+
+const ledgerExport = computed(() => {
+    const statement = ledger.data.value?.data;
+    if (tab.value !== 'ledger' || !statement?.books) return null;
+    const cur = statement.currency;
+    return {
+        module: 'dealer_sales',
+        page: 'dealer_sales.dealer_ledger',
+        columns: [
+            { key: 'date', label: t('dealer_sales.ledger.date'), value: (row) => formatDate(row.date) },
+            { key: 'kind', label: t('dealer_sales.ledger.entry'), value: (row) => t(`dealer_sales.ledger_kinds.${row.kind}`) },
+            { key: 'number', label: t('dealer_sales.fields.number') },
+            { key: 'due_date', label: t('dealer_sales.ledger.due'), value: (row) => (row.due_date ? formatDate(row.due_date) : '') },
+            { key: 'amount_minor', label: t('dealer_sales.fields.amount'), value: (row) => money(row.amount_minor, cur) },
+            { key: 'balance_minor', label: t('dealer_sales.ledger.balance'), value: (row) => money(row.balance_minor, cur) },
+        ],
+        rows: statement.books.rows,
+    };
+});
+const exported = computed(() => ledgerExport.value ?? (tab.value !== 'prices' ? null : {
     module: 'dealer_sales',
     page: 'dealer_sales.dealer_prices',
     columns: ['sku', 'item_name', 'list_price_minor', 'trade_discount_minor', 'dealer_price_minor', 'scheme_discount_minor', 'net_price_minor', 'retail_price_minor', 'margin_minor', 'price_list_number']
@@ -114,6 +152,8 @@ const exported = computed(() => (tab.value !== 'prices' ? null : {
             <AppButton variant="ghost" :icon="ArrowLeft" :to="{ name: 'dealer-sales-credit', query: { tab: 'dealers' } }">{{ t('dealer_sales.credit.title') }}</AppButton>
             <AppButton v-if="hasNetwork && dealer" variant="secondary" :to="{ name: 'dealer-network-dealer', params: { id: dealer.id } }">{{ t('dealer_sales.account.dealer_record') }}</AppButton>
             <AppButton variant="secondary" :to="{ name: 'dealer-sales-orders', query: { dealer: dealer?.id } }">{{ t('dealer_sales.account.orders') }}</AppButton>
+            <AppButton variant="secondary" :to="{ name: 'dealer-sales-collections', query: { dealer: dealer?.id } }">{{ t('dealer_sales.account.collections') }}</AppButton>
+            <AppButton v-if="mayCollect && dealer?.status === 'active'" variant="secondary" :icon="HandCoins" @click="collecting = true">{{ t('dealer_sales.collections.new') }}</AppButton>
             <AppButton v-if="mayEdit && dealer?.status === 'active'" variant="primary" :icon="ShoppingCart" @click="newOrder()">{{ t('dealer_sales.order.new') }}</AppButton>
         </template>
 
@@ -177,6 +217,14 @@ const exported = computed(() => (tab.value !== 'prices' ? null : {
                 </section>
             </template>
 
+            <LedgerView v-else-if="tab === 'ledger'" v-model:from="ledgerFrom" v-model:to="ledgerTo" :data="ledger.data.value?.data ?? null" :loading="ledger.loading.value" :error="ledger.error.value" />
+
+            <template v-else-if="tab === 'health'">
+                <p v-if="health.loading.value && !health.data.value" class="card px-5 py-4 text-[13px] text-muted">{{ t('dealer_sales.common.loading') }}</p>
+                <p v-else-if="health.error.value" class="card px-5 py-4 text-[13px] text-bad">{{ health.error.value.message }}</p>
+                <HealthPanel v-else :data="health.data.value?.data ?? null" :currency="credit.currency" />
+            </template>
+
             <template v-else-if="tab === 'suggested'">
                 <p v-if="suggested.loading.value && !suggested.data.value" class="card px-5 py-4 text-[13px] text-muted">{{ t('dealer_sales.common.loading') }}</p>
                 <p v-else-if="suggested.error.value" class="card px-5 py-4 text-[13px] text-bad">{{ suggested.error.value.message }}</p>
@@ -213,6 +261,7 @@ const exported = computed(() => (tab.value !== 'prices' ? null : {
 
         <CreditChangeDialog :open="!!changing" :kind="changing ?? 'terms'" :api="ds" :dealer="dealer" :credit="credit" @close="changing = null" @saved="changed" />
         <OrderDialog :open="ordering" :api="ds" :dealer="dealer" :start-lines="startLines" @close="ordering = false" @saved="ordered" />
+        <CollectionDialog :open="collecting" :api="ds" :look="look" :dealer="dealer" @close="collecting = false" @saved="collected" />
         <DepositDialog :open="recording" :api="ds" :dealer="dealer" :look="look" :balance="depositData?.balance_minor ?? 0" :currency="depositData?.currency ?? credit?.currency" @close="recording = false" @saved="recorded" />
     </PageFrame>
 </template>

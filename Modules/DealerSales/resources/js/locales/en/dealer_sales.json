@@ -49,7 +49,12 @@
         "delivered": "Delivered",
         "delivered_on": "Delivery day",
         "return_kind": "Kind",
-        "asked_on": "Asked on"
+        "asked_on": "Asked on",
+        "collected_on": "Collected on",
+        "bank_name": "Bank",
+        "cheque_no": "Cheque number",
+        "cheque_date": "Cheque date",
+        "mfs_provider": "Wallet"
     },
     "list_status": {
         "draft": "Draft",
@@ -216,7 +221,10 @@
         "no_prices": "No price for this dealer on this day",
         "no_prices_text": "Make and approve a price list for every dealer, its kind, its territory or this dealer.",
         "suggested_tab": "Suggested order",
-        "orders": "Orders"
+        "orders": "Orders",
+        "ledger_tab": "Statement",
+        "health_tab": "Health",
+        "collections": "Collections"
     },
     "deposits": {
         "balance": "Deposit held",
@@ -245,7 +253,8 @@
         "no_orders": "No orders yet.",
         "got": "Received {qty}",
         "delivery": "Delivery {number} on {day}: {amount}",
-        "due": "pay by {day}"
+        "due": "pay by {day}",
+        "statement": "My statement"
     },
     "export": {
         "sku": "SKU",
@@ -325,6 +334,23 @@
                 "1": "Waiting shows claims to approve; open one to see its items.",
                 "2": "Approving a return puts goods back in stock; a damage claim gives credit only.",
                 "3": "Both make a draft credit note; you cannot approve a claim you asked for."
+            }
+        },
+        "collections": {
+            "title": "Recording collections",
+            "steps": {
+                "1": "Tap \"Record collection\", find the dealer, choose how they paid and write the amount.",
+                "2": "A cheque stays \"in hand\" until someone else marks it deposited and cleared.",
+                "3": "If the bank returns it, mark it bounced with the reason; the dealer owes it again.",
+                "4": "Add a deposit slip or cheque photo from the opened collection."
+            }
+        },
+        "dues": {
+            "title": "Dues and dealer health",
+            "steps": {
+                "1": "Ageing shows what each dealer owes by how late it is.",
+                "2": "Days owed compares dues with recent sales per territory.",
+                "3": "Health warning lists the lowest scores first; open one to see why."
             }
         }
     },
@@ -473,5 +499,149 @@
         "stock": "Stock now",
         "target": "Target",
         "suggested": "Suggested"
+    },
+    "collection_methods": {
+        "cash": "Cash",
+        "cheque": "Cheque",
+        "mfs": "Mobile wallet",
+        "bank_deposit": "Bank deposit"
+    },
+    "collection_status": {
+        "received": "In hand",
+        "deposited": "Deposited",
+        "cleared": "Cleared",
+        "bounced": "Bounced",
+        "cancelled": "Cancelled"
+    },
+    "collections": {
+        "title": "Collections",
+        "text": "Money collected from dealers. Cheques move from in hand to deposited to cleared.",
+        "new": "Record collection",
+        "dialog_text": "Write down money a dealer paid. A cheque counts only after it clears.",
+        "recorded": "Collection recorded.",
+        "recorded_cheque": "Cheque recorded. It counts once someone else clears it.",
+        "cheque_date_hint": "The date written on the cheque.",
+        "reference_cash": "Receipt number",
+        "reference_mfs": "Transaction ID",
+        "reference_bank_deposit": "Deposit slip number",
+        "any_method": "Any way of paying",
+        "one_dealer": "Showing one dealer — show all",
+        "empty": "No collections yet",
+        "empty_filtered": "No collections match",
+        "empty_text": "Tap \"Record collection\" when a dealer pays.",
+        "applied": "Set against invoices",
+        "on_account": "On account",
+        "on_account_hint": "This money waits on account and is set against invoices when the books post them.",
+        "collected_by": "Collected by",
+        "bounce_fee": "A bounce fee was charged to the dealer (a draft invoice).",
+        "allocations": "Set against",
+        "history": "History",
+        "own_cheque": "You collected this cheque, so someone else must clear it.",
+        "open_slip": "Open slip",
+        "add_slip": "Add slip or photo",
+        "replace_slip": "Replace slip",
+        "slip_added": "Slip saved."
+    },
+    "collection_steps": {
+        "deposit": "Deposited in bank",
+        "deposit_title": "Mark cheque {number} deposited?",
+        "deposit_text": "Cheque #{cheque} of {amount} from {name} went to the bank today.",
+        "deposit_done": "Cheque marked deposited.",
+        "clear": "Cleared",
+        "clear_title": "Mark cheque {number} cleared?",
+        "clear_text": "The bank paid cheque #{cheque} of {amount} from {name}. It now reduces what the dealer owes.",
+        "clear_done": "Cheque cleared.",
+        "bounce": "Bounced",
+        "bounce_title": "Mark cheque {number} bounced?",
+        "bounce_text": "Cheque #{cheque} of {amount} from {name} was returned. The dealer owes it again, and the bounce fee is charged if the company has one. Write the bank's reason.",
+        "bounce_done": "Cheque marked bounced.",
+        "cancel": "Cancel",
+        "cancel_title": "Cancel cheque {number}?",
+        "cancel_text": "Cheque #{cheque} of {amount} from {name} is given back or was written down by mistake. Write why.",
+        "cancel_done": "Cheque cancelled."
+    },
+    "dues": {
+        "title": "Dues and dealer health",
+        "text": "What dealers owe and how late, days of sales owed per territory, and dealers at risk.",
+        "ageing_tab": "Ageing",
+        "dso_tab": "Days owed (DSO)",
+        "health_tab": "Health warning",
+        "ageing_empty": "No dealer owes anything",
+        "ageing_empty_text": "Dues show here once invoices are posted in the books.",
+        "dso_empty": "No territories yet",
+        "dso_empty_text": "Days owed show once dealers in a territory trade.",
+        "health_empty": "No health scores yet",
+        "health_empty_text": "Scores are worked out every night for trading dealers."
+    },
+    "ageing": {
+        "current": "Not yet due",
+        "upto": "Up to {days} days late",
+        "over": "Over {days} days late",
+        "net": "Net owed",
+        "total": "Total",
+        "as_of": "On the day",
+        "no_books": "Ageing needs the Accounting module turned on."
+    },
+    "dso": {
+        "delivered": "Delivered, last {days} days",
+        "days_owed": "Days owed",
+        "window": "Window",
+        "last_days": "Last {days} days",
+        "explain": "Days owed = what dealers owe now ÷ what was delivered in the last {days} days × {days}. Lower is better.",
+        "no_sales": "No sales"
+    },
+    "health": {
+        "score": "Score",
+        "scored_on": "Scored on",
+        "held": "On hold",
+        "warned": "Warning",
+        "fine": "Fine",
+        "scored": "Scored {when}",
+        "none": "No health score yet",
+        "none_text": "The score is worked out every night once the dealer trades.",
+        "score_of": "Health score {score} of 100",
+        "lines": "Warning below {warn}",
+        "hold_line": "Credit hold below {hold}",
+        "held_text": "Credit was put on hold because of a low score. Lifting it needs the usual approval.",
+        "warned_text": "Low score: check this dealer's payments and credit.",
+        "parts": "What makes the score",
+        "history": "Score over time",
+        "no_payments": "No payments to measure yet.",
+        "payment_days_is": "Pays in {days} days on average (credit days: {credit}).",
+        "bounces_is": "{count} bounced cheques lately.",
+        "growth_is": "Delivered {now}, against {before} before.",
+        "returns_is": "Returned {amount}.",
+        "credit_use_is": "Owes {owed} of a {limit} limit."
+    },
+    "health_parts": {
+        "payment_days": "Paying on time",
+        "bounces": "Cheque bounces",
+        "growth": "Sales growth",
+        "returns": "Returns",
+        "credit_use": "Credit use"
+    },
+    "ledger": {
+        "from": "From",
+        "to": "To",
+        "closing": "Owed on {day}",
+        "in_hand": "Cheques in hand",
+        "books": "Books, {from} – {to}",
+        "no_books": "The statement needs the Accounting module turned on.",
+        "date": "Date",
+        "entry": "Entry",
+        "due": "Due",
+        "balance": "Balance",
+        "opening": "Opening balance",
+        "nothing": "Nothing in these days.",
+        "closing_row": "Closing balance",
+        "in_hand_hint": "These are not counted as paid until the bank clears them."
+    },
+    "ledger_kinds": {
+        "invoice": "Invoice",
+        "credit_note": "Credit note",
+        "receipt": "Payment received",
+        "payment": "Payment",
+        "bill": "Bill",
+        "vendor_credit": "Vendor credit"
     }
 }

@@ -10,5 +10,6 @@ return [
     'menu_returns' => 'Returns and damage',
     'menu_credit' => 'Dealer credit',
     'menu_collections' => 'Collections',
+    'menu_dues' => 'Dues and dealer health',
     'portal_page' => 'Prices, credit and orders',
 ];
