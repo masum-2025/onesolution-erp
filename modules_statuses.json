@@ -60,5 +60,6 @@
     "ProductDev": true,
     "ProductionPlanning": true,
     "DealerNetwork": true,
-    "DealerSales": true
+    "DealerSales": true,
+    "TradeSchemes": true
 }

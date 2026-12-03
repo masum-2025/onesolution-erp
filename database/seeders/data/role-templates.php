@@ -107,7 +107,13 @@ return [
         'key' => 'distribution_manager',
         'sector' => null,
         // Runs the whole network: territories, tiers, staff on territories; approves dealers.
-        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_network.edit', 'dealer_network.approve', 'dealer_network.manage', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'crm.view'],
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_network.edit', 'dealer_network.approve', 'dealer_network.manage', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'trade_schemes.view', 'trade_schemes.approve', 'crm.view'],
+    ],
+    [
+        'key' => 'trade_marketing_manager',
+        'sector' => null,
+        // Makes trade schemes and keeps the trade budgets; someone else approves the schemes.
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_sales.view', 'trade_schemes.view', 'trade_schemes.edit', 'trade_schemes.budget', 'inventory.view'],
     ],
     [
         'key' => 'territory_officer',

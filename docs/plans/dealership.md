@@ -25,6 +25,16 @@ hold by rule (hold written directly, no credit request; release is the usual app
 DL-3b built 2026-12-04: Collections page (cheque steps, slip), Dues page (ageing, DSO, health
 warning), Statement and Health tabs on the dealer account, portal statement; menu `dues`.
 
+DL-4a split (2026-12-04): 4a-1 schemes on orders + budgets + accrual, 4a-2 targets, achievement,
+commission, claims; then 4b screens. Defaults taken: commission for dealers only (SR/TSO incentive
+with DL-6); free goods leave stock and cost the dealer price in the accrual; cash-back is not on
+the invoice, it is claimed after the scheme. DL-4a-1 built 2026-12-04: new module `trade_schemes`
+(schemes with maker-checker, slab discount / free goods / cash-back / combo), applied through the
+new Dealer sales contract `SchemeSource` (free lines `is_free`, per-unit `scheme_discount_minor`,
+`schemes` per line and order), budgets with accruals on `PrimaryOrderDelivered` read through the
+new public `SalesFacts`; budget check block skips the scheme, warn marks it over budget. Returns do
+not yet reverse accruals (4a-2).
+
 DL-2a notes: invoices and credit notes are drafts in Accounting (an accountant posts them); the
 credit check adds goods owed on open orders and deliveries with an unposted invoice to Accounting's
 dues. Damage claims give a credit note but no stock back. New permission `dealer_sales.deliver`
@@ -196,8 +206,8 @@ error, Export / Print on lists; `MoneyInput`, `DateInput`.
 | DL-0a ✅ / 0b ✅ | `dealer_network`: sector presets (distribution, vehicle_dealer), territory levels + tree, tiers, dealers, **outlet universe (channel, class A/B/C)**, onboarding + KYC, staff ↔ territory, portal membership |
 | DL-1a ✅ / 1b ✅ | `dealer_sales` part 1: price lists, **price waterfall + channel margin**, credit limits / days / holds (maker-checker), security deposits |
 | DL-2a ✅ / 2b ✅ | `dealer_sales` part 2: primary orders → approval → delivery → invoice, returns & damage claims, **suggested order (stock norm days)** |
-| DL-3a/b | `dealer_sales` part 3: collections (cheque life-cycle, MFS, deposit slip), dealer ledger + ageing, statement, **dealer health score + early warning + auto hold** |
-| DL-4a/b | `trade_schemes` part 1: schemes, targets, achievement, commission (invoice / collection, each active / inactive), **trade budget + accrual**, claim settlement |
+| DL-3a ✅ / 3b ✅ | `dealer_sales` part 3: collections (cheque life-cycle, MFS, deposit slip), dealer ledger + ageing, statement, **dealer health score + early warning + auto hold** |
+| DL-4a-1 ✅ / 4a-2 / 4b | `trade_schemes` part 1: schemes, targets, achievement, commission (invoice / collection, each active / inactive), **trade budget + accrual**, claim settlement |
 | DL-5a/b | `trade_schemes` part 2: flash sales & company offers (caps, countdown, reserve on claim, portal + SR notice), **new product launch campaigns** |
 | DL-6a/b | `field_force` part 1: routes / beats, visits (GPS check-in, offline), secondary orders, dealer stock reports, **MSL, strike rate, van sales + van settlement**, loading alert |
 | DL-7a/b | `field_force` part 2: GPS tracking (active / inactive, live map, route replay), field surveys (form builder, campaigns, competitor price, price-war alert), **anti-fraud (mock GPS, old / duplicate photos, short visits)** |

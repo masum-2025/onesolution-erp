@@ -117,6 +117,10 @@ return [
             'name' => 'Territory officer',
             'description' => 'Adds and looks after the dealers and outlets of their own territories, sends them for approval, and takes their orders and returns.',
         ],
+        'trade_marketing_manager' => [
+            'name' => 'Trade marketing manager',
+            'description' => 'Makes trade schemes (discounts, free goods, cash-back) and keeps the trade budgets; someone else approves the schemes.',
+        ],
         'depot_keeper' => [
             'name' => 'Depot keeper',
             'description' => 'Sends confirmed dealer orders out of the depot: stock goes out and the invoice is written.',

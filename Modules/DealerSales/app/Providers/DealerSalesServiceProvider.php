@@ -9,8 +9,10 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Accounting\Events\JournalPosted;
 use Modules\DealerSales\Console\ScoreDealerHealth;
 use Modules\DealerSales\Contracts\DealerStockSource;
+use Modules\DealerSales\Contracts\SchemeSource;
 use Modules\DealerSales\Listeners\ApplyWaitingCollections;
 use Modules\DealerSales\Services\NoDealerStock;
+use Modules\DealerSales\Services\NoSchemes;
 
 /**
  * Dealer sales: dealer price lists (list → dealer → net price and the
@@ -27,6 +29,8 @@ class DealerSalesServiceProvider extends ServiceProvider
     {
         // Field force (DL-6) binds its own: secondary sales and dealer stock for the suggested order.
         $this->app->bindIf(DealerStockSource::class, NoDealerStock::class);
+        // Trade schemes (DL-4) binds its own: scheme discounts, free goods and cash-back on orders.
+        $this->app->bindIf(SchemeSource::class, NoSchemes::class);
     }
 
     public function boot(): void

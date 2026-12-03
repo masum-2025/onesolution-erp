@@ -7945,6 +7945,46 @@ come in DL-2, collections and the dealer ledger in DL-3.
 - VAT on dealer invoices (Mushak 6.3) comes from Accounting tax codes per country; Field force
   (DL-6) binds `DealerStockSource` for secondary sales and dealer stock without changing orders.
 
+## Trade schemes (module `trade_schemes`, DL-4a-1 backend)
+
+Requires `dealer_sales`. Schemes are given on dealer orders through Dealer sales' `SchemeSource`
+contract (Dealer sales binds `NoSchemes`; Trade schemes binds `SchemeEngine`), so Dealer sales never
+depends on this module.
+
+- **Schemes** (`ts_schemes`, `ts_scheme_items`, `ts_scheme_slabs`): kind `slab_discount` (% off the
+  dealer price), `free_goods` (a free item and quantity, repeated for each full threshold when
+  `repeat`), `cash_back` (% of the value, paid later) or `combo` (every named item at its least
+  quantity; % off or free goods). Measured by `quantity` (milli) or `value` (minor, at the dealer
+  price) on the items or categories named (none = every item). For every dealer, a tier and / or a
+  territory (and below), or one dealer; from / to a date; may draw from a budget (dates inside its
+  period). Life: draft → pending → active → ended, sent back = rejected; approved by someone other
+  than the maker or sender (403 `own_approval`). Numbers `SCH-2026-0001` (rule `scheme_prefix`).
+- **On orders:** each time an order is priced (draft and sent) the highest slab reached of each
+  running scheme applies, most generous first. Discounts lower the line's unit price
+  (`scheme_discount_minor` per unit); free goods are extra lines (`is_free`, price 0, stock goes
+  out on delivery); cash-back is kept on the line (`schemes`) for later claims. `orders.schemes`
+  keeps the schemes applied (cost, over budget) and left out (`below_slab` with the next threshold,
+  `combo_incomplete`, `not_stacked`, `over_cap`, `budget_used_up`). The portal sees only what was
+  given.
+- **Budgets** (`ts_budgets`): amount for a territory and / or category (brand) and a period. What
+  the schemes cost accrues on delivery (`ts_accruals`, append-only, one row per delivery, scheme and
+  kind: `discount`, `free` at the dealer price, `cash_back`) from Dealer sales' public `SalesFacts`.
+  A budget is never cut below what it has spent (`below_accrued`); closing it is audited.
+- **Rules:** `trade_schemes.max_discount_pct` (20, sensitive: slabs above it are refused, all
+  discounts on an item stop there), `stack_schemes` (off: one scheme per item, the most generous),
+  `budget_check` (warn | block | off), `scheme_prefix`.
+- **Permissions:** `trade_schemes.view`, `.edit`, `.approve`, `.budget`. Role template
+  `trade_marketing_manager`; `distribution_manager` gets view + approve.
+- **API** (`/api/organizations/{org}/trade-schemes`, `module:dealer_network|dealer_sales|trade_schemes`):
+  `schemes` (list, show, `POST`, `PATCH`, `POST schemes/{id}/submit|approve|reject|end`),
+  `dealers/{dealer}/schemes` (running today; territory scope), `budgets` (list, show with spend per
+  scheme and kind, `POST`, `PATCH`, `POST budgets/{id}/close`).
+- **Events:** `trade_schemes.scheme.activated`, `trade_schemes.scheme.ended`; listens to
+  `PrimaryOrderDelivered`. Audit `trade_schemes.scheme_*`, `trade_schemes.budget_*`.
+- **Future expansion:** a new sector, country or partner needs no code: kinds, slabs, caps and
+  budget checks are data and rules. Targets, achievement, commission and claims come in DL-4a-2;
+  returns do not yet reverse accruals (DL-4a-2).
+
 ## Releases and upgrades (RELEASE-1)
 
 - The release number lives in `VERSION` (MAJOR.MINOR.PATCH); `config('app.version')` and the

@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/trade-schemes",
+    "description": "Trade schemes on dealer orders (slab discount, free goods, cash-back, combo) with approval, and trade budgets with accrual.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\TradeSchemes\\": "app/"
+        }
+    }
+}

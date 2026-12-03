@@ -147,7 +147,7 @@ return [
     [
         // A company selling through distributors, dealers and retailers (FMCG, cement, paint, agro inputs …).
         'key' => 'distribution',
-        'modules' => ['inventory', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'hrm', 'attendance', 'fixed_assets'],
+        'modules' => ['inventory', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'trade_schemes', 'hrm', 'attendance', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],
         ],
@@ -156,7 +156,7 @@ return [
     [
         // A vehicle or electronics brand / showroom with sub-dealers (serials, warranty and service come in later steps).
         'key' => 'vehicle_dealer',
-        'modules' => ['inventory', 'pos', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'hrm', 'fixed_assets'],
+        'modules' => ['inventory', 'pos', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'trade_schemes', 'hrm', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],
         ],

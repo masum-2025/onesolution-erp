@@ -25,7 +25,7 @@ it('loads every installed module from its manifest', function () {
         'hrm', 'attendance', 'payroll', 'accounting', 'inventory', 'pos', 'crm', 'factory_erp', 'education', 'course_registration', 'education_fees', 'education_exams', 'education_lectures', 'timetable', 'notices', 'teacher_feedback', 'online_exam', 'library', 'lesson_plans', 'calendar', 'fixed_assets', 'recognition',
         'offline_mode', 'multi_currency', 'multi_language', 'api_integration', 'external_integrations',
         'document_ai', 'ai_assistant', 'energy_monitoring', 'carbon_management', 'advanced_audit', 'custom_reports', 'client_portal', 'online_payments',
-        'fleet', 'student_attendance', 'zkteco', 'leave', 'edu_website', 'expenses', 'recruitment', 'appraisals', 'business_network', 'compliance', 'projects', 'letters', 'online_orders', 'social_commerce', 'pharmacy', 'patients', 'patient_billing', 'diagnostics', 'outpatient', 'inpatient', 'procurement', 'merchandising', 'product_dev', 'production_planning', 'dealer_network', 'dealer_sales', 'nocode',
+        'fleet', 'student_attendance', 'zkteco', 'leave', 'edu_website', 'expenses', 'recruitment', 'appraisals', 'business_network', 'compliance', 'projects', 'letters', 'online_orders', 'social_commerce', 'pharmacy', 'patients', 'patient_billing', 'diagnostics', 'outpatient', 'inpatient', 'procurement', 'merchandising', 'product_dev', 'production_planning', 'dealer_network', 'dealer_sales', 'trade_schemes', 'nocode',
     ]);
 });
 

@@ -69,6 +69,11 @@ class OrderPresenter
             'dealer_number' => $lookups['dealers'][$order->dealer_id]['number'] ?? null, 'dealer_name' => $lookups['dealers'][$order->dealer_id]['name'] ?? null,
             'warehouse_id' => $order->warehouse_id, 'warehouse_name' => $lookups['warehouses'][$order->warehouse_id] ?? null,
             'currency' => $order->currency, 'order_on' => $order->order_on->toDateString(), 'status' => $order->status, 'total_minor' => $order->total_minor,
+            // The dealer sees what it was given; budget notes and schemes left out are for staff.
+            'schemes' => $staff ? ($order->schemes ?? ['applied' => [], 'skipped' => []]) : [
+                'applied' => array_map(fn (array $row) => array_intersect_key($row, array_flip(['scheme_id', 'number', 'name', 'kind', 'cost_minor'])), $order->schemes['applied'] ?? []),
+                'skipped' => [],
+            ],
             'credit_result' => $order->credit_result, 'credit_short_minor' => $order->credit_short_minor, 'note' => $order->note, 'status_reason' => $order->status_reason,
             'created_by' => $user($order->created_by), 'submitted_by' => $user($order->submitted_by), 'submitted_at' => $order->submitted_at?->toIso8601String(),
             'approved_by' => $user($order->approved_by), 'approved_at' => $order->approved_at?->toIso8601String(), 'version' => $order->version,
@@ -100,6 +105,7 @@ class OrderPresenter
             'lines' => $lines->map(fn (OrderLine $line) => [
                 'id' => $line->getKey(), 'item_id' => $line->item_id, 'sku' => $items[$line->item_id]['sku'] ?? null, 'item_name' => $items[$line->item_id]['name'] ?? null,
                 'quantity_milli' => $line->quantity_milli, 'list_price_minor' => $line->list_price_minor, 'unit_price_minor' => $line->unit_price_minor,
+                'scheme_discount_minor' => $line->scheme_discount_minor, 'is_free' => $line->is_free, 'schemes' => $line->schemes ?? [],
                 'amount_minor' => $line->amount_minor, 'delivered_milli' => $line->delivered_milli, 'remaining_milli' => $line->remainingMilli(),
             ])->values()->all(),
             'deliveries' => $this->deliveryRows($company, $deliveries, $staff),
