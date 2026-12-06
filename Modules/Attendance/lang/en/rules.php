@@ -75,7 +75,32 @@ return [
         'label' => 'Machine file size (KB)',
         'description' => 'The largest attendance machine file accepted.',
     ],
+    'mode' => [
+        'label' => 'Attendance type',
+        'description' => 'Shift: people check in and out against their shift. Timer: people clock in, take breaks and clock out, and the hours worked decide the day (nobody is late).',
+    ],
+    'timer_full_day_minutes' => [
+        'label' => 'Full day on the timer (minutes)',
+        'description' => 'Minutes worked that make a full day. More is over time.',
+    ],
+    'timer_half_day_minutes' => [
+        'label' => 'Half day on the timer (minutes)',
+        'description' => 'Minutes worked that make a half day. Less counts as absent.',
+    ],
+    'timer_max_minutes' => [
+        'label' => 'Stop a forgotten timer after (minutes)',
+        'description' => 'A timer still running after this long stops by itself. Its time counts only after a supervisor says when the work ended.',
+    ],
+    'timer_break_max_minutes' => [
+        'label' => 'Longest break on the timer (minutes)',
+        'description' => 'When the breaks of one timer are longer in total, a supervisor is asked to look.',
+    ],
+    'timer_record_location' => [
+        'label' => 'Note the place on the timer',
+        'description' => 'Keeps where the phone was when clocking in and out, for supervisors. It never stops anyone from clocking in, and is forgotten after the location days.',
+    ],
     'categories' => [
+        'timer' => 'Timer',
         'corrections' => 'Corrections',
         'devices' => 'Attendance machines',
         'calendar' => 'Calendar',

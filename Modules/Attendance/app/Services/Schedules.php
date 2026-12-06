@@ -23,7 +23,7 @@ class Schedules
     public function __construct(private Workplace $workplace, private AuditLogger $audit) {}
 
     /**
-     * @param  array{code: string, name: array<string, string>, start_minute: int, end_minute: int, break_minutes?: int}  $data
+     * @param  array{code: string, name: array<string, string>, start_minute: int, end_minute: int, second_start_minute?: int|null, second_end_minute?: int|null, break_minutes?: int}  $data
      */
     public function createShift(Organization $company, array $data, User $actor): Shift
     {
@@ -32,7 +32,8 @@ class Schedules
             $shift = new Shift;
             $shift->fill([
                 'organization_id' => $company->getKey(), 'code' => $data['code'], 'start_minute' => $data['start_minute'],
-                'end_minute' => $data['end_minute'], 'break_minutes' => $data['break_minutes'] ?? 0, 'is_active' => true, 'version' => 1,
+                'end_minute' => $data['end_minute'], 'second_start_minute' => $data['second_start_minute'] ?? null,
+                'second_end_minute' => $data['second_end_minute'] ?? null, 'break_minutes' => $data['break_minutes'] ?? 0, 'is_active' => true, 'version' => 1,
             ]);
             $shift->putTexts('name', $data['name']);
             $this->assertBreakFits($shift);
@@ -58,7 +59,7 @@ class Schedules
                 $this->assertCodeFree($company, $data['code'], $shift->getKey());
             }
             $old = $this->shiftValues($shift);
-            $shift->fill(array_intersect_key($data, array_flip(['code', 'start_minute', 'end_minute', 'break_minutes', 'is_active'])));
+            $shift->fill(array_intersect_key($data, array_flip(['code', 'start_minute', 'end_minute', 'second_start_minute', 'second_end_minute', 'break_minutes', 'is_active'])));
             if (isset($data['name'])) {
                 $shift->putTexts('name', $data['name']);
             }
@@ -137,6 +138,13 @@ class Schedules
 
     private function assertBreakFits(Shift $shift): void
     {
+        // A second part before the first one ends lands on the next day, so one check covers the order too.
+        if ($shift->split() && $shift->endsAt() - $shift->start_minute >= 1440) {
+            throw ValidationException::withMessages(['second_start_minute' => __('attendance::attendance.validation.second_part')]);
+        }
+        if ($shift->split() && $shift->break_minutes > 0) {
+            throw ValidationException::withMessages(['break_minutes' => __('attendance::attendance.validation.split_break')]);
+        }
         if ($shift->break_minutes >= $shift->lengthMinutes()) {
             throw ValidationException::withMessages(['break_minutes' => __('attendance::attendance.validation.break_too_long')]);
         }
@@ -149,6 +157,7 @@ class Schedules
     {
         return [
             'code' => $shift->code, 'start_minute' => $shift->start_minute, 'end_minute' => $shift->end_minute,
+            'second_start_minute' => $shift->second_start_minute, 'second_end_minute' => $shift->second_end_minute,
             'break_minutes' => $shift->break_minutes, 'is_active' => $shift->is_active,
         ];
     }

@@ -2,6 +2,7 @@
 
 // Audit log labels of attendance actions (attendance.*).
 return [
+    'timer_reviewed' => 'টাইমার যাচাই করা হয়েছে',
     'shift_created' => 'শিফট যোগ করা হয়েছে',
     'shift_updated' => 'শিফট বদলানো হয়েছে',
     'holiday_added' => 'ছুটির দিন যোগ করা হয়েছে',

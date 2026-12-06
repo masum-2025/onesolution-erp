@@ -13,10 +13,12 @@ use Modules\Attendance\Models\Location;
 use Modules\Attendance\Models\Punch;
 use Modules\Attendance\Models\Roster;
 use Modules\Attendance\Models\Shift;
+use Modules\Attendance\Models\Timer;
+use Modules\Attendance\Models\TimerMark;
 
 /**
  * Attendance in the client's data export: shifts, holidays, rosters,
- * punches (voided ones marked), days and corrections. Runs without a tenant
+ * punches (voided ones marked), days, timers and corrections. Runs without a tenant
  * context, reading the client's own database for the organizations given.
  */
 class AttendanceExporter implements ExportsModuleData
@@ -32,7 +34,7 @@ class AttendanceExporter implements ExportsModuleData
             'shifts' => $this->rows(Shift::class, $organization, $organizationIds, fn (Shift $shift) => [
                 'id' => $shift->getKey(), 'organization_id' => $shift->organization_id, 'code' => $shift->code,
                 'name' => json_encode($shift->texts('name'), JSON_UNESCAPED_UNICODE), 'start_minute' => $shift->start_minute,
-                'end_minute' => $shift->end_minute, 'break_minutes' => $shift->break_minutes, 'is_active' => $shift->is_active,
+                'end_minute' => $shift->end_minute, 'second_start_minute' => $shift->second_start_minute, 'second_end_minute' => $shift->second_end_minute, 'break_minutes' => $shift->break_minutes, 'is_active' => $shift->is_active,
             ]),
             'holidays' => $this->rows(Holiday::class, $organization, $organizationIds, fn (Holiday $holiday) => [
                 'id' => $holiday->getKey(), 'organization_id' => $holiday->organization_id, 'unit_id' => $holiday->unit_id,
@@ -58,7 +60,18 @@ class AttendanceExporter implements ExportsModuleData
                 'id' => $day->getKey(), 'unit_id' => $day->unit_id, 'employee_id' => $day->employee_id,
                 'work_date' => $day->work_date->toDateString(), 'status' => $day->status->value, 'leave' => $day->leave,
                 'first_in_at' => $day->first_in_at?->toIso8601String(), 'last_out_at' => $day->last_out_at?->toIso8601String(),
+                'parts' => $day->parts === null ? null : json_encode($day->parts),
                 'worked_minutes' => $day->worked_minutes, 'late_minutes' => $day->late_minutes, 'early_minutes' => $day->early_minutes, 'overtime_minutes' => $day->overtime_minutes,
+            ]),
+            'timers' => $this->rows(Timer::class, $organization, $organizationIds, fn (Timer $timer) => [
+                'id' => $timer->getKey(), 'unit_id' => $timer->unit_id, 'employee_id' => $timer->employee_id, 'work_date' => $timer->work_date->toDateString(),
+                'status' => $timer->status, 'flag' => $timer->flag, 'started_at' => $timer->started_at->toIso8601String(), 'ended_at' => $timer->ended_at?->toIso8601String(),
+                'break_seconds' => $timer->break_seconds, 'worked_minutes' => $timer->worked_minutes, 'review_note' => $timer->review_note,
+            ]),
+            'timer_marks' => $this->rows(TimerMark::class, $organization, $organizationIds, fn (TimerMark $mark) => [
+                'id' => $mark->getKey(), 'timer_id' => $mark->timer_id, 'employee_id' => $mark->employee_id, 'step' => $mark->step,
+                'marked_at' => $mark->marked_at->toIso8601String(), 'source' => $mark->source, 'latitude_micro' => $mark->latitude_micro,
+                'longitude_micro' => $mark->longitude_micro, 'accuracy_m' => $mark->accuracy_m, 'distance_m' => $mark->distance_m, 'location_id' => $mark->location_id,
             ]),
             'corrections' => $this->rows(Correction::class, $organization, $organizationIds, fn (Correction $correction) => [
                 'id' => $correction->getKey(), 'employee_id' => $correction->employee_id, 'work_date' => $correction->work_date->toDateString(),

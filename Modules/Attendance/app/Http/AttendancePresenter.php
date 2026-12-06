@@ -3,6 +3,7 @@
 namespace Modules\Attendance\Http;
 
 use App\Platform\Tenancy\Models\Organization;
+use Illuminate\Support\Collection;
 use Modules\Attendance\Models\AttendanceDay;
 use Modules\Attendance\Models\Correction;
 use Modules\Attendance\Models\Holiday;
@@ -10,6 +11,8 @@ use Modules\Attendance\Models\Location;
 use Modules\Attendance\Models\Punch;
 use Modules\Attendance\Models\Roster;
 use Modules\Attendance\Models\Shift;
+use Modules\Attendance\Models\Timer;
+use Modules\Attendance\Models\TimerMark;
 use Modules\Hrm\Directory\EmployeeRecord;
 
 /**
@@ -30,6 +33,8 @@ class AttendancePresenter
             'names' => $shift->texts('name'),
             'start_minute' => $shift->start_minute,
             'end_minute' => $shift->end_minute,
+            'second_start_minute' => $shift->second_start_minute,
+            'second_end_minute' => $shift->second_end_minute,
             'break_minutes' => $shift->break_minutes,
             'overnight' => $shift->overnight(),
             'expected_minutes' => $shift->expectedMinutes(),
@@ -120,6 +125,7 @@ class AttendancePresenter
             'shift_id' => $day->shift_id,
             'first_in_at' => $day->first_in_at?->toIso8601String(),
             'last_out_at' => $day->last_out_at?->toIso8601String(),
+            'parts' => $day->parts,
             'worked_minutes' => $day->worked_minutes,
             'late_minutes' => $day->late_minutes,
             'early_minutes' => $day->early_minutes,
@@ -145,6 +151,38 @@ class AttendancePresenter
             'mine' => $correction->requested_by === auth()->id(),
             'can_decide' => $canDecide,
             'version' => $correction->version,
+        ];
+    }
+
+    /**
+     * @param  Collection<int, TimerMark>|null  $marks  Their places only for someone who may review the timer.
+     * @return array<string, mixed>
+     */
+    public function timer(Timer $timer, ?EmployeeRecord $employee = null, ?Collection $marks = null, bool $canReview = false): array
+    {
+        return [
+            'id' => $timer->getKey(),
+            'employee_id' => $timer->employee_id,
+            ...($employee === null ? [] : ['employee_name' => $employee->name, 'employee_code' => $employee->code]),
+            'work_date' => $timer->work_date->toDateString(),
+            'status' => $timer->status,
+            'flag' => $timer->flag,
+            'waiting' => $timer->flag !== null && $timer->reviewed_at === null,
+            'started_at' => $timer->started_at->toIso8601String(),
+            'ended_at' => $timer->ended_at?->toIso8601String(),
+            'break_started_at' => $timer->break_started_at?->toIso8601String(),
+            'break_seconds' => $timer->break_seconds,
+            'worked_minutes' => $timer->worked_minutes,
+            'review_note' => $timer->review_note,
+            'version' => $timer->version,
+            ...($marks === null ? [] : [
+                'can_review' => $canReview && ! $timer->open() && $timer->status !== Timer::REJECTED,
+                'marks' => $marks->map(fn (TimerMark $mark) => [
+                    'step' => $mark->step, 'marked_at' => $mark->marked_at->toIso8601String(), 'source' => $mark->source,
+                    'accuracy_m' => $mark->accuracy_m, 'distance_m' => $mark->distance_m,
+                    ...($canReview ? ['latitude_micro' => $mark->latitude_micro, 'longitude_micro' => $mark->longitude_micro] : []),
+                ])->values()->all(),
+            ]),
         ];
     }
 

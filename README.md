@@ -2957,6 +2957,40 @@ portal member of the company, one employee per login; audited `hrm.login_linked`
   (`att_absence_alerts`), in one mail per company and day (`attendance.absent_streak`) to people
   with `attendance.manage`, and shows in their bell for 7 days (scoped to their unit and below).
 
+### Timer attendance (ATT-4a, backend)
+
+- Rule `attendance.mode` (`shift` default / `timer`, sensitive) at the employee's unit. With `timer`
+  people clock in, break, resume and clock out (`POST …/attendance/me/timer/{in|break|resume|out}`,
+  `op_id` required; `GET …/me/timer` gives the running timer and `server_now`); plain self check-in
+  answers `use_timer`. One running timer per person (`att_timers.open_for`, unique), several a day.
+- Taps are append-only (`att_timer_marks`); the timer is worked out from them on the server. Offline:
+  sync kind `attendance.timer`, also when the taps arrive after the timer stopped by itself.
+- The day goes by hours (`TimerDayCalculator`): present from `timer_full_day_minutes` (480), half day
+  from `timer_half_day_minutes` (240), else absent once the day is over; no lateness. A timer belongs
+  to the local day it started. A day with timers ignores gate punches and refuses hand-written punches
+  and corrections (`timer_day`); a day without one still takes them. Turning the rule on leaves
+  earlier days alone.
+- `attendance:stop-timers` (hourly) stops timers after `timer_max_minutes` (720) and holds them: the
+  day is `incomplete` and none of that timer's minutes count until reviewed. Payroll does not cut an
+  incomplete day, the same as a missing check-out. Breaks over `timer_break_max_minutes` (90) are
+  flagged; the time worked still counts.
+- Review: `GET …/attendance/timers?from&to&waiting=1` (`attendance.view`), `POST …/timers/{id}/review`
+  (`attendance.correct`, never one's own, within `correction_max_days`, reason required, audited).
+- Place: checked on clock in / out where `geo_fence_required`; otherwise noted when
+  `timer_record_location` (on), shown only to reviewers, forgotten by `attendance:forget-locations`.
+
+### Split shifts (ATT-5)
+
+- A shift may have a second part the same day (`second_start_minute`, `second_end_minute`; both or
+  neither): 10:00-14:00 and 18:00-22:00. Both parts fit in 24 hours; the time between is unpaid, so
+  `break_minutes` must be 0.
+- `SplitDayCalculator`: punches go to the first part up to the middle of the time between, then to the
+  second. Late and left early are added up, the graces count per part. One part missed = half day, both =
+  absent, a part without its in or out = incomplete. Half a day of leave covers one part.
+- `att_days.parts` keeps each part (`in`, `out`, `late`, `early`, `missed`), shown on the day lists and
+  the day panel. Payroll is unchanged (half days and absences as before).
+- On the timer (ATT-4a) split duty needs no shift: clock out after the first part, in again for the next.
+
 ### Future expansion (Attendance)
 
 - A new sector or country changes rules only (weekend days, grace, over-time minimum, early-leave

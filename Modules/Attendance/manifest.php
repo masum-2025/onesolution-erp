@@ -9,6 +9,7 @@ use Modules\Attendance\Dashboard\AbsentInARow;
 use Modules\Attendance\Dashboard\CheckedInToday;
 use Modules\Attendance\Dashboard\CorrectionsWaiting;
 use Modules\Attendance\Offline\PunchSync;
+use Modules\Attendance\Offline\TimerSync;
 
 return [
     'key' => 'attendance',
@@ -212,6 +213,73 @@ return [
             'category' => 'devices',
             'sort_order' => 71,
         ],
+        [
+            'key' => 'attendance.mode',
+            'type' => 'enum',
+            // shift: punches against a shift; timer: the hours counted decide (ATT-4).
+            'schema' => ['enum' => ['shift', 'timer']],
+            'sensitive' => true,
+            'default' => 'shift',
+            'label' => 'attendance::rules.mode.label',
+            'description' => 'attendance::rules.mode.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company', 'branch', 'department'],
+            'category' => 'timer',
+            'sort_order' => 80,
+        ],
+        [
+            'key' => 'attendance.timer_full_day_minutes',
+            'type' => 'integer',
+            'schema' => ['minimum' => 30, 'maximum' => 1440],
+            'default' => 480,
+            'label' => 'attendance::rules.timer_full_day_minutes.label',
+            'description' => 'attendance::rules.timer_full_day_minutes.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company', 'branch', 'department'],
+            'category' => 'timer',
+            'sort_order' => 81,
+        ],
+        [
+            'key' => 'attendance.timer_half_day_minutes',
+            'type' => 'integer',
+            'schema' => ['minimum' => 0, 'maximum' => 1440],
+            'default' => 240,
+            'label' => 'attendance::rules.timer_half_day_minutes.label',
+            'description' => 'attendance::rules.timer_half_day_minutes.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company', 'branch', 'department'],
+            'category' => 'timer',
+            'sort_order' => 82,
+        ],
+        [
+            'key' => 'attendance.timer_max_minutes',
+            'type' => 'integer',
+            'schema' => ['minimum' => 60, 'maximum' => 1440],
+            'default' => 720,
+            'label' => 'attendance::rules.timer_max_minutes.label',
+            'description' => 'attendance::rules.timer_max_minutes.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company', 'branch', 'department'],
+            'category' => 'timer',
+            'sort_order' => 83,
+        ],
+        [
+            'key' => 'attendance.timer_break_max_minutes',
+            'type' => 'integer',
+            'schema' => ['minimum' => 0, 'maximum' => 720],
+            'default' => 90,
+            'label' => 'attendance::rules.timer_break_max_minutes.label',
+            'description' => 'attendance::rules.timer_break_max_minutes.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company', 'branch', 'department'],
+            'category' => 'timer',
+            'sort_order' => 84,
+        ],
+        [
+            'key' => 'attendance.timer_record_location',
+            'type' => 'boolean',
+            'default' => true,
+            'label' => 'attendance::rules.timer_record_location.label',
+            'description' => 'attendance::rules.timer_record_location.description',
+            'overridable_levels' => ['platform', 'partner', 'plan', 'group', 'company', 'branch', 'department'],
+            'category' => 'timer',
+            'sort_order' => 85,
+        ],
     ],
     'menu' => [
         [
@@ -257,7 +325,7 @@ return [
         ],
     ],
     // Checking in while the phone is offline (Offline mode on).
-    'sync_records' => [PunchSync::class],
+    'sync_records' => [PunchSync::class, TimerSync::class],
     'settings' => ['pages' => [
         ['key' => 'shifts', 'label' => 'attendance::module.menu_shifts', 'route' => '/attendance/shifts', 'permission' => 'attendance.view'],
         ['key' => 'holidays', 'label' => 'attendance::module.menu_holidays', 'route' => '/attendance/holidays', 'permission' => 'attendance.view'],

@@ -46,6 +46,7 @@ class Corrections
         if (! $employee->employedOn($day)) {
             throw AttendanceException::notEmployed();
         }
+        $this->punches->assertNoTimers($company, $employee, $day);
         $in = empty($data['in_at']) ? null : $this->workplace->localInstant($company, $data['in_at']);
         $out = empty($data['out_at']) ? null : $this->workplace->localInstant($company, $data['out_at']);
         if ($in !== null && $out !== null && ! $out->greaterThan($in)) {
@@ -76,6 +77,7 @@ class Corrections
         return $this->workplace->transaction($company, function () use ($company, $correction, $baseVersion, $actor) {
             $correction = $this->pending($company, $correction, $baseVersion, $actor);
             $employee = $this->directory->find($company, $correction->employee_id) ?? throw AttendanceException::employeeNotFound();
+            $this->punches->assertNoTimers($company, $employee, $correction->work_date);
             foreach (['in' => $correction->in_at, 'out' => $correction->out_at] as $side => $instant) {
                 if ($instant !== null) {
                     $this->punches->fromCorrection($company, $employee, $instant, "correction-{$correction->getKey()}-{$side}", $actor);

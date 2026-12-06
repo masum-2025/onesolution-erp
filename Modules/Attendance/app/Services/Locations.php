@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Attendance\Exceptions\AttendanceException;
 use Modules\Attendance\Models\Location;
 use Modules\Attendance\Models\Punch;
+use Modules\Attendance\Models\TimerMark;
 use Modules\Attendance\Support\GeoDistance;
 
 /**
@@ -114,14 +115,16 @@ class Locations
         return [...$fix, 'distance_m' => $nearest['distance'], 'location_id' => $nearest['location']->getKey()];
     }
 
-    /** Forget the points of punches older than the rule's days (distances stay). Returns how many. */
+    /** Forget the points of punches and timer taps older than the rule's days (distances stay). Returns how many. */
     public function forget(Organization $company): int
     {
         $days = (int) $this->rules->get('attendance.location_retention_days', $this->contexts->forOrganization($company));
 
-        return $this->workplace->query(Punch::class, $company)->whereNotNull('latitude_micro')
-            ->where('punched_at', '<', now()->subDays($days))
+        $forget = fn (string $model, string $at) => $this->workplace->query($model, $company)->whereNotNull('latitude_micro')
+            ->where($at, '<', now()->subDays($days))
             ->update(['latitude_micro' => null, 'longitude_micro' => null]);
+
+        return $forget(Punch::class, 'punched_at') + $forget(TimerMark::class, 'marked_at');
     }
 
     private function assertPoint(int $latitude, int $longitude): void

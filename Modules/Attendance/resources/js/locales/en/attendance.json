@@ -44,6 +44,8 @@
         "next_month": "Next month"
     },
     "day": {
+        "missed": "did not come",
+        "part": "Part {number}",
         "in": "In",
         "out": "Out",
         "worked": "Worked",
@@ -141,6 +143,11 @@
         "empty_rejected": "No rejected corrections"
     },
     "shifts": {
+        "second": "Has a second part",
+        "second_hint": "For example 10:00–14:00 and 18:00–22:00. The time between is not paid. Missing one part is a half day.",
+        "second_start": "Second part starts",
+        "second_end": "Second part ends",
+        "edit_hint": "To change the hours people already work, add a new shift and put them on it from a date. Editing this one also changes earlier days.",
         "title": "Shifts",
         "text": "Working hours of the company. An end at or before the start ends the next morning.",
         "add": "Add a shift",

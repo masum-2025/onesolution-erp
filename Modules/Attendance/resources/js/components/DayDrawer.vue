@@ -107,6 +107,14 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
                 <div v-if="day.early_minutes"><dt class="text-muted">{{ t('attendance.day.early') }}</dt><dd class="tabular">{{ duration(day.early_minutes) }}</dd></div>
                 <div><dt class="text-muted">{{ t('attendance.day.overtime') }}</dt><dd class="tabular">{{ duration(day.overtime_minutes) }}</dd></div>
             </dl>
+            <ul v-if="day.parts" class="divide-y divide-line rounded-xl border border-line text-[13px]">
+                <li v-for="(part, index) in day.parts" :key="index" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                    <span class="text-muted">{{ t('attendance.day.part', { number: index + 1 }) }}</span>
+                    <span class="tabular font-medium">{{ part.missed ? t('attendance.day.missed') : `${time(part.in)} – ${time(part.out)}` }}</span>
+                    <span v-if="part.late" class="text-[12px] text-muted">{{ t('attendance.day.late_by', { time: duration(part.late) }) }}</span>
+                    <span v-if="part.early" class="text-[12px] text-muted">{{ t('attendance.day.early_by', { time: duration(part.early) }) }}</span>
+                </li>
+            </ul>
 
             <section>
                 <h3 class="mb-2 text-[13.5px] font-semibold">{{ t('attendance.drawer.punches') }}</h3>

@@ -7,7 +7,8 @@ use App\Platform\Support\Http\StrictFormRequest;
 
 /**
  * A shift: code, name in every supported language, start and end as minutes
- * after midnight (an end at or before the start is the next day), break.
+ * after midnight (an end at or before the start is the next day), break. A
+ * second part (split shift) needs both its times; null for both removes it.
  */
 class ShiftRequest extends StrictFormRequest
 {
@@ -28,6 +29,8 @@ class ShiftRequest extends StrictFormRequest
             'name.*' => ['nullable', 'string', 'max:80'],
             'start_minute' => [$required, 'integer', 'min:0', 'max:1439'],
             'end_minute' => [$required, 'integer', 'min:0', 'max:1439'],
+            'second_start_minute' => ['present_with:second_end_minute', 'required_with:second_end_minute', 'nullable', 'integer', 'min:0', 'max:1439'],
+            'second_end_minute' => ['present_with:second_start_minute', 'required_with:second_start_minute', 'nullable', 'integer', 'min:0', 'max:1439'],
             'break_minutes' => ['sometimes', 'integer', 'min:0', 'max:600'],
             'is_active' => [$creating ? 'prohibited' : 'sometimes', 'boolean'],
         ];

@@ -13,7 +13,7 @@ import { formatDate, formatNumber } from '@/lib/format';
 import { can, currentOrganization, session } from '@/lib/session';
 import { t } from '@/lib/i18n';
 import { attendanceApi } from '../api';
-import { allDays, dayTone, durationParts, localDateTime, STATUSES, statusCounts } from '../lib';
+import { allDays, dayTimes, dayTone, durationParts, localDateTime, STATUSES, statusCounts } from '../lib';
 import CorrectionDialog from '../components/CorrectionDialog.vue';
 import DayDrawer from '../components/DayDrawer.vue';
 import DeviceImportDialog from '../components/DeviceImportDialog.vue';
@@ -53,8 +53,8 @@ const exported = computed(() => ({
         { key: 'employee_code', label: t('attendance.export.code') },
         { key: 'employee_name', label: t('attendance.month.employee') },
         { key: 'status', label: t('attendance.export.status'), value: (day) => t(`attendance.status.${day.status}`) },
-        { key: 'first_in_at', label: t('attendance.export.in'), value: (day) => (day.first_in_at ? time(day.first_in_at) : '') },
-        { key: 'last_out_at', label: t('attendance.export.out'), value: (day) => (day.last_out_at ? time(day.last_out_at) : '') },
+        { key: 'first_in_at', label: t('attendance.export.in'), value: (day) => dayTimes(day).map((pair) => (pair.in ? time(pair.in) : '')).join(', ') },
+        { key: 'last_out_at', label: t('attendance.export.out'), value: (day) => dayTimes(day).map((pair) => (pair.out ? time(pair.out) : '')).join(', ') },
         { key: 'worked_minutes', label: t('attendance.export.worked'), value: (day) => (day.worked_minutes ? duration(day.worked_minutes) : '') },
     ],
     fetchAll: async (maxRows) => {
@@ -105,7 +105,7 @@ const exported = computed(() => ({
                             <span class="block font-mono text-[12px] text-muted" dir="ltr">{{ day.employee_code }}</span>
                         </span>
                         <AppBadge :tone="dayTone(day.status)" dot>{{ t(`attendance.status.${day.status}`) }}</AppBadge>
-                        <span class="tabular w-32 text-end text-[13px]">{{ time(day.first_in_at) }} – {{ time(day.last_out_at) }}</span>
+                        <span class="tabular w-32 text-end text-[13px]"><span v-for="(pair, index) in dayTimes(day)" :key="index" class="block">{{ time(pair.in) }} – {{ time(pair.out) }}</span></span>
                         <span class="tabular hidden w-24 text-end text-[13px] text-muted sm:inline">{{ day.worked_minutes ? duration(day.worked_minutes) : '' }}</span>
                     </button>
                 </li>

@@ -2,6 +2,19 @@
 
 return [
     'errors' => [
+        'timer_not_found' => 'Timer not found. Reload the list.',
+        'timer_off' => 'The timer is not used in your unit. Check in from My attendance.',
+        'use_timer' => 'Your unit uses the timer. Clock in with the timer.',
+        'timer_running' => 'Your timer is already running. Clock out first.',
+        'timer_not_running' => 'No timer is running. Clock in first.',
+        'timer_stopped' => 'Your timer ran too long and stopped by itself. Ask your supervisor to set when your work ended.',
+        'timer_still_running' => 'This timer is still running. Review it once it has stopped.',
+        'timer_rejected' => 'This timer was already rejected.',
+        'timer_overlap' => 'This time overlaps another timer or tap. Check the times.',
+        'already_on_break' => 'You are already on a break.',
+        'not_on_break' => 'You are not on a break.',
+        'own_timer' => 'Another person has to review your own timer.',
+        'timer_day' => 'This day goes by the timer. Ask a supervisor to review the timer instead.',
         'not_company_unit' => 'Choose a company, branch or department; a group keeps no attendance.',
         'employee_not_found' => 'Employee not found here. Check the unit or search the list.',
         'shift_not_found' => 'Shift not found. Reload the list of shifts.',
@@ -37,6 +50,11 @@ return [
         'row' => 'Line :row: ":value" is not a time written as :format.',
     ],
     'validation' => [
+        'second_part' => 'The second part must start after the first one ends, and both must fit in 24 hours.',
+        'split_break' => 'A shift with two parts has no other break. Set the break to 0.',
+        'timer_end_needed' => 'Give the time the work ended.',
+        'timer_end' => 'The end must be after the start, within 24 hours of it, and not in the future.',
+        'timer_break' => 'The break cannot be longer than the time from start to end.',
         'code_taken' => 'Another shift of this company already has this code.',
         'break_too_long' => 'The break must be shorter than the shift.',
         'shift_inactive' => 'Choose an active shift.',

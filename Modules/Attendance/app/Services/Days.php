@@ -2,6 +2,7 @@
 
 namespace Modules\Attendance\Services;
 
+use App\Platform\Rules\RuleContext;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;
@@ -15,6 +16,7 @@ use Modules\Attendance\Models\Holiday;
 use Modules\Attendance\Models\Punch;
 use Modules\Attendance\Models\Roster;
 use Modules\Attendance\Models\Shift;
+use Modules\Attendance\Models\Timer;
 use Modules\Hrm\Directory\EmployeeRecord;
 
 /**
@@ -26,7 +28,9 @@ use Modules\Hrm\Directory\EmployeeRecord;
  * morning is one day, dated the day it started. Without a shift the local
  * calendar day counts. Weekends (rule attendance.weekend_days at the
  * employee's unit) and holidays of the company or the unit are days off.
- * Days before joining or after leaving are not kept.
+ * Days before joining or after leaving are not kept. A day with timers (ATT-4)
+ * goes by the hours they counted; gate punches of that day do not change it.
+ * A split shift (ATT-5) goes by its two parts.
  */
 class Days
 {
@@ -39,6 +43,7 @@ class Days
         private Workplace $workplace,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private TimerMode $timers,
     ) {}
 
     /** Work out one employee's day and keep it (null: not employed that day). */
@@ -58,30 +63,66 @@ class Days
             ->where('punched_at', '>=', $window[0])->where('punched_at', '<', $window[1])
             ->orderBy('punched_at')->pluck('punched_at')->map(fn ($at) => CarbonImmutable::parse($at, 'UTC'))->values()->all();
 
-        $result = DayCalculator::day(
-            $shift === null ? null : [
-                'start' => $this->workplace->at($company, $day, $shift->start_minute),
-                'end' => $this->workplace->at($company, $shift->overnight() ? $day->addDay() : $day, $shift->end_minute),
-                'break' => $shift->break_minutes,
-                'expected' => $shift->expectedMinutes(),
-            ],
-            $this->dayOff($company, $unit, $day, $context),
-            $punches,
-            $now ?? CarbonImmutable::now(),
-            [
-                'grace' => (int) $this->rules->get('attendance.late_grace_minutes', $context),
-                'half_day' => (int) $this->rules->get('attendance.half_day_after_minutes', $context),
-                'overtime_min' => (int) $this->rules->get('attendance.overtime_min_minutes', $context),
-                'early_grace' => (int) $this->rules->get('attendance.early_leave_grace_minutes', $context),
-            ],
-            $this->leaveOn($company, $employee->id, $day),
-        );
+        $now ??= CarbonImmutable::now();
+        $timers = $this->timers->timers($company, $employee->id, $day);
+        $timed = $timers->isNotEmpty() || ($punches === [] && $this->timers->onDay($company, $unit, $day, $now));
+        $result = $timed
+            ? $this->timedDay($company, $unit, $employee->id, $day, $timers, $now, $context)
+            : $this->shiftDay($company, $unit, $employee->id, $day, $shift, $punches, $now, $context);
 
         $row = $this->workplace->query(AttendanceDay::class, $company)->where('employee_id', $employee->id)->where('work_date', $day->toDateString())->first()
             ?? new AttendanceDay(['organization_id' => $company->getKey(), 'employee_id' => $employee->id, 'work_date' => $day->toDateString()]);
-        $row->fill([...$result, 'unit_id' => $employee->unitId, 'shift_id' => $shift?->getKey()])->save();
+        $row->fill(['parts' => null, ...$result, 'unit_id' => $employee->unitId, 'shift_id' => $shift?->getKey()])->save();
 
         return $row;
+    }
+
+    /**
+     * @param  list<CarbonImmutable>  $punches
+     * @return array<string, mixed>
+     */
+    private function shiftDay(Organization $company, Organization $unit, string $employeeId, CarbonImmutable $day, ?Shift $shift, array $punches, CarbonImmutable $now, RuleContext $context): array
+    {
+        $off = $this->dayOff($company, $unit, $day, $context);
+        $rules = [
+            'grace' => (int) $this->rules->get('attendance.late_grace_minutes', $context),
+            'half_day' => (int) $this->rules->get('attendance.half_day_after_minutes', $context),
+            'overtime_min' => (int) $this->rules->get('attendance.overtime_min_minutes', $context),
+            'early_grace' => (int) $this->rules->get('attendance.early_leave_grace_minutes', $context),
+        ];
+        $leave = $this->leaveOn($company, $employeeId, $day);
+        if ($shift === null) {
+            return DayCalculator::day(null, $off, $punches, $now, $rules, $leave);
+        }
+
+        $at = fn (int $minute) => $this->workplace->at($company, $day->addDays(intdiv($minute, 1440)), $minute % 1440);
+        $parts = array_map(fn (array $part) => ['start' => $at($part[0]), 'end' => $at($part[1])], $shift->parts());
+
+        return $shift->split()
+            ? SplitDayCalculator::day(['parts' => $parts, 'expected' => $shift->expectedMinutes()], $off, $punches, $now, $rules, $leave)
+            : DayCalculator::day([...$parts[0], 'break' => $shift->break_minutes, 'expected' => $shift->expectedMinutes()], $off, $punches, $now, $rules, $leave);
+    }
+
+    /**
+     * @param  Collection<int, Timer>  $timers
+     * @return array<string, mixed>
+     */
+    private function timedDay(Organization $company, Organization $unit, string $employeeId, CarbonImmutable $day, Collection $timers, CarbonImmutable $now, RuleContext $context): array
+    {
+        return TimerDayCalculator::day(
+            $timers->map(fn (Timer $timer) => [
+                'start' => $timer->started_at, 'end' => $timer->open() ? null : $timer->ended_at,
+                'worked' => $timer->worked_minutes, 'held' => $timer->status === Timer::HELD,
+            ])->values()->all(),
+            $this->dayOff($company, $unit, $day, $context),
+            $now->greaterThanOrEqualTo($this->workplace->at($company, $day->addDay(), 0)),
+            [
+                'full' => (int) $this->rules->get('attendance.timer_full_day_minutes', $context),
+                'half' => (int) $this->rules->get('attendance.timer_half_day_minutes', $context),
+                'overtime_min' => (int) $this->rules->get('attendance.overtime_min_minutes', $context),
+            ],
+            $this->leaveOn($company, $employeeId, $day),
+        );
     }
 
     /**

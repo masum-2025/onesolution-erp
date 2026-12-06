@@ -13,7 +13,7 @@ import { can, currentOrganization, session } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { attendanceApi } from '../api';
-import { localDateTime, shiftHours } from '../lib';
+import { localDateTime, shiftLine } from '../lib';
 
 /**
  * Who works which shift: the unit's people with today's shift; choose some,
@@ -58,7 +58,7 @@ async function assign() {
 
 const shiftLabel = (id) => {
     const shift = shiftById.value[id];
-    return shift ? `${shift.name} · ${shiftHours(shift).from}–${shiftHours(shift).to}` : t('attendance.rosters.no_shift');
+    return shift ? `${shift.name} · ${shiftLine(shift)}` : t('attendance.rosters.no_shift');
 };
 
 // Export and print: everyone here with today's shift.

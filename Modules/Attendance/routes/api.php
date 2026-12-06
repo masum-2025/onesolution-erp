@@ -5,7 +5,9 @@ use Modules\Attendance\Http\Controllers\AttendanceController;
 use Modules\Attendance\Http\Controllers\MeController;
 use Modules\Attendance\Http\Controllers\PortalAttendanceController;
 use Modules\Attendance\Http\Controllers\ScheduleController;
+use Modules\Attendance\Http\Controllers\TimerController;
 use Modules\Attendance\Http\Controllers\WorkplaceController;
+use Modules\Attendance\Models\TimerMark;
 
 /*
 | Attendance API (loaded by AttendanceServiceProvider under /api, group
@@ -31,7 +33,13 @@ Route::middleware(['auth:sanctum', 'org', 'module:attendance'])
         Route::get('me/days', [MeController::class, 'days']);
         Route::get('me/corrections', [MeController::class, 'corrections']);
 
+        // Timer attendance (ATT-4).
+        Route::get('me/timer', [TimerController::class, 'mine']);
+        Route::get('timers', [TimerController::class, 'index']);
+        Route::post('timers/{timer}/review', [TimerController::class, 'review'])->middleware('throttle:tenancy-sensitive');
+
         // Checking in and out: a few a minute per person.
+        Route::post('me/timer/{step}', [TimerController::class, 'step'])->whereIn('step', TimerMark::STEPS)->middleware('throttle:attendance-punch');
         Route::post('me/punch', [MeController::class, 'punch'])->middleware('throttle:attendance-punch');
 
         Route::middleware('throttle:tenancy-sensitive')->group(function () {

@@ -123,6 +123,71 @@ class AttendanceException extends TenancyException
         return new self('offline_too_old', 422, ['hours' => (string) $hours]);
     }
 
+    public static function timerNotFound(): self
+    {
+        return new self('timer_not_found', 404);
+    }
+
+    public static function timerOff(): self
+    {
+        return new self('timer_off', 409);
+    }
+
+    public static function useTimer(): self
+    {
+        return new self('use_timer', 409);
+    }
+
+    public static function timerRunning(): self
+    {
+        return new self('timer_running', 409);
+    }
+
+    public static function timerNotRunning(): self
+    {
+        return new self('timer_not_running', 409);
+    }
+
+    public static function timerStopped(): self
+    {
+        return new self('timer_stopped', 409);
+    }
+
+    public static function timerStillRunning(): self
+    {
+        return new self('timer_still_running', 409);
+    }
+
+    public static function timerRejected(): self
+    {
+        return new self('timer_rejected', 409);
+    }
+
+    public static function timerOverlap(): self
+    {
+        return new self('timer_overlap', 409);
+    }
+
+    public static function alreadyOnBreak(): self
+    {
+        return new self('already_on_break', 409);
+    }
+
+    public static function notOnBreak(): self
+    {
+        return new self('not_on_break', 409);
+    }
+
+    public static function ownTimer(): self
+    {
+        return new self('own_timer', 403);
+    }
+
+    public static function timerDay(): self
+    {
+        return new self('timer_day', 409);
+    }
+
     public static function offlineFuture(): self
     {
         return new self('offline_future', 422);

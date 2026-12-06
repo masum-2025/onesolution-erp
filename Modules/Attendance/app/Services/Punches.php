@@ -35,6 +35,7 @@ class Punches
         private RuleContextFactory $contexts,
         private AuditLogger $audit,
         private Locations $locations,
+        private TimerMode $timers,
     ) {}
 
     /** The employee a login belongs to in this company (HR links them in HRM). */
@@ -98,6 +99,9 @@ class Punches
         if (! (bool) $this->rules->get('attendance.self_punch', $this->contexts->forOrganization($unit))) {
             throw AttendanceException::selfPunchOff();
         }
+        if ($this->timers->on($unit)) {
+            throw AttendanceException::useTimer();
+        }
 
         // Where a person is, is asked for only when the unit needs it.
         return $this->locations->required($unit) ? $this->locations->check($company, $unit, $fix) : [];
@@ -105,6 +109,8 @@ class Punches
 
     public function manual(Organization $company, EmployeeRecord $employee, CarbonImmutable $at, ?string $note, ?string $opId, User $actor): Punch
     {
+        $this->assertNoTimers($company, $employee, $this->workplace->dayOf($company, $at));
+
         return $this->write($company, $employee, $at, 'manual', $opId, $note, $actor, sameTap: false);
     }
 
@@ -112,6 +118,14 @@ class Punches
     public function fromCorrection(Organization $company, EmployeeRecord $employee, CarbonImmutable $at, string $opId, User $actor): Punch
     {
         return $this->write($company, $employee, $at, 'correction', $opId, null, $actor, sameTap: false);
+    }
+
+    /** A day with timers goes by them: fix the timer, a punch would change nothing. */
+    public function assertNoTimers(Organization $company, EmployeeRecord $employee, CarbonImmutable $day): void
+    {
+        if ($this->timers->timers($company, $employee->id, $day)->isNotEmpty()) {
+            throw AttendanceException::timerDay();
+        }
     }
 
     public function void(Organization $company, Punch $punch, string $reason, User $actor): Punch

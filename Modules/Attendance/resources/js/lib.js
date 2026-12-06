@@ -21,6 +21,19 @@ export function shiftHours(shift) {
     return { from: minutesToTime(shift.start_minute), to: minutesToTime(shift.end_minute), nextDay: shift.end_minute <= shift.start_minute };
 }
 
+/** A shift's hours in one line: "09:00–17:00", or both parts of a split shift: "10:00–14:00, 18:00–22:00". */
+export function shiftLine(shift) {
+    const line = (from, to) => `${minutesToTime(from)}–${minutesToTime(to)}`;
+    const first = line(shift.start_minute, shift.end_minute);
+    return shift.second_start_minute == null ? first : `${first}, ${line(shift.second_start_minute, shift.second_end_minute)}`;
+}
+
+/** A day's in and out pairs: the parts of a split shift someone came to, else first in and last out. */
+export function dayTimes(day) {
+    const parts = (day.parts ?? []).filter((part) => part.in || part.out);
+    return parts.length ? parts.map((part) => ({ in: part.in, out: part.out })) : [{ in: day.first_in_at, out: day.last_out_at }];
+}
+
 /** 425 -> { hours: 7, minutes: 5 }. */
 export function durationParts(minutes) {
     const value = Math.max(0, Math.round(Number(minutes) || 0));

@@ -2,6 +2,7 @@
 
 // Audit log labels of attendance actions (attendance.*).
 return [
+    'timer_reviewed' => 'Timer reviewed',
     'shift_created' => 'Shift added',
     'shift_updated' => 'Shift changed',
     'holiday_added' => 'Holiday added',

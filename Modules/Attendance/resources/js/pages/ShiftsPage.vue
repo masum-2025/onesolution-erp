@@ -16,11 +16,11 @@ import { can, currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { attendanceApi } from '../api';
-import { durationParts, minutesToTime, shiftHours, timeToMinutes } from '../lib';
+import { durationParts, minutesToTime, shiftLine, timeToMinutes } from '../lib';
 
 /**
  * The company's shifts: hours (an end at or before the start is the next
- * morning), unpaid break, and the minutes expected. Switched off, never
+ * morning), a second part for split duty, unpaid break, and the minutes expected. Switched off, never
  * removed, once used.
  */
 const org = currentOrganization();
@@ -31,7 +31,7 @@ const shifts = computed(() => list.data.value?.data ?? []);
 const editing = ref(null);
 const saving = ref(false);
 const errors = ref({});
-const form = reactive({ code: '', name: { en: '', bn: '' }, start: '09:00', end: '17:00', break_minutes: 60, is_active: true });
+const form = reactive({ code: '', name: { en: '', bn: '' }, start: '09:00', end: '17:00', break_minutes: 60, split: false, second_start: '18:00', second_end: '22:00', is_active: true });
 
 function edit(shift = null) {
     Object.assign(form, {
@@ -40,6 +40,9 @@ function edit(shift = null) {
         start: shift ? minutesToTime(shift.start_minute) : '09:00',
         end: shift ? minutesToTime(shift.end_minute) : '17:00',
         break_minutes: shift?.break_minutes ?? 60,
+        split: (shift?.second_start_minute ?? null) !== null,
+        second_start: minutesToTime(shift?.second_start_minute ?? 1080),
+        second_end: minutesToTime(shift?.second_end_minute ?? 1320),
         is_active: shift?.is_active ?? true,
     });
     errors.value = {};
@@ -58,7 +61,9 @@ async function save() {
         name: Object.fromEntries(Object.entries(form.name).filter(([, value]) => value?.trim())),
         start_minute: timeToMinutes(form.start),
         end_minute: timeToMinutes(form.end),
-        break_minutes: Number(form.break_minutes) || 0,
+        second_start_minute: form.split ? timeToMinutes(form.second_start) : null,
+        second_end_minute: form.split ? timeToMinutes(form.second_end) : null,
+        break_minutes: form.split ? 0 : Number(form.break_minutes) || 0,
     };
     saving.value = true;
     errors.value = {};
@@ -81,6 +86,9 @@ async function save() {
         saving.value = false;
     }
 }
+
+const unfilled = computed(() => !form.code.trim() || !form.name.en?.trim()
+    || [form.start, form.end, ...(form.split ? [form.second_start, form.second_end] : [])].some((time) => timeToMinutes(time) === null));
 
 const fieldError = (name) => errors.value[name]?.[0] ?? null;
 const duration = (minutes) => t('attendance.duration', durationParts(minutes));
@@ -105,9 +113,10 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
                     <span class="min-w-0 flex-1">
                         <span class="block text-[14px] font-medium">{{ shift.name }} <span class="font-mono text-[12px] text-muted" dir="ltr">{{ shift.code }}</span></span>
                         <span class="block text-[12.5px] text-muted">
-                            <span class="tabular" dir="ltr">{{ shiftHours(shift).from }} – {{ shiftHours(shift).to }}</span>
+                            <span class="tabular" dir="ltr">{{ shiftLine(shift) }}</span>
                             <template v-if="shift.overnight"> · {{ t('attendance.shifts.next_day') }}</template>
-                            · {{ t('attendance.shifts.break_of', { time: duration(shift.break_minutes) }) }} · {{ t('attendance.shifts.expected', { time: duration(shift.expected_minutes) }) }}
+                            <template v-if="shift.second_start_minute === null"> · {{ t('attendance.shifts.break_of', { time: duration(shift.break_minutes) }) }}</template>
+                            · {{ t('attendance.shifts.expected', { time: duration(shift.expected_minutes) }) }}
                         </span>
                     </span>
                     <AppBadge v-if="!shift.is_active" tone="neutral">{{ t('attendance.shifts.off') }}</AppBadge>
@@ -130,16 +139,29 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
                 <AppField v-slot="{ id }" :label="t('attendance.shifts.end')" :hint="nightPreview ? t('attendance.shifts.next_day') : ''" :error="fieldError('end_minute')">
                     <input :id="id" v-model="form.end" type="time" class="field-input" />
                 </AppField>
-                <AppField v-slot="{ id }" :label="t('attendance.shifts.break')" :error="fieldError('break_minutes')">
+                <AppField v-if="!form.split" v-slot="{ id }" :label="t('attendance.shifts.break')" :error="fieldError('break_minutes')">
                     <input :id="id" v-model.number="form.break_minutes" type="number" min="0" max="600" step="5" class="field-input tabular text-end" />
                 </AppField>
+                <div class="sm:col-span-3">
+                    <AppSwitch v-model="form.split" :label="t('attendance.shifts.second')" show-label />
+                    <p class="mt-1 text-[12.5px] text-muted">{{ t('attendance.shifts.second_hint') }}</p>
+                </div>
+                <template v-if="form.split">
+                    <AppField v-slot="{ id }" :label="t('attendance.shifts.second_start')" :error="fieldError('second_start_minute')">
+                        <input :id="id" v-model="form.second_start" type="time" class="field-input" />
+                    </AppField>
+                    <AppField v-slot="{ id }" :label="t('attendance.shifts.second_end')" :error="fieldError('second_end_minute')">
+                        <input :id="id" v-model="form.second_end" type="time" class="field-input" />
+                    </AppField>
+                </template>
+                <p v-if="editing !== 'new'" class="text-[12.5px] text-muted sm:col-span-3">{{ t('attendance.shifts.edit_hint') }}</p>
                 <div v-if="editing !== 'new'" class="sm:col-span-3">
                     <AppSwitch v-model="form.is_active" :label="t('attendance.shifts.active')" show-label />
                 </div>
             </form>
             <template #footer>
                 <AppButton variant="ghost" @click="editing = null">{{ t('attendance.common.cancel') }}</AppButton>
-                <AppButton variant="primary" type="submit" form="attendance-shift" :loading="saving" :disabled="!form.code.trim() || !form.name.en?.trim() || timeToMinutes(form.start) === null || timeToMinutes(form.end) === null">
+                <AppButton variant="primary" type="submit" form="attendance-shift" :loading="saving" :disabled="unfilled">
                     {{ t('attendance.common.save') }}
                 </AppButton>
             </template>

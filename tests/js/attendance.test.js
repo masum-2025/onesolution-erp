@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
     dayGrid,
+    dayTimes,
+    shiftLine,
     decimalToMicro,
     guessDeviceColumns,
     microToDecimal,
@@ -40,6 +42,14 @@ describe('Attendance screens', () => {
         expect(shiftHours({ start_minute: 540, end_minute: 1020 }).nextDay).toBe(false);
         expect(durationParts(505)).toEqual({ hours: 8, minutes: 25 });
         expect(durationParts(-3)).toEqual({ hours: 0, minutes: 0 });
+    });
+
+    it('shows both parts of a split shift', () => {
+        expect(shiftLine({ start_minute: 540, end_minute: 1020, second_start_minute: null })).toBe('09:00–17:00');
+        expect(shiftLine({ start_minute: 600, end_minute: 840, second_start_minute: 1080, second_end_minute: 1320 })).toBe('10:00–14:00, 18:00–22:00');
+        expect(dayTimes({ first_in_at: 'a', last_out_at: 'b', parts: null })).toEqual([{ in: 'a', out: 'b' }]);
+        expect(dayTimes({ parts: [{ in: 'a', out: 'b' }, { in: 'c', out: null }] })).toEqual([{ in: 'a', out: 'b' }, { in: 'c', out: null }]);
+        expect(dayTimes({ first_in_at: 'c', last_out_at: 'd', parts: [{ in: null, out: null }, { in: 'c', out: 'd' }] })).toEqual([{ in: 'c', out: 'd' }]);
     });
 
     it('lists the days of a month, up to today, and moves between months', () => {

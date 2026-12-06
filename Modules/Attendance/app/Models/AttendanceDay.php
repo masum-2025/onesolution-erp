@@ -16,7 +16,7 @@ use Modules\Attendance\Enums\DayStatus;
  */
 #[Fillable([
     'organization_id', 'unit_id', 'employee_id', 'work_date', 'shift_id', 'status', 'leave',
-    'first_in_at', 'last_out_at', 'worked_minutes', 'late_minutes', 'early_minutes', 'overtime_minutes',
+    'first_in_at', 'last_out_at', 'parts', 'worked_minutes', 'late_minutes', 'early_minutes', 'overtime_minutes',
 ])]
 class AttendanceDay extends Model
 {
@@ -31,6 +31,8 @@ class AttendanceDay extends Model
             'status' => DayStatus::class,
             'first_in_at' => 'immutable_datetime',
             'last_out_at' => 'immutable_datetime',
+            // Split shift: per part {in, out, late, early, missed}.
+            'parts' => 'array',
             'worked_minutes' => 'integer',
             'late_minutes' => 'integer',
             // Left before the shift's end by more than the grace (0 within it).

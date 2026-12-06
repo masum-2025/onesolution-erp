@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Attendance\Console\AbsenceAlerts;
 use Modules\Attendance\Console\CloseDays;
 use Modules\Attendance\Console\ForgetLocations;
+use Modules\Attendance\Console\StopTimers;
 use Modules\Attendance\Contracts\DeviceAttendance;
 use Modules\Attendance\Export\AttendanceExporter;
 use Modules\Attendance\Services\DevicePunches;
@@ -47,9 +48,10 @@ class AttendanceServiceProvider extends ServiceProvider
             ->by('attendance-device-import:'.($request->user()?->getKey() ?? $request->ip())));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CloseDays::class, ForgetLocations::class, AbsenceAlerts::class]);
+            $this->commands([CloseDays::class, ForgetLocations::class, AbsenceAlerts::class, StopTimers::class]);
         }
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('attendance:stop-timers')->hourly()->withoutOverlapping()->onOneServer();
             // Each company's "yesterday" (its own timezone) is over by then; working a day out twice changes nothing.
             $schedule->command('attendance:close-days')->dailyAt('01:40')->withoutOverlapping()->onOneServer();
             // After close-days, so yesterday's absences are in.
