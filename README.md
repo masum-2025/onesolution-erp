@@ -2957,7 +2957,7 @@ portal member of the company, one employee per login; audited `hrm.login_linked`
   (`att_absence_alerts`), in one mail per company and day (`attendance.absent_streak`) to people
   with `attendance.manage`, and shows in their bell for 7 days (scoped to their unit and below).
 
-### Timer attendance (ATT-4a, backend)
+### Timer attendance (ATT-4a, backend; ATT-4b, screens)
 
 - Rule `attendance.mode` (`shift` default / `timer`, sensitive) at the employee's unit. With `timer`
   people clock in, break, resume and clock out (`POST …/attendance/me/timer/{in|break|resume|out}`,
@@ -2978,6 +2978,14 @@ portal member of the company, one employee per login; audited `hrm.login_linked`
   (`attendance.correct`, never one's own, within `correction_max_days`, reason required, audited).
 - Place: checked on clock in / out where `geo_fence_required`; otherwise noted when
   `timer_record_location` (on), shown only to reviewers, forgotten by `attendance:forget-locations`.
+
+- Screens: `My attendance` shows the timer where the unit uses it (`TimerPanel`; `timerView` in `lib.js`
+  adds the taps still waiting on the phone to the server's state). Without a network taps wait in the
+  encrypted offline queue, with the same `op_id` as the request that failed. `/attendance/timers` is the
+  review page (`waiting=1` needs no days); the day panel shows a day's timers instead of the punch form.
+- Waiting timers are on the dashboard and in the bell, and `attendance:timer-alerts` (daily) mails people
+  with `attendance.correct` about timers that stopped by themselves in the last two days, one mail per
+  unit and day.
 
 ### Split shifts (ATT-5)
 

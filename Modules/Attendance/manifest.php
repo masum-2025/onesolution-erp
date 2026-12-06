@@ -8,6 +8,7 @@
 use Modules\Attendance\Dashboard\AbsentInARow;
 use Modules\Attendance\Dashboard\CheckedInToday;
 use Modules\Attendance\Dashboard\CorrectionsWaiting;
+use Modules\Attendance\Dashboard\TimersWaiting;
 use Modules\Attendance\Offline\PunchSync;
 use Modules\Attendance\Offline\TimerSync;
 
@@ -295,6 +296,7 @@ return [
                 ['key' => 'month', 'label' => 'attendance::module.menu_month', 'route' => '/attendance/month', 'permission' => 'attendance.view'],
                 ['key' => 'yearly', 'label' => 'attendance::module.report_yearly', 'route' => '/attendance/yearly', 'permission' => 'attendance.view'],
                 ['key' => 'corrections', 'label' => 'attendance::module.menu_corrections', 'route' => '/attendance/corrections', 'permission' => 'attendance.view'],
+                ['key' => 'timers', 'label' => 'attendance::module.menu_timers', 'route' => '/attendance/timers', 'permission' => 'attendance.view'],
             ],
         ],
     ],
@@ -313,8 +315,9 @@ return [
     'dashboard' => ['widgets' => [
         ['key' => 'checked_in', 'label' => 'attendance::dashboard.checked_in', 'type' => 'stat', 'provider' => CheckedInToday::class, 'permission' => 'attendance.view', 'overview' => true],
         ['key' => 'corrections', 'label' => 'attendance::dashboard.corrections', 'type' => 'stat', 'provider' => CorrectionsWaiting::class, 'permission' => 'attendance.view'],
+        ['key' => 'timers', 'label' => 'attendance::dashboard.timers', 'type' => 'stat', 'provider' => TimersWaiting::class, 'permission' => 'attendance.view'],
     ]],
-    'attention' => [CorrectionsWaiting::class, AbsentInARow::class],
+    'attention' => [CorrectionsWaiting::class, TimersWaiting::class, AbsentInARow::class],
     // HR is told when someone has been absent many working days in a row (attendance:absence-alerts).
     'notifications' => [
         'attendance.absent_streak' => [
@@ -322,6 +325,13 @@ return [
             'placeholders' => ['product', 'organization', 'count', 'people', 'link'],
             'audience' => 'client',
             'path' => '/attendance/month',
+        ],
+        // Reviewers hear about timers that stopped by themselves (attendance:timer-alerts).
+        'attendance.timers_waiting' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'count', 'people', 'link'],
+            'audience' => 'client',
+            'path' => '/attendance/timers',
         ],
     ],
     // Checking in while the phone is offline (Offline mode on).

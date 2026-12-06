@@ -8,6 +8,7 @@ use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 use Modules\Attendance\Exceptions\AttendanceException;
@@ -140,6 +141,19 @@ class Timers
     {
         return $this->workplace->query(Timer::class, $company)->whereNotNull('open_for')->get()
             ->filter(fn (Timer $timer) => ! $this->settle($company, $timer)->open())->count();
+    }
+
+    /**
+     * Timers of the unit and below to look at, as far back as they can still be reviewed.
+     *
+     * @return Builder<Timer>
+     */
+    public function waiting(Organization $company, Organization $unit): Builder
+    {
+        $back = (int) $this->rule('attendance.correction_max_days', $unit);
+
+        return $this->workplace->query(Timer::class, $company)->whereIn('unit_id', $this->workplace->subtreeIds($unit))
+            ->whereNotNull('flag')->whereNull('reviewed_at')->where('work_date', '>=', $this->workplace->today($company)->subDays($back)->toDateString());
     }
 
     private function kept(Organization $company, EmployeeRecord $employee, string $opId): ?Timer

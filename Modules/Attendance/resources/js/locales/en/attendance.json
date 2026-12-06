@@ -254,7 +254,91 @@
         "note": "Decision note",
         "only_at": "Only at"
     },
+    "timer": {
+        "in": "Start work",
+        "break": "Break",
+        "resume": "Resume",
+        "out": "End work",
+        "done_in": "Work started.",
+        "done_break": "Break started.",
+        "done_resume": "Back to work.",
+        "done_out": "Work ended.",
+        "out_title": "End work now?",
+        "out_text": "The timer stops. You can start a new one later today, for example for the evening.",
+        "today": "Today {done} of {full}",
+        "list": "Today's timers",
+        "break_of": "{time} break",
+        "kept": "No network: kept on this phone and sent when you are online.",
+        "stopped": "Your timer started {time} was not ended and stopped by itself. Your supervisor will set when the work ended; until then it does not count.",
+        "refused": "Some taps made without a network were not accepted. Tell your supervisor the right times.",
+        "seen": "Understood",
+        "location_required": "Your location is checked against your workplace when you start and end work. The people who review attendance can see it.",
+        "location_noted": "Your location is noted only when you start and end work, for the people who review attendance. Without it you can still start.",
+        "lease_expired": "This phone has been offline too long. Connect to the internet, then try again.",
+        "not_kept": "The tap could not be kept on this phone. Connect to the internet and try again.",
+        "status": {
+            "running": "Working",
+            "on_break": "On a break",
+            "done": "Done",
+            "held": "Stopped by itself",
+            "rejected": "Rejected",
+            "idle": "Not working"
+        }
+    },
+    "timers": {
+        "title": "Timers",
+        "text": "When people at {unit} started and ended work. Settle the ones that stopped by themselves or had a long break.",
+        "waiting": "To look at",
+        "all": "All",
+        "from": "From",
+        "to": "To",
+        "empty_waiting": "Nothing to look at",
+        "empty_all": "No timers on these days",
+        "open": "Open in Timers",
+        "punches_ignored": "This day goes by the timer; these punches do not change it.",
+        "review": "Look at it",
+        "review_of": "{name}'s timer",
+        "flag": {
+            "auto_stopped": "Was not ended",
+            "long_break": "Long break"
+        },
+        "reviewed": "Settled",
+        "step": {
+            "in": "Start",
+            "break": "Break",
+            "resume": "Resume",
+            "out": "End"
+        },
+        "offline": "sent later",
+        "distance": "{metres} m from the workplace",
+        "accuracy": "within {metres} m",
+        "map": "Map",
+        "ended": "Work ended at",
+        "break": "Break (minutes)",
+        "reason": "Reason",
+        "reason_hint": "For example: left at 6, forgot to stop.",
+        "approve": "Approve",
+        "reject": "Reject",
+        "reject_title": "Reject this timer?",
+        "reject_text": "None of its time will count. This cannot be undone.",
+        "approved": "Timer settled.",
+        "rejected": "Timer rejected.",
+        "own": "Someone else settles your own timer."
+    },
     "guide": {
+        "timers": {
+            "title": "How to settle timers",
+            "steps": {
+                "1": "\"To look at\" shows timers nobody ended and ones with a long break.",
+                "2": "Press \"Look at it\", give when the work really ended and the reason.",
+                "3": "Press \"Approve\" to count the time, or \"Reject\" to count none of it.",
+                "4": "@core.guide_steps.export"
+            },
+            "tips": {
+                "1": "Do this before payroll: hours and overtime of a waiting timer are not counted."
+            },
+            "settings": "The attendance type, hours of a full day and the longest break are in the attendance settings."
+        },
         "today": {
             "title": "How to see today's attendance",
             "steps": {

@@ -1,7 +1,9 @@
 <?php
 
 use App\Platform\Audit\AuditLog;
+use App\Platform\Notifications\Models\NotificationDelivery;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Modules\Attendance\Models\TimerMark;
 use Modules\Attendance\Services\AttendanceSummary;
@@ -125,6 +127,35 @@ it('holds a forgotten timer until someone else says when the work ended', functi
     $this->travelTo(CarbonImmutable::parse('2027-02-01 00:00:00', 'UTC'));
     $this->artisan('attendance:forget-locations')->expectsOutputToContain('Forgot 1 location(s).')->assertSuccessful();
     expect(app(Workplace::class)->query(TimerMark::class, $this->w->c1)->whereNotNull('latitude_micro')->count())->toBe(0);
+});
+
+it('tells reviewers once a day about timers that stopped by themselves', function () {
+    Queue::fake();
+    trustedOrgRule($this->w->b1, 'attendance.mode', 'timer');
+    ($this->at)('2026-10-12 09:00');
+    ($this->tap)('in')->assertCreated();
+    $this->artisan('attendance:timer-alerts')->expectsOutputToContain('Told reviewers of 0 unit(s).')->assertSuccessful();
+    ($this->at)('2026-10-13 08:20');
+    $mine = $this->asToken($this->sr)->getJson(($this->api)('me/timer'))->assertOk()->json('data');
+    expect($mine)->toMatchArray(['current' => null, 'max_minutes' => 720])->and($mine['stopped'])->toHaveCount(1);
+
+    // The review page's own list needs no days; every other list does.
+    $this->asToken($this->hr)->getJson(($this->api)('timers?waiting=1'))->assertOk()->assertJsonCount(1, 'data');
+    $this->asToken($this->hr)->getJson(($this->api)('timers'))->assertUnprocessable();
+    $bell = fn (string $token) => collect($this->asToken($token)->getJson('/api/attention')->assertOk()->json('data'))->firstWhere('key', 'attendance.timers_waiting');
+    expect($bell($this->hr)['count'])->toBe(1)->and($bell($this->sr))->toBeNull();
+
+    $mails = fn () => NotificationDelivery::query()->where('notification_key', 'attendance.timers_waiting');
+    $this->artisan('attendance:timer-alerts')->expectsOutputToContain('Told reviewers of 1 unit(s).')->assertSuccessful();
+    $sent = $mails()->count();
+    // Not the person whose own timer it is, nobody at another company.
+    expect($mails()->where('user_id', $this->hrUser->id)->count())->toBe(1)->and($mails()->where('user_id', $this->user->id)->count())->toBe(0);
+    $this->artisan('attendance:timer-alerts')->expectsOutputToContain('Told reviewers of 0 unit(s).')->assertSuccessful();
+    expect($mails()->count())->toBe($sent);
+
+    ($this->at)('2026-10-14 08:20');
+    toggles()->disable($this->w->c1, 'attendance', 'Test');
+    $this->artisan('attendance:timer-alerts')->expectsOutputToContain('Told reviewers of 0 unit(s).')->assertSuccessful();
 });
 
 it('flags a long break, and a rejected timer counts nothing', function () {

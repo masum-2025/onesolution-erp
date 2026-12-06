@@ -80,13 +80,13 @@ export class OfflineEngine {
     }
 
     /** Records a change made offline; it waits in the queue until the next sync. */
-    async enqueue(kind, action, data = {}, recordId = null, baseVersion = null) {
+    async enqueue(kind, action, data = {}, recordId = null, baseVersion = null, opId = newOpId()) {
         const refusal = await this.refusal(kind, action);
         if (refusal) throw new OfflineError(refusal);
 
         const lease = await this.lease();
         const operation = {
-            op_id: newOpId(),
+            op_id: opId,
             kind,
             action,
             ...(recordId ? { record_id: recordId } : {}),

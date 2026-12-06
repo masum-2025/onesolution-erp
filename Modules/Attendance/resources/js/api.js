@@ -16,6 +16,13 @@ export function attendanceApi(organizationId) {
         myCorrections: () => api(`${base}/me/corrections`),
         askMine: (body) => api(`${base}/me/corrections`, { method: 'POST', body }),
 
+        myTimer: () => api(`${base}/me/timer`),
+        // step: in, break, resume, out; { op_id, latitude_micro?, longitude_micro?, accuracy_m? }
+        tapTimer: (step, body) => api(`${base}/me/timer/${step}`, { method: 'POST', body }),
+        // { waiting: 1 } or { from, to }, with employee_id?, page?
+        timers: (query) => api(`${base}/timers`, { query }),
+        reviewTimer: (id, body) => api(`${base}/timers/${id}/review`, { method: 'POST', body }),
+
         days: (query) => api(`${base}/days`, { query }),
         // EDU-16: each employee's twelve months from a month (YYYY-MM), a page of people at a time.
         yearly: (query) => api(`${base}/yearly`, { query }),

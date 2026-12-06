@@ -129,6 +129,56 @@ export function statusCounts(days) {
     return counts;
 }
 
+/** The tap kept on a phone, applied to the timers it last saw: { current, today }. Times are ISO texts of the server's clock. */
+function applyTap({ current, today }, { step, at }) {
+    const since = (from) => Math.max(0, Math.round((Date.parse(at) - Date.parse(from)) / 1000));
+    if (step === 'in') {
+        if (current) return { current, today };
+        const started = { id: `local-${at}`, status: 'running', started_at: at, ended_at: null, break_started_at: null, break_seconds: 0, worked_minutes: 0 };
+        return { current: started, today: [...today, started] };
+    }
+    if (!current) return { current, today };
+    const next = { ...current };
+    if (next.break_started_at && step !== 'break') {
+        next.break_seconds += since(next.break_started_at);
+        next.break_started_at = null;
+    }
+    if (step === 'break') Object.assign(next, { status: 'on_break', break_started_at: next.break_started_at ?? at });
+    if (step === 'resume') next.status = 'running';
+    if (step === 'out') Object.assign(next, { status: 'done', ended_at: at, worked_minutes: Math.floor(Math.max(0, since(next.started_at) - next.break_seconds) / 60) });
+    return { current: step === 'out' ? null : next, today: today.map((item) => (item.id === next.id ? next : item)) };
+}
+
+/** Seconds worked on a timer up to now (a break stands still; held and rejected ones count nothing). */
+export function timerSeconds(timer, now) {
+    if (timer.status === 'done') return timer.worked_minutes * 60;
+    if (!['running', 'on_break'].includes(timer.status)) return 0;
+    return Math.max(0, Math.floor((Date.parse(timer.break_started_at ?? now) - Date.parse(timer.started_at)) / 1000) - timer.break_seconds);
+}
+
+/**
+ * The timer panel right now: the server's state with the taps still waiting on this phone.
+ * state: { current, today, max_minutes, full_day_minutes, timezone, server_now }; taps: [{ step, at }].
+ * A timer past the longest allowed is shown as stopped, as the server will do.
+ */
+export function timerView(state, taps, now) {
+    const day = (iso) => localDateTime(state.timezone, new Date(iso)).slice(0, 10);
+    const fresh = day(state.server_now) === day(now) ? state.today : [];
+    const started = state.current && !fresh.some((item) => item.id === state.current.id) ? [state.current, ...fresh] : fresh;
+    let { current, today } = taps.reduce(applyTap, { current: state.current, today: started });
+    if (current && Date.parse(now) - Date.parse(current.started_at) >= state.max_minutes * 60000) {
+        const held = { ...current, status: 'held' };
+        today = today.map((item) => (item.id === held.id ? held : item));
+        current = null;
+    }
+    return { current, today, seconds: current ? timerSeconds(current, now) : 0, total: today.reduce((sum, item) => sum + timerSeconds(item, now), 0) };
+}
+
+/** Badge tone per timer status. */
+export function timerTone(status) {
+    return { running: 'ok', on_break: 'warn', done: 'neutral', held: 'warn', rejected: 'bad' }[status] ?? 'neutral';
+}
+
 /** What the big button does next: check in when nothing today or already out, else check out. */
 export function nextPunch(today) {
     if (!today?.first_in_at) return 'in';

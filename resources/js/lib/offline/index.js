@@ -94,10 +94,13 @@ export async function syncNow() {
     }
 }
 
-/** For module screens: record a change made offline (it syncs later). */
-export async function enqueueOffline(kind, action, data = {}, recordId = null, baseVersion = null) {
+/**
+ * For module screens: record a change made offline (it syncs later). Pass the opId of a request
+ * whose answer never came, so a change the server did get is not made twice.
+ */
+export async function enqueueOffline(kind, action, data = {}, recordId = null, baseVersion = null, opId = undefined) {
     const active = await current();
-    const operation = await active.enqueue(kind, action, data, recordId, baseVersion);
+    const operation = await active.enqueue(kind, action, data, recordId, baseVersion, opId);
     offline.pending = await active.pending();
 
     return operation;
@@ -106,6 +109,18 @@ export async function enqueueOffline(kind, action, data = {}, recordId = null, b
 export async function offlineRecords(kind) {
     const active = await current();
     return active ? active.store.records(kind) : [];
+}
+
+/** Changes of one kind still waiting to be sent, oldest first. */
+export async function offlineWaiting(kind) {
+    const active = await current();
+    return active ? (await active.store.queue()).map((row) => row.operation).filter((operation) => operation.kind === kind) : [];
+}
+
+/** Keeps something a screen needs without a network (encrypted); only where offline work is set up. */
+export async function keepOfflineRecord(kind, record) {
+    const active = await current();
+    if (active && (await active.device()) !== null) await active.store.putRecord(kind, record);
 }
 
 export async function dismissOutcome(opId) {

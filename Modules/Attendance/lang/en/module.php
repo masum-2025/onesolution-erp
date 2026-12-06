@@ -8,6 +8,7 @@ return [
     'menu_me' => 'My attendance',
     'menu_month' => 'Monthly attendance',
     'menu_corrections' => 'Attendance fixes',
+    'menu_timers' => 'Timers',
     'menu_shifts' => 'Shifts',
     'menu_holidays' => 'Holidays',
     'menu_rosters' => 'Rosters',

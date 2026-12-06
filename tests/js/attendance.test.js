@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
     dayGrid,
     dayTimes,
+    timerSeconds,
+    timerView,
     shiftLine,
     decimalToMicro,
     guessDeviceColumns,
@@ -88,6 +90,39 @@ describe('Attendance screens', () => {
         }
         expect(dayTone('absent')).toBe('bad');
         expect(Object.keys(bn).sort()).toEqual(Object.keys(en).sort());
+    });
+});
+
+describe('Attendance timer', () => {
+    const at = (time, day = 12) => `2026-10-${day}T${time}:00Z`;
+    const state = (data = {}) => ({ current: null, today: [], max_minutes: 720, full_day_minutes: 480, timezone: 'UTC', server_now: at('09:00'), ...data });
+    const running = { id: 'a', status: 'running', started_at: at('09:00'), ended_at: null, break_started_at: null, break_seconds: 0, worked_minutes: 0 };
+
+    it('counts without the breaks, and stands still on one', () => {
+        expect(timerSeconds(running, at('11:00'))).toBe(7200);
+        expect(timerSeconds({ ...running, break_seconds: 600 }, at('11:00'))).toBe(6600);
+        expect(timerSeconds({ ...running, status: 'on_break', break_started_at: at('10:00') }, at('11:00'))).toBe(3600);
+        expect(timerSeconds({ ...running, status: 'held', ended_at: at('21:00') }, at('22:00'))).toBe(0);
+    });
+
+    it('adds the taps waiting on the phone: split duty with a break', () => {
+        const taps = [['break', '11:00'], ['resume', '11:30'], ['out', '13:30'], ['in', '18:00']].map(([step, time]) => ({ step, at: at(time) }));
+        const view = timerView(state({ current: running, today: [running] }), taps, at('19:00'));
+        expect(view.today.map((item) => item.status)).toEqual(['done', 'running']);
+        expect(view).toMatchObject({ seconds: 3600, total: 5 * 3600 });
+        // A tap that does not fit changes nothing.
+        expect(timerView(state(), [{ step: 'out', at: at('10:00') }], at('10:00'))).toMatchObject({ current: null, total: 0 });
+    });
+
+    it('shows a forgotten timer as stopped, and drops yesterday from a state kept on the phone', () => {
+        expect(timerView(state({ current: running, today: [running] }), [], at('21:00'))).toMatchObject({ current: null, total: 0, today: [{ status: 'held' }] });
+        const done = { ...running, status: 'done', ended_at: at('17:00'), worked_minutes: 480 };
+        expect(timerView(state({ today: [done] }), [], at('20:00')).total).toBe(28800);
+        expect(timerView(state({ today: [done] }), [], at('08:00', 13))).toMatchObject({ today: [], total: 0 });
+    });
+
+    it('registers the review page', () => {
+        expect(moduleRoutes.find((route) => route.name === 'attendance-timers')?.meta.module).toBe('attendance');
     });
 });
 

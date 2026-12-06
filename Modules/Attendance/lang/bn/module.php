@@ -8,6 +8,7 @@ return [
     'menu_me' => 'আমার হাজিরা',
     'menu_month' => 'মাসের হাজিরা',
     'menu_corrections' => 'হাজিরা ঠিক করা',
+    'menu_timers' => 'টাইমার',
     'menu_shifts' => 'শিফট',
     'menu_holidays' => 'ছুটির দিন',
     'menu_rosters' => 'রোস্টার',

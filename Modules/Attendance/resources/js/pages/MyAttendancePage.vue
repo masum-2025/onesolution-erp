@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { ChevronLeft, ChevronRight, CloudOff, Fingerprint, LogIn, LogOut, MapPin, PenLine, UserX } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
@@ -11,18 +11,21 @@ import { useResource } from '@/lib/useResource';
 import { formatDate } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
-import { enqueueOffline, offline } from '@/lib/offline';
+import { enqueueOffline, keepOfflineRecord, offline, offlineRecords } from '@/lib/offline';
 import { t } from '@/lib/i18n';
 import { attendanceApi } from '../api';
-import { dayTimes, dayTone, durationParts, nextPunch, positionFix, shiftMonth } from '../lib';
+import { dayTimes, dayTone, durationParts, nextPunch, shiftMonth } from '../lib';
+import { findPosition } from '../location';
 import CorrectionDialog from '../components/CorrectionDialog.vue';
+import TimerPanel from '../components/TimerPanel.vue';
 
 /**
  * An employee's own attendance: one big button to check in or out, today
  * as the server works it out, the days of a month, and asking to fix one.
  * Where the unit asks for it the phone's location goes with the tap (only
  * then); without a network the tap is kept on the phone (Offline mode) and
- * sent when it is back.
+ * sent when it is back. Where the unit uses the timer (ATT-4) the button is
+ * the timer, also without a network.
  */
 const org = currentOrganization();
 const attendance = attendanceApi(org.id);
@@ -31,6 +34,24 @@ const me = useResource(() => attendance.me());
 const data = computed(() => me.data.value?.data ?? null);
 const today = computed(() => data.value?.today ?? null);
 const action = computed(() => nextPunch(today.value));
+
+/** The timer as the server has it, or without a network as this phone last saw it. */
+const timer = useResource(async () => {
+    try {
+        const { data: state } = await attendance.myTimer();
+        const view = { ...state, id: 'me', offset: Date.parse(state.server_now) - Date.now() };
+        await keepOfflineRecord('attendance.timer_view', view).catch(() => null);
+        return view;
+    } catch (error) {
+        if (error.code !== 'network') throw error;
+        const kept = (await offlineRecords('attendance.timer_view').catch(() => []))[0];
+        if (!kept) throw error;
+        return kept;
+    }
+});
+const timing = computed(() => Boolean(timer.data.value?.enabled || timer.data.value?.current));
+const loading = computed(() => (me.loading.value && !data.value) || (timer.loading.value && !timer.data.value));
+const failure = computed(() => (timing.value && me.error.value?.code === 'network' ? null : me.error.value ?? (timer.data.value ? null : timer.error.value)));
 
 const month = ref(new Date().toISOString().slice(0, 7));
 const days = useResource(() => attendance.myDays(month.value));
@@ -44,26 +65,21 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
 const locating = ref(false);
 
 /** Where the phone is (asked only when the unit needs it); null when the person said no. */
-function locate() {
-    return new Promise((resolve) => {
-        if (!globalThis.navigator?.geolocation) {
-            resolve(null);
-            return;
-        }
-        locating.value = true;
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                locating.value = false;
-                resolve(positionFix(position.coords));
-            },
-            () => {
-                locating.value = false;
-                resolve(null);
-            },
-            { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
-        );
-    });
+async function locate() {
+    locating.value = true;
+    try {
+        return await findPosition();
+    } finally {
+        locating.value = false;
+    }
 }
+
+const reload = () => Promise.all([me.reload(), timer.reload(), days.reload()]);
+
+// Taps kept on the phone were sent: show what the server made of them.
+watch(() => offline.pending, (now, before) => {
+    if (now < before) reload();
+});
 
 async function keepOffline(fix) {
     if (!offline.enabled) {
@@ -115,15 +131,16 @@ function sent() {
             <AppButton variant="secondary" :icon="PenLine" @click="asking = new Date().toISOString().slice(0, 10)">{{ t('attendance.me.ask') }}</AppButton>
         </template>
 
-        <section v-if="me.loading.value && !data" class="card"><SkeletonRows :rows="4" /></section>
+        <section v-if="loading" class="card"><SkeletonRows :rows="4" /></section>
         <section v-else-if="me.error.value?.code === 'not_linked'" class="card">
             <EmptyState :icon="UserX" :title="t('attendance.me.not_linked')" :text="t('attendance.me.not_linked_text')" />
         </section>
-        <section v-else-if="me.error.value" class="card"><ErrorState compact :error="me.error.value" @retry="me.reload()" /></section>
+        <section v-else-if="failure" class="card"><ErrorState compact :error="failure" @retry="reload" /></section>
 
-        <div v-else-if="data" class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div v-else-if="data || timing" class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <!-- Today -->
-            <section class="card flex flex-col items-center gap-4 p-6 text-center">
+            <TimerPanel v-if="timing" :state="timer.data.value" :attendance="attendance" @changed="reload" />
+            <section v-else class="card flex flex-col items-center gap-4 p-6 text-center">
                 <p class="text-[13px] text-muted">{{ formatDate(new Date().toISOString(), { dateStyle: 'full' }) }}</p>
                 <AppBadge v-if="today" :tone="dayTone(today.status)" dot>{{ t(`attendance.status.${today.status}`) }}</AppBadge>
                 <button

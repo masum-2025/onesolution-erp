@@ -59,6 +59,10 @@ class TimerController extends Controller
             'can_punch' => Gate::allows('attendance.punch', $unit),
             'current' => $current === null ? null : $this->presenter->timer($current),
             'today' => $this->mode->timers($company, $employee->id, $this->workplace->today($company))->map(fn (Timer $timer) => $this->presenter->timer($timer))->values(),
+            // Stopped by themselves, waiting for someone to say when the work ended.
+            'stopped' => $this->timers->waiting($company, $home)->where('employee_id', $employee->id)->where('status', Timer::HELD)
+                ->orderByDesc('started_at')->limit(5)->get()->map(fn (Timer $timer) => $this->presenter->timer($timer))->values(),
+            'max_minutes' => (int) $this->rules->get('attendance.timer_max_minutes', $rules),
             'full_day_minutes' => (int) $this->rules->get('attendance.timer_full_day_minutes', $rules),
             'location_required' => $this->locations->required($home),
             'location_recorded' => (bool) $this->rules->get('attendance.timer_record_location', $rules),
@@ -77,22 +81,25 @@ class TimerController extends Controller
         return response()->json(['data' => $this->presenter->timer($timer), 'meta' => ['server_now' => now()->toIso8601String()]], 201);
     }
 
-    /** Timers of the unit's people between two days, newest first; waiting=1: only those to look at. */
+    /** Timers of the unit's people between two days, newest first; waiting=1: only those to look at, the days are then optional. */
     public function index(Request $request, string $organization): JsonResponse
     {
         [$unit, $company] = $this->workplace($organization);
         Gate::authorize('attendance.view', $unit);
         $data = $request->validate([
-            'from' => ['required', 'date_format:Y-m-d'],
-            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'from' => ['required_unless:waiting,1', 'nullable', 'date_format:Y-m-d'],
+            'to' => ['required_unless:waiting,1', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'employee_id' => ['nullable', 'string', 'max:26'],
             'waiting' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
-        $page = $this->workplace->query(Timer::class, $company)->whereIn('unit_id', $this->workplace->subtreeIds($unit))
-            ->where('work_date', '>=', $data['from'])->where('work_date', '<=', $data['to'])
+        $timers = (bool) ($data['waiting'] ?? false)
+            ? $this->timers->waiting($company, $unit)
+            : $this->workplace->query(Timer::class, $company)->whereIn('unit_id', $this->workplace->subtreeIds($unit));
+        $page = $timers
+            ->when($data['from'] ?? null, fn ($query, $from) => $query->where('work_date', '>=', $from))
+            ->when($data['to'] ?? null, fn ($query, $to) => $query->where('work_date', '<=', $to))
             ->when($data['employee_id'] ?? null, fn ($query, $id) => $query->where('employee_id', $id))
-            ->when((bool) ($data['waiting'] ?? false), fn ($query) => $query->whereNotNull('flag')->whereNull('reviewed_at'))
             ->orderByDesc('started_at')->orderByDesc('id')->paginate(self::PAGE);
         $list = collect($page->items());
         $employees = $this->directory->many($company, $list->pluck('employee_id')->unique()->values()->all());

@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
-import { Ban, PenLine, Plus } from 'lucide-vue-next';
+import { computed, reactive, ref, watch } from 'vue';
+import { Ban, PenLine, Plus, Timer } from 'lucide-vue-next';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDrawer from '@/components/AppDrawer.vue';
@@ -12,12 +12,14 @@ import { formatDate } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { dayTone, durationParts } from '../lib';
+import TimerRows from './TimerRows.vue';
 
 /**
  * One employee's day in a side panel: what the server worked out, every
  * punch (voided ones struck through), and for people who manage attendance
  * writing a punch from a register, voiding a wrong one, or asking a
- * correction on the person's behalf.
+ * correction on the person's behalf. A day with timers shows those instead:
+ * it goes by them, so they are settled on the Timers page.
  */
 const props = defineProps({
     day: { type: Object, default: null },
@@ -27,6 +29,9 @@ const props = defineProps({
 const emit = defineEmits(['close', 'changed', 'correct']);
 
 const punches = ref([]);
+const timers = ref([]);
+// Rejected timers no longer decide the day.
+const timed = computed(() => timers.value.some((item) => item.status !== 'rejected'));
 const loading = ref(false);
 const loadError = ref(null);
 const writing = reactive({ time: '', note: '' });
@@ -37,6 +42,7 @@ watch(() => props.day, (day) => {
     if (!day) return;
     Object.assign(writing, { time: '', note: '' });
     errors.value = {};
+    timers.value = [];
     load();
 });
 
@@ -44,7 +50,10 @@ async function load() {
     loading.value = true;
     loadError.value = null;
     try {
-        punches.value = (await props.attendance.punches({ employee_id: props.day.employee_id, from: props.day.work_date, to: props.day.work_date })).data;
+        const query = { employee_id: props.day.employee_id, from: props.day.work_date, to: props.day.work_date };
+        const [taps, runs] = await Promise.all([props.attendance.punches(query), props.attendance.timers(query)]);
+        punches.value = taps.data;
+        timers.value = runs.data;
     } catch (error) {
         loadError.value = error;
     } finally {
@@ -97,7 +106,7 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
         <div v-if="day" class="grid gap-5 p-5">
             <div class="flex flex-wrap items-center gap-3">
                 <AppBadge :tone="dayTone(day.status)" dot>{{ t(`attendance.status.${day.status}`) }}</AppBadge>
-                <AppButton v-if="canManage" size="sm" variant="secondary" :icon="PenLine" @click="emit('correct', day)">{{ t('attendance.drawer.ask') }}</AppButton>
+                <AppButton v-if="canManage && !loading && !timed" size="sm" variant="secondary" :icon="PenLine" @click="emit('correct', day)">{{ t('attendance.drawer.ask') }}</AppButton>
             </div>
             <dl class="grid grid-cols-2 gap-3 text-[13px] sm:grid-cols-3">
                 <div><dt class="text-muted">{{ t('attendance.day.in') }}</dt><dd class="tabular font-semibold">{{ time(day.first_in_at) }}</dd></div>
@@ -116,8 +125,17 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
                 </li>
             </ul>
 
-            <section>
+            <section v-if="timers.length">
+                <div class="mb-2 flex items-center justify-between gap-3">
+                    <h3 class="text-[13.5px] font-semibold">{{ t('attendance.timers.title') }}</h3>
+                    <AppButton size="sm" variant="ghost" :icon="Timer" :to="{ name: 'attendance-timers', query: { date: day.work_date } }">{{ t('attendance.timers.open') }}</AppButton>
+                </div>
+                <TimerRows :timers="timers" />
+            </section>
+
+            <section v-if="!timed || punches.length">
                 <h3 class="mb-2 text-[13.5px] font-semibold">{{ t('attendance.drawer.punches') }}</h3>
+                <p v-if="timed" class="mb-2 text-[12.5px] text-muted">{{ t('attendance.timers.punches_ignored') }}</p>
                 <SkeletonRows v-if="loading" :rows="2" />
                 <ErrorState v-else-if="loadError" compact :error="loadError" @retry="load" />
                 <p v-else-if="!punches.length" class="text-[13px] text-muted">{{ t('attendance.drawer.no_punches') }}</p>
@@ -133,7 +151,7 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
                 </ul>
             </section>
 
-            <form v-if="canManage" class="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-[8rem_1fr_auto] sm:items-end" novalidate @submit.prevent="write">
+            <form v-if="canManage && !loading && !timed" class="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-[8rem_1fr_auto] sm:items-end" novalidate @submit.prevent="write">
                 <AppField v-slot="{ id }" :label="t('attendance.drawer.time')" :error="errors.at?.[0]">
                     <input :id="id" v-model="writing.time" type="time" class="field-input" required />
                 </AppField>
