@@ -316,16 +316,16 @@ it('server texts of a database language fall back to its file language', functio
 // ── Editor, import, export ──
 
 it('lists texts with their source, inherited level and own wording, searchable', function () {
-    platformText('en', 'core.actions.save', 'P save');
+    platformText('en', 'core.actions.save', 'Zqp save');
 
-    $this->asToken($this->token)->getJson("http://localhost/api/organizations/{$this->w->c1->id}/translations?locale=en&channel=ui&q=p%20save")
+    $this->asToken($this->token)->getJson("http://localhost/api/organizations/{$this->w->c1->id}/translations?locale=en&channel=ui&q=zqp%20save")
         ->assertOk()
         ->assertJsonPath('meta.total', 1)
         ->assertJsonPath('data.0.key', 'core.actions.save')
         ->assertJsonPath('data.0.source', 'Save changes')
         ->assertJsonPath('data.0.inherited.level', 'platform')
         ->assertJsonPath('data.0.own', null)
-        ->assertJsonPath('data.0.effective', 'P save');
+        ->assertJsonPath('data.0.effective', 'Zqp save');
 
     $this->asToken($this->token)->getJson("http://localhost/api/organizations/{$this->w->c1->id}/languages")
         ->assertOk()->assertJsonPath('data.own_wording', true)->assertJsonPath('data.can_hold_wording', true);

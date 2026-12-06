@@ -86,16 +86,11 @@ class FlashOffers
      */
     public function taken(Organization $company, array $schemeIds, ?string $dealerId = null): array
     {
-        if ($schemeIds === []) {
-            return [];
-        }
-        $base = fn () => $this->books->query(FlashClaim::class, $company)->whereIn('scheme_id', $schemeIds)
-            ->when($dealerId !== null, fn ($query) => $query->where('dealer_id', $dealerId))->groupBy('scheme_id');
-        $held = $base()->where('status', 'held')->selectRaw('scheme_id, SUM(quantity_milli) as taken')->pluck('taken', 'scheme_id');
-        $used = $base()->where('status', '!=', 'held')->selectRaw('scheme_id, SUM(used_milli) as taken')->pluck('taken', 'scheme_id');
         $taken = [];
         foreach ($schemeIds as $id) {
-            $taken[$id] = (int) ($held[$id] ?? 0) + (int) ($used[$id] ?? 0);
+            $claims = fn () => $this->books->query(FlashClaim::class, $company)->where('scheme_id', $id)
+                ->when($dealerId !== null, fn ($query) => $query->where('dealer_id', $dealerId));
+            $taken[$id] = (int) $claims()->where('status', 'held')->sum('quantity_milli') + (int) $claims()->where('status', '!=', 'held')->sum('used_milli');
         }
 
         return $taken;

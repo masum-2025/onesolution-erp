@@ -82,9 +82,9 @@ class Claims
         return $this->books->transaction($company, function () use ($company, $scheme, $actor) {
             $this->books->query(Scheme::class, $company)->whereKey($scheme->getKey())->lockForUpdate()->first();
             $owed = $this->books->query(Accrual::class, $company)->where('scheme_id', $scheme->getKey())->where('kind', 'cash_back')
-                ->groupBy('dealer_id')->selectRaw('dealer_id, SUM(amount_minor) as owed')->pluck('owed', 'dealer_id');
+                ->toBase()->get(['dealer_id', 'amount_minor'])->groupBy('dealer_id')->map(fn ($rows) => (int) $rows->sum('amount_minor'));
             $claimed = $this->books->query(Claim::class, $company)->where('scheme_id', $scheme->getKey())->where('kind', 'cash_back')->where('status', '!=', 'rejected')
-                ->groupBy('dealer_id')->selectRaw('dealer_id, SUM(amount_minor) as claimed')->pluck('claimed', 'dealer_id');
+                ->toBase()->get(['dealer_id', 'amount_minor'])->groupBy('dealer_id')->map(fn ($rows) => (int) $rows->sum('amount_minor'));
             $unit = $this->books->unit($scheme->unit_id);
             $made = 0;
             foreach ($owed as $dealer => $amount) {

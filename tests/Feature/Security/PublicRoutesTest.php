@@ -49,6 +49,11 @@ const REVIEWED_PUBLIC_ROUTES = [
     'GET files/homework/{organization}/{file}',
     // An online exam question's picture (EDU-13a): signed, short-lived, given only after access was checked.
     'GET files/online-exam/{organization}/{question}',
+    // Signed, five minutes, given only after the module's own permission was checked: a dealer's papers, a collection's
+    // deposit slip, L/C permits and export papers, files of a no-code app, tech pack files.
+    'GET files/dealer-network/{organization}/{file}', 'GET files/dealer-sales/{organization}/{collection}',
+    'GET files/factory/{organization}/permits/{permit}', 'GET files/factory/{organization}/export-docs/{item}',
+    'GET files/nocode/{organization}/{file}', 'GET files/product-dev/{organization}/{file}',
     // The web installer (SUBDIR-1): a 404 once installed (EnsureInstallPending), throttled 30 a minute.
     'GET install', 'POST install',
     // Letter images: signed links only (Letters' Templates::assetLink).

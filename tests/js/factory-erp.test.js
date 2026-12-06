@@ -86,9 +86,9 @@ describe('factory', () => {
         expect(dhuText(320)).toBe('3.2');
         expect(dhuText(null)).toBe('—');
         const levels = [{ up_to: 8, sample: 2, accept: 0 }, { up_to: 1200, sample: 80, accept: 5 }, { up_to: null, sample: 1250, accept: 21 }];
-        expect(aqlSample(levels, 1000)).toEqual({ sample: 80, accept: 5 });
-        expect(aqlSample(levels, 2)).toEqual({ sample: 2, accept: 0 });
-        expect(aqlSample(levels, 900000)).toEqual({ sample: 1250, accept: 21 });
+        expect(aqlSample(levels, 1000)).toEqual({ sample: 80, accept: 5, acceptMinor: null });
+        expect(aqlSample(levels, 2)).toEqual({ sample: 2, accept: 0, acceptMinor: null });
+        expect(aqlSample(levels, 900000)).toEqual({ sample: 1250, accept: 21, acceptMinor: null });
         expect(aqlSample(levels, 1)).toBeNull();
     });
 

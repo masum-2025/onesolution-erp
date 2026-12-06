@@ -5,6 +5,7 @@
 | Business numbers never live here; they are rules.
 */
 
+use Modules\FactoryErp\Dashboard\CapaOverdue;
 use Modules\FactoryErp\Dashboard\FactoryWidgets;
 use Modules\FactoryErp\Dashboard\LcWidgets;
 use Modules\FactoryErp\Dashboard\LineEfficiency;
@@ -12,7 +13,6 @@ use Modules\FactoryErp\Dashboard\LineOutput;
 use Modules\FactoryErp\Dashboard\QualityToday;
 use Modules\FactoryErp\Dashboard\ShippingSoon;
 use Modules\FactoryErp\Dashboard\TodayOutput;
-use Modules\FactoryErp\Dashboard\CapaOverdue;
 use Modules\FactoryErp\Dashboard\WorkInProgress;
 use Modules\FactoryErp\Offline\BundleMoveSync;
 use Modules\FactoryErp\Offline\CartonPackSync;
@@ -732,6 +732,7 @@ return [
             'label' => 'factory_erp::rules.export_permit_types.label',
             'description' => 'factory_erp::rules.export_permit_types.description',
             'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'country_specific' => true,
             'category' => 'export',
             'sort_order' => 202,
         ],

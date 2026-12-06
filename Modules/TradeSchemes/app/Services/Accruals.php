@@ -116,12 +116,13 @@ class Accruals
      */
     public function totals(Organization $company, string $by, array $ids): array
     {
-        if ($ids === []) {
-            return [];
+        // One indexed sum each (a page's worth of ids): the accruals themselves are never read.
+        $totals = [];
+        foreach ($ids as $id) {
+            $totals[$id] = (int) $this->books->query(Accrual::class, $company)->where($by, $id)->sum('amount_minor');
         }
 
-        return $this->books->query(Accrual::class, $company)->whereIn($by, $ids)->groupBy($by)
-            ->selectRaw("{$by}, SUM(amount_minor) as spent")->pluck('spent', $by)->map(fn ($spent) => (int) $spent)->all();
+        return $totals;
     }
 
     /**
@@ -131,8 +132,11 @@ class Accruals
      */
     public function byKind(Organization $company, string $by, string $id): Collection
     {
-        return $this->books->query(Accrual::class, $company)->where($by, $id)->groupBy('scheme_id', 'kind')
-            ->selectRaw('scheme_id, kind, SUM(amount_minor) as amount_minor')->get()
-            ->map(fn ($row) => ['scheme_id' => (string) $row->scheme_id, 'kind' => (string) $row->kind, 'amount_minor' => (int) $row->amount_minor])->values();
+        $accruals = fn () => $this->books->query(Accrual::class, $company)->where($by, $id);
+
+        return $accruals()->toBase()->distinct()->get(['scheme_id', 'kind'])->map(fn ($row) => [
+            'scheme_id' => (string) $row->scheme_id, 'kind' => (string) $row->kind,
+            'amount_minor' => (int) $accruals()->where('scheme_id', $row->scheme_id)->where('kind', $row->kind)->sum('amount_minor'),
+        ])->values();
     }
 }

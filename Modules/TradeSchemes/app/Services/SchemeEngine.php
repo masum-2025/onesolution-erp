@@ -303,12 +303,12 @@ class SchemeEngine implements SchemeSource
         if ($ids === []) {
             return [];
         }
-        $spent = $this->books->query(Accrual::class, $company)->whereIn('budget_id', $ids)->groupBy('budget_id')
-            ->selectRaw('budget_id, SUM(amount_minor) as spent')->pluck('spent', 'budget_id');
+        // Few budgets, many accruals: one indexed sum each.
+        $spent = fn (Budget $budget) => (int) $this->books->query(Accrual::class, $company)->where('budget_id', $budget->getKey())->sum('amount_minor');
 
         return $this->books->query(Budget::class, $company)->whereKey($ids)->get()->mapWithKeys(fn (Budget $budget) => [
             (string) $budget->getKey() => $budget->status === 'active' && $budget->starts_on->toDateString() <= $day && $budget->ends_on->toDateString() >= $day
-                ? $budget->amount_minor - (int) ($spent[$budget->getKey()] ?? 0) : 0,
+                ? $budget->amount_minor - $spent($budget) : 0,
         ])->all();
     }
 

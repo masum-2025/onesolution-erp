@@ -5,6 +5,7 @@ namespace Modules\Attendance\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
+use App\Platform\Support\Http\PerPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,8 +31,6 @@ use Modules\Hrm\Directory\EmployeeDirectory;
 class TimerController extends Controller
 {
     use FindsWorkplace;
-
-    private const PAGE = 50;
 
     public function __construct(
         private Workplace $workplace,
@@ -100,7 +99,7 @@ class TimerController extends Controller
             ->when($data['from'] ?? null, fn ($query, $from) => $query->where('work_date', '>=', $from))
             ->when($data['to'] ?? null, fn ($query, $to) => $query->where('work_date', '<=', $to))
             ->when($data['employee_id'] ?? null, fn ($query, $id) => $query->where('employee_id', $id))
-            ->orderByDesc('started_at')->orderByDesc('id')->paginate(self::PAGE);
+            ->orderByDesc('started_at')->orderByDesc('id')->paginate(PerPage::from($request));
         $list = collect($page->items());
         $employees = $this->directory->many($company, $list->pluck('employee_id')->unique()->values()->all());
         $marks = $this->workplace->query(TimerMark::class, $company)->whereIn('timer_id', $list->pluck('id')->all())->orderBy('marked_at')->orderBy('id')->get()->groupBy('timer_id');
@@ -113,7 +112,7 @@ class TimerController extends Controller
 
                 return $this->presenter->timer($timer, $employee, $marks[$timer->getKey()] ?? collect(), $decides);
             })->values(),
-            'meta' => ['page' => $page->currentPage(), 'per_page' => self::PAGE, 'total' => $page->total()],
+            'meta' => ['page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
         ]);
     }
 

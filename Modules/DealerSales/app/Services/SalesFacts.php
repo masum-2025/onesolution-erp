@@ -132,7 +132,6 @@ class SalesFacts
     {
         return $this->books->query(DealerCollection::class, $company)->where('status', 'cleared')->whereBetween('cleared_on', [$from, $to])
             ->when($dealerIds !== null, fn ($query) => $query->whereIn('dealer_id', $dealerIds))
-            ->groupBy('dealer_id')->selectRaw('dealer_id, SUM(amount_minor) as paid')->pluck('paid', 'dealer_id')
-            ->mapWithKeys(fn ($paid, $dealer) => [(string) $dealer => (int) $paid])->all();
+            ->toBase()->get(['dealer_id', 'amount_minor'])->groupBy('dealer_id')->map(fn ($rows) => (int) $rows->sum('amount_minor'))->all();
     }
 }
