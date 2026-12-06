@@ -659,6 +659,19 @@ return [
 
     // ── Regional formats (Phase 6): country values from database/data/countries ──
     [
+        'key' => 'regional.registration_labels',
+        'type' => 'json',
+        // Registration numbers offered in a company's general settings (BR-1); another country is another list.
+        'schema' => ['type' => 'array', 'items' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 40], 'maxItems' => 8, 'uniqueItems' => true],
+        'default' => ['BIN', 'TIN', 'Trade licence'],
+        'label' => 'rules.core.regional_registration_labels.label',
+        'description' => 'rules.core.regional_registration_labels.description',
+        'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+        'country_specific' => true,
+        'category' => 'regional',
+        'sort_order' => 149,
+    ],
+    [
         'key' => 'regional.week_start',
         'type' => 'enum',
         // First day of the week in calendars and weekly reports.

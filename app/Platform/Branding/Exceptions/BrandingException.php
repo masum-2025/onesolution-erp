@@ -21,6 +21,22 @@ class BrandingException extends TenancyException
         return new self('forbidden', 403);
     }
 
+    /** A group has no papers of its own: one of its companies is chosen. */
+    public static function notCompany(): self
+    {
+        return new self('not_company', 422);
+    }
+
+    public static function profileForbidden(): self
+    {
+        return new self('profile_forbidden', 403);
+    }
+
+    public static function versionConflict(int $current): self
+    {
+        return new self('version_conflict', 409, [], ['current_version' => $current]);
+    }
+
     public static function contrast(string $problem): self
     {
         return new self("contrast_{$problem}", 422, [], ['field' => 'primary_color']);

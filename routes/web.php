@@ -4,6 +4,7 @@ use App\Http\Controllers\AppShellController;
 use App\Platform\Audit\Http\AdvancedAuditController;
 use App\Platform\Branding\Http\BrandAssetController;
 use App\Platform\Branding\Http\ClientBrandAssetController;
+use App\Platform\Branding\Http\CompanyLogoController;
 use App\Platform\DataExport\Http\DataExportController;
 use App\Platform\Demo\Http\Controllers\DemoController;
 use App\Platform\Identity\Http\Controllers\RecoveryController;
@@ -73,6 +74,8 @@ Route::get('brand-assets/{partner}/{kind}', [BrandAssetController::class, 'show'
     ->where(['partner' => '[0-9A-Za-z]{26}', 'kind' => '[a-z_]+']);
 Route::get('manifest.webmanifest', [BrandAssetController::class, 'manifest']);
 Route::get('client-brand-assets/{organization}/logo', [ClientBrandAssetController::class, 'show'])->where('organization', '[0-9A-Za-z]{26}');
+// The logo a company prints on its papers (BR-1).
+Route::get('company-logos/{organization}', [CompanyLogoController::class, 'show'])->where('organization', '[0-9A-Za-z]{26}');
 
 // An email preview for the template editor (only its author, for a few minutes).
 Route::get('partner-preview/{preview}', [TemplatePreviewController::class, 'show'])

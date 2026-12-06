@@ -1,12 +1,14 @@
 <script setup>
 import { computed } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import ExportMenu from '@/components/ExportMenu.vue';
 import GuideButton from '@/components/GuideButton.vue';
 import { hasGuide } from '@/lib/guide';
+import { paperUnit } from '@/lib/paper';
 import { currentOrganization } from '@/lib/session';
 import { formatDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -66,7 +68,7 @@ const guideShown = computed(() => hasGuide(props.guide));
     <div class="mx-auto" :class="widths[width] ?? widths.lg">
         <!-- On paper: who, what and when, instead of the app's frame. -->
         <div v-if="!ownPaper" class="mb-4 hidden border-b border-line pb-3 print:block">
-            <p class="text-[13px] text-muted">{{ organization }}</p>
+            <PaperHead :name="organization" :unit="paperUnit()" />
             <p class="text-[12px] text-muted">{{ t('core.export.printed_on', { date: today }) }}</p>
         </div>
         <slot name="before" />

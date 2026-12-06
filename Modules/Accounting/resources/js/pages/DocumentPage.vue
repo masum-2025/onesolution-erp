@@ -10,7 +10,9 @@ import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import { useResource } from '@/lib/useResource';
 import { confirmAction } from '@/lib/dialogs';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
+import { paperUnit } from '@/lib/paper';
 import { formatDate, formatMoney, formatNumber } from '@/lib/format';
 import { can, currentOrganization, session } from '@/lib/session';
 import { toast } from '@/lib/toast';
@@ -123,7 +125,7 @@ function printPage() {
 </script>
 
 <template>
-    <PageFrame guide="accounting.guide.document" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="document ? `${kind} ${document.number ?? ''}` : ''" :description="document?.party_name ?? ''" class="print:hidden" width="full">
+    <PageFrame own-paper guide="accounting.guide.document" :guide-settings="{ name: 'module-settings', params: { module: 'accounting' } }" :title="document ? `${kind} ${document.number ?? ''}` : ''" :description="document?.party_name ?? ''" class="print:hidden" width="full">
         <template #actions>
             <AppButton variant="ghost" :to="{ name: document && sideOf(document.type) === 'purchases' ? 'accounting-purchases' : 'accounting-sales' }" :icon="ArrowLeft">{{ t('accounting.common.back') }}</AppButton>
             <AppButton v-if="document?.number" :icon="Printer" @click="printPage">{{ t('accounting.documents.print') }}</AppButton>
@@ -144,13 +146,7 @@ function printPage() {
             <!-- The document itself: what the customer receives (prints on its own). -->
             <article class="card p-6 sm:p-8 print:border-0 print:p-0 print:shadow-none">
                 <header class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
-                    <div class="flex items-center gap-3">
-                        <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-                        <div>
-                            <div class="text-[16px] font-semibold">{{ org.name }}</div>
-                            <div class="text-[12.5px] text-muted">{{ brand.name }}</div>
-                        </div>
-                    </div>
+                    <PaperHead :name="org.name" :unit="paperUnit()" />
                     <div class="text-end">
                         <div class="text-[20px] font-semibold uppercase tracking-wide text-brand-text">{{ kind }}</div>
                         <div class="font-mono text-[13px]" dir="ltr">{{ document.number ?? '—' }}</div>
@@ -206,6 +202,7 @@ function printPage() {
                     </template>
                 </dl>
                 <p v-if="document.notes" class="mt-6 border-t border-line pt-4 text-[13px] text-muted">{{ document.notes }}</p>
+                <PaperFooter />
             </article>
 
             <section v-if="document.allocations.length || document.status === 'posted' || document.status === 'partly_paid'" class="card print:hidden">

@@ -5,7 +5,8 @@ import { ArrowLeft, Printer } from 'lucide-vue-next';
 import AppButton from '@/components/AppButton.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { useResource } from '@/lib/useResource';
 import { formatDate, formatMoney, formatNumber } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
@@ -48,10 +49,7 @@ const monthName = computed(() => (slip.value ? formatDate(`${slip.value.period}-
 
         <article v-else-if="slip" class="card p-6 sm:p-8 print:border-0 print:p-0 print:shadow-none">
             <header class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
-                <div class="flex items-center gap-3">
-                    <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-                    <div class="text-[16px] font-semibold">{{ slip.company ?? brand.name }}</div>
-                </div>
+                <PaperHead :name="slip.company ?? ''" />
                 <div class="text-end">
                     <div class="text-[20px] font-semibold tracking-wide text-brand-text">{{ t('payroll.slip.title') }}</div>
                     <div class="text-[13.5px]">{{ monthName }}</div>
@@ -124,6 +122,7 @@ const monthName = computed(() => (slip.value ? formatDate(`${slip.value.period}-
                 <p v-for="(line, index) in employer" :key="index" class="flex justify-between gap-3"><span>{{ line.name }}</span><span class="tabular">{{ money(line.amount_minor) }}</span></p>
             </div>
             <p class="mt-5 text-[11.5px] text-muted">{{ t('payroll.slip.footer') }}</p>
+            <PaperFooter />
         </article>
     </div>
 </template>

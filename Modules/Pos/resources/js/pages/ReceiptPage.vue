@@ -8,7 +8,8 @@ import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { useResource } from '@/lib/useResource';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { can, currentOrganization } from '@/lib/session';
@@ -94,8 +95,7 @@ async function giveBack() {
 
         <article v-else-if="sale" class="card receipt p-5 font-mono text-[12.5px] print:border-0 print:p-0 print:shadow-none">
             <header class="border-b border-dashed border-line pb-3 text-center">
-                <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="mx-auto mb-1 h-10 w-auto" />
-                <p class="font-sans text-[15px] font-semibold">{{ sale.company ?? brand.name }}</p>
+                <PaperHead center :name="sale.company ?? ''" />
                 <p class="mt-1 font-sans text-[13px] font-semibold uppercase tracking-wide">{{ t(sale.kind === 'return' ? 'pos.receipt.return_title' : 'pos.receipt.title') }}</p>
                 <p dir="ltr">{{ sale.number }}</p>
                 <p>{{ formatDateTime(sale.sold_at) }}</p>
@@ -125,6 +125,7 @@ async function giveBack() {
             <p v-if="sale.reason" class="mt-2 font-sans text-[12px]">{{ t('pos.receipt.reason', { reason: sale.reason }) }}</p>
             <p v-if="sale.returns?.length" class="mt-2 font-sans text-[12px] text-muted print:hidden">{{ t('pos.receipt.returns', { numbers: sale.returns.join(', ') }) }}</p>
             <p class="mt-3 border-t border-dashed border-line pt-2 text-center font-sans text-[11.5px] text-muted">{{ t('pos.receipt.thanks') }}</p>
+            <PaperFooter />
         </article>
 
         <AppDialog :open="returning" :title="t('pos.receipt.give_back')" :description="t('pos.receipt.give_back_text')" :icon="Undo2" @close="returning = false">

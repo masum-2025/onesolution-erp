@@ -7,6 +7,7 @@ use App\Platform\Access\AccessResolver;
 use App\Platform\Access\Models\Role;
 use App\Platform\Appearance\AppearanceResolver;
 use App\Platform\Branding\BrandResolver;
+use App\Platform\Branding\Services\CompanyProfiles;
 use App\Platform\Legal\Services\LegalService;
 use App\Platform\Localization\LocalizationState;
 use App\Platform\Modules\PageAccess;
@@ -174,6 +175,8 @@ class MeController extends Controller
                 'timezone' => $context->timezone(),
                 'currency_code' => $context->currency(),
             ],
+            // What the company's papers carry: its own name, logo and contacts (BR-1); null in a group.
+            'paper' => app(CompanyProfiles::class)->paper($organization),
             'partner' => [
                 'id' => $context->partner()->getKey(),
                 'name' => $context->partner()->name,

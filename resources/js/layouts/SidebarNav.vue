@@ -24,6 +24,7 @@ import {
     Network,
     Package,
     Palette,
+    Settings,
     Receipt,
     ScrollText,
     ShieldCheck,
@@ -136,11 +137,12 @@ const platformSections = computed(() => {
             key: 'administration',
             label: t('core.nav.administration'),
             items: [
+                // The app's own brand (/branding) opens from here too.
+                ...(can('organizations.manage') ? [{ to: '/settings', label: t('core.nav.general_settings'), icon: Settings }] : []),
                 ...(can('support.approve') ? [{ to: '/support-access', label: t('core.nav.support_access'), icon: LifeBuoy }] : []),
                 ...(can('billing.view') ? [{ to: '/billing', label: t('core.nav.billing'), icon: Receipt }] : []),
                 ...(can('billing.view') || can('addons.buy') ? [{ to: '/addons', label: t('core.nav.addons'), icon: PackagePlus }] : []),
                 ...(can('audit.view') ? [{ to: '/audit-log', label: t('core.nav.audit_log'), icon: ScrollText }] : []),
-                ...(can('branding.manage') && context?.account_owner ? [{ to: '/branding', label: t('core.nav.brand'), icon: Palette }] : []),
                 { to: '/provider', label: t('core.nav.provider'), icon: Building, count: context?.legal_pending || 0 },
                 ...(can('data.export') ? [exportItem()] : []),
             ],

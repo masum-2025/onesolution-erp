@@ -19,7 +19,7 @@ const REVIEWED_PUBLIC_ROUTES = [
     'POST session/signup', 'POST session/recovery', 'POST session/signup/verify', 'POST session/recovery/verify', 'POST session/otp/resend',
     'GET session/portal/invitations/{key}', 'POST session/portal/signup', 'POST session/portal/signup/verify',
     // Public brand images and the app manifest for the address's brand.
-    'GET brand-assets/{partner}/{kind}', 'GET client-brand-assets/{organization}/logo', 'GET manifest.webmanifest',
+    'GET brand-assets/{partner}/{kind}', 'GET client-brand-assets/{organization}/logo', 'GET company-logos/{organization}', 'GET manifest.webmanifest',
     // Signed, expiring download links. (Laravel's generic storage/{path} route is off, Phase 11.)
     'GET exports/{export}/download', 'GET audit-exports/{export}/download',
     // Module files (files/…): the HRM employee documents; class lecture files (signed, ten minutes).

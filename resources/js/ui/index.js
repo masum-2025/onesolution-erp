@@ -12,6 +12,9 @@
 // Page frame and states
 export { default as PageFrame } from '@/components/PageFrame.vue';
 export { default as PageHeader } from '@/components/PageHeader.vue';
+// A company's own papers: its logo, name and contacts from General settings (never the platform's brand)
+export { default as PaperHead } from '@/components/PaperHead.vue';
+export { default as PaperFooter } from '@/components/PaperFooter.vue';
 export { default as EmptyState } from '@/components/EmptyState.vue';
 export { default as ErrorState } from '@/components/ErrorState.vue';
 export { default as SkeletonRows } from '@/components/SkeletonRows.vue';

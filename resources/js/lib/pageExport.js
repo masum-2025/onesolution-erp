@@ -1,6 +1,7 @@
 import { api } from '@/lib/http';
 import { currencyDigits, formatDate, minorToDecimalString } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { paperLines, paperLogo } from '@/lib/paper';
 import { currentOrganization } from '@/lib/session';
 
 /**
@@ -124,8 +125,15 @@ function download(blob, name) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-async function toDocx(columns, rows, { title, subtitle }) {
-    const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, WidthType, HeadingLevel, AlignmentType } = await import('docx');
+/** Rows above an exported sheet: the company, then the title and day; none without a company. */
+export function sheetHead(lines, title, subtitle) {
+    if (!lines.length) return [];
+    const row = (value, bold = false) => [{ type: String, value, ...(bold ? { fontWeight: 'bold' } : {}) }];
+    return [...lines.map((line, index) => row(line, index === 0)), row(`${title ?? ''} · ${subtitle}`), [null]];
+}
+
+async function toDocx(columns, rows, { title, subtitle, lines, logo }) {
+    const { Document, ImageRun, Packer, Paragraph, Table, TableRow, TableCell, TextRun, WidthType, HeadingLevel, AlignmentType } = await import('docx');
     const cell = (text, options = {}) => new TableCell({ children: [new Paragraph({ alignment: options.end ? AlignmentType.END : AlignmentType.START, children: [new TextRun({ text, bold: !!options.bold })] })] });
     const table = new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
@@ -135,6 +143,8 @@ async function toDocx(columns, rows, { title, subtitle }) {
         ],
     });
     const document = new Document({ sections: [{ children: [
+        ...(logo ? [new Paragraph({ children: [new ImageRun({ type: 'png', data: logo.data, transformation: { width: logo.width, height: logo.height } })] })] : []),
+        ...lines.map((line, index) => new Paragraph({ children: [new TextRun({ text: line, bold: index === 0 })] })),
         new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(title)] }),
         ...(subtitle ? [new Paragraph({ children: [new TextRun({ text: subtitle, italics: true })] })] : []),
         table,
@@ -159,15 +169,17 @@ export async function runExport(format, options) {
     // fetchAll(maxRows): no more is read than the company's rule lets one export hold.
     const rows = options.fetchAll ? await options.fetchAll((await exportSettings(options.module, options.page)).max_rows || 5000) : (options.rows ?? []);
     await record(rows.length);
+    // A company's file says whose it is; the partner console's pages are the partner's own.
+    const lines = options.module === 'partner' ? [] : paperLines();
     const subtitle = options.subtitle ?? t('core.export.as_of', { date: formatDate(new Date().toISOString()) });
 
     if (format === 'csv') {
         download(new Blob([toCsv(options.columns, rows)], { type: 'text/csv;charset=utf-8' }), fileName(options.title, 'csv'));
     } else if (format === 'xlsx') {
         const { default: writeExcelFile } = await import('write-excel-file/browser');
-        const blob = await writeExcelFile(sheetData(options.columns, rows), { columns: options.columns.map((column) => ({ width: column.width ?? (column.type === 'text' || !column.type ? 28 : 16) })) }).toBlob();
+        const blob = await writeExcelFile([...sheetHead(lines, options.title, subtitle), ...sheetData(options.columns, rows)], { columns: options.columns.map((column) => ({ width: column.width ?? (column.type === 'text' || !column.type ? 28 : 16) })) }).toBlob();
         download(blob, fileName(options.title, 'xlsx'));
     } else if (format === 'docx') {
-        download(await toDocx(options.columns, rows, { title: options.title, subtitle }), fileName(options.title, 'docx'));
+        download(await toDocx(options.columns, rows, { title: options.title, subtitle, lines, logo: lines.length ? await paperLogo() : null }), fileName(options.title, 'docx'));
     }
 }

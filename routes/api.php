@@ -14,6 +14,7 @@ use App\Platform\Billing\Http\Controllers\PartnerPlansController;
 use App\Platform\Billing\Http\Controllers\PartnerSubscriptionController;
 use App\Platform\Billing\Http\Controllers\SelfServeBillingController;
 use App\Platform\Branding\Http\ClientBrandController;
+use App\Platform\Branding\Http\CompanyProfileController;
 use App\Platform\Connections\Http\Controllers\ConnectionController;
 use App\Platform\Countries\Http\CountryController;
 use App\Platform\Dashboard\Http\ModuleDashboardController;
@@ -224,6 +225,14 @@ Route::middleware(['auth:sanctum', 'org'])->group(function () {
         Route::delete('organizations/{organization}/brand/logo', [ClientBrandController::class, 'destroyLogo']);
     });
     Route::post('organizations/{organization}/brand/logo', [ClientBrandController::class, 'storeLogo'])->middleware('throttle:partner-heavy');
+
+    // General settings of a company: what its papers carry (BR-1). Every client, every plan.
+    Route::get('organizations/{organization}/profile', [CompanyProfileController::class, 'show']);
+    Route::middleware('throttle:tenancy-sensitive')->group(function () {
+        Route::patch('organizations/{organization}/profile', [CompanyProfileController::class, 'update']);
+        Route::delete('organizations/{organization}/profile/logo', [CompanyProfileController::class, 'destroyLogo']);
+    });
+    Route::post('organizations/{organization}/profile/logo', [CompanyProfileController::class, 'storeLogo'])->middleware('throttle:partner-heavy');
 
     // The client's provider, legal documents and moving provider (Phase 5B-4).
     Route::get('organizations/{organization}/provider', [ClientProviderController::class, 'show']);

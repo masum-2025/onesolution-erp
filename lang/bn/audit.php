@@ -37,6 +37,8 @@ return [
         'organization_updated' => 'ইউনিট পরিবর্তন',
         'organization_moved' => 'ইউনিট সরানো',
         'organization_plan_changed' => 'প্ল্যান পরিবর্তন',
+        'organization_profile_updated' => 'কোম্পানির সেটিং বদলানো হয়েছে',
+        'organization_profile_logo_changed' => 'কোম্পানির লোগো বদলানো হয়েছে',
         'organization_brand_updated' => 'ব্র্যান্ড বদলানো হয়েছে',
         'organization_brand_logo_changed' => 'লোগো বদলানো হয়েছে',
         'membership_invited' => 'কাউকে আমন্ত্রণ',

@@ -17,7 +17,7 @@
     "save": "Save brand",
     "preview": "What your people see",
     "sample_button": "Sample button",
-    "preview_note": "Invoices keep your provider’s details.",
+    "preview_note": "Invoices, receipts and reports use General settings, not this brand.",
     "guide": {
         "brand": {
             "title": "How to set your own brand",

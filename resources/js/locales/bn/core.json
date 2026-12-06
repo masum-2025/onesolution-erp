@@ -112,6 +112,7 @@
         "partner_meta": "Meta app (Facebook)",
         "partner_studio": "মডিউল স্টুডিও",
         "brand": "আমাদের ব্র্যান্ড",
+        "general_settings": "সাধারণ সেটিং",
         "account": "আমার অ্যাকাউন্ট",
         "portal_home": "আমার রেকর্ড",
         "administration": "অ্যাডমিন",
@@ -259,7 +260,8 @@
         "title": "আপনার অপেক্ষায়",
         "empty": "সব কাজ শেষ",
         "legal": "শর্ত গ্রহণ বাকি",
-        "two_factor": "দুই ধাপের সাইন-ইন চালু করুন"
+        "two_factor": "দুই ধাপের সাইন-ইন চালু করুন",
+        "general_settings": "Invoice-এর জন্য লোগো ও ঠিকানা দিন"
     },
     "quick_create": {
         "label": "নতুন কিছু তৈরি করুন",

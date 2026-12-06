@@ -1,7 +1,7 @@
 import { computed, reactive } from 'vue';
 import { CircleAlert, FileText, Info, KeyRound, TriangleAlert } from 'lucide-vue-next';
 import { api } from './http';
-import { currentOrganization, isPortalMember, session } from './session';
+import { can, currentOrganization, isPortalMember, session } from './session';
 import { t } from './i18n';
 
 /**
@@ -22,6 +22,10 @@ const local = computed(() => {
     }
     if (me?.user?.two_factor?.setup_due_at && !me.user.two_factor.enabled) {
         items.push({ key: 'two_factor', label: t('core.attention.two_factor'), count: 1, path: '/account#security', tone: 'warn', icon: KeyRound });
+    }
+    // Nobody filled in what the papers carry yet (BR-1): only people who can.
+    if (me?.context?.paper?.set === false && can('organizations.manage')) {
+        items.push({ key: 'general_settings', label: t('core.attention.general_settings'), count: 1, path: '/settings', tone: 'info', icon: Info });
     }
     return items;
 });

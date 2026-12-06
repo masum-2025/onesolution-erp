@@ -40,6 +40,8 @@ return [
         'organization_updated' => 'Unit changed',
         'organization_moved' => 'Unit moved',
         'organization_plan_changed' => 'Plan changed',
+        'organization_profile_updated' => 'Company settings changed',
+        'organization_profile_logo_changed' => 'Company logo changed',
         'organization_brand_updated' => 'Brand changed',
         'organization_brand_logo_changed' => 'Logo changed',
         'membership_invited' => 'Person invited',

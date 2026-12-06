@@ -291,6 +291,10 @@ return [
             'label' => 'Account deletion waiting period (days)',
             'description' => 'Days between a person asking to delete their account and the erasure. They can cancel until then.',
         ],
+        'regional_registration_labels' => [
+            'label' => 'Registration numbers on papers',
+            'description' => 'The registration numbers a company is asked for in its general settings, such as BIN and TIN. They print on invoices and receipts.',
+        ],
         'regional_week_start' => [
             'label' => 'First day of the week',
             'description' => 'The day calendars and weekly reports start on. Comes from the country; you can change it.',

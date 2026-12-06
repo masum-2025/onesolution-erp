@@ -1,0 +1,55 @@
+{
+    "title": "General settings",
+    "text": "Your company's logo, name and address. They print on every invoice, receipt, slip and report.",
+    "choose": "Company",
+    "read_only": "Only the owner or an administrator can change these.",
+    "identity": "Name and logo",
+    "name": "Name on papers",
+    "name_hint": "Empty: {name}.",
+    "logo": "Logo",
+    "logo_hint": "PNG, WebP or JPEG, up to 512 KB. A wide logo on a white or transparent background prints best.",
+    "upload": "Upload logo",
+    "remove_logo": "Remove logo",
+    "show_logo": "Print the logo on papers",
+    "contact": "Contact",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "website": "Website",
+    "registrations": "Registration numbers",
+    "registrations_hint": "Printed under your address. Empty ones are left out.",
+    "label": "What it is",
+    "number": "Number",
+    "add_number": "Add a number",
+    "remove_number": "Remove this number",
+    "papers": "End of the paper",
+    "footer": "Footer text",
+    "save": "Save",
+    "preview": "On your papers",
+    "sample": "Invoice",
+    "preview_note": "New prints use this at once, also when an old invoice is printed again.",
+    "regional": "Country, language, timezone and currency",
+    "regional_text": "Used for dates, money and the app's language.",
+    "change": "Change",
+    "app_brand": "App colors and logo",
+    "app_brand_text": "What your people see on the screen, where your provider allows it.",
+    "open": "Open",
+    "no_company": "There is no company here yet.",
+    "guide": {
+        "general": {
+            "title": "How to set up your papers",
+            "steps": {
+                "1": "Press \"Upload logo\" and choose your logo.",
+                "2": "Write your address, phone and email.",
+                "3": "Write your registration numbers, such as BIN and TIN.",
+                "4": "Look at the sample, then press \"Save\"."
+            },
+            "tips": {
+                "1": "A wide logo on a white background prints best."
+            },
+            "mistakes": {
+                "1": "Check the registration numbers: customers get them on every invoice."
+            }
+        }
+    }
+}

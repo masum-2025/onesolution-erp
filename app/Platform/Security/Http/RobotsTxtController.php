@@ -13,7 +13,7 @@ use Illuminate\Http\Response;
  */
 class RobotsTxtController
 {
-    private const CLOSED = ['/api/', '/session/', '/sanctum/', '/files/', '/exports/', '/audit-exports/', '/payments/', '/internal/', '/partner-preview/', '/brand-assets/', '/client-brand-assets/'];
+    private const CLOSED = ['/api/', '/session/', '/sanctum/', '/files/', '/exports/', '/audit-exports/', '/payments/', '/internal/', '/partner-preview/', '/brand-assets/', '/client-brand-assets/', '/company-logos/'];
 
     public function __invoke(): Response
     {

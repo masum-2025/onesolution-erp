@@ -16,6 +16,7 @@ use App\Platform\Billing\Models\Payout;
 use App\Platform\Billing\Models\TrialGrant;
 use App\Platform\Billing\Models\WholesalePrice;
 use App\Platform\Branding\Models\ClientBrand;
+use App\Platform\Branding\Models\CompanyProfile;
 use App\Platform\Connections\Models\Connection;
 use App\Platform\Connections\Models\ConnectionGrant;
 use App\Platform\Connections\Models\ConnectionMessage;
@@ -198,6 +199,8 @@ const PLATFORM_MODELS = [
     // sign-in (before any context) and by the partner's brand resolver;
     // keys are partner data; invitations are opened by people not signed in.
     ClientBrand::class,
+    // What a company prints (BR-1): read for /api/me and its logo address; one row per company, found by its id.
+    CompanyProfile::class,
     PartnerApiKey::class,
     Invitation::class,
     // Identity (Phase 5C): a person's own codes and devices, before and outside any organization.

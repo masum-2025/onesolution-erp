@@ -919,6 +919,28 @@ people, where its partner allows it: partner rule `branding.client_sub_brands_al
   when the partner turns the rule off, every client falls back at once (data kept).
 - Audit: `organization.brand_updated`, `organization.brand_logo_changed`.
 
+### A company's own papers: General settings (BR-1)
+
+Every client, on every plan and under every partner, sets what its **invoices, receipts, slips
+and reports** carry on **General settings** (`/settings`): logo, name, address, contacts,
+registration numbers and a footer. The platform's or a partner's name and logo are never on them
+(a subscription invoice to the client keeps the provider's details).
+
+- One row per company (`company_profiles`); branches and departments print their company's, each
+  company of a group has its own. Nothing set: the company's name alone.
+- Who edits: `organizations.manage` at the company (owner, administrator), with `base_version`.
+  API: `GET/PATCH /api/organizations/{id}/profile`, `POST/DELETE …/profile/logo`. Audit:
+  `organization.profile_updated`, `organization.profile_logo_changed`.
+- Logo: PNG/WebP/JPEG, private disk, served at `/company-logos/{company}` only at addresses that
+  may show that company.
+- Screens: `/api/me` gives `context.paper`; papers use `<PaperHead>` and `<PaperFooter>` from
+  `@/ui`, `PageFrame` prints it on every list and report, Word and Excel exports start with it
+  (CSV stays plain data).
+- Rule `regional.registration_labels` (country-specific): the numbers offered. A new country is a
+  new value, no code.
+- BR-1b (next): education, health, factory, recruitment and letter papers still use the app brand
+  or their own head.
+
 ### Invitations
 
 Adding someone who has no account (partner console, or the API) creates the account

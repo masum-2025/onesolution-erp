@@ -8,7 +8,8 @@ import AppDialog from '@/components/AppDialog.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { useResource } from '@/lib/useResource';
 import { confirmAction } from '@/lib/dialogs';
 import { formatDate, formatMoney, formatNumber } from '@/lib/format';
@@ -101,10 +102,7 @@ async function remove() {
 
             <article class="card quote-sheet p-8 text-[13px] print:border-0 print:p-0 print:shadow-none">
                 <header class="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-5">
-                    <div>
-                        <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="mb-2 h-10 w-auto" />
-                        <p class="text-[17px] font-semibold">{{ quote.company }}</p>
-                    </div>
+                    <PaperHead :name="quote.company ?? ''" />
                     <div class="text-end">
                         <p class="text-[22px] font-semibold uppercase tracking-wide text-brand-text">{{ t(`crm.quote_kinds.${quote.kind}`) }}</p>
                         <p class="font-mono" dir="ltr">{{ quote.number }}</p>
@@ -166,6 +164,7 @@ async function remove() {
                     <div v-if="quote.notes"><p class="mb-1 font-semibold">{{ t('crm.quotes.notes') }}</p><p class="whitespace-pre-line">{{ quote.notes }}</p></div>
                     <div v-if="quote.terms"><p class="mb-1 font-semibold">{{ t('crm.quotes.terms') }}</p><p class="whitespace-pre-line">{{ quote.terms }}</p></div>
                 </section>
+                <PaperFooter />
             </article>
 
             <AppDialog :open="accepting" :title="t('crm.quotes.accept_title', { number: quote.number })" :description="t('crm.quotes.accept_text')" :icon="CheckCircle2" @close="accepting = false">

@@ -7,7 +7,8 @@ import AppButton from '@/components/AppButton.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import { api } from '@/lib/http';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { newOpId } from '@/lib/billing';
 import { useResource } from '@/lib/useResource';
 import { formatDate, formatMoney, formatNumber } from '@/lib/format';
@@ -56,10 +57,7 @@ function printPage() {
         <template v-else-if="invoice">
             <article class="card p-6 sm:p-8 print:border-0 print:p-0 print:shadow-none">
                 <header class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
-                    <div class="flex items-center gap-3">
-                        <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-                        <div class="text-[16px] font-semibold">{{ invoice.organization }}</div>
-                    </div>
+                    <PaperHead :name="invoice.organization" />
                     <div class="text-end">
                         <div class="text-[20px] font-semibold uppercase tracking-wide text-brand-text">{{ kind }}</div>
                         <div class="font-mono text-[13px]" dir="ltr">{{ invoice.number }}</div>
@@ -121,6 +119,7 @@ function printPage() {
                     </template>
                 </dl>
                 <p v-if="invoice.notes" class="mt-6 border-t border-line pt-4 text-[13px] text-muted">{{ invoice.notes }}</p>
+                <PaperFooter />
             </article>
 
             <section v-if="invoice.payments.length" class="card mt-4 print:hidden">

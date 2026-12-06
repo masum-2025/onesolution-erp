@@ -112,6 +112,7 @@
         "partner_meta": "Meta app (Facebook)",
         "partner_studio": "Module Studio",
         "brand": "Our brand",
+        "general_settings": "General settings",
         "account": "My account",
         "portal_home": "My records",
         "administration": "Admin",
@@ -259,7 +260,8 @@
         "title": "Waiting for you",
         "empty": "All caught up",
         "legal": "Terms to accept",
-        "two_factor": "Set up two-step sign-in"
+        "two_factor": "Set up two-step sign-in",
+        "general_settings": "Add your logo and address for invoices"
     },
     "quick_create": {
         "label": "Create something new",

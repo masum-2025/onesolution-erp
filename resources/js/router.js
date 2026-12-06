@@ -57,6 +57,8 @@ const routes = [
             { path: 'account/appearance', name: 'appearance', component: () => import('./pages/account/AppearancePage.vue'), meta: { ns: ['appearance'] } },
             { path: 'audit-log', name: 'audit-log', component: () => import('./pages/trust/AuditLogPage.vue'), meta: { context: 'organization', ns: ['trust'] } },
             { path: 'support-access', name: 'support-access', component: () => import('./pages/trust/SupportAccessPage.vue'), meta: { context: 'organization', ns: ['trust'] } },
+            // What the company's papers carry: logo, address, registration numbers (BR-1).
+            { path: 'settings', name: 'general-settings', component: () => import('./pages/settings/GeneralSettingsPage.vue'), meta: { context: 'organization', ns: ['settings', 'orgs', 'packaging'] } },
             { path: 'branding', name: 'brand', component: () => import('./pages/brand/ClientBrandPage.vue'), meta: { context: 'organization', ns: ['brand'] } },
             { path: 'provider', name: 'provider', component: () => import('./pages/provider/ProviderPage.vue'), meta: { context: 'organization', ns: ['provider'] } },
             { path: 'billing', name: 'billing', component: () => import('./pages/billing/BillingPage.vue'), meta: { context: 'organization', ns: ['billing'] } },
