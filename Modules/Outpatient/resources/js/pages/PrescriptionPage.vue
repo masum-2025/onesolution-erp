@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, FileText, Printer } from 'lucide-vue-next';
-import { AppButton, PageFrame } from '@/ui';
+import { AppButton, PageFrame, PaperFooter, PaperHead } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { code128Modules } from '@/lib/barcode';
 import { formatDate } from '@/lib/format';
@@ -60,6 +60,7 @@ const barcode = computed(() => {
             <AppButton variant="primary" :icon="Printer" @click="printPaper">{{ t('outpatient.slip.print') }}</AppButton>
         </template>
         <article v-if="paper && ready" class="rx mx-auto min-h-[200mm] w-full max-w-[148mm] bg-white p-[8mm] text-[10pt] text-black ring-1 ring-line print:ring-0">
+            <PaperHead center class="mb-2 border-b border-black/30 pb-2" :name="organization" />
             <header class="flex items-start justify-between gap-4 border-b-2 border-black pb-2">
                 <div>
                     <p class="text-[13pt] font-bold">{{ textIn(paper.doctor.name) }}</p>
@@ -68,7 +69,6 @@ const barcode = computed(() => {
                     <p v-if="paper.doctor.registration_no">{{ say('outpatient.prescription.registration') }}: <span dir="ltr">{{ paper.doctor.registration_no }}</span></p>
                 </div>
                 <div class="text-end">
-                    <p class="font-semibold">{{ organization }}</p>
                     <p>{{ paper.serial.chamber?.name }}<template v-if="paper.serial.chamber?.room"> · {{ paper.serial.chamber.room }}</template></p>
                     <p>{{ formatDate(paper.serial.date) }}</p>
                 </div>
@@ -115,6 +115,7 @@ const barcode = computed(() => {
             <footer class="mt-10 flex justify-end">
                 <p class="border-t border-black px-6 pt-1 text-[9pt]">{{ say('outpatient.prescription.signature') }}</p>
             </footer>
+            <PaperFooter />
         </article>
     </PageFrame>
 </template>

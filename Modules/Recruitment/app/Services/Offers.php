@@ -4,6 +4,7 @@ namespace Modules\Recruitment\Services;
 
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
+use App\Platform\Branding\Services\CompanyProfiles;
 use App\Platform\Notifications\Services\Notifier;
 use App\Platform\Notifications\Services\Recipients;
 use App\Platform\Rules\RuleContextFactory;
@@ -38,6 +39,7 @@ class Offers
         private OrganizationSettingsResolver $settings,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private CompanyProfiles $profiles,
         private Recipients $recipients,
         private Notifier $notifier,
         private AuditLogger $audit,
@@ -207,7 +209,7 @@ class Offers
         return $this->letters->render($company, $locale, [
             'candidate.name' => (string) $candidate?->name,
             'job.title' => (string) $opening?->textIn('title', $locale),
-            'company.name' => $company->displayName($locale),
+            'company.name' => $this->profiles->nameIn($company, $locale),
             'unit.name' => (string) Organization::query()->find($application->unit_id)?->displayName($locale),
             'salary' => LetterTemplates::money($offer->salary_minor, $offer->currency, $locale),
             'start_date' => LetterTemplates::date($offer->start_on, $locale),

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, Printer, ReceiptText } from 'lucide-vue-next';
-import { AppButton, PageFrame } from '@/ui';
+import { AppButton, PageFrame, PaperFooter, PaperHead } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
@@ -32,8 +32,7 @@ const printPaper = () => window.print();
         </template>
         <article v-if="bill" class="mx-auto max-w-[180mm] rounded-xl bg-white p-6 text-[10.5pt] text-black ring-1 ring-line print:p-0 print:ring-0">
             <header class="mb-4 text-center">
-                <p class="text-[14pt] font-bold">{{ bill.organization }}</p>
-                <p v-if="bill.branch && bill.branch !== bill.organization">{{ bill.branch }}</p>
+                <PaperHead center large :name="bill.organization ?? ''" :unit="bill.branch && bill.branch !== bill.organization ? bill.branch : null" />
                 <p class="mt-2 font-semibold">{{ bill.status === 'final' ? t('patient_billing.receipt.bill') : t('patient_billing.receipt.provisional') }}</p>
             </header>
             <dl class="mb-4 grid grid-cols-2 gap-x-4 gap-y-1">
@@ -61,6 +60,7 @@ const printPaper = () => window.print();
                 <p class="font-semibold">{{ t('patient_billing.bill.money') }}</p>
                 <p v-for="item in bill.payments" :key="item.id" class="flex justify-between"><span><span class="font-mono" dir="ltr">{{ item.number }}</span> · {{ t(`patient_billing.method.${item.method}`) }} · {{ formatDateTime(item.received_at) }}</span><span class="tabular">{{ item.kind === 'refund' ? '− ' : '' }}{{ m(item.amount_minor) }}</span></p>
             </section>
+            <PaperFooter />
         </article>
     </PageFrame>
 </template>

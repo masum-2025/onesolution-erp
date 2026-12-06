@@ -2,10 +2,11 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { ArrowLeft, Printer } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { PageFrame, PaperFooter, PaperHead } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
+import { paperUnit } from '@/lib/paper';
 import { formatDate, formatNumber } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { factoryApi } from '../api';
@@ -36,11 +37,9 @@ const printPage = () => window.print();
         </template>
         <article v-if="job" class="paper card p-6">
             <header class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
-                <div>
-                    <p class="text-[17px] font-bold text-fg">{{ company }}</p>
-                    <p class="text-[13px] text-muted">{{ t('factory_erp.gate_pass.heading') }}</p>
-                </div>
+                <PaperHead :name="company" :unit="paperUnit()" />
                 <div class="text-end text-[13px]">
+                    <p class="text-[15px] font-semibold">{{ t('factory_erp.gate_pass.heading') }}</p>
                     <p class="font-mono font-semibold" dir="ltr">{{ number }}</p>
                     <p v-if="rows.length" class="text-muted">{{ day(rows[0].moved_on) }}</p>
                 </div>
@@ -77,6 +76,7 @@ const printPage = () => window.print();
                 <p class="border-t border-line pt-1">{{ t('factory_erp.gate_pass.gate') }}</p>
                 <p class="border-t border-line pt-1">{{ t('factory_erp.gate_pass.received_by') }}</p>
             </footer>
+            <PaperFooter />
         </article>
     </PageFrame>
 </template>

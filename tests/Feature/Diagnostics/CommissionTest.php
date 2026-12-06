@@ -166,6 +166,9 @@ it('opens a verified report from its link without signing in, until it expires',
     $public = "/api/public/diagnostics/reports/{$this->w->c1->id}/{$token}";
     app('auth')->forgetGuards();
     $report = $this->getJson($public)->assertOk()->json('data');
+    // The company's own paper head for a page without a session; nothing of the platform, no ids.
+    expect(array_keys($report['paper']))->toBe(['name', 'address', 'phone', 'email', 'website', 'registrations', 'footer', 'logo_url'])
+        ->and($report['paper']['name']['en'])->toBe($this->w->c1->displayName('en'))->and($report)->not->toHaveKey('logo_url');
     expect($report['patient'])->toBe(['mrn' => $this->rahim['mrn'], 'name' => 'Rahim Uddin', 'sex' => 'male', 'age' => 40])->and($report['tests'])->toHaveCount(2)
         ->and($report['tests'][0]['parameters'][0]['value'])->toBe('14.2')->and($report)->not->toHaveKeys(['bill_id', 'samples', 'notes', 'unit_id', 'id'])
         ->and($report['referrer'])->toBe(['name' => 'Dr. Karim']);

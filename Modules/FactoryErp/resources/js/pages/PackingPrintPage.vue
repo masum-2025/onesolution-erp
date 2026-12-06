@@ -2,10 +2,11 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { ArrowLeft, FileText, Printer, Tags } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { PageFrame, PaperFooter, PaperHead } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
+import { paperUnit } from '@/lib/paper';
 import { barcodeModules } from '@/lib/barcode';
 import { formatNumber } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -73,6 +74,7 @@ const printPage = () => window.print();
 
         <article v-else-if="list" class="paper">
             <header class="paper-head">
+                <PaperHead class="mb-4" :name="currentOrganization().name" :unit="paperUnit()" />
                 <h1>{{ t('factory_erp.packing.paper_title') }} {{ list.number }}</h1>
                 <dl>
                     <div><dt>{{ t('factory_erp.packing.buyer') }}</dt><dd>{{ list.buyer_name ?? '—' }}</dd></div>
@@ -116,6 +118,7 @@ const printPage = () => window.print();
                 <span v-for="row in list.totals" :key="row.variant_key"><b>{{ variantLabel(row.variant_key) || '—' }}</b> {{ formatNumber(row.pieces) }}</span>
                 <span><b>{{ t('factory_erp.packing.cbm') }}</b> {{ formatNumber(cubicMetres(list.volume_cm3)) }}</span>
             </p>
+            <PaperFooter />
         </article>
     </PageFrame>
 </template>

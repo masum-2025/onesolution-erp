@@ -5,18 +5,19 @@ import { textIn } from './texts';
 /**
  * What the company's own papers carry (BR-1), from General settings: never
  * the platform's or a partner's name or logo. Null in a group and in the
- * partner console. `source` is /api/me's context.paper, or a form's preview.
+ * partner console. `source` is /api/me's context.paper, or a form's preview;
+ * `locale` for a paper printed in another language than the screen's.
  */
-export function companyPaper(source = session.me?.context?.paper) {
+export function companyPaper(source = session.me?.context?.paper, locale = undefined) {
     if (!source) return null;
     const registrations = (source.registrations ?? []).filter((item) => item.label && item.number).map((item) => `${item.label}: ${item.number}`);
     return {
         companyId: source.company_id ?? null,
-        name: textIn(source.name),
-        address: textIn(source.address),
+        name: textIn(source.name, locale),
+        address: textIn(source.address, locale),
         contacts: [source.phone, source.email, source.website].filter(Boolean).join(' · '),
         registrations: registrations.join(' · '),
-        footer: textIn(source.footer),
+        footer: textIn(source.footer, locale),
         logo: source.logo_url ? appUrl(source.logo_url) : null,
     };
 }

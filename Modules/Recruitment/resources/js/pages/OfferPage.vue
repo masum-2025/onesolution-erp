@@ -6,7 +6,8 @@ import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { t } from '@/lib/i18n';
@@ -42,11 +43,11 @@ const print = () => window.print();
         <SkeletonRows v-else-if="!offer" :rows="6" />
         <article v-else class="offer-sheet mx-auto bg-white text-[#16181d] shadow-sm print:shadow-none">
             <header class="mb-8 flex items-center justify-between gap-4 border-b border-[#e3e6ec] pb-4">
-                <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-12 w-auto" />
-                <p class="text-end text-[15px] font-semibold">{{ offer.company }}</p>
+                <PaperHead :name="offer.company ?? ''" />
             </header>
             <p v-if="draft" class="mb-4 text-[12px] font-semibold uppercase tracking-wide text-[#b42318]">{{ t('recruitment.offer.draft_mark') }}</p>
             <div class="whitespace-pre-line text-[14.5px] leading-7">{{ offer.letter }}</div>
+            <PaperFooter />
         </article>
     </div>
 </template>

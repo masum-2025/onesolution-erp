@@ -8,7 +8,9 @@ import EmptyState from '@/components/EmptyState.vue';
 import GuideButton from '@/components/GuideButton.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
+import { paperUnit } from '@/lib/paper';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { textIn } from '@/lib/texts';
@@ -78,14 +80,12 @@ async function submit(reason) {
         <ErrorState v-else-if="record.error.value" :error="record.error.value" @retry="record.reload()" />
 
         <article v-else-if="bill" class="card mx-auto max-w-3xl p-5 sm:p-8 print:border-0 print:p-0 print:shadow-none">
+            <PaperHead class="mb-4 border-b border-line pb-4" :name="currentOrganization().name" :unit="paperUnit()" />
             <header class="flex flex-wrap items-start justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-                    <div>
-                        <p class="text-[12px] font-semibold uppercase tracking-wide text-brand-text">{{ t('education_fees.bill.title') }}</p>
-                        <h1 class="text-[18px] font-semibold text-fg">{{ billTitle(bill) }}</h1>
-                        <p class="font-mono text-[12.5px] text-muted" dir="ltr">{{ bill.number }}</p>
-                    </div>
+                <div>
+                    <p class="text-[12px] font-semibold uppercase tracking-wide text-brand-text">{{ t('education_fees.bill.title') }}</p>
+                    <h1 class="text-[18px] font-semibold text-fg">{{ billTitle(bill) }}</h1>
+                    <p class="font-mono text-[12.5px] text-muted" dir="ltr">{{ bill.number }}</p>
                 </div>
                 <AppBadge :tone="state.tone" dot>{{ t(`education_fees.bill_states.${state.key}`) }}</AppBadge>
             </header>
@@ -178,6 +178,7 @@ async function submit(reason) {
                     </tfoot>
                 </table>
             </div>
+            <PaperFooter />
         </article>
 
         <ReasonDialog :open="acting !== null" :busy="busy"

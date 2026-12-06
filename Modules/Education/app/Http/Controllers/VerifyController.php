@@ -4,6 +4,7 @@ namespace Modules\Education\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Platform\Branding\BrandResolver;
+use App\Platform\Branding\Services\CompanyProfiles;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
@@ -25,7 +26,7 @@ use Modules\Education\Services\Education;
  */
 class VerifyController extends Controller
 {
-    public function __invoke(string $organization, string $code, Documents $documents, Education $education, RuleResolver $rules, RuleContextFactory $contexts): JsonResponse
+    public function __invoke(string $organization, string $code, Documents $documents, Education $education, RuleResolver $rules, RuleContextFactory $contexts, CompanyProfiles $profiles): JsonResponse
     {
         $company = preg_match('/^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/', $organization) === 1 ? Organization::query()->find($organization) : null;
         if ($company === null || $company->type !== OrganizationType::Company || ! app(ModuleResolver::class)->isEnabled('education', $company)) {
@@ -39,7 +40,7 @@ class VerifyController extends Controller
 
         return response()->json(['data' => [
             'status' => $document->statusOn($education->today($company)),
-            'institution' => ['name' => $company->displayName(), 'logo_url' => $brand['logo_url'] ?? null, 'color' => $brand['primary_color'] ?? null],
+            'institution' => ['name' => $profiles->nameIn($company), 'logo_url' => $profiles->paper($company)['logo_url'] ?? null, 'color' => $brand['primary_color'] ?? null],
             'document' => [
                 'kind' => $document->kind,
                 'title' => $document->textIn('title'),

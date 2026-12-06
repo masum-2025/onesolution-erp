@@ -2,11 +2,12 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, FileText, Printer } from 'lucide-vue-next';
-import { AppButton, PageFrame } from '@/ui';
+import { AppButton, PageFrame, PaperFooter, PaperHead } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
 import { loadNamespaces, t, tIn } from '@/lib/i18n';
+import { companyPaper, paperUnit } from '@/lib/paper';
 import { textIn } from '@/lib/texts';
 import { ipdApi } from '../api';
 
@@ -22,6 +23,8 @@ const router = useRouter();
 const view = useResource(() => ipd.dischargePaper(route.params.id));
 const paper = computed(() => view.data.value?.data ?? null);
 const organization = computed(() => currentOrganization()?.name ?? '');
+// The unit of the stay, when it is not the company itself.
+const unit = computed(() => (paper.value?.unit && ![organization.value, companyPaper()?.name].includes(paper.value.unit) ? paper.value.unit : paperUnit()));
 const languages = computed(() => (paper.value?.language === 'both' ? ['bn', 'en'] : [paper.value?.language ?? 'bn']));
 const ready = ref(false);
 watch(languages, async (list) => {
@@ -45,8 +48,7 @@ const printPaper = () => window.print();
         </template>
         <article v-if="paper && ready" class="sheet mx-auto w-full max-w-[210mm] bg-white p-[12mm] text-[10.5pt] text-black ring-1 ring-line print:ring-0">
             <header class="border-b-2 border-black pb-2 text-center">
-                <p class="text-[15pt] font-bold">{{ organization }}</p>
-                <p v-if="paper.unit && paper.unit !== organization">{{ paper.unit }}</p>
+                <PaperHead center large :name="organization" :unit="unit" />
                 <p class="mt-1 text-[13pt] font-semibold">{{ say('inpatient.paper.heading') }}</p>
             </header>
             <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 border-b border-black/30 pb-3">
@@ -71,6 +73,7 @@ const printPaper = () => window.print();
                     <p>{{ say('inpatient.paper.signature') }}</p>
                 </div>
             </footer>
+            <PaperFooter />
         </article>
     </PageFrame>
 </template>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { brand } from '@/lib/brand';
+import { companyPaper } from '@/lib/paper';
 import { t } from '@/lib/i18n';
 import { PAPER } from '../lib';
 import LetterText from './LetterText.vue';
@@ -20,6 +20,8 @@ const props = defineProps({
 
 const size = computed(() => PAPER[props.content.page?.size] ?? PAPER.A4);
 const margin = computed(() => props.content.page?.margin_mm ?? 20);
+// The company's own logo, from General settings.
+const logo = computed(() => companyPaper()?.logo);
 const head = computed(() => props.content.letterhead ?? {});
 const blocks = computed(() => (props.content.blocks ?? []).filter((block) => block.type !== 'paragraph' || String(block.text ?? '').trim() !== ''));
 const align = (value) => ({ start: 'text-start', center: 'text-center', end: 'text-end', justify: 'text-justify' })[value] ?? 'text-start';
@@ -38,7 +40,7 @@ const space = { sm: '4mm', md: '8mm', lg: '16mm' };
         </header>
         <header v-else-if="head.style === 'none'" class="mb-6" style="height: 28mm" aria-hidden="true" />
         <header v-else class="mb-6 flex flex-col gap-1 border-b border-[#d4d4d8] pb-4" :class="[justify(head.align), align(head.align)]">
-            <img v-if="head.logo !== false && brand.logo_url" :src="brand.logo_url" alt="" class="h-12 w-auto" />
+            <img v-if="head.logo !== false && logo" :src="logo" alt="" class="h-12 w-auto" />
             <div class="text-[19px] font-semibold tracking-wide">{{ head.company }}</div>
             <div v-if="head.address" class="whitespace-pre-line text-[12px] text-[#52525b]">{{ head.address }}</div>
         </header>

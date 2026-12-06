@@ -1,5 +1,6 @@
 <script setup>
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { formatNumber } from '@/lib/format';
 import { textIn } from '@/lib/texts';
 import { t } from '@/lib/i18n';
@@ -29,11 +30,7 @@ const bandRange = (bands, index) => {
         </p>
 
         <header class="flex items-center gap-4 border-b-2 border-brand pb-3">
-            <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-14 w-auto" />
-            <div class="min-w-0 flex-1">
-                <h2 class="text-[19px] font-bold leading-tight">{{ textIn(data.institution.name) || brand.name }}</h2>
-                <p v-if="data.institution.unit" class="text-muted">{{ textIn(data.institution.unit) }}</p>
-            </div>
+            <PaperHead large :name="textIn(data.institution.name)" :unit="textIn(data.institution.unit) || null" />
             <div class="text-end">
                 <p class="text-[15px] font-semibold uppercase tracking-wide text-brand-text">{{ t('education_exams.cards.title') }}</p>
                 <p class="font-medium">{{ textIn(data.source.name) }}</p>
@@ -116,5 +113,6 @@ const bandRange = (bands, index) => {
         <footer class="mt-auto grid gap-6 pt-14" :style="{ gridTemplateColumns: `repeat(${Math.max(1, data.signatures.length)}, minmax(0, 1fr))` }">
             <div v-for="who in data.signatures" :key="who" class="border-t border-fg/60 pt-1 text-center text-[11.5px] text-muted">{{ t(`education_exams.cards.signs.${who}`) }}</div>
         </footer>
+        <PaperFooter />
     </article>
 </template>

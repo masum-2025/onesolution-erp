@@ -34,6 +34,14 @@ afterEach(() => {
 });
 
 describe('a company\'s own papers', () => {
+    it('print in the paper\'s own language, or from a public answer without a session', () => {
+        expect(mount(PaperHead, { props: { locale: 'bn' } }).text()).toContain('সানরাইজ');
+        expect(mount(PaperHead, { props: { locale: '' } }).text()).toContain('Sunrise Traders');
+        session.me = null;
+        expect(mount(PaperHead, { props: { source: paper, large: true } }).text()).toContain('Sunrise Traders');
+        expect(mount(PaperHead, { props: { name: 'A group' } }).text()).toBe('A group');
+    });
+
     it('carry its logo, name and numbers, never the app\'s brand', () => {
         const head = mount(PaperHead);
         expect(head.text()).toContain('Sunrise Traders');

@@ -10,7 +10,9 @@ import AppField from '@/components/AppField.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
+import { companyPaper } from '@/lib/paper';
 import { confirmAction } from '@/lib/dialogs';
 import { formatDate, formatDecimal, formatMoney, formatNumber } from '@/lib/format';
 import { toast } from '@/lib/toast';
@@ -156,6 +158,8 @@ const permit = computed(() => meta.value.export_permit ?? { required: false, lab
 // (the company's rule, else English; the person may choose another), not the screen's.
 const paper = ref('packing');
 const paperLocale = ref('');
+// The name on the paper's head, and over the signature.
+const seller = computed(() => companyPaper(undefined, paperLocale.value || undefined)?.name || (meta.value.seller?.name ?? org.name));
 watch(() => setup.rules.value.paper_language, (value) => {
     if (!paperLocale.value) paperLocale.value = i18n.locales.includes(value) ? value : (i18n.locales.includes('en') ? 'en' : i18n.locale);
 }, { immediate: true });
@@ -330,10 +334,7 @@ const invoiceRows = computed(() => {
             <!-- The printed paper: hidden on screen, printed alone. -->
             <article class="hidden text-[12px] text-black print:block" :lang="paperLocale" :dir="direction(paperLocale)">
                 <header class="flex items-start justify-between border-b border-black pb-3">
-                    <div class="flex items-center gap-3">
-                        <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-                        <div><div class="text-[16px] font-semibold">{{ meta.seller?.name ?? org.name }}</div><div>{{ brand.name }}</div></div>
-                    </div>
+                    <PaperHead :name="seller" :locale="paperLocale" />
                     <div class="text-end">
                         <div class="text-[18px] font-bold uppercase">{{ pt(`factory_erp.shipments.paper_titles.${paper}`) }}</div>
                         <div class="font-mono" dir="ltr">{{ shipment.number }}</div>
@@ -400,11 +401,11 @@ const invoiceRows = computed(() => {
                         {{ pt('factory_erp.lcs.paper.bill_body', { bank: lc.advising_bank ?? lc.issuing_bank, amount: pm(shipment.value_minor), lc: lc.number, date: pday(lc.issued_on), issuer: lc.issuing_bank }) }}
                     </p>
                     <p>{{ pt('factory_erp.lcs.paper.to', { bank: lc.issuing_bank }) }}</p>
-                    <p class="pt-12">{{ pt('factory_erp.lcs.paper.for', { seller: meta.seller?.name ?? org.name }) }}<br />____________________________</p>
+                    <p class="pt-12">{{ pt('factory_erp.lcs.paper.for', { seller }) }}<br />____________________________</p>
                 </section>
                 <section v-else-if="paper === 'certificate' && lc" class="space-y-4 py-4 text-[13px] leading-relaxed">
                     <p>{{ pt('factory_erp.lcs.paper.certificate_body', { invoice: shipment.number, lc: lc.number, date: pday(lc.issued_on), buyer: meta.buyer?.name ?? '' }) }}</p>
-                    <p class="pt-12">{{ pt('factory_erp.lcs.paper.for', { seller: meta.seller?.name ?? org.name }) }}<br />____________________________</p>
+                    <p class="pt-12">{{ pt('factory_erp.lcs.paper.for', { seller }) }}<br />____________________________</p>
                 </section>
                 <section v-else-if="paper === 'checklist' && lc" class="py-4 text-[13px]">
                     <p class="mb-2">{{ pt('factory_erp.lcs.paper.checklist_intro', { lc: lc.number, bank: lc.advising_bank ?? lc.issuing_bank }) }}</p>
@@ -414,6 +415,7 @@ const invoiceRows = computed(() => {
                     </ul>
                 </section>
                 <p v-if="shipment.note && (paper === 'packing' || paper === 'invoice')" class="mt-3">{{ shipment.note }}</p>
+                <PaperFooter :locale="paperLocale" />
             </article>
         </template>
     </PageFrame>

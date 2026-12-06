@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { formatMoney } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { billTitle, day } from '../labels';
@@ -27,13 +28,7 @@ const thermal = computed(() => props.size === 'thermal');
             {{ t('education_fees.receipt.voided') }}
         </p>
         <header :class="thermal ? 'text-center' : 'flex items-start justify-between gap-4'">
-            <div :class="thermal ? 'flex flex-col items-center gap-1' : 'flex items-center gap-3'">
-                <img v-if="brand.logo_url" :src="brand.logo_url" alt="" :class="thermal ? 'h-8 w-auto' : 'h-11 w-auto'" />
-                <div>
-                    <div class="font-semibold" :class="thermal ? 'text-[13px]' : 'text-[16px]'">{{ receipt.institution ?? brand.name }}</div>
-                    <div v-if="receipt.campus" class="text-muted">{{ receipt.campus }}</div>
-                </div>
-            </div>
+            <PaperHead :center="thermal" :name="receipt.institution ?? ''" :unit="receipt.campus" />
             <div :class="thermal ? 'mt-2' : 'text-end'">
                 <div class="font-semibold uppercase tracking-wide text-brand-text" :class="thermal ? 'text-[12px]' : 'text-[15px]'">{{ t('education_fees.receipt.title') }}</div>
                 <div class="text-muted">{{ t('education_fees.receipt.number') }} <span class="font-mono text-fg" dir="ltr">{{ receipt.number }}</span></div>
@@ -75,5 +70,6 @@ const thermal = computed(() => props.size === 'thermal');
             </div>
             <p class="font-medium text-fg">{{ t('education_fees.receipt.thanks') }}</p>
         </footer>
+        <PaperFooter />
     </article>
 </template>

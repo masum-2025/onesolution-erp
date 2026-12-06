@@ -12,7 +12,9 @@ import EmptyState from '@/components/EmptyState.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { appUrl } from '@/lib/basePath';
-import { brand } from '@/lib/brand';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
+import { companyPaper } from '@/lib/paper';
 import { confirmAction } from '@/lib/dialogs';
 import { formatDate, formatMoney, formatNumber } from '@/lib/format';
 import { toast } from '@/lib/toast';
@@ -140,7 +142,8 @@ const pt = (key, params = {}) => tIn(paperLocale.value, key, params);
 const pn = (value) => formatNumber(value, { locale: paperLocale.value });
 const pm = (minor) => formatMoney({ amount: minor, currency: doc.value?.currency }, paperLocale.value);
 const pday = (date) => (date ? formatDate(`${date}T00:00:00Z`, { dateStyle: 'long', timeZone: 'UTC', locale: paperLocale.value }) : '');
-const seller = computed(() => meta.value.seller?.name ?? org.name);
+// The name on the paper's head, and over the signature.
+const seller = computed(() => companyPaper(undefined, paperLocale.value || undefined)?.name || (meta.value.seller?.name ?? org.name));
 const printItems = computed(() => ['letter', 'bill'].map((key) => ({ label: t(`factory_erp.export_docs.print_${key}`), icon: Printer, onSelect: () => print(key) })));
 async function print(which) {
     paper.value = which;
@@ -266,10 +269,7 @@ async function print(which) {
             <!-- Printed: the covering letter to the bank, or the bill of exchange for the set. -->
             <article class="hidden text-[12px] text-black print:block" :lang="paperLocale" :dir="direction(paperLocale)">
                 <header class="flex items-start justify-between border-b border-black pb-3">
-                    <div class="flex items-center gap-3">
-                        <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-                        <div><div class="text-[16px] font-semibold">{{ seller }}</div><div>{{ brand.name }}</div></div>
-                    </div>
+                    <PaperHead :name="seller" :locale="paperLocale" />
                     <div class="text-end">
                         <div class="text-[18px] font-bold uppercase">{{ pt(`factory_erp.export_docs.paper.${paper}_title`) }}</div>
                         <div class="font-mono" dir="ltr">{{ doc.number }}</div>
@@ -300,6 +300,7 @@ async function print(which) {
                     <p>{{ pt('factory_erp.lcs.paper.to', { bank: lc.issuing_bank }) }}</p>
                     <p class="pt-12">{{ pt('factory_erp.lcs.paper.for', { seller }) }}<br />____________________________</p>
                 </section>
+                <PaperFooter :locale="paperLocale" />
             </article>
         </template>
 

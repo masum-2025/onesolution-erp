@@ -72,6 +72,26 @@ class CompanyProfiles
         ];
     }
 
+    /** The company's name on its papers, in one language. */
+    public function nameIn(Organization $company, ?string $locale = null): string
+    {
+        return $this->text($this->of($company)->name, $locale) ?? $company->displayName($locale);
+    }
+
+    /** The company's address on its papers, in one language; null when it has none. */
+    public function addressIn(Organization $company, ?string $locale = null): ?string
+    {
+        return $this->text($this->of($company)->address, $locale);
+    }
+
+    /** @param  array<string, string>|null  $texts */
+    private function text(?array $texts, ?string $locale): ?string
+    {
+        $texts = array_filter($texts ?? []);
+
+        return $texts[$locale ?? app()->getLocale()] ?? $texts['en'] ?? (array_values($texts)[0] ?? null);
+    }
+
     public function logoUrl(Organization $company, CompanyProfile $profile): ?string
     {
         return $profile->logo_path === null ? null : "/company-logos/{$company->getKey()}?v={$profile->version}";

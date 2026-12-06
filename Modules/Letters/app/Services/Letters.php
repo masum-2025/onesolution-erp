@@ -4,6 +4,7 @@ namespace Modules\Letters\Services;
 
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
+use App\Platform\Branding\Services\CompanyProfiles;
 use App\Platform\Notifications\Services\Notifier;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
@@ -50,6 +51,7 @@ class Letters
         private EmployeeDirectory $directory,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private CompanyProfiles $profiles,
         private Notifier $notifier,
         private AuditLogger $audit,
         private Sources $sources,
@@ -100,10 +102,11 @@ class Letters
 
         $given = $this->fields->values($company, array_keys($employees), $locale, $source);
         $today = CarbonImmutable::now('UTC');
-        $address = $template->letterhead['address'][$locale] ?? $template->letterhead['address']['en'] ?? null;
+        // The design's own address, else the one in General settings.
+        $address = ($template->letterhead['address'][$locale] ?? null) ?: ($template->letterhead['address']['en'] ?? null) ?: $this->profiles->addressIn($company, $locale);
         $common = [
             'letter.date' => $today->locale($locale)->isoFormat('LL'),
-            'company.name' => $company->displayName($locale),
+            'company.name' => $this->profiles->nameIn($company, $locale),
             ...(filled($address) ? ['company.address' => $address] : []),
             ...$inputs,
         ];
@@ -124,7 +127,7 @@ class Letters
         }
 
         $shared = (bool) ($data['shared'] ?? true);
-        $letters = $this->place->transaction($company, function () use ($unit, $company, $template, $employees, $given, $common, $blocks, $locale, $shared, $data, $today, $address, $source, $actor) {
+        $letters = $this->place->transaction($company, function () use ($company, $template, $employees, $given, $common, $blocks, $locale, $shared, $data, $today, $address, $source, $actor) {
             $letters = [];
             foreach ($employees as $id => $employee) {
                 $number = $this->nextNumber($company, $template->code, (int) $today->format('Y'));
@@ -137,7 +140,7 @@ class Letters
                     'number' => $number, 'locale' => $locale, 'title' => mb_substr($template->textIn('name', $locale), 0, 200),
                     'content' => [
                         'page' => $template->page,
-                        'letterhead' => [...$template->letterhead, 'address' => $address, 'company' => $company->displayName($locale)],
+                        'letterhead' => [...$template->letterhead, 'address' => $address, 'company' => $this->profiles->nameIn($company, $locale)],
                         'blocks' => array_map(fn (array $block) => $this->fill($block, $values), $blocks),
                     ],
                     'uses_salary' => $template->uses_salary, 'shared' => $shared,
@@ -202,8 +205,9 @@ class Letters
             $employee = $this->employees($unit, $company, [$employeeId])[$employeeId];
             $values = [...$values, ...($this->fields->values($company, [$employee->id], $locale, $source)[$employee->id] ?? [])];
         }
-        $address = $template->letterhead['address'][$locale] ?? $template->letterhead['address']['en'] ?? null;
-        $values = [...$values, 'company.name' => $company->displayName($locale), 'company.address' => (string) $address,
+        // The design's own address, else the one in General settings.
+        $address = ($template->letterhead['address'][$locale] ?? null) ?: ($template->letterhead['address']['en'] ?? null) ?: $this->profiles->addressIn($company, $locale);
+        $values = [...$values, 'company.name' => $this->profiles->nameIn($company, $locale), 'company.address' => (string) $address,
             'letter.date' => CarbonImmutable::now('UTC')->locale($locale)->isoFormat('LL')];
         foreach ((array) $template->inputs as $input) {
             $values['input.'.$input['key']] = filled($inputs[$input['key']] ?? null) ? $this->inputText($input, (string) $inputs[$input['key']], $locale) : '['.($input['label'][$locale] ?? $input['label']['en']).']';
@@ -211,7 +215,7 @@ class Letters
 
         return [
             'page' => $template->page,
-            'letterhead' => [...$template->letterhead, 'address' => $address, 'company' => $company->displayName($locale)],
+            'letterhead' => [...$template->letterhead, 'address' => $address, 'company' => $this->profiles->nameIn($company, $locale)],
             'blocks' => array_map(fn (array $block) => $this->fill($block, $values), $blocks),
         ];
     }

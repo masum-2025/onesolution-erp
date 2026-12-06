@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { CircleAlert, CircleCheck, CircleX, Clock, RotateCw, ShieldCheck } from 'lucide-vue-next';
 import AppButton from '@/components/AppButton.vue';
+import { appUrl } from '@/lib/basePath';
 import { api } from '@/lib/http';
 import { formatDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -62,7 +63,7 @@ const rows = computed(() => {
             <section class="card overflow-hidden">
                 <!-- The institution that issued it. -->
                 <header v-if="result" class="flex items-center gap-3 border-b border-line px-5 py-4" :style="result.institution.color ? { borderTop: `4px solid ${result.institution.color}` } : {}">
-                    <img v-if="result.institution.logo_url" :src="result.institution.logo_url" alt="" class="size-10 rounded-lg object-contain" />
+                    <img v-if="result.institution.logo_url" :src="appUrl(result.institution.logo_url)" alt="" class="size-10 rounded-lg object-contain" />
                     <span class="min-w-0">
                         <span class="block truncate text-[15px] font-semibold text-fg">{{ result.institution.name }}</span>
                         <span class="block text-[12px] text-muted">{{ t('education.verify.title') }}</span>

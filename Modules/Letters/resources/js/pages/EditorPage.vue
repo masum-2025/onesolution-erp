@@ -11,6 +11,7 @@ import { textIn } from '@/lib/texts';
 import { t } from '@/lib/i18n';
 import { lettersApi } from '../api';
 import { BLOCK_TYPES, blockSummary, fillSample, keyFrom, newBlock, templateTone, unknownPlaceholders } from '../lib';
+import { companyPaper } from '@/lib/paper';
 import LetterPaper from '../components/LetterPaper.vue';
 import TextBox from '../components/TextBox.vue';
 
@@ -148,10 +149,11 @@ watch(person, showReal);
 watch(locale, () => person.value && showReal());
 const sample = computed(() => {
     if (!work.value || !blocks.value) return null;
-    const address = work.value.letterhead.address?.[locale.value] ?? work.value.letterhead.address?.en ?? '';
+    const paper = companyPaper(undefined, locale.value);
+    const address = work.value.letterhead.address?.[locale.value] || work.value.letterhead.address?.en || paper?.address || '';
     return {
         page: work.value.page,
-        letterhead: { ...work.value.letterhead, address, company: org.name ?? '' },
+        letterhead: { ...work.value.letterhead, address, company: paper?.name || (org.name ?? '') },
         blocks: fillSample(blocks.value, examples.value[locale.value] ?? groups.value, work.value.inputs, (label) => textIn(label, locale.value)),
     };
 });

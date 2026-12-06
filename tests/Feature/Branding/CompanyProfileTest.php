@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 /*
@@ -104,6 +105,26 @@ it('refuses unsafe or unknown values', function (array $change, string $field) {
     [['logo_path' => 'x.png'], 'logo_path'],
     [['organization_id' => '01m7g3q62h794nb2yv1x0bm88a'], 'organization_id'],
 ]);
+
+it('gives the name and address in one language for letters, else the company\'s own name', function () {
+    $profiles = app(CompanyProfiles::class);
+    expect($profiles->nameIn($this->w->c1, 'bn'))->toBe($this->w->c1->displayName('bn'))->and($profiles->addressIn($this->w->c1, 'bn'))->toBeNull();
+
+    $this->asToken($this->token)->patchJson($this->url, $this->values)->assertOk();
+    expect($profiles->nameIn($this->w->c1, 'bn'))->toBe('সানরাইজ ট্রেডার্স')
+        ->and($profiles->nameIn($this->w->c1, 'ar'))->toBe('Sunrise Traders Ltd.')
+        ->and($profiles->addressIn($this->w->c1, 'bn'))->toBe("12 Station Road\nDhaka")
+        ->and($profiles->addressIn($this->w->g2, 'en'))->toBeNull();
+});
+
+it('keeps the app\'s brand out of every module\'s screens and papers', function () {
+    $found = collect(File::glob(base_path('Modules/*/resources/js')))
+        ->flatMap(fn (string $folder) => File::allFiles($folder))
+        ->filter(fn ($file) => in_array($file->getExtension(), ['vue', 'js'], true) && str_contains($file->getContents(), '@/lib/brand'))
+        ->map(fn ($file) => $file->getPathname())->values()->all();
+
+    expect($found)->toBe([]);
+});
 
 it('stores the logo privately, replaces it and can leave it off the papers', function () {
     $this->asToken($this->token)->postJson("{$this->url}/logo", ['file' => UploadedFile::fake()->create('x.svg', 2, 'image/svg+xml')])->assertUnprocessable();

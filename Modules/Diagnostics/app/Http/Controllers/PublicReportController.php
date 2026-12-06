@@ -3,11 +3,12 @@
 namespace Modules\Diagnostics\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Platform\Branding\BrandResolver;
+use App\Platform\Branding\Services\CompanyProfiles;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
 use Modules\Diagnostics\Exceptions\DiagnosticsException;
 use Modules\Diagnostics\Services\ReportLinks;
 use Modules\Diagnostics\Services\ReportView;
@@ -21,7 +22,7 @@ use Modules\Diagnostics\Services\ReportView;
  */
 class PublicReportController extends Controller
 {
-    public function __invoke(string $organization, string $token, ReportLinks $links, ReportView $view, ModuleResolver $modules): JsonResponse
+    public function __invoke(string $organization, string $token, ReportLinks $links, ReportView $view, ModuleResolver $modules, CompanyProfiles $profiles): JsonResponse
     {
         $company = preg_match('/^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/', $organization) === 1 ? Organization::query()->find($organization) : null;
         $on = $company !== null && collect(['patients', 'patient_billing', 'diagnostics'])->every(fn (string $key) => $modules->isEnabled($key, $company));
@@ -30,14 +31,14 @@ class PublicReportController extends Controller
         }
         $order = $links->open($company, $token);
         $report = $view->full($company, $order, verifiedOnly: true);
-        $brand = app(BrandResolver::class)->for($company->partner, $company);
 
         return response()->json(['data' => [
             'number' => $report['number'],
             'created_at' => $report['created_at'],
             'organization' => $company->displayName(),
             'branch' => Organization::query()->find($order->unit_id)?->displayName(),
-            'logo_url' => $brand['logo_url'] ?? null,
+            // The company's own logo, name and numbers (General settings), never the platform's.
+            'paper' => Arr::except($profiles->paper($company) ?? [], ['company_id', 'set']),
             'patient' => $report['patient'] === null ? null : array_intersect_key($report['patient'], array_flip(['mrn', 'name', 'sex', 'age'])),
             'referrer' => $report['referrer'] === null ? null : ['name' => $report['referrer']['name']],
             'tests' => collect($report['tests'])->filter(fn (array $line) => $line['amendment'] > 0)->map(fn (array $line) => [

@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue';
+import PaperFooter from '@/components/PaperFooter.vue';
+import PaperHead from '@/components/PaperHead.vue';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { rangeText } from '../api';
@@ -16,9 +18,8 @@ const tests = computed(() => (props.report.tests ?? []).filter((line) => line.am
 <template>
     <article class="mx-auto max-w-[190mm] rounded-xl bg-white p-6 text-[10pt] text-black ring-1 ring-line print:p-0 print:ring-0">
         <header class="mb-4 border-b border-black pb-3 text-center">
-            <img v-if="report.logo_url" :src="report.logo_url" alt="" class="mx-auto mb-1 h-10 w-auto" />
-            <p class="text-[15pt] font-bold">{{ report.organization }}</p>
-            <p v-if="report.branch && report.branch !== report.organization">{{ report.branch }}</p>
+            <!-- The public link has no signed-in company: its answer carries the paper. -->
+            <PaperHead center large :source="report.paper" :name="report.organization ?? ''" :unit="report.branch && report.branch !== report.organization ? report.branch : null" />
             <p class="mt-1 font-semibold">{{ t('diagnostics.report.heading') }}</p>
         </header>
         <dl class="mb-4 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -48,5 +49,6 @@ const tests = computed(() => (props.report.tests ?? []).filter((line) => line.am
         </section>
         <p v-if="!tests.length" class="text-gray-600">{{ t('diagnostics.report.nothing') }}</p>
         <footer class="mt-6 border-t border-gray-400 pt-2 text-[8pt] text-gray-600">{{ t('diagnostics.report.footer') }}</footer>
+        <PaperFooter :source="report.paper" />
     </article>
 </template>

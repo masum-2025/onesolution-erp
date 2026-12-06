@@ -2,6 +2,7 @@
 
 namespace Modules\Education\Services;
 
+use App\Platform\Branding\Services\CompanyProfiles;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
@@ -28,7 +29,7 @@ class DocumentValues
 {
     private const BANGLA_DIGITS = ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯'];
 
-    public function __construct(private Education $education, private Fields $fields) {}
+    public function __construct(private Education $education, private Fields $fields, private CompanyProfiles $profiles) {}
 
     /**
      * @param  array<string, mixed>  $template  kind, locale, layout, inputs
@@ -71,7 +72,7 @@ class DocumentValues
                 $key === 'shift' => $list($section?->shift_id),
                 $key === 'medium' => $list($section?->medium_id),
                 $key === 'stream' => $list($section?->stream_id),
-                $key === 'institution.name' => $company->displayName($locale),
+                $key === 'institution.name' => $this->profiles->nameIn($company, $locale),
                 $key === 'document.number' => (string) ($document['number'] ?? ''),
                 $key === 'document.date' => $this->date($document['date'] ?? null, $locale),
                 $key === 'document.valid_until' => $this->date($document['valid_until'] ?? null, $locale),

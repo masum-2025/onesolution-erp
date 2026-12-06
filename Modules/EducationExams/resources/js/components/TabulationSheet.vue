@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { brand } from '@/lib/brand';
+import PaperHead from '@/components/PaperHead.vue';
 import { formatNumber } from '@/lib/format';
 import { textIn } from '@/lib/texts';
 import { t } from '@/lib/i18n';
@@ -28,12 +28,8 @@ const sections = computed(() => [...new Set(props.data.students.map((card) => ca
 <template>
     <article class="mx-auto w-full bg-surface p-4 text-[11px] text-fg print:p-0">
         <header class="mb-2 flex items-center gap-3 border-b-2 border-brand pb-2">
-            <img v-if="brand.logo_url" :src="brand.logo_url" alt="" class="h-10 w-auto" />
-            <div class="min-w-0 flex-1">
-                <h2 class="text-[15px] font-bold leading-tight">{{ textIn(data.institution.name) || brand.name }}</h2>
-                <p class="text-muted">{{ t('education_exams.cards.tabulation') }} · {{ textIn(data.source.name) }} · {{ textIn(data.source.session) }}</p>
-            </div>
-            <p class="text-end text-muted">{{ textIn(data.students[0]?.level) }}<template v-if="sections"> · {{ sections }}</template></p>
+            <PaperHead :name="textIn(data.institution.name)" :unit="textIn(data.institution.unit) || null" />
+            <p class="text-end text-muted">{{ t('education_exams.cards.tabulation') }} · {{ textIn(data.source.name) }} · {{ textIn(data.source.session) }}<br />{{ textIn(data.students[0]?.level) }}<template v-if="sections"> · {{ sections }}</template></p>
         </header>
         <div class="overflow-x-auto">
             <table class="w-full border-collapse">

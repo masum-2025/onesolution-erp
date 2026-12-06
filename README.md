@@ -938,8 +938,13 @@ registration numbers and a footer. The platform's or a partner's name and logo a
   (CSV stays plain data).
 - Rule `regional.registration_labels` (country-specific): the numbers offered. A new country is a
   new value, no code.
-- BR-1b (next): education, health, factory, recruitment and letter papers still use the app brand
-  or their own head.
+- BR-1b: report cards, tabulation sheets, fee bills and receipts, lab reports (the public link
+  too: its answer carries `paper`), hospital bills, prescriptions, serial slips, discharge papers,
+  patient cards, gate passes, packing lists, export papers (in the paper's own language), job
+  offers and letters use it too. Letters and education documents take the name (`company.name`,
+  `institution.name`) when issued; a letter design without an address takes the company's.
+- `CompanyProfileTest` refuses the app brand (`@/lib/brand`) in a module's screens. Public websites
+  (careers, school site) keep their own brand settings.
 
 ### Invitations
 

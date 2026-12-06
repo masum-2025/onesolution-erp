@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, Plus, Printer, Stethoscope } from 'lucide-vue-next';
-import { AppButton, PageFrame } from '@/ui';
+import { AppButton, PageFrame, PaperFooter, PaperHead } from '@/ui';
 import { useResource } from '@/lib/useResource';
 import { formatDate, formatMoney } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
@@ -35,7 +35,7 @@ const printSlip = () => window.print();
             <AppButton variant="primary" :icon="Printer" @click="printSlip">{{ t('outpatient.slip.print') }}</AppButton>
         </template>
         <div v-if="serial" class="slip mx-auto w-[80mm] rounded bg-white p-[4mm] text-center text-black ring-1 ring-line print:rounded-none print:ring-0">
-            <p class="text-[11pt] font-semibold">{{ organization.name }}</p>
+            <PaperHead center :name="organization.name" />
             <p class="mt-1 text-[10pt] font-medium">{{ serial.doctor?.name }}</p>
             <p v-if="serial.doctor?.specialty" class="text-[8.5pt]">{{ serial.doctor.specialty }}</p>
             <p class="text-[8.5pt]">{{ serial.chamber?.name }}<template v-if="serial.chamber?.room"> · {{ t('outpatient.slip.room', { room: serial.chamber.room }) }}</template></p>
@@ -48,6 +48,7 @@ const printSlip = () => window.print();
                 <p v-if="serial.due_minor > 0" class="font-medium">{{ t('outpatient.slip.due', { amount: money(serial.due_minor) }) }}</p>
             </div>
             <p class="mt-3 text-[7.5pt]">{{ t('outpatient.slip.footer') }}</p>
+            <PaperFooter />
         </div>
     </PageFrame>
 </template>
