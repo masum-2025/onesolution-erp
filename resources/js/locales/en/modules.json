@@ -93,7 +93,7 @@
         "required": "Needed",
         "sectors": "Made for",
         "all_sectors": "Every sector",
-        "missing": "The full guide of this module is not written yet."
+        "missing": "This module is not ready yet: it has no screens to work with."
     },
     "guide": {
         "list": {

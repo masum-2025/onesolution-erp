@@ -49,16 +49,23 @@ it('is not reached through another client or another partner\'s client', functio
     }
 });
 
-it('keeps every written guide whole', function () {
+it('has a whole guide for every module that has screens', function () {
     $registry = app(ModuleRegistry::class);
-    $written = 0;
+    // Only a name, a switch and a menu line so far: a guide would promise what is not there.
+    // Building one of them takes it off this list and adds its guide.php.
+    $notBuilt = [
+        'api_integration', 'carbon_management', 'custom_reports', 'document_ai',
+        'energy_monitoring', 'external_integrations', 'multi_currency',
+    ];
+    $without = [];
 
     foreach ($registry->keys() as $key) {
         $text = app(ModuleGuides::class)->text($key);
         if ($text === null) {
-            continue; // SHOW-2b-2 writes the rest, then every module must have one.
+            $without[] = $key;
+
+            continue;
         }
-        $written++;
 
         expect(array_keys($text))->toBe(['summary', 'does', 'start', 'works_with'], $key)
             ->and(trim($text['summary']))->not->toBe('', $key)
@@ -74,5 +81,5 @@ it('keeps every written guide whole', function () {
         }
     }
 
-    expect($written)->toBeGreaterThanOrEqual(18);
+    expect($without)->toEqualCanonicalizing($notBuilt);
 });

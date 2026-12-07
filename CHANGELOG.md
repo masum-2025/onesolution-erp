@@ -13,7 +13,7 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
   are off in companies of other sectors; their data is kept. New category:
   garments factory (run `php artisan packaging:sync`).
 - "Info" on each module's card: what it does, how to start, its permissions and
-  the modules it works with (education and healthcare first).
+  the modules it works with.
 - Opening the app offline never shows a website or demo page instead.
 - `demo:prepare` works on a platform that already has clients: the demo
   seeders find their own "Demo Group" and never touch (or skip because of) a
