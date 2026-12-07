@@ -126,10 +126,26 @@ class VisitController extends Controller
         return response()->json([
             'data' => $this->presenter->list($company, $list, $this->employees->many($company, $list->pluck('employee_id')->unique()->values()->all())),
             'meta' => [
-                'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(),
+                'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'last_page' => $page->lastPage(),
                 'orders' => $visits()->where('outcome', Visit::ORDER)->count(), 'flagged' => $flagged($visits())->count(),
             ],
         ]);
+    }
+
+    /** What a supervisor filters by: the territories they look after and the people who made visits there. */
+    public function lookups(Request $request, string $organization): JsonResponse
+    {
+        [$unit, $company] = $this->place($organization);
+        Gate::authorize('field_force.supervise', $unit);
+        $territories = $this->dealers->visibleTerritories($unit, $company, $request->user());
+        $people = $this->visits->query($company)->whereIn('unit_id', $this->workplace->subtreeIds($unit))
+            ->when($territories !== null, fn ($query) => $query->whereIn('territory_id', $territories))
+            ->distinct()->pluck('employee_id')->map(fn ($id) => (string) $id)->all();
+
+        return response()->json(['data' => [
+            'territories' => collect($this->dealers->choices($company)['territories'])->filter(fn (array $item) => $territories === null || in_array($item['id'], $territories, true))->values(),
+            'employees' => collect($this->employees->many($company, $people))->map(fn ($employee) => ['id' => $employee->id, 'name' => $employee->name])->sortBy('name')->values(),
+        ]]);
     }
 
     /** @return array{0: Organization, 1: Organization} The unit in the address and its company. */

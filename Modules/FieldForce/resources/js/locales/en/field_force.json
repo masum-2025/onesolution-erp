@@ -1,0 +1,91 @@
+{
+    "outcome": { "running": "Running", "order": "Order taken", "no_order": "No order", "closed": "Shop closed" },
+    "flag": {
+        "far": "Far away",
+        "unmatched": "Outlet has no saved location",
+        "no_location": "No location",
+        "vague": "Location not exact",
+        "short": "Very short"
+    },
+    "me": {
+        "title": "Today's visits",
+        "text": "Press \"I am here\" at the shop, then finish the visit with its result.",
+        "visits": "Visits today",
+        "orders": "Orders today",
+        "waiting": "{count} not sent yet. They go by themselves when the network is back.",
+        "not_sent": "Not sent",
+        "refused": "{count} taps made without a network were not accepted. Check today's visits and tell your supervisor if one is missing.",
+        "seen": "OK, seen",
+        "running": "Since {time} · {minutes} min",
+        "outlet": "Outlet",
+        "metres": "{metres} m away",
+        "result": "What came of it?",
+        "note": "Note (optional)",
+        "finish": "Finish visit",
+        "not_working": "Start work on your timer first (or end your break). Then you can start a visit.",
+        "open_timer": "Open my timer",
+        "search": "Find a shop by name, number or phone",
+        "nearest": "Nearest first",
+        "start": "I am here",
+        "no_point": "no saved location",
+        "none_found": "No shop found",
+        "no_outlets": "No shops in your territories yet",
+        "no_outlets_text": "Ask your supervisor to put you on a territory and add its shops.",
+        "more": "There are more shops. Type a name to find one.",
+        "privacy": "Your location is taken only when you press a button here, never in between.",
+        "no_location": "Your location could not be found. Turn on location on your phone and try again.",
+        "offline_off": "No network, and Offline mode is off on this phone. Turn it on when you are online.",
+        "kept": "Kept on this phone. It goes when the network is back.",
+        "lease_expired": "Offline mode has run out on this phone. Go online once to renew it.",
+        "not_kept": "Could not keep this on the phone. Try again when you are online.",
+        "try_again": "The start of this visit has not reached the server. Try again in a moment.",
+        "today": "Visits made today"
+    },
+    "list": {
+        "title": "Visits",
+        "text": "Shop visits in the territories you look after.",
+        "from": "From",
+        "to": "To",
+        "all": "All",
+        "only_flagged": "Only marked ones",
+        "totals": "{visits} visits · {orders} orders · {flagged} marked",
+        "for_minutes": "{minutes} min",
+        "empty": "No visits found",
+        "empty_text": "Choose other days or filters.",
+        "date": "Date",
+        "code": "Code",
+        "person": "Representative",
+        "number": "Outlet no.",
+        "outlet": "Outlet",
+        "territory": "Territory",
+        "start": "Start",
+        "end": "End",
+        "minutes": "Minutes",
+        "result": "Result",
+        "metres": "Metres away",
+        "flags": "Marks",
+        "note": "Note"
+    },
+    "guide": {
+        "me": {
+            "title": "How to make visits",
+            "steps": {
+                "1": "Start work on your timer (My attendance).",
+                "2": "At the shop, press \"Nearest first\" or type its name, then press \"I am here\".",
+                "3": "When you leave, choose the result and press \"Finish visit\"."
+            },
+            "tips": { "1": "Turn on Offline mode on your phone once: then visits work without a network too." },
+            "mistakes": { "1": "Pressing \"I am here\" before reaching the shop: the visit is marked as far away." }
+        },
+        "visits": {
+            "title": "How to check visits",
+            "steps": {
+                "1": "Choose the days, and a territory or representative if you like.",
+                "2": "Tick \"Only marked ones\" to see visits from far away or very short ones.",
+                "3": "@core.guide_steps.export"
+            },
+            "tips": { "1": "Save each shop's location in Dealer network, so visits can be matched." },
+            "settings": "How near counts, what happens far away and the shortest visit are in the Field force settings."
+        }
+    }
+}

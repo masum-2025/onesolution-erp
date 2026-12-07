@@ -85,8 +85,27 @@ return [
             'sort_order' => 50,
         ],
     ],
-    // The screens (and their menu) come with FF-1b.
-    'menu' => [],
+    'menu' => [
+        [
+            'key' => 'field_force',
+            'label' => 'field_force::module.menu',
+            'route' => '/field-force',
+            'icon' => 'map-pin',
+            'order' => 60,
+            'section' => 'business',
+            'children' => [
+                ['key' => 'mine', 'label' => 'field_force::module.menu_mine', 'route' => '/field-force/me', 'permission' => 'field_force.visit'],
+                ['key' => 'visits', 'label' => 'field_force::module.menu_visits', 'route' => '/field-force/visits', 'permission' => 'field_force.supervise'],
+            ],
+        ],
+    ],
+    // The header "New" menu: starting a visit from anywhere.
+    'quick_actions' => [
+        ['key' => 'visit', 'label' => 'field_force::module.start_visit', 'route' => '/field-force/me', 'permission' => 'field_force.visit', 'icon' => 'map-pin'],
+    ],
+    'reports' => [
+        ['key' => 'visits', 'label' => 'field_force::module.menu_visits', 'route' => '/field-force/visits', 'permission' => 'field_force.supervise'],
+    ],
     'events' => [],
     'is_core' => false,
     'requires_consent' => false,

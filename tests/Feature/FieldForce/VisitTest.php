@@ -196,6 +196,10 @@ it('keeps visits and outlets to the person, their territories, the company and t
     // The representative has no team list; a supervisor sees only their own territories.
     ($this->list)('sr')->assertForbidden();
     ($this->list)('lead')->assertOk()->assertJsonPath('meta.total', 0);
+    $lookups = fn (string $who) => $this->asToken($this->token[$who])->getJson(($this->api)('field-force/visits/lookups'));
+    $lookups('sr')->assertForbidden();
+    expect($lookups('lead')->assertOk()->json('data'))->toBe(['territories' => [['id' => (string) $this->t2->id, 'name' => 'T2']], 'employees' => []])
+        ->and($lookups('boss')->assertOk()->json('data.employees.*.name'))->toBe(['Masum']);
     ($this->list)('lead', "&territory_id={$this->t1->id}")->assertOk()->assertJsonPath('meta.total', 0);
     ($this->list)('boss', "&territory_id={$this->t1->id}")->assertOk()->assertJsonPath('meta.total', 1);
     ($this->list)('boss', "&territory_id={$this->t2->id}")->assertOk()->assertJsonPath('meta.total', 0);

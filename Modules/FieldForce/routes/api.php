@@ -15,6 +15,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:field_force'])
         Route::get('me/visits', [VisitController::class, 'mine']);
         Route::get('me/outlets', [VisitController::class, 'outlets']);
         Route::get('visits', [VisitController::class, 'index']);
+        Route::get('visits/lookups', [VisitController::class, 'lookups']);
 
         Route::middleware('throttle:field-force-visit')->group(function () {
             Route::post('me/visits', [VisitController::class, 'start']);

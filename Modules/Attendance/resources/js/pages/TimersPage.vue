@@ -11,7 +11,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import { useResource } from '@/lib/useResource';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { currentOrganization, session } from '@/lib/session';
 import { t } from '@/lib/i18n';
 import { attendanceApi } from '../api';
@@ -60,6 +60,9 @@ const duration = (minutes) => t('attendance.duration', durationParts(minutes));
 // The end of a timer that stopped by itself is the limit, not when the work ended.
 const ended = (item) => (item.status === 'held' ? null : item.ended_at);
 
+// Visits made in the timer (Field force on; people without visits show none).
+const visits = (item) => (item.visits?.visits ? t('attendance.timers.visits', { visits: formatNumber(item.visits.visits), orders: formatNumber(item.visits.orders) }) : '');
+
 // Export and print: every page of what is shown. Never the places.
 const exported = computed(() => ({
     module: 'attendance',
@@ -72,6 +75,12 @@ const exported = computed(() => ({
         { key: 'ended_at', label: t('attendance.export.out'), value: (item) => (ended(item) ? time(ended(item)) : '') },
         { key: 'break_seconds', label: t('attendance.timers.break'), value: (item) => Math.floor(item.break_seconds / 60) },
         { key: 'worked_minutes', label: t('attendance.export.worked'), value: (item) => (item.worked_minutes ? duration(item.worked_minutes) : '') },
+        ...(items.value.some((item) => item.visits)
+            ? [
+                  { key: 'visits', label: t('attendance.timers.visits_column'), type: 'number', value: (item) => item.visits?.visits ?? 0 },
+                  { key: 'orders', label: t('attendance.timers.orders_column'), type: 'number', value: (item) => item.visits?.orders ?? 0 },
+              ]
+            : []),
         { key: 'status', label: t('attendance.export.status'), value: (item) => t(`attendance.timer.status.${item.status}`) },
         { key: 'review_note', label: t('attendance.export.note') },
     ],
@@ -113,6 +122,7 @@ const exported = computed(() => ({
                             {{ time(item.started_at) }} – {{ time(ended(item)) }}
                             <template v-if="item.break_seconds >= 60"> · {{ t('attendance.timer.break_of', { time: duration(Math.floor(item.break_seconds / 60)) }) }}</template>
                             <template v-if="item.worked_minutes"> · {{ duration(item.worked_minutes) }}</template>
+                            <template v-if="visits(item)"> · {{ visits(item) }}</template>
                         </p>
                         <p v-if="item.review_note" class="text-[12.5px] text-muted">“{{ item.review_note }}”</p>
                     </div>

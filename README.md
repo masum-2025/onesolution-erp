@@ -8110,7 +8110,7 @@ depends on this module.
   checks, commission bases, rates and flash offer limits are data and rules. A sector that pays field staff (SR / TSO)
   incentives adds them in DL-6; the chart template of a new country maps `trade_schemes.claims`.
 
-## Field force (module `field_force`, FF-1a backend)
+## Field force (module `field_force`, FF-1a backend, FF-1b screens)
 
 Sales representatives' visits to the dealers and outlets of their own territories. `requires`:
 `dealer_network`, `attendance`. Outlets come from `DealerDirectory` (`outlets()`, `assignedPoints()`,
@@ -8134,7 +8134,11 @@ Sales representatives' visits to the dealers and outlets of their own territorie
   `field_sales_rep`, which cannot edit outlets and so cannot move an outlet's saved point.
 - **API** (`/api/organizations/{org}/field-force`): `GET me/visits`, `GET me/outlets?search=`,
   `POST me/visits`, `POST me/visits/{id}/finish`, `GET visits?from&to&employee_id&territory_id&flagged`.
-  Offline kind `field_force.visit` (steps `start`, `finish` with `visit_op_id`).
+  `GET visits/lookups` (filters). Offline kind `field_force.visit` (steps `start`, `finish` with `visit_op_id`).
+- **Screens:** `/field-force/me` (Today's visits: nearest first on request, "I am here", result, also
+  without a network: outlets and visits are kept encrypted, taps wait behind timer taps) and
+  `/field-force/visits` (supervisor list, filters, export). The timer pages show the outlet a day was
+  started at and visits · orders beside the hours. Phone location: `resources/js/lib/position.js`.
 - **Known limits:** fake GPS apps are not caught (DL-7); someone with `dealer_network.edit` can move an
   outlet's saved point (audited). Visits started in a timer that is later rejected stay listed.
 - **Future expansion:** a new sector, country or partner needs no code: distances, minutes and what

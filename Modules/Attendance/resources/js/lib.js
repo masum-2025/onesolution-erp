@@ -203,14 +203,7 @@ export function microToDecimal(micro) {
     return micro < 0 ? `-${text}` : text;
 }
 
-/** A browser position as the API wants it: whole millionths of a degree and metres. */
-export function positionFix(coords) {
-    return {
-        latitude_micro: Math.round(coords.latitude * 1000000),
-        longitude_micro: Math.round(coords.longitude * 1000000),
-        accuracy_m: Math.max(0, Math.round(coords.accuracy ?? 0)),
-    };
-}
+export { positionFix } from '@/lib/position';
 
 /** A first guess of an attendance machine file's columns, from its headings. */
 export function guessDeviceColumns(columns) {

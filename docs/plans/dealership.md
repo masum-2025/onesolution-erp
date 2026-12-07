@@ -27,7 +27,7 @@ warning), Statement and Health tabs on the dealer account, portal statement; men
 
 FF-1a built 2026-12-07 (before DL-6, for SR attendance): module `field_force` started with visits
 (start / finish with an outcome, offline), starting the day at an outlet, visit counts beside the
-timer. FF-1b = its screens. DL-6 adds routes, outlet orders and van sales to the same module.
+timer. FF-1b (screens) built 2026-12-07. DL-6 adds routes, outlet orders and van sales to the same module.
 
 DL-4a split (2026-12-04): 4a-1 schemes on orders + budgets + accrual, 4a-2 targets, achievement,
 commission, claims; then 4b screens. Defaults taken: commission for dealers only (SR/TSO incentive

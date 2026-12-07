@@ -78,7 +78,8 @@ async function settle(action) {
                     <span class="tabular">{{ time(mark.marked_at) }}</span>
                     <span class="flex-1 text-[12px] text-muted">
                         <template v-if="mark.source === 'offline'">{{ t('attendance.timers.offline') }}</template>
-                        <template v-if="mark.distance_m !== null"> · {{ t('attendance.timers.distance', { metres: formatNumber(mark.distance_m) }) }}</template>
+                        <template v-if="mark.place_name"> · {{ t('attendance.timers.at_place', { place: mark.place_name, metres: formatNumber(mark.distance_m) }) }}</template>
+                        <template v-else-if="mark.distance_m !== null"> · {{ t('attendance.timers.distance', { metres: formatNumber(mark.distance_m) }) }}</template>
                         <template v-else-if="mark.accuracy_m !== null"> · {{ t('attendance.timers.accuracy', { metres: formatNumber(mark.accuracy_m) }) }}</template>
                     </span>
                     <a v-if="(mark.latitude_micro ?? null) !== null" :href="mapLink(mark)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-brand-text underline">
