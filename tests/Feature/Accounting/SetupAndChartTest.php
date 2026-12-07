@@ -4,6 +4,7 @@ use App\Platform\Audit\AuditLog;
 use App\Platform\Audit\AuditQuery;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
+use Modules\Accounting\Charts\ChartTemplates;
 use Modules\Accounting\Models\Account;
 use Modules\Accounting\Models\PostingAccount;
 
@@ -179,4 +180,15 @@ it('adds a template account a later release brought, under its group, before map
     $accounts()->where('code', '2110')->update(['code' => '2115']);
     $this->artisan('accounting:map-postings')->assertSuccessful();
     expect($accounts()->where('code', '2115')->count())->toBe(1);
+});
+
+it('points every posting key of every chart template at an account of that chart', function () {
+    $templates = app(ChartTemplates::class);
+    foreach ($templates->keys() as $chart) {
+        $accounts = collect($templates->accounts($chart))->keyBy(fn (array $account) => (string) $account['code']);
+        foreach ($templates->postings($chart) as $key => $code) {
+            expect($accounts->has((string) $code))->toBeTrue("{$chart}: {$key} points at {$code}, not in the chart")
+                ->and($accounts[(string) $code]['group'])->toBeFalse("{$chart}: {$key} points at the group {$code}");
+        }
+    }
 });

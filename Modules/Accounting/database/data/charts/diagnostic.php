@@ -27,5 +27,6 @@ return [
         'diagnostics.commission_expense' => '5180', 'diagnostics.commission_payable' => '2145',
         'crm.sales' => '4210', 'projects.services' => '4210', 'inventory.cogs' => '5190',
         'pos.sales' => '4210', 'online_orders.sales' => '4210',
+        'dealer_sales.sales' => '4210', 'dealer_sales.returns' => '4210', 'trade_schemes.claims' => '4210',
     ],
 ];
