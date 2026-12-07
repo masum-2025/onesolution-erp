@@ -17,7 +17,7 @@ use Modules\Pos\Offline\SaleSync;
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-02 04:00:00', 'UTC'));
     config(['tenancy.throttle.sensitive' => 1000]);
-    $this->w = hrmWorld($this);
+    $this->w = hrmWorld($this, 'hospital');
     foreach ([$this->w->g1, $this->w->g2, $this->w->g3] as $group) {
         // A plan with every module (no listed plan names Pharmacy until the sector packages, H-5).
         setPlan($group, 'business');

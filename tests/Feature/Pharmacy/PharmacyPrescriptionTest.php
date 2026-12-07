@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-02 04:00:00', 'UTC'));
     config(['tenancy.throttle.sensitive' => 1000]);
-    $this->w = hrmWorld($this);
+    $this->w = hrmWorld($this, 'hospital');
     $this->modules = ['inventory', 'pos', 'accounting', 'pharmacy', 'patients', 'patient_billing', 'outpatient'];
     setPlan($this->w->g1, 'business');
     foreach ($this->modules as $module) {

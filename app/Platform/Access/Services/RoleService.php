@@ -11,6 +11,7 @@ use App\Platform\Access\Models\RoleTemplate;
 use App\Platform\Access\PermissionCatalog;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Localization\LanguageRegistry;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\OrganizationMembership;
@@ -30,6 +31,7 @@ class RoleService
         private AccessResolver $access,
         private PermissionCatalog $catalog,
         private AuditLogger $audit,
+        private SectorCatalog $sectors,
     ) {}
 
     /**
@@ -44,18 +46,20 @@ class RoleService
     }
 
     /**
-     * Templates for the organization's sector (nearest sector in the chain),
-     * plus the ones for every sector.
+     * Templates for the organization's sector (nearest sector in the chain) and
+     * the others of its group (a garments factory gets the factory's), plus the
+     * ones for every sector.
      *
      * @return Collection<int, RoleTemplate>
      */
     public function templatesFor(Organization $organization): Collection
     {
         $sector = $this->sectorOf($organization);
+        $group = $this->sectors->has($sector) ? $this->sectors->groups()[$this->sectors->get($sector)->group] : array_filter([$sector]);
 
         return RoleTemplate::query()
             ->whereNull('deprecated_at')
-            ->where(fn ($query) => $query->whereNull('sector_key')->when($sector !== null, fn ($q) => $q->orWhere('sector_key', $sector)))
+            ->where(fn ($query) => $query->whereNull('sector_key')->orWhereIn('sector_key', $group))
             ->orderBy('sort_order')
             ->get();
     }

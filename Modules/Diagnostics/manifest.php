@@ -31,7 +31,7 @@ return [
     'category' => 'business',
     'requires' => ['patients', 'patient_billing'],
     // Any sector may turn it on; the diagnostic and hospital packages (H-5) turn it on by default.
-    'sectors' => ['*'],
+    'sectors' => ['hospital', 'diagnostic'],
     'plans' => ['*'],
     'permissions' => ['diagnostics.view', 'diagnostics.order', 'diagnostics.collect', 'diagnostics.result', 'diagnostics.verify', 'diagnostics.deliver', 'diagnostics.manage', 'diagnostics.commission'],
     'rules' => [

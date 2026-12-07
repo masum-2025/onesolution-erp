@@ -20,7 +20,7 @@ use Modules\SocialCommerce\Services\Pages;
 require_once __DIR__.'/helpers.php';
 
 beforeEach(function () {
-    $this->w = hrmWorld($this);
+    $this->w = hrmWorld($this, 'retail');
     foreach ([$this->w->g1, $this->w->g2, $this->w->g3] as $group) {
         setPlan($group, 'business');
         foreach (['inventory', 'social_commerce', 'online_orders'] as $module) {

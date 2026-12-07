@@ -232,23 +232,23 @@ function resolvedModule(string $key, Organization $organization): ResolvedModule
  *             └ Group G2 ─── Company C3
  *   Partner B ─ Group G3 ─── Company C4
  */
-function tenancyWorld(): object
+function tenancyWorld(string $sector = 'school'): object
 {
     $partnerA = Partner::factory()->create(['name' => 'Partner A']);
     $partnerB = Partner::factory()->create(['name' => 'Partner B']);
 
     $g1 = createGroup($partnerA, 'G1', ['country_code' => 'BD', 'currency_code' => 'BDT', 'timezone' => 'Asia/Dhaka']);
-    $c1 = createChild($g1, OrganizationType::Company, 'C1');
+    $c1 = createChild($g1, OrganizationType::Company, 'C1', ['sector_key' => $sector]);
     $b1 = createChild($c1, OrganizationType::Branch, 'B1');
     $d1 = createChild($b1, OrganizationType::Department, 'D1');
-    $c2 = createChild($g1, OrganizationType::Company, 'C2');
+    $c2 = createChild($g1, OrganizationType::Company, 'C2', ['sector_key' => $sector]);
     $b2 = createChild($c2, OrganizationType::Branch, 'B2');
 
     $g2 = createGroup($partnerA, 'G2');
-    $c3 = createChild($g2, OrganizationType::Company, 'C3');
+    $c3 = createChild($g2, OrganizationType::Company, 'C3', ['sector_key' => $sector]);
 
     $g3 = createGroup($partnerB, 'G3');
-    $c4 = createChild($g3, OrganizationType::Company, 'C4');
+    $c4 = createChild($g3, OrganizationType::Company, 'C4', ['sector_key' => $sector]);
 
     return (object) compact('partnerA', 'partnerB', 'g1', 'c1', 'b1', 'd1', 'c2', 'b2', 'g2', 'c3', 'g3', 'c4');
 }
@@ -342,9 +342,9 @@ function placeClient(Organization $root, ?string $database = 'dedicated'): void
  * The standard tenancy world with HRM on for every client, an owner of C1
  * and their token.
  */
-function hrmWorld(TestCase $test): object
+function hrmWorld(TestCase $test, string $sector = 'school'): object
 {
-    $w = tenancyWorld();
+    $w = tenancyWorld($sector);
     foreach ([$w->g1, $w->g2, $w->g3] as $group) {
         toggles()->enable($group, 'hrm', 'Test setup');
     }

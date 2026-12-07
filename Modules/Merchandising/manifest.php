@@ -18,7 +18,7 @@ return [
     'version' => '1.0.0',
     'category' => 'business',
     'requires' => ['factory_erp', 'crm'],
-    'sectors' => ['factory'],
+    'sectors' => ['factory', 'garments'],
     'plans' => ['*'],
     'permissions' => ['merchandising.view', 'merchandising.manage', 'merchandising.approve', 'merchandising.tna'],
     // The merchandiser never approves their own price; nobody approves their own (checked in the services).

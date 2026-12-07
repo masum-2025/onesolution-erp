@@ -77,6 +77,10 @@ return [
             'name' => 'Factory',
             'description' => 'Workers, shifts, payroll, stock and production.',
         ],
+        'garments' => [
+            'name' => 'Garments factory',
+            'description' => "Buyers' orders, samples, planning, production, workers and payroll.",
+        ],
         'retail' => [
             'name' => 'Retail shop',
             'description' => 'Stock, customers and accounts for shops and stores.',

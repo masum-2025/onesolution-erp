@@ -18,7 +18,7 @@ return [
     'category' => 'business',
     // Each dealer is a Crm contact (ContactDirectory) and, once approved, an Accounting customer (Customers).
     'requires' => ['crm', 'accounting'],
-    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'retail', 'pharmacy', 'general'],
+    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'garments', 'retail', 'pharmacy', 'general'],
     'plans' => ['*'],
     'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_network.edit', 'dealer_network.approve', 'dealer_network.manage'],
     'rules' => [

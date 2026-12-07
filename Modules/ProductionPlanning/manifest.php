@@ -20,7 +20,7 @@ return [
     // Lines, orders, minutes, needs and output are FactoryErp's (its PlanningFeed, BuyerOrders, StyleCosting);
     // stock is Inventory's (FactoryErp needs it); Procurement only when on.
     'requires' => ['factory_erp'],
-    'sectors' => ['factory'],
+    'sectors' => ['factory', 'garments'],
     'plans' => ['*'],
     'permissions' => ['production_planning.view', 'production_planning.plan', 'production_planning.manage'],
     'rules' => [

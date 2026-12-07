@@ -9,6 +9,9 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 - The website on any address: shown right at `/` on a copy with one address,
   with or without `www.`, and in a folder. The website, each sector and the
   live demos can be turned on and off (run `php artisan migrate`).
+- Modules made for some sectors only (hospital, lab, pharmacy, online orders)
+  are off in companies of other sectors; their data is kept. New category:
+  garments factory (run `php artisan packaging:sync`).
 - Opening the app offline never shows a website or demo page instead.
 - `demo:prepare` works on a platform that already has clients: the demo
   seeders find their own "Demo Group" and never touch (or skip because of) a

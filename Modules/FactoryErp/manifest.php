@@ -32,7 +32,7 @@ return [
     // contacts (its Organizations service); materials on the floor post to Accounting
     // as work in progress (its Ledger).
     'requires' => ['inventory', 'accounting', 'crm'],
-    'sectors' => ['factory'],
+    'sectors' => ['factory', 'garments'],
     'plans' => ['*'],
     'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.issue', 'factory_erp.produce', 'factory_erp.qc', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.commercial', 'factory_erp.manage'],
     'rules' => [

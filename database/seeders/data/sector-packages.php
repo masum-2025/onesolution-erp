@@ -119,6 +119,17 @@ return [
         'role_templates' => ['administrator', 'manager', 'hr_officer', 'accountant', 'finance_approver', 'staff', 'merchandiser', 'production_manager', 'line_supervisor', 'qc_inspector', 'packing_supervisor', 'commercial_officer', 'store_keeper'],
     ],
     [
+        // A factory that makes to buyers' orders, with the modules for that on from the start.
+        'key' => 'garments',
+        'group' => 'manufacturing',
+        'modules' => ['hrm', 'attendance', 'payroll', 'inventory', 'crm', 'procurement', 'factory_erp', 'merchandising', 'product_dev', 'production_planning', 'accounting', 'fixed_assets'],
+        'rules' => [
+            ['key' => 'attendance.late_grace_minutes', 'value' => 5],
+            ['key' => 'accounting.chart_template', 'value' => 'factory'],
+        ],
+        'role_templates' => ['administrator', 'manager', 'hr_officer', 'accountant', 'finance_approver', 'staff', 'merchandiser', 'production_manager', 'line_supervisor', 'qc_inspector', 'packing_supervisor', 'commercial_officer', 'store_keeper'],
+    ],
+    [
         'key' => 'retail',
         'group' => 'trade',
         'modules' => ['inventory', 'pos', 'crm', 'accounting', 'hrm', 'fixed_assets'],

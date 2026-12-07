@@ -183,7 +183,7 @@ nwidart's own global on/off (`modules_statuses.json`) keeps every module loaded;
 per-organization on/off is ours.
 
 Installed: hrm, attendance, payroll, accounting, inventory, crm, factory_erp (factory
-sector only), offline_mode, multi_currency, multi_language, api_integration,
+and garments only), offline_mode, multi_currency, multi_language, api_integration,
 external_integrations, document_ai, ai_assistant, energy_monitoring, carbon_management,
 advanced_audit, custom_reports (AI, sustainability and governance: business/enterprise plans).
 
@@ -4258,7 +4258,7 @@ other. Requires HRM; Payroll adds pay fields when it is on. Tables (client datab
 
 ## Factory ERP for garments (FAC-1: buyers, styles, BOM, orders)
 
-Module `factory_erp` (factory sector, every plan) now **requires Inventory, Accounting and CRM**
+Module `factory_erp` (factory and garments sectors, every plan) now **requires Inventory, Accounting and CRM**
 (CRM is in the factory sector package). It reads them only through their public services:
 `Crm\Services\Organizations` (new: organization contacts with a tag; search, many, has, add) and
 `Inventory\Services\Stock` (`items`, `units`, and the new `onHandAll` across the company's
@@ -7475,6 +7475,11 @@ A partner's own marketing website, edited in the partner console; the house part
   Settings > On and off; the installer's sector ticks (`app:install --sectors=education,trade`), and its
   demo tick sets `demos_on` (`demo:prepare` turns it on later). The service worker keeps only
   pages with `X-App-Shell` for opening offline. Plan: `docs/plans/showcase.md`.
+- **Which module is for which sector (SHOW-2a)**: a manifest's `sectors` lists the categories it is
+  for (`['*']`: all); elsewhere the module is off, its data kept. Hospital, lab, pharmacy, online-order
+  and factory modules name theirs. Role templates of one category are offered to its whole group
+  (garments gets the factory's). `ModuleSectorsTest` checks the keys, `requires` and the packages. A
+  new category = one entry in `sector-packages.php`, its names, and its key in those manifests.
 - **Website first (MKT-6)**: with `MARKETING_HOME_REDIRECT=true`, a guest opening `/` of an app address
   is sent to the company website (its menu's "Sign in" goes back to `/login`). The platform's address
   goes to the house site (`MARKETING_URL`, else the first `MARKETING_HOSTS`); a partner's own app domain

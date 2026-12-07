@@ -28,7 +28,7 @@ return [
     'category' => 'business',
     // Products, prices and stock are Inventory's (orders from Messenger come with SC-3, through Online orders).
     'requires' => ['inventory'],
-    'sectors' => ['*'],
+    'sectors' => ['retail', 'distribution', 'vehicle_dealer', 'pharmacy', 'factory', 'garments', 'general'],
     'plans' => ['*'],
     'permissions' => [
         // See the connected pages and the posts.

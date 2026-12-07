@@ -30,7 +30,7 @@ return [
     'category' => 'business',
     'requires' => ['inventory', 'pos'],
     // Any sector may turn it on (a general store selling medicines); the pharmacy and hospital packages (H-5) turn it on by default.
-    'sectors' => ['*'],
+    'sectors' => ['pharmacy', 'hospital', 'diagnostic'],
     'plans' => ['*'],
     'permissions' => ['pharmacy.view', 'pharmacy.sell', 'pharmacy.manage', 'pharmacy.controlled', 'pharmacy.approve'],
     'rules' => [
