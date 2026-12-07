@@ -80,7 +80,7 @@ class PublicWebsiteController extends Controller
             $choices = $this->public->lookChoices($request->query());
             [$snapshot, $page] = $this->public->withLook($snapshot, $page, $choices);
             $html = view('marketing.page', $this->public->view(
-                $site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => (string) $site->cache_version], ['token' => $token, 'choices' => $choices]
+                $site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => $this->version($site)], ['token' => $token, 'choices' => $choices]
             ))->render();
 
             return $this->guarded(response($html, 200), ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex, nofollow', 'Referrer-Policy' => 'no-referrer']);
@@ -88,11 +88,11 @@ class PublicWebsiteController extends Controller
 
         // The day is part of the key: an offer or a notice bar ends at midnight. The address too
         // (a new website domain changes every canonical link).
-        $key = "marketing:page:{$site->getKey()}:{$site->cache_version}:{$locale}:".sha1($origin.'|'.$slug).':'.CarbonImmutable::now()->toDateString();
+        $key = "marketing:page:{$site->getKey()}:{$this->version($site)}:{$locale}:".sha1($origin.'|'.$slug).':'.CarbonImmutable::now()->toDateString();
         $cached = $page === null ? null : Cache::get($key);
         if ($cached === null) {
             $html = view($page === null ? 'marketing.missing' : 'marketing.page', $this->public->view(
-                $site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => (string) $site->cache_version]
+                $site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => $this->version($site)]
             ))->render();
             if ($page === null) {
                 return $this->guarded(response($html, 404), ['Cache-Control' => 'no-store']);
@@ -154,11 +154,17 @@ class PublicWebsiteController extends Controller
 
         $origin = $this->origin($request, $site, $base);
         $html = view('marketing.page', [
-            ...$this->public->view($site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => (string) $site->cache_version]),
+            ...$this->public->view($site, $snapshot, $page, $locale, $origin, $base, null, ['base' => $base.'/assets', 'version' => $this->version($site)]),
             'form' => $form,
         ])->render();
 
         return $this->guarded(response($html, $status), ['Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex']);
+    }
+
+    /** Changes with every publish and with a release's new stylesheet or script: browsers keep both a year. */
+    private function version(Site $site): string
+    {
+        return $site->cache_version.'-'.substr(sha1(sha1_file(resource_path('marketing/site.css')).sha1_file(resource_path('marketing/site.js'))), 0, 8);
     }
 
     /** The site's own address, or inside the app ("/site", RELEASE-2) the app's host and that path. */

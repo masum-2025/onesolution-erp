@@ -11,7 +11,7 @@
                             {{ $tx($slide['title']) }}
                             @if ($words !== [])
                                 <span class="rot" aria-hidden="true">@foreach ($words as $word)<em>{{ $word }}</em>@endforeach</span>
-                                <span class="skip">{{ implode(', ', $words) }}</span>
+                                <span class="vh">{{ implode(', ', $words) }}</span>
                             @elseif ($tx($slide['highlight'] ?? null) !== '')
                                 <em>{{ $tx($slide['highlight']) }}</em>
                             @endif

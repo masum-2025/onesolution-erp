@@ -54,6 +54,8 @@ it('starts the platform\'s site from the starter, publishes it and serves it on 
 
     $this->get('http://marketing.test/sitemap.xml')->assertOk()->assertSee('http://marketing.test/bn/pricing', false);
     $this->get('http://marketing.test/robots.txt')->assertOk()->assertSee('Sitemap: http://marketing.test/sitemap.xml', false);
+    // The stylesheet is kept a year, so its address carries the file's own version too.
+    expect($this->get('http://marketing.test/')->getContent())->toMatch('#assets/site\.css\?v=\d+-[0-9a-f]{8}"#');
     $css = $this->get('http://marketing.test/assets/site.css')->assertOk();
     expect($css->getContent())->toStartWith(':root{--blue:#');
     $this->get('http://marketing.test/assets/site.js')->assertOk();

@@ -492,6 +492,8 @@ html:not([data-product]) .pv-bento,[data-product=bento] .pv-bento{display:grid}
 .prose{max-width:760px;margin:0 auto}
 .foot-social{display:flex;gap:12px;margin-top:14px}.foot-social a{color:#fff;opacity:.8}
 .foot-contact{margin-top:10px;display:grid;gap:4px}
+/* Read aloud only, at any length (the skip link below moves off the page by a fixed distance: short texts only). */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:16px;top:8px;z-index:99;background:#fff;padding:8px 12px;border-radius:8px}
 .langs{display:flex;gap:6px}
 .miss{padding:120px 20px;text-align:center}
