@@ -52,12 +52,20 @@ class TimerController extends Controller
         $home = $this->unitOf($employee->unitId);
         $current = $this->timers->current($company, $employee);
         $rules = $this->contexts->forOrganization($home);
+        $today = $this->mode->timers($company, $employee->id, $this->workplace->today($company));
+        // The outlet each timer was started at, if any.
+        $places = $this->workplace->query(TimerMark::class, $company)->whereIn('timer_id', $today->pluck('id')->push($current?->getKey())->filter()->unique()->all())
+            ->where('step', 'in')->whereNotNull('place_name')->get()->keyBy('timer_id');
+        $own = fn (Timer $timer) => [
+            ...$this->presenter->timer($timer),
+            'place' => isset($places[$timer->getKey()]) ? ['name' => $places[$timer->getKey()]->place_name, 'distance_m' => $places[$timer->getKey()]->distance_m] : null,
+        ];
 
         return response()->json(['data' => [
             'enabled' => $this->mode->on($home),
             'can_punch' => Gate::allows('attendance.punch', $unit),
-            'current' => $current === null ? null : $this->presenter->timer($current),
-            'today' => $this->mode->timers($company, $employee->id, $this->workplace->today($company))->map(fn (Timer $timer) => $this->presenter->timer($timer))->values(),
+            'current' => $current === null ? null : $own($current),
+            'today' => $today->map($own)->values(),
             // Stopped by themselves, waiting for someone to say when the work ended.
             'stopped' => $this->timers->waiting($company, $home)->where('employee_id', $employee->id)->where('status', Timer::HELD)
                 ->orderByDesc('started_at')->limit(5)->get()->map(fn (Timer $timer) => $this->presenter->timer($timer))->values(),
@@ -103,14 +111,19 @@ class TimerController extends Controller
         $list = collect($page->items());
         $employees = $this->directory->many($company, $list->pluck('employee_id')->unique()->values()->all());
         $marks = $this->workplace->query(TimerMark::class, $company)->whereIn('timer_id', $list->pluck('id')->all())->orderBy('marked_at')->orderBy('id')->get()->groupBy('timer_id');
+        $visits = $this->timers->visitsIn($company, $list->map(fn (Timer $timer) => $timer->getKey())->all());
         $may = $list->pluck('unit_id')->unique()->mapWithKeys(fn ($id) => [$id => Gate::allows('attendance.correct', $this->unitOf($id))]);
 
         return response()->json([
-            'data' => $list->map(function (Timer $timer) use ($employees, $marks, $may, $request) {
+            'data' => $list->map(function (Timer $timer) use ($employees, $marks, $may, $visits, $request) {
                 $employee = $employees[$timer->employee_id] ?? null;
                 $decides = $may[$timer->unit_id] && $employee?->userId !== $request->user()->getKey();
 
-                return $this->presenter->timer($timer, $employee, $marks[$timer->getKey()] ?? collect(), $decides);
+                return [
+                    ...$this->presenter->timer($timer, $employee, $marks[$timer->getKey()] ?? collect(), $decides),
+                    // Visits made in it (Field force on); null when it is off.
+                    'visits' => $visits === null ? null : $visits[$timer->getKey()] ?? ['visits' => 0, 'orders' => 0],
+                ];
             })->values(),
             'meta' => ['page' => $page->currentPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
         ]);

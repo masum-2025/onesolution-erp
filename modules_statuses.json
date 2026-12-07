@@ -61,5 +61,6 @@
     "ProductionPlanning": true,
     "DealerNetwork": true,
     "DealerSales": true,
-    "TradeSchemes": true
+    "TradeSchemes": true,
+    "FieldForce": true
 }

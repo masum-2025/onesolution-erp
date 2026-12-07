@@ -179,7 +179,7 @@ class AttendancePresenter
                 'can_review' => $canReview && ! $timer->open() && $timer->status !== Timer::REJECTED,
                 'marks' => $marks->map(fn (TimerMark $mark) => [
                     'step' => $mark->step, 'marked_at' => $mark->marked_at->toIso8601String(), 'source' => $mark->source,
-                    'accuracy_m' => $mark->accuracy_m, 'distance_m' => $mark->distance_m,
+                    'accuracy_m' => $mark->accuracy_m, 'distance_m' => $mark->distance_m, 'place_name' => $mark->place_name,
                     ...($canReview ? ['latitude_micro' => $mark->latitude_micro, 'longitude_micro' => $mark->longitude_micro] : []),
                 ])->values()->all(),
             ]),

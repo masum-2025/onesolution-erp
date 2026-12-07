@@ -1,0 +1,9 @@
+{
+    "name": "onesolutions/field-force",
+    "description": "Visits of sales representatives to the dealers and outlets of their own territories, and starting the working day at an outlet.",
+    "autoload": {
+        "psr-4": {
+            "Modules\\FieldForce\\": "app/"
+        }
+    }
+}

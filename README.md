@@ -8110,6 +8110,36 @@ depends on this module.
   checks, commission bases, rates and flash offer limits are data and rules. A sector that pays field staff (SR / TSO)
   incentives adds them in DL-6; the chart template of a new country maps `trade_schemes.claims`.
 
+## Field force (module `field_force`, FF-1a backend)
+
+Sales representatives' visits to the dealers and outlets of their own territories. `requires`:
+`dealer_network`, `attendance`. Outlets come from `DealerDirectory` (`outlets()`, `assignedPoints()`,
+`visibleTerritories()`), the timer from Attendance's `Timers` (`workingAt()`, `endOf()`).
+
+- **Visit** (`ff_visits`): start ("I am here") only while the person's timer runs and not on a break,
+  one at a time; finish with an outcome (`order`, `no_order`, `closed`) and an optional note. Finishing
+  needs no timer; a visit closed after clocking out ends when the timer did. `op_id` makes repeats safe.
+- **Place:** taken only with the start tap, compared with the outlet's saved point: `matched`, `far`,
+  `unmatched` (outlet has no point), `no_location`, `vague`. The API gives the distance, never the
+  person's point; points are forgotten by `field-force:forget-locations` (nightly).
+- **Start the day at an outlet:** Attendance's `FieldWork` contract (tag `attendance.field_work`). With
+  `start_day_at_outlet` on, a timer may start and end at an active dealer or outlet of a territory the
+  person is **assigned** to (`view_all` does not count), also where a workplace is required. The tap
+  keeps the outlet's id and name (`att_timer_marks.place_*`). The timers list shows visits and orders.
+- **Rules:** `start_day_at_outlet` (off), `visit_radius_m` (100), `far_visit_action` (`flag` / `block`),
+  `min_visit_minutes` (3), `location_retention_days` (90, sensitive). Offline age and GPS accuracy are
+  Attendance's rules.
+- **Permissions:** `field_force.visit` (own visits), `field_force.supervise` (visits in the territories
+  one looks after; not called `view`, so the staff role's `*.view` does not include it). Role template
+  `field_sales_rep`, which cannot edit outlets and so cannot move an outlet's saved point.
+- **API** (`/api/organizations/{org}/field-force`): `GET me/visits`, `GET me/outlets?search=`,
+  `POST me/visits`, `POST me/visits/{id}/finish`, `GET visits?from&to&employee_id&territory_id&flagged`.
+  Offline kind `field_force.visit` (steps `start`, `finish` with `visit_op_id`).
+- **Known limits:** fake GPS apps are not caught (DL-7); someone with `dealer_network.edit` can move an
+  outlet's saved point (audited). Visits started in a timer that is later rejected stay listed.
+- **Future expansion:** a new sector, country or partner needs no code: distances, minutes and what
+  happens far away are rules. Routes, outlet orders and van sales come with DL-6.
+
 ## Releases and upgrades (RELEASE-1)
 
 - The release number lives in `VERSION` (MAJOR.MINOR.PATCH); `config('app.version')` and the

@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
+use Modules\Attendance\Contracts\FieldWork;
 use Modules\Attendance\Exceptions\AttendanceException;
 use Modules\Attendance\Models\Timer;
 use Modules\Attendance\Models\TimerMark;
@@ -52,6 +53,43 @@ class Timers
         return $timer?->open() ? $timer : null;
     }
 
+    /** The timer the person was working in at a moment (not on a break), for field work; null when they were not. */
+    public function workingAt(Organization $company, EmployeeRecord $employee, CarbonImmutable $at): ?Timer
+    {
+        $this->current($company, $employee);
+        $timer = $this->workplace->query(Timer::class, $company)->where('employee_id', $employee->id)->where('status', '!=', Timer::REJECTED)
+            ->where('started_at', '<=', $at)->where(fn ($query) => $query->whereNull('ended_at')->orWhere('ended_at', '>', $at))->orderByDesc('started_at')->first();
+        if ($timer === null) {
+            return null;
+        }
+        $last = $this->workplace->query(TimerMark::class, $company)->where('timer_id', $timer->getKey())->where('marked_at', '<=', $at)->orderByDesc('marked_at')->orderByDesc('id')->first();
+
+        return $last?->step === 'break' ? null : $timer;
+    }
+
+    /** When a timer ended; null while it runs. */
+    public function endOf(Organization $company, string $timerId): ?CarbonImmutable
+    {
+        return $this->workplace->query(Timer::class, $company)->whereKey($timerId)->first()?->ended_at;
+    }
+
+    /**
+     * Visits made in these timers (Field force); null when no module keeps them.
+     *
+     * @param  list<string>  $timerIds
+     * @return array<string, array{visits: int, orders: int}>|null
+     */
+    public function visitsIn(Organization $company, array $timerIds): ?array
+    {
+        foreach (app()->tagged('attendance.field_work') as $work) {
+            if ($work instanceof FieldWork && ($visits = $work->visitsIn($company, $timerIds)) !== null) {
+                return $visits;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * @param  array{latitude_micro: int, longitude_micro: int, accuracy_m: int}|null  $fix
      * @param  CarbonImmutable|null  $madeAt  When a phone that was offline recorded it; null = now.
@@ -72,7 +110,7 @@ class Timers
         if ($step === 'in') {
             $this->assertMayStart($company, $unit, $employee, $at);
         }
-        $where = $this->where($company, $unit, $step, $fix);
+        $where = $this->where($company, $unit, $user, $step, $fix);
         $this->current($company, $employee);
 
         try {
@@ -189,19 +227,27 @@ class Timers
 
     /**
      * Clocking in and out happens at a workplace where the unit asks for it
-     * (attendance.geo_fence_required); elsewhere the place is only noted,
-     * when attendance.timer_record_location says so. Breaks: never.
+     * (attendance.geo_fence_required), or at an outlet of one's own where
+     * Field force allows it; elsewhere the place is only noted, when
+     * attendance.timer_record_location says so. Breaks: never.
      *
      * @param  array{latitude_micro: int, longitude_micro: int, accuracy_m: int}|null  $fix
      * @return array<string, int|string>
      */
-    private function where(Organization $company, Organization $unit, string $step, ?array $fix): array
+    private function where(Organization $company, Organization $unit, User $user, string $step, ?array $fix): array
     {
         if (! in_array($step, ['in', 'out'], true)) {
             return [];
         }
         if ($this->locations->required($unit)) {
-            return $this->locations->check($company, $unit, $fix);
+            try {
+                return $this->locations->check($company, $unit, $fix);
+            } catch (AttendanceException $exception) {
+                // Only for a good fix away from every workplace.
+                $place = in_array($exception->errorCode(), ['outside_workplace', 'no_workplaces'], true) ? $this->fieldPlace($company, $unit, $user, $fix) : [];
+
+                return $place === [] ? throw $exception : [...$fix, ...$place];
+            }
         }
         if ($fix === null || ! (bool) $this->rule('attendance.timer_record_location', $unit)) {
             return [];
@@ -210,7 +256,26 @@ class Timers
             throw ValidationException::withMessages(['latitude_micro' => __('attendance::attendance.validation.point')]);
         }
 
-        return $fix;
+        $vague = $fix['accuracy_m'] > (int) $this->rule('attendance.geo_max_accuracy_m', $unit);
+
+        return [...$fix, ...($vague ? [] : $this->fieldPlace($company, $unit, $user, $fix))];
+    }
+
+    /**
+     * The outlet or dealer point the person is at (Field force), as the fields a tap keeps; nothing when there is none.
+     *
+     * @param  array{latitude_micro: int, longitude_micro: int, accuracy_m: int}  $fix
+     * @return array{}|array{place_id: string, place_name: string, distance_m: int}
+     */
+    private function fieldPlace(Organization $company, Organization $unit, User $user, array $fix): array
+    {
+        foreach (app()->tagged('attendance.field_work') as $work) {
+            if ($work instanceof FieldWork && ($place = $work->placeAt($company, $unit, $user, $fix)) !== null) {
+                return ['place_id' => $place['id'], 'place_name' => $place['name'], 'distance_m' => $place['distance_m']];
+            }
+        }
+
+        return [];
     }
 
     private function start(Organization $company, EmployeeRecord $employee, CarbonImmutable $at): Timer

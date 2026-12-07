@@ -25,6 +25,10 @@ hold by rule (hold written directly, no credit request; release is the usual app
 DL-3b built 2026-12-04: Collections page (cheque steps, slip), Dues page (ageing, DSO, health
 warning), Statement and Health tabs on the dealer account, portal statement; menu `dues`.
 
+FF-1a built 2026-12-07 (before DL-6, for SR attendance): module `field_force` started with visits
+(start / finish with an outcome, offline), starting the day at an outlet, visit counts beside the
+timer. FF-1b = its screens. DL-6 adds routes, outlet orders and van sales to the same module.
+
 DL-4a split (2026-12-04): 4a-1 schemes on orders + budgets + accrual, 4a-2 targets, achievement,
 commission, claims; then 4b screens. Defaults taken: commission for dealers only (SR/TSO incentive
 with DL-6); free goods leave stock and cost the dealer price in the accrual; cash-back is not on

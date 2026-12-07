@@ -32,12 +32,14 @@ return [
             'fixed_assets.assign', 'fixed_assets.depreciate', 'fixed_assets.dispose', 'fixed_assets.approve',
             // Recognition (EDU-16): approve someone else's cash award (not covered by *.manage).
             'recognition.approve',
+            // Field force: the visits of the sales representatives.
+            'field_force.supervise',
         ],
     ],
     [
         'key' => 'manager',
         'sector' => null,
-        'permissions' => ['*.view', '*.manage', '*.use', '*.export', 'leave.approve', 'leave.request', 'expenses.approve', 'expenses.claim', 'recruitment.interview', 'appraisals.review', 'appraisals.self', '!appraisals.view', '!appraisals.manage', '!letters.view', '!modules.manage', '!roles.manage', '!members.manage', '!organizations.manage'],
+        'permissions' => ['*.view', '*.manage', '*.use', '*.export', 'leave.approve', 'leave.request', 'expenses.approve', 'expenses.claim', 'recruitment.interview', 'appraisals.review', 'appraisals.self', '!appraisals.view', '!appraisals.manage', '!letters.view', 'field_force.supervise', '!modules.manage', '!roles.manage', '!members.manage', '!organizations.manage'],
     ],
     [
         'key' => 'staff',
@@ -107,7 +109,7 @@ return [
         'key' => 'distribution_manager',
         'sector' => null,
         // Runs the whole network: territories, tiers, staff on territories; approves dealers.
-        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_network.edit', 'dealer_network.approve', 'dealer_network.manage', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'trade_schemes.view', 'trade_schemes.approve', 'crm.view'],
+        'permissions' => ['dealer_network.view', 'dealer_network.view_all', 'dealer_network.edit', 'dealer_network.approve', 'dealer_network.manage', 'dealer_sales.view', 'dealer_sales.edit', 'dealer_sales.approve', 'trade_schemes.view', 'trade_schemes.approve', 'field_force.supervise', 'crm.view'],
     ],
     [
         'key' => 'trade_marketing_manager',
@@ -118,8 +120,14 @@ return [
     [
         'key' => 'territory_officer',
         'sector' => null,
-        // Adds and looks after the dealers and outlets of their own territories; takes their orders and returns.
-        'permissions' => ['dealer_network.view', 'dealer_network.edit', 'dealer_sales.view', 'dealer_sales.edit', 'crm.view'],
+        // Adds and looks after the dealers and outlets of their own territories; takes their orders and returns; sees the visits made there.
+        'permissions' => ['dealer_network.view', 'dealer_network.edit', 'dealer_sales.view', 'dealer_sales.edit', 'field_force.visit', 'field_force.supervise', 'crm.view'],
+    ],
+    [
+        'key' => 'field_sales_rep',
+        'sector' => null,
+        // Visits the outlets of their own territories, on the timer, also without a network. Cannot change an outlet (or its saved point).
+        'permissions' => ['dealer_network.view', 'attendance.punch', 'field_force.visit', 'offline_mode.use'],
     ],
     [
         'key' => 'depot_keeper',

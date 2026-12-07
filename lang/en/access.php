@@ -115,7 +115,11 @@ return [
         ],
         'territory_officer' => [
             'name' => 'Territory officer',
-            'description' => 'Adds and looks after the dealers and outlets of their own territories, sends them for approval, and takes their orders and returns.',
+            'description' => 'Adds and looks after the dealers and outlets of their own territories, sends them for approval, takes their orders and returns, and sees the visits made there.',
+        ],
+        'field_sales_rep' => [
+            'name' => 'Field sales representative',
+            'description' => 'Visits the outlets of their own territories with the attendance timer running, also without a network.',
         ],
         'trade_marketing_manager' => [
             'name' => 'Trade marketing manager',

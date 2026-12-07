@@ -71,7 +71,7 @@ class AttendanceExporter implements ExportsModuleData
             'timer_marks' => $this->rows(TimerMark::class, $organization, $organizationIds, fn (TimerMark $mark) => [
                 'id' => $mark->getKey(), 'timer_id' => $mark->timer_id, 'employee_id' => $mark->employee_id, 'step' => $mark->step,
                 'marked_at' => $mark->marked_at->toIso8601String(), 'source' => $mark->source, 'latitude_micro' => $mark->latitude_micro,
-                'longitude_micro' => $mark->longitude_micro, 'accuracy_m' => $mark->accuracy_m, 'distance_m' => $mark->distance_m, 'location_id' => $mark->location_id,
+                'longitude_micro' => $mark->longitude_micro, 'accuracy_m' => $mark->accuracy_m, 'distance_m' => $mark->distance_m, 'location_id' => $mark->location_id, 'place_name' => $mark->place_name,
             ]),
             'corrections' => $this->rows(Correction::class, $organization, $organizationIds, fn (Correction $correction) => [
                 'id' => $correction->getKey(), 'employee_id' => $correction->employee_id, 'work_date' => $correction->work_date->toDateString(),

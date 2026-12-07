@@ -147,11 +147,11 @@ return [
     [
         // A company selling through distributors, dealers and retailers (FMCG, cement, paint, agro inputs …).
         'key' => 'distribution',
-        'modules' => ['inventory', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'trade_schemes', 'hrm', 'attendance', 'fixed_assets'],
+        'modules' => ['inventory', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'trade_schemes', 'hrm', 'attendance', 'field_force', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],
         ],
-        'role_templates' => ['administrator', 'manager', 'accountant', 'staff', 'store_keeper', 'sales_manager', 'sales_person', 'distribution_manager', 'territory_officer', 'credit_controller'],
+        'role_templates' => ['administrator', 'manager', 'accountant', 'staff', 'store_keeper', 'sales_manager', 'sales_person', 'distribution_manager', 'territory_officer', 'field_sales_rep', 'credit_controller'],
     ],
     [
         // A vehicle or electronics brand / showroom with sub-dealers (serials, warranty and service come in later steps).

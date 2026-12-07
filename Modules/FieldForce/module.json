@@ -1,0 +1,11 @@
+{
+    "name": "FieldForce",
+    "alias": "field_force",
+    "description": "Visits of sales representatives to the dealers and outlets of their own territories, and starting the working day at an outlet.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FieldForce\\Providers\\FieldForceServiceProvider"
+    ],
+    "files": []
+}

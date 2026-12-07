@@ -12,7 +12,7 @@ use LogicException;
 /** A tap on the timer as it happened (UTC). Never changed, except that where it was made is forgotten in time. */
 #[Fillable([
     'organization_id', 'employee_id', 'timer_id', 'step', 'marked_at', 'source', 'op_id',
-    'latitude_micro', 'longitude_micro', 'accuracy_m', 'distance_m', 'location_id', 'created_by',
+    'latitude_micro', 'longitude_micro', 'accuracy_m', 'distance_m', 'location_id', 'place_id', 'place_name', 'created_by',
 ])]
 class TimerMark extends Model
 {

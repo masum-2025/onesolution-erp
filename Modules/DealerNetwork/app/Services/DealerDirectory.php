@@ -18,7 +18,7 @@ use Modules\DealerNetwork\Models\Tier;
  */
 class DealerDirectory
 {
-    public function __construct(private Network $network, private Coverage $coverage) {}
+    public function __construct(private Network $network, private Coverage $coverage, private Territories $territories) {}
 
     /** @return array<string, mixed>|null */
     public function visible(Organization $unit, Organization $company, User $user, string $id): ?array
@@ -206,6 +206,60 @@ class DealerDirectory
             ->map(fn ($id) => (string) $id)->unique()->values()->all();
     }
 
+    /**
+     * FF-1: the territories the person looks after at the unit, with those below; null = all of them.
+     *
+     * @return list<string>|null
+     */
+    public function visibleTerritories(Organization $unit, Organization $company, User $user): ?array
+    {
+        return $this->coverage->visibleTerritories($unit, $company, $user);
+    }
+
+    /** @return list<string> The territory and everything below it. */
+    public function territoriesBelow(Organization $company, string $territoryId): array
+    {
+        return $this->territories->withDescendants($company, [$territoryId]);
+    }
+
+    /**
+     * FF-1: trading dealers and outlets visible to the person at the unit, by name, for choosing whom to visit.
+     *
+     * @return list<array{id: string, number: string, name: string, phone: ?string, address: mixed, territory_id: string, latitude_micro: ?int, longitude_micro: ?int}>
+     */
+    public function outlets(Organization $unit, Organization $company, User $user, ?string $search, int $limit): array
+    {
+        $territories = $this->coverage->visibleTerritories($unit, $company, $user);
+
+        return $this->network->query(Dealer::class, $company)->whereIn('status', ['active', 'suspended'])->whereIn('unit_id', $this->network->subtreeIds($unit))
+            ->when($territories !== null, fn ($query) => $query->whereIn('territory_id', $territories))
+            ->when($search !== null && trim($search) !== '', function ($query) use ($search) {
+                $like = '%'.addcslashes(trim($search), '%_\\').'%';
+                $query->where(fn ($query) => $query->whereLike('name', $like)->orWhereLike('number', $like)->orWhereLike('phone', $like));
+            })
+            ->orderBy('name')->orderBy('id')->limit($limit)->get()
+            ->map(fn (Dealer $dealer) => [
+                'id' => (string) $dealer->getKey(), 'number' => $dealer->number, 'name' => $dealer->name, 'phone' => $dealer->phone, 'address' => $dealer->address,
+                'territory_id' => (string) $dealer->territory_id, 'latitude_micro' => $dealer->latitude_micro, 'longitude_micro' => $dealer->longitude_micro,
+            ])->all();
+    }
+
+    /**
+     * FF-1: saved points of active dealers and outlets between two
+     * latitudes, only in territories the person is assigned to and those
+     * below (dealer_network.view_all does not count here).
+     *
+     * @return list<array{id: string, name: string, latitude_micro: int, longitude_micro: int}>
+     */
+    public function assignedPoints(Organization $company, User $user, int $fromLatitude, int $toLatitude): array
+    {
+        $own = $this->network->query(Assignment::class, $company)->where('user_id', $user->getKey())->pluck('territory_id')->map(fn ($id) => (string) $id)->all();
+
+        return $this->network->query(Dealer::class, $company)->where('status', 'active')->whereIn('territory_id', $this->territories->withDescendants($company, $own))
+            ->whereBetween('latitude_micro', [$fromLatitude, $toLatitude])->whereNotNull('longitude_micro')->get(['id', 'name', 'latitude_micro', 'longitude_micro'])
+            ->map(fn (Dealer $dealer) => ['id' => (string) $dealer->getKey(), 'name' => $dealer->name, 'latitude_micro' => $dealer->latitude_micro, 'longitude_micro' => $dealer->longitude_micro])->all();
+    }
+
     /** @return array<string, mixed> */
     private function data(Organization $company, Dealer $dealer): array
     {
@@ -222,6 +276,8 @@ class DealerDirectory
             'territory_id' => (string) $dealer->territory_id,
             'territory_path' => $this->territoryPath($company, (string) $dealer->territory_id),
             'crm_contact_id' => $dealer->crm_contact_id,
+            'latitude_micro' => $dealer->latitude_micro,
+            'longitude_micro' => $dealer->longitude_micro,
         ];
     }
 }
