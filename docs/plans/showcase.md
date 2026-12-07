@@ -60,7 +60,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-1a | Sector groups, switches, domain / www / folder (backend) | done (a4b531af) |
 | SHOW-1b | The switches in the installer and the console | done |
 | SHOW-2a | Every module's sectors put right; the garments category | done |
-| SHOW-2b | Module info guides | next |
+| SHOW-2b-1 | Module info guides: the system, Info button, education and healthcare | done |
+| SHOW-2b-2 | The other 46 guides; a test that every module has one | next |
 | SHOW-3 | Add-on store: sector filter, search, Info | |
 | SHOW-4 | Clear permission errors | |
 | SHOW-5a | Demo system (software first) and Education | |

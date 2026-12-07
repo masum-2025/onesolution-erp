@@ -364,6 +364,7 @@ Route::middleware(['auth:sanctum', 'org'])->group(function () {
     Route::get('page-exports', [PageExportController::class, 'show']);
     Route::post('page-exports', [PageExportController::class, 'store'])->middleware('throttle:page-export');
     Route::get('organizations/{organization}/modules', [ModuleController::class, 'index']);
+    Route::get('organizations/{organization}/modules/{module}/guide', [ModuleController::class, 'guide']);
     Route::middleware('throttle:tenancy-sensitive')->group(function () {
         Route::post('organizations/{organization}/modules/{module}/enable', [ModuleController::class, 'enable']);
         Route::post('organizations/{organization}/modules/{module}/disable', [ModuleController::class, 'disable']);

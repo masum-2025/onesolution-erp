@@ -69,6 +69,7 @@ it('writes a whole module from a good definition', function () {
 
     expect(array_keys($files))->toContain(
         'Modules/LibraryDesk/manifest.php',
+        'Modules/LibraryDesk/guide.php',
         'Modules/LibraryDesk/database/migrations/tenant/2026_11_02_100000_create_library_desk_tables.php',
         'Modules/LibraryDesk/app/Services/Books.php',
         'Modules/LibraryDesk/app/Http/Controllers/LoanController.php',

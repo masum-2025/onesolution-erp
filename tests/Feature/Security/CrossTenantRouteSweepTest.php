@@ -41,16 +41,24 @@ function tenantRoutes(string $middleware, array $parameters, string $prefix = 'a
 
 /**
  * The address with the target id for the named parameters and a fresh,
- * lower-case ULID (valid for every parameter pattern) for the others.
+ * lower-case ULID for the others, or a plain word where the pattern wants a
+ * name (a no-code app's key starts with a letter).
  */
 function sweepUri(RouteDefinition $route, array $parameters, string $target): string
 {
     // A parameter limited to a few words ({step} = confirm|ship|...) gets its first word, else the route is not even found.
     $word = fn (string $name) => preg_match('/^\(?([a-z_-]+)(\||\)?$)/', (string) ($route->wheres[$name] ?? ''), $found) === 1 ? $found[1] : null;
 
+    $sample = function (string $name) use ($route): string {
+        $ulid = Str::lower((string) Str::ulid());
+        $pattern = $route->wheres[$name] ?? null;
+
+        return $pattern === null || preg_match('#^(?:'.$pattern.')$#', $ulid) === 1 ? $ulid : 'sample';
+    };
+
     return '/'.preg_replace_callback('/\{(\w+)\??\}/', fn (array $match) => in_array($match[1], $parameters, true)
         ? $target
-        : ($word($match[1]) ?? Str::lower((string) Str::ulid())), $route->uri());
+        : ($word($match[1]) ?? $sample($match[1])), $route->uri());
 }
 
 /**

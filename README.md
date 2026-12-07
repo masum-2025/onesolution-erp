@@ -7480,6 +7480,11 @@ A partner's own marketing website, edited in the partner console; the house part
   and factory modules name theirs. Role templates of one category are offered to its whole group
   (garments gets the factory's). `ModuleSectorsTest` checks the keys, `requires` and the packages. A
   new category = one entry in `sector-packages.php`, its names, and its key in those manifests.
+- **Module info guides (SHOW-2b)**: `Modules/{Name}/guide.php` (English only: `summary`, `does`, `start`,
+  `works_with`), read by `ModuleGuides`, which adds the permissions, needed modules and sectors from the
+  manifest. `GET /api/organizations/{organization}/modules/{module}/guide`, also while the module is off;
+  the "Info" button on the Modules page. `make:erp-module` writes a first one. No brand names in the
+  text; a new sector, country or partner needs no code change.
 - **Website first (MKT-6)**: with `MARKETING_HOME_REDIRECT=true`, a guest opening `/` of an app address
   is sent to the company website (its menu's "Sign in" goes back to `/login`). The platform's address
   goes to the house site (`MARKETING_URL`, else the first `MARKETING_HOSTS`); a partner's own app domain

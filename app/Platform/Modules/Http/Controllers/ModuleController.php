@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Platform\Modules\Http\Requests\ReasonRequest;
 use App\Platform\Modules\Http\Requests\ToggleModuleRequest;
 use App\Platform\Modules\Http\Resources\ModuleStatusResource;
+use App\Platform\Modules\ModuleGuides;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Modules\Services\ModuleToggleService;
@@ -61,6 +62,16 @@ class ModuleController extends Controller
             ],
             $this->registry->keys(),
         ));
+    }
+
+    /**
+     * The module's info guide; also for a module that is off, to read before turning it on.
+     */
+    public function guide(string $organization, string $module, ModuleGuides $guides): JsonResponse
+    {
+        Gate::authorize('view', $this->findVisible($organization));
+
+        return response()->json(['data' => $guides->for($module)]);
     }
 
     public function enable(ToggleModuleRequest $request, string $organization, string $module): JsonResponse
