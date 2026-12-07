@@ -60,7 +60,7 @@ it('puts the education family first, in one Education section, its home the only
     $groups = $menu->where('section', 'education')->keyBy('key');
 
     // EDU-0: grouped by the job, in the order of a school day; groups with nothing in them do not show.
-    expect($groups->keys()->all())->toBe(['education.today', 'education.admission', 'education.students', 'education.classes', 'education.exams', 'education.fees', 'education.settings'])
+    expect($groups->keys()->all())->toBe(['education.today', 'education.admission', 'education.students', 'education.classes', 'education.exams', 'education.fees', 'education.reports', 'education.settings'])
         ->and($groups->every(fn (array $group) => $group['group'] === true && $group['section_label'] === 'Education'))->toBeTrue()
         ->and($groups['education.classes']['label'])->toBe('Courses and routine')
         ->and($groups['education.exams']['label'])->toBe('Exams and results')
