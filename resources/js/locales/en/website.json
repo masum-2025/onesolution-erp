@@ -108,6 +108,7 @@
         "source": "Names from",
         "tag": "Tag",
         "ends_at": "Ends at",
+        "sector": "Sector (hidden when off)",
         "icon": "Icon",
         "color": "Colour",
         "url": "Link",

@@ -21,9 +21,13 @@ beforeEach(function () {
     $this->app['auth']->forgetGuards();
 });
 
-it('sends a guest on "/" to the website inside the app, and keeps sign-in in the app', function () {
-    $this->get('/')->assertRedirect(url('/site'));
-    $this->get('/login')->assertOk()->assertViewIs('app');
+it('shows a guest the website right at "/", never kept, and keeps sign-in in the app', function () {
+    $home = $this->get('/')->assertOk()->assertSee('href="/site/pricing"', false)->assertHeaderMissing('X-App-Shell');
+    expect($home->headers->get('Cache-Control'))->toContain('no-store')
+        // The website's own strict policy, not the app's.
+        ->and($home->headers->get('Content-Security-Policy'))->toContain("default-src 'none'");
+    // The service worker keeps only this page for opening offline.
+    $this->get('/login')->assertOk()->assertViewIs('app')->assertHeader('X-App-Shell', '1');
 });
 
 it('serves the website, its pages, files and links under "/site"', function () {

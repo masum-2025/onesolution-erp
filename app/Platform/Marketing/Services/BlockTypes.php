@@ -6,6 +6,7 @@ use App\Platform\Localization\LanguageRegistry;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Packaging\Models\PartnerPlan;
 use App\Platform\Packaging\PlanCatalog;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -99,6 +100,8 @@ final class BlockTypes
                 'items.*.icon' => ['required', Rule::in(self::ICONS)],
                 'items.*.color' => ['required', Rule::in(self::COLORS)],
                 ...$this->text($main, 'items.*.title', 60, true), ...$this->text($main, 'items.*.text', 200),
+                // SHOW-1: the sector a card is about; hidden while the site has that sector off.
+                'items.*.sector' => ['nullable', 'string', Rule::in(array_keys(app(SectorCatalog::class)->groups()))],
                 'items.*.url' => $this->link(),
             ],
             // The modules, grouped: bento cards, an orbit, or simple lists.

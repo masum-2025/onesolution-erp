@@ -7465,6 +7465,14 @@ A partner's own marketing website, edited in the partner console; the house part
   `marketing.look_days` days, only its hash kept in `mkt_sites.look_key`). Whoever opens the public site
   with it sees the same panel there (a plain GET form, CSP-safe) and tries the looks; nothing is saved,
   the page is `no-store`, `noindex` and sends no referrer. Visitors without the link never see it.
+- **Switches (SHOW-1a)**: `mkt_sites.website_first` (null: `MARKETING_HOME_REDIRECT`), `sectors`
+  (null: all) and `demos_on`, changed by the owner with `PATCH /api/partner/website`, live at once
+  (no publish), audited. A sector is a `group` in `sector-packages.php` (education, healthcare,
+  trade, manufacturing, general) with its categories; a new one = data + `packaging.sector_groups`
+  names, no code. `SectorSwitches` hides cards (`sector` on a card) and closes `/demo/{product}`.
+  A copy with one address shows the site right at `/` (`no-store`); `www.` added or left out goes
+  on to the configured host; a website host may point at a folder. The service worker keeps only
+  pages with `X-App-Shell` for opening offline. Plan: `docs/plans/showcase.md`.
 - **Website first (MKT-6)**: with `MARKETING_HOME_REDIRECT=true`, a guest opening `/` of an app address
   is sent to the company website (its menu's "Sign in" goes back to `/login`). The platform's address
   goes to the house site (`MARKETING_URL`, else the first `MARKETING_HOSTS`); a partner's own app domain

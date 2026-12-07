@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  *   partner's site;
  * - a partner's verified domain that serves "website" (MKT-3c): that
  *   partner's site, never another's and never the app.
+ * "www." typed or left out (SHOW-1) goes on to the configured address.
  * Reading only (GET, HEAD), except the contact form's post. Every other host
  * passes through untouched (ResolveHost decides).
  */
@@ -31,7 +32,12 @@ class ServeMarketingByHost
     public function handle(Request $request, Closure $next): Response
     {
         $host = strtolower($request->getHost());
-        [$partnerId, $path, $base] = [$this->partnerFor($host, $request), trim($request->path(), '/'), ''];
+        if (($twin = $this->wwwTwin($host)) !== null && ($request->isMethod('GET') || $request->isMethod('HEAD'))) {
+            return redirect()->away(str_replace('://'.$host, '://'.$twin, strtolower($request->getSchemeAndHttpHost())).$request->getRequestUri(), 301);
+        }
+        // SHOW-1: a website host may also point at a copy that lives in a folder; its links keep the folder.
+        $folder = rtrim((string) preg_replace('#/index\.php$#', '', $request->getBaseUrl()), '/');
+        [$partnerId, $path, $base] = [$this->partnerFor($host, $request), trim($request->path(), '/'), $folder];
         if ($partnerId === null && ($inApp = $this->onAppHost($host, $path)) !== null) {
             // RELEASE-2: the platform's own site inside the app's address ("/site/…", folder kept),
             // for a copy with one address only (shared host, folder, localhost).
@@ -61,6 +67,21 @@ class ServeMarketingByHost
         return app(PublicWebsiteController::class)->serve($request, $site, $path, $base);
     }
 
+    /** The configured app or website host this one is with "www." added or left out, or null. Only configured names, never a guess. */
+    private function wwwTwin(string $host): ?string
+    {
+        $known = [...$this->marketingHosts(), ...$this->hosts->platformHosts()];
+        $twin = str_starts_with($host, 'www.') ? substr($host, 4) : 'www.'.$host;
+
+        return ! in_array($host, $known, true) && in_array($twin, $known, true) && $this->hosts->activeDomain($host) === null ? $twin : null;
+    }
+
+    /** @return list<string> */
+    private function marketingHosts(): array
+    {
+        return array_values(array_filter(array_map(fn ($item) => strtolower(trim($item)), explode(',', (string) config('marketing.hosts')))));
+    }
+
     /** The site's path under "/site" on one of the app's own hosts, or null (not there, or turned off, or not installed yet). */
     private function onAppHost(string $host, string $path): ?string
     {
@@ -80,8 +101,7 @@ class ServeMarketingByHost
      */
     private function partnerFor(string $host, Request $request): string|false|null
     {
-        $marketing = array_filter(array_map(fn ($item) => strtolower(trim($item)), explode(',', (string) config('marketing.hosts'))));
-        if (in_array($host, $marketing, true)) {
+        if (in_array($host, $this->marketingHosts(), true)) {
             return Partner::query()->where('is_house', true)->value('id') ?? false;
         }
         // The app's own hosts and the health check never show a website.

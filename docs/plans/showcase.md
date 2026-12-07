@@ -1,0 +1,77 @@
+# Showcase plan (SHOW-1…9)
+
+Approved by the owner 2026-12-07. A visitor opens the site of their sector, looks around a live
+demo, starts a trial and buys. No clients exist yet: the target is a fresh install.
+
+## Decisions
+
+- One copy runs on a domain, a subdomain and in a folder. The website comes first; the whole
+  website, each sector and the live demos turn on and off in the installer and the console. Off
+  hides, it never deletes. With one sector on, that sector's page is the home page.
+- Sectors and their categories: education (school, college, university, madrasa, coaching),
+  healthcare (hospital, diagnostic, pharmacy), trade (retail, distribution, vehicle dealer),
+  manufacturing (factory, garments), general. "All" = a group with one company per sector.
+- Demos only show (no writing); "/demo/{x}" opens the software after one "Enter demo" click.
+  A white-label partner's demos run on its own app domain, in its brand, with its own demo
+  companies, which are never billed. Its leads go to that partner only.
+- A module can belong to many sectors (manifest `sectors`). Each module has an info guide in
+  English only (agreed exception): summary, what it does, how to start, permissions, works with.
+- A refused action says which permission is missing, who can give it and how (bn and en).
+- Users of the software (direct clients: B2B, B2C, C2C) and sellers (reseller, white-label) have
+  separate packages. Everyone pays a one-time registration charge, then the monthly bill.
+- Prices, registration charges, quotas, commission, offers and special deals are data the house
+  partner changes on a screen. A white-label partner sets only its own clients' prices.
+- A price change reaches new clients at once, existing ones only on a date with notice; issued
+  invoices never change. Lower limits never delete data.
+- At 80% of a quota a warning; at 100% nothing new is added. Patient bills and invoices are
+  never blocked.
+
+## Starting values (suggested; the house partner changes them)
+
+| Client package | Registration | Monthly | Users | Branches | Storage |
+|---|---|---|---|---|---|
+| Sector Small | 3,000 | 1,500 | 10 | 2 | 5 GB |
+| Sector Pro | 10,000 | 5,000 | 50 | 20 | 50 GB |
+| Enterprise / Multi-sector | 50,000 | 15,000 | 200 | no limit | 200 GB |
+| Personal Free | 0 | 0 | 1 | - | 500 MB |
+| Personal Plus | 199 | 299 | 1 | - | 5 GB |
+
+| Sector quota | Small | Pro | Enterprise |
+|---|---|---|---|
+| Education: active students | 300 | 2,000 | 10,000 |
+| Healthcare: patient bills a month | 1,000 | 10,000 | 50,000 |
+| Trade: invoices a month | 2,000 | 20,000 | 100,000 |
+| Manufacturing: active workers | 100 | 1,000 | 5,000 |
+| General: active employees | 50 | 300 | 2,000 |
+
+| Seller package | Registration | Monthly | Clients | Earns |
+|---|---|---|---|---|
+| Reseller | 10,000 | 1,000 | 25 | 30% commission |
+| White-label | 50,000 | 5,000 | 50 | margin over wholesale |
+| White-label Pro | 100,000 | 12,000 | 200 | wholesale less 10% |
+
+Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of its registration:
+1,000 / 3,000 / 15,000. Amounts in BDT.
+
+## Steps
+
+| Step | Work | State |
+|---|---|---|
+| SHOW-1a | Sector groups, switches, domain / www / folder (backend) | done |
+| SHOW-1b | The switches in the installer and the console | next |
+| SHOW-2a, 2b | Every module's sectors put right; module info guides | |
+| SHOW-3 | Add-on store: sector filter, search, Info | |
+| SHOW-4 | Clear permission errors | |
+| SHOW-5a | Demo system (software first) and Education | |
+| SHOW-5b, 5c, 5d | Healthcare, Trade, Manufacturing | |
+| SHOW-5e | General and Multi-sector ("/demo/all") | |
+| SHOW-5f | Demos on partner websites | |
+| SHOW-6 | Sector and module pages; one sector on = its page first; fresh install check | |
+| SHOW-7a | Packages & Pricing screen, client packages, registration charge | |
+| SHOW-7b | Seller packages, monthly fee, special deals | |
+| SHOW-7c | Quotas, storage measured (today only written down), extra quota | |
+| SHOW-7d | Offers, "Become a partner" page | |
+| SHOW-8 | Company trial and payment by self-service | |
+| SHOW-9 | C2C marketplace (own plan first) | |
+
+Open before SHOW-9: is C2C buying and selling goods, or finding tutors and freelancers?

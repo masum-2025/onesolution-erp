@@ -3,6 +3,7 @@
 namespace App\Platform\Marketing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Marketing\Http\Middleware\ServeMarketingByHost;
 use App\Platform\Marketing\Models\Media;
 use App\Platform\Marketing\Models\Redirect;
 use App\Platform\Marketing\Models\Site;
@@ -170,7 +171,9 @@ class PublicWebsiteController extends Controller
     /** The site's own address, or inside the app ("/site", RELEASE-2) the app's host and that path. */
     private function origin(Request $request, Site $site, string $base): string
     {
-        return $base !== '' ? $request->getSchemeAndHttpHost().$base : ($this->websites->address($site) ?? $request->getSchemeAndHttpHost());
+        $here = $request->getSchemeAndHttpHost().$base;
+
+        return str_ends_with($base, '/'.ServeMarketingByHost::IN_APP) ? $here : ($this->websites->address($site) ?? $here);
     }
 
     /** The drafts, behind a signed link from the console (an hour). */

@@ -14,6 +14,7 @@ use App\Platform\Marketing\Models\Site;
 use App\Platform\Marketing\Models\Version;
 use App\Platform\Marketing\Services\BlockTypes;
 use App\Platform\Marketing\Services\Pages;
+use App\Platform\Marketing\Services\SectorSwitches;
 use App\Platform\Marketing\Services\SiteSettings;
 use App\Platform\Marketing\Services\Websites;
 use App\Platform\Modules\ModuleRegistry;
@@ -205,6 +206,7 @@ class WebsiteController extends Controller
             'icons' => BlockTypes::ICONS,
             'social' => SiteSettings::SOCIAL,
             'locales' => LanguageRegistry::codes(),
+            'sectors' => app(SectorSwitches::class)->choices(),
             'modules' => collect(app(ModuleRegistry::class)->keys())->map(fn ($key) => ['key' => $key, 'name' => app(ModuleRegistry::class)->get($key)->label()])->values(),
             // Pricing names the catalogue's plans (house) or the partner's own active plans.
             'plans' => $planKeys = app(BlockTypes::class)->planKeys($this->partner()),
@@ -225,6 +227,10 @@ class WebsiteController extends Controller
                 'locales' => $site->locales,
                 'default_locale' => $site->default_locale,
                 'settings' => (object) $site->settings,
+                // SHOW-1 switches (sectors null: all).
+                'website_first' => Websites::comesFirst($site),
+                'sectors' => $site->sectors,
+                'demos_on' => $site->demos_on,
                 'status' => $site->status,
                 'published_at' => $site->published_at?->toIso8601String(),
                 'version' => $site->version,

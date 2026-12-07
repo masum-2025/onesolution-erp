@@ -5,7 +5,6 @@ namespace App\Platform\Marketing\Services;
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Marketing\Exceptions\MarketingException;
-use App\Platform\Marketing\Http\Middleware\ServeMarketingByHost;
 use App\Platform\Marketing\Models\Block;
 use App\Platform\Marketing\Models\Page;
 use App\Platform\Marketing\Models\Site;
@@ -27,6 +26,9 @@ use Illuminate\Support\Str;
  */
 class Websites
 {
+    /** SHOW-1: on/off choices that are live as soon as they are saved. */
+    private const SWITCHES = ['website_first', 'sectors', 'demos_on'];
+
     public function __construct(
         private AuditLogger $audit,
         private SiteSettings $settings,
@@ -72,23 +74,29 @@ class Websites
      * the app as before. The platform's address shows the house partner's site, a partner's own app
      * address that partner's site; a client's own address always opens the app. Only a published
      * site at a known address (config or a verified domain), never one taken from the request.
+     *
+     * @return array{site: Site, address: string|null}|null Address null: shown in place (one address only, SHOW-1).
      */
-    public function homeFor(HostContext $host): ?string
+    public function homeFor(HostContext $host): ?array
     {
-        if (! config('marketing.home_redirect') || $host->clientRootId() !== null) {
+        if ($host->clientRootId() !== null) {
             return null;
         }
         $partner = $host->isPlatform() ? Partner::query()->where('is_house', true)->first() : $host->partner();
         $site = $partner === null ? null : $this->of($partner);
-        if ($site === null || $site->status !== Site::PUBLISHED || $site->published === null) {
+        if ($site === null || $site->status !== Site::PUBLISHED || $site->published === null || ! self::comesFirst($site)) {
             return null;
         }
-        // RELEASE-2: without a website host of its own, the platform's site inside the app ("/site", folder kept).
-        if (($address = $this->publicAddress($site)) === null && $site->partner->is_house && config('marketing.on_app_host')) {
-            return url('/'.ServeMarketingByHost::IN_APP);
-        }
+        $address = $this->publicAddress($site);
 
-        return $address;
+        // RELEASE-2: without a website host of its own, the platform's site is shown by the app itself.
+        return $address !== null || ($site->partner->is_house && config('marketing.on_app_host')) ? ['site' => $site, 'address' => $address] : null;
+    }
+
+    /** The owner's choice, or until they make one what the installer wrote (MARKETING_HOME_REDIRECT). */
+    public static function comesFirst(Site $site): bool
+    {
+        return $site->website_first ?? (bool) config('marketing.home_redirect');
     }
 
     /** "https://host" (local *.localhost hosts have no certificate). */
@@ -154,12 +162,16 @@ class Websites
                 $changes['settings'] = $this->settings->clean((array) $changes['settings'], $main);
                 MediaLibrary::checkOwned($site, $changes['settings']);
             }
-            $site->fill(array_intersect_key($changes, array_flip(['template', 'locales', 'default_locale', 'settings'])));
+            $site->fill(array_intersect_key($changes, array_flip(['template', 'locales', 'default_locale', 'settings', ...self::SWITCHES])));
             if (! $site->isDirty()) {
                 return $site;
             }
             $old = array_intersect_key($site->getOriginal(), $site->getDirty());
             $site->version++;
+            // The switches are live at once: kept pages start afresh.
+            if ($site->isDirty(self::SWITCHES)) {
+                $site->cache_version++;
+            }
             $site->save();
             $this->audit->record(
                 action: 'marketing.site_updated', target: $site,

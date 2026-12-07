@@ -15,10 +15,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Written only by the Marketing services, which check every value.
  */
 #[Table('mkt_sites')]
-#[Fillable(['partner_id', 'template', 'settings', 'locales', 'default_locale', 'status', 'published', 'published_at', 'published_by', 'cache_version', 'version'])]
+#[Fillable(['partner_id', 'template', 'settings', 'locales', 'default_locale', 'website_first', 'sectors', 'demos_on', 'status', 'published', 'published_at', 'published_by', 'cache_version', 'version'])]
 class Site extends Model
 {
     use HasUlids;
+
+    protected $attributes = ['demos_on' => true];
 
     /** The look link's hash never leaves the server. */
     protected $hidden = ['look_key'];
@@ -36,6 +38,10 @@ class Site extends Model
         return [
             'settings' => 'array',
             'locales' => 'array',
+            // SHOW-1 switches, live at once (not part of a publish). website_first null: as configured; sectors null: all.
+            'website_first' => 'boolean',
+            'sectors' => 'array',
+            'demos_on' => 'boolean',
             'published' => 'array',
             'published_at' => 'datetime',
             'look_until' => 'datetime',

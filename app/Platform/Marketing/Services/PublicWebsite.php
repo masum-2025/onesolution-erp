@@ -12,6 +12,7 @@ use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Partners\Enums\DomainServes;
 use App\Platform\Partners\Enums\DomainStatus;
 use App\Platform\Partners\Models\PartnerDomain;
+use App\Platform\Support\AppPath;
 use App\Platform\Support\LocaleResolver;
 use App\Platform\Support\MoneyText;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,7 @@ class PublicWebsite
         private ModuleRegistry $modules,
         private PlanCatalog $plans,
         private SectorCatalog $sectors,
+        private SectorSwitches $switches,
     ) {}
 
     /** The ready-made colour pairs (main, second) a look link may try (the console offers the same). */
@@ -198,8 +200,8 @@ class PublicWebsite
             'ui' => fn (string $key, array $replace = []) => __("marketing.public.{$key}", $replace, $locale),
             'brand' => [
                 'name' => (string) ($brand['name'] ?? $site->partner->name),
-                'mark' => $brand['mark_url'] ?? null,
-                'logo' => $brand['logo_url'] ?? null,
+                'mark' => AppPath::to($brand['mark_url'] ?? null),
+                'logo' => AppPath::to($brand['logo_url'] ?? null),
             ],
             'home' => $link('/'),
             'languages' => collect($snapshot['locales'])->map(fn ($code) => [
@@ -321,6 +323,12 @@ class PublicWebsite
                     'languages' => count($snapshot['locales']),
                     default => $item['value'] ?? null,
                 }], $data['items']);
+                break;
+            case 'cards':
+                $block['data']['items'] = $this->switches->cards($site, $data['items']);
+                if ($block['data']['items'] === []) {
+                    return null;
+                }
                 break;
             case 'ticker':
                 $block['labels'] = $data['source'] === 'modules'

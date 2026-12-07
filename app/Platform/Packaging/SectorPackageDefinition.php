@@ -20,6 +20,7 @@ final readonly class SectorPackageDefinition
         public array $roleTemplates,
         public ?string $demoSeeder,
         public int $sortOrder,
+        public string $group = SectorCatalog::GENERAL,
     ) {}
 
     /**

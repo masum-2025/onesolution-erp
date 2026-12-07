@@ -5,6 +5,7 @@ namespace App\Platform\Demo\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Services\Demos;
+use App\Platform\Marketing\Services\SectorSwitches;
 use App\Platform\Partners\HostContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class DemoController extends Controller
 {
-    public function __construct(private Demos $demos) {}
+    public function __construct(private Demos $demos, private SectorSwitches $switches) {}
 
     public function show(HostContext $host, string $product): Response
     {
@@ -61,7 +62,10 @@ class DemoController extends Controller
 
     private function demoOn(HostContext $host, string $product): ?Demo
     {
-        return $host->isPlatform() ? $this->demos->find($product) : null;
+        $demo = $host->isPlatform() ? $this->demos->find($product) : null;
+
+        // SHOW-1: closed while the platform's website has its demos, or this demo's sector, off.
+        return $demo !== null && $this->switches->demoOpen($demo->organization->sector_key ?? $demo->product) ? $demo : null;
     }
 
     private function missing(): Response

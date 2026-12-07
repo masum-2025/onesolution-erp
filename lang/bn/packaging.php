@@ -55,6 +55,15 @@ return [
         ],
     ],
 
+    // The sectors of the website and the add-on store (SHOW-1); "sectors" below are their categories.
+    'sector_groups' => [
+        'education' => 'শিক্ষা',
+        'healthcare' => 'স্বাস্থ্যসেবা',
+        'trade' => 'ব্যবসা-বাণিজ্য',
+        'manufacturing' => 'উৎপাদন',
+        'general' => 'সাধারণ ব্যবসা',
+    ],
+
     'sectors' => [
         'general' => [
             'name' => 'সাধারণ ব্যবসা',
