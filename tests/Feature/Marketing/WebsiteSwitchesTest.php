@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Marketing\Models\Site;
+use App\Platform\Marketing\Services\Websites;
 use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Partners\Services\HostResolver;
@@ -150,4 +151,16 @@ it('keeps the folder in every link when a website host or the only address is a 
 
 it('opens the app for someone signed in, on one address too', function () {
     $this->actingAs(User::factory()->create(), 'web')->get('/')->assertOk()->assertViewIs('app');
+});
+
+it('starts a new install\'s website with the sectors and demos chosen in the installer', function () {
+    $websites = app(Websites::class);
+    $actor = User::factory()->create();
+
+    $site = $websites->start($this->w->partnerA, $actor, ['education', 'trade'], false);
+    expect($site->fresh())->sectors->toBe(['education', 'trade'])->demos_on->toBeFalse()->status->toBe(Site::PUBLISHED);
+
+    // Every sector ticked is kept as "all", so a sector added later shows too.
+    expect($websites->start($this->w->partnerB, $actor, array_keys(app(SectorCatalog::class)->groups()), true)->fresh())
+        ->sectors->toBeNull()->demos_on->toBeTrue();
 });

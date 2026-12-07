@@ -7471,7 +7471,9 @@ A partner's own marketing website, edited in the partner console; the house part
   trade, manufacturing, general) with its categories; a new one = data + `packaging.sector_groups`
   names, no code. `SectorSwitches` hides cards (`sector` on a card) and closes `/demo/{product}`.
   A copy with one address shows the site right at `/` (`no-store`); `www.` added or left out goes
-  on to the configured host; a website host may point at a folder. The service worker keeps only
+  on to the configured host; a website host may point at a folder. Screens (SHOW-1b): Company website >
+  Settings > On and off; the installer's sector ticks (`app:install --sectors=education,trade`), and its
+  demo tick sets `demos_on` (`demo:prepare` turns it on later). The service worker keeps only
   pages with `X-App-Shell` for opening offline. Plan: `docs/plans/showcase.md`.
 - **Website first (MKT-6)**: with `MARKETING_HOME_REDIRECT=true`, a guest opening `/` of an app address
   is sent to the company website (its menu's "Sign in" goes back to `/login`). The platform's address

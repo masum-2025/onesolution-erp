@@ -2,6 +2,7 @@
 
 namespace App\Platform\Install;
 
+use App\Platform\Packaging\SectorCatalog;
 use Illuminate\Validation\Rule;
 
 /**
@@ -29,6 +30,8 @@ final class InstallSettings
         $values['demo'] = filter_var($values['demo'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $values['website_first'] = filter_var($values['website_first'] ?? true, FILTER_VALIDATE_BOOLEAN);
 
+        $values['website_sectors'] = $values['website_sectors'] ?: null;
+
         return new self($values);
     }
 
@@ -44,7 +47,7 @@ final class InstallSettings
             'mail_host' => '', 'mail_port' => 587, 'mail_username' => '', 'mail_password' => '', 'mail_from' => '',
             'brand_name' => (string) config('tenancy.house_partner.name', 'One Solutions'), 'brand_color' => '#2B4C9B', 'support_email' => '',
             'owner_name' => '', 'owner_email' => '', 'owner_password' => '', 'owner_password_confirmation' => '',
-            'demo' => false, 'website_first' => true,
+            'demo' => false, 'website_first' => true, 'website_sectors' => null,
         ];
     }
 
@@ -84,6 +87,9 @@ final class InstallSettings
             'owner_password_confirmation' => ['required', 'string'],
             'demo' => ['nullable', 'boolean'],
             'website_first' => ['nullable', 'boolean'],
+            // SHOW-1b: the sectors the website shows; none chosen means all.
+            'website_sectors' => ['nullable', 'array', 'list'],
+            'website_sectors.*' => ['required', 'string', 'distinct', Rule::in(array_keys(SectorCatalog::fromDataFile()->groups()))],
         ];
     }
 

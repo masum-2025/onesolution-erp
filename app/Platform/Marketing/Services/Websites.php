@@ -9,6 +9,7 @@ use App\Platform\Marketing\Models\Block;
 use App\Platform\Marketing\Models\Page;
 use App\Platform\Marketing\Models\Site;
 use App\Platform\Marketing\Models\Version;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Partners\Enums\DomainServes;
 use App\Platform\Partners\Enums\DomainStatus;
 use App\Platform\Partners\HostContext;
@@ -33,6 +34,7 @@ class Websites
         private AuditLogger $audit,
         private SiteSettings $settings,
         private StarterContent $starter,
+        private SectorCatalog $sectors,
     ) {}
 
     public function of(Partner $partner): ?Site
@@ -142,7 +144,19 @@ class Websites
     }
 
     /**
-     * Template, languages, main language and settings.
+     * A new install's website (SHOW-1b): made, set to the sectors and demos chosen, published.
+     *
+     * @param  list<string>|null  $sectors  Null: all.
+     */
+    public function start(Partner $partner, User $actor, ?array $sectors, bool $demosOn): Site
+    {
+        $site = $this->create($partner, $actor);
+
+        return $this->publish($this->update($site, ['sectors' => $sectors, 'demos_on' => $demosOn], $site->version, $actor), $actor);
+    }
+
+    /**
+     * Template, languages, main language, settings and switches.
      *
      * @param  array<string, mixed>  $changes  Validated (UpdateWebsiteRequest); settings checked here.
      */
@@ -161,6 +175,10 @@ class Websites
             if (array_key_exists('settings', $changes)) {
                 $changes['settings'] = $this->settings->clean((array) $changes['settings'], $main);
                 MediaLibrary::checkOwned($site, $changes['settings']);
+            }
+            // Every sector chosen is "all", so a sector added later shows too.
+            if (($changes['sectors'] ?? null) !== null && array_diff(array_keys($this->sectors->groups()), $changes['sectors']) === []) {
+                $changes['sectors'] = null;
             }
             $site->fill(array_intersect_key($changes, array_flip(['template', 'locales', 'default_locale', 'settings', ...self::SWITCHES])));
             if (! $site->isDirty()) {

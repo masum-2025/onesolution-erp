@@ -14,12 +14,13 @@ import { changedMeanwhile, useWebsite } from './useWebsite';
  * The website's own settings around its pages: look (template, colours,
  * languages), header and notice bar, contact and social links, footer,
  * and search details. Owners change them; everyone else reads them.
- * Saved as drafts; the public sees them after the next publish.
+ * Saved as drafts; the public sees them after the next publish. Only the
+ * switches (website first, sectors, demos; SHOW-1b) are live once saved.
  */
 const { resource, site, choices, can, apply } = useWebsite();
 
 const tab = ref('look');
-const TABS = computed(() => ['look', 'header', 'contact', 'footer', 'seo'].map((key) => ({ key, label: t(`website.settings.tabs.${key}`) })));
+const TABS = computed(() => ['look', 'switches', 'header', 'contact', 'footer', 'seo'].map((key) => ({ key, label: t(`website.settings.tabs.${key}`) })));
 const PRESETS = [
     { key: 'ocean', primary: '#2563eb', accent: '#10b981', highlight: '#f43f5e' },
     { key: 'royal', primary: '#7c3aed', accent: '#0ea5e9', highlight: '#f59e0b' },
@@ -34,6 +35,7 @@ function blank() {
         template: 'aurora',
         locales: ['en'],
         default_locale: 'en',
+        switches: { website_first: false, demos_on: true, sectors: [] },
         colors: { primary: '', accent: '', highlight: '' },
         header: { menu: [], cta_label: {}, cta_url: '', signin_label: {}, signin_url: '' },
         notice: { enabled: false, tag: {}, text: {}, link_label: {}, url: '', extra: {}, from: '', until: '' },
@@ -49,6 +51,12 @@ const saved = ref('');
 const errors = ref({});
 const saving = ref(false);
 
+// The switches as they are now (the server's null: every sector).
+function siteSwitches() {
+    const { website_first, demos_on, sectors } = site.value;
+    return { website_first, demos_on, sectors: [...(sectors ?? (choices.value.sectors ?? []).map((sector) => sector.key))] };
+}
+
 // Fill the form from the site (deep copies; missing parts stay blank).
 function load() {
     if (!site.value) return;
@@ -58,7 +66,7 @@ function load() {
         Object.assign(value[part], Object.fromEntries(Object.entries(settings[part] ?? {}).filter(([, item]) => item !== null)));
     }
     value.footer.columns = (value.footer.columns ?? []).map((column) => ({ title: column.title ?? {}, links: column.links ?? [] }));
-    Object.assign(value, { template: site.value.template, locales: [...site.value.locales], default_locale: site.value.default_locale });
+    Object.assign(value, { template: site.value.template, locales: [...site.value.locales], default_locale: site.value.default_locale, switches: siteSwitches() });
     Object.assign(form, value);
     saved.value = JSON.stringify(form);
 }
@@ -69,6 +77,11 @@ const dirty = computed(() => !!saved.value && JSON.stringify(form) !== saved.val
 function toggleLocale(code, on) {
     form.locales = on ? [...form.locales, code] : form.locales.filter((locale) => locale !== code);
     if (!form.locales.includes(form.default_locale)) form.default_locale = form.locales[0] ?? '';
+}
+
+function toggleSector(key, on) {
+    const chosen = form.switches.sectors;
+    form.switches.sectors = (choices.value.sectors ?? []).map((sector) => sector.key).filter((sector) => (sector === key ? on : chosen.includes(sector)));
 }
 
 function usePreset(preset) {
@@ -90,12 +103,15 @@ function clean(value) {
 
 async function save() {
     errors.value = {};
-    const { template, locales, default_locale: defaultLocale, ...settings } = form;
+    const { template, locales, default_locale: defaultLocale, switches, ...settings } = form;
+    // Only switches that changed: one never touched keeps following the install's setting.
+    const now = siteSwitches();
+    const changed = Object.fromEntries(Object.entries(switches).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(now[key])));
     saving.value = true;
     try {
         const response = await api('/api/partner/website', {
             method: 'PATCH',
-            body: { base_version: site.value.version, template, locales, default_locale: defaultLocale, settings: clean(settings) },
+            body: { base_version: site.value.version, template, locales, default_locale: defaultLocale, ...changed, settings: clean(settings) },
         });
         apply(response.data);
         toast.success(response.message);
@@ -184,6 +200,35 @@ onBeforeRouteLeave(async () => {
                                 </select>
                             </template>
                         </AppField>
+                    </template>
+
+                    <!-- On and off (live once saved) -->
+                    <template v-else-if="tab === 'switches'">
+                        <p class="text-[12.5px] text-muted">{{ t('website.settings.switches_note') }}</p>
+                        <div v-for="key in ['website_first', 'demos_on']" :key="key">
+                            <AppSwitch v-model="form.switches[key]" :label="t(`website.settings.${key}`)" show-label :disabled="!can.settings" />
+                            <p class="mt-1 text-[12.5px] text-muted">{{ t(`website.settings.${key}_hint`) }}</p>
+                        </div>
+                        <fieldset class="border-t border-line pt-5">
+                            <legend class="float-start w-full text-[13px] font-medium text-fg">{{ t('website.settings.sectors') }}</legend>
+                            <p class="clear-both text-[12.5px] text-muted">{{ t('website.settings.sectors_hint') }}</p>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                <label v-for="sector in choices.sectors" :key="sector.key" class="flex items-start gap-3 rounded-xl border border-line p-3.5 text-[13.5px]">
+                                    <input
+                                        type="checkbox"
+                                        class="mt-1"
+                                        :checked="form.switches.sectors.includes(sector.key)"
+                                        :disabled="form.switches.sectors.length === 1 && form.switches.sectors.includes(sector.key)"
+                                        @change="toggleSector(sector.key, $event.target.checked)"
+                                    />
+                                    <span class="min-w-0">
+                                        <span class="block font-medium text-fg">{{ sector.name }}</span>
+                                        <span class="block text-[12.5px] text-muted">{{ sector.categories.map((category) => category.name).join(', ') }}</span>
+                                    </span>
+                                </label>
+                            </div>
+                            <p v-if="errors.sectors" class="mt-1 text-[12.5px] text-bad" role="alert">{{ errors.sectors }}</p>
+                        </fieldset>
                     </template>
 
                     <!-- Header and notice bar -->
@@ -279,7 +324,7 @@ onBeforeRouteLeave(async () => {
                     </template>
                 </fieldset>
             </form>
-            <p class="mt-3 text-[12.5px] text-muted">{{ t('website.overview.drafts_note') }}</p>
+            <p v-if="tab !== 'switches'" class="mt-3 text-[12.5px] text-muted">{{ t('website.overview.drafts_note') }}</p>
         </template>
     </PageFrame>
 </template>
