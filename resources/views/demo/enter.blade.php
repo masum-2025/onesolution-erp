@@ -17,5 +17,12 @@
         @csrf
         <button type="submit">{{ __('demo.enter.button') }}</button>
     </form>
+    @if ($others->isNotEmpty())
+        <p class="others">{{ __('demo.enter.others') }}
+            @foreach ($others as $other)
+                <a href="{{ url('/demo/'.$other->product) }}">{{ $other->organization->displayName() }}</a>
+            @endforeach
+        </p>
+    @endif
     <a class="link" href="{{ url('/') }}">{{ __('demo.back') }}</a>
 @endsection

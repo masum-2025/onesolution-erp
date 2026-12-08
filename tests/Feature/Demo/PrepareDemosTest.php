@@ -27,7 +27,7 @@ beforeEach(function () {
 it('makes one read-only demo per product, the school with its website', function () {
     $demos = app(Demos::class)->prepare($this->owner);
 
-    expect($demos->pluck('product')->all())->toContain('school', 'hospital', 'retail')
+    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'retail')
         ->and(User::query()->where('is_demo', true)->count())->toBeGreaterThan(3)
         ->and($this->owner->fresh()->is_demo)->toBeFalse();
     // A live server: the seeders' known passwords no longer work.
@@ -39,6 +39,9 @@ it('makes one read-only demo per product, the school with its website', function
     expect($site->status)->toBe(Site::PUBLISHED)->and($site->slug)->toBe('demo-school');
 
     // The page offers the website and the login; a product without a website only the login.
+    expect(Site::withoutGlobalScopes()->pluck('template', 'slug')->all())->toMatchArray(['demo-college' => 'campus', 'demo-university' => 'campus', 'demo-madrasa' => 'madrasa', 'demo-coaching' => 'minimal']);
+    // The sector's other demos are one click away; another sector's are not offered.
+    $this->get('/demo/school')->assertSee(url('/demo/coaching'), false)->assertDontSee(url('/demo/hospital'), false);
     $this->get('/demo/school')->assertOk()->assertSee(url('/s/demo-school'), false)->assertSee('method="post"', false);
     $this->get('/s/demo-school')->assertOk()->assertSee('class="demo-bar"', false)->assertSee('href="'.url('/demo/school').'"', false);
     $this->get('/demo/retail')->assertOk()->assertDontSee('btn second', false)->assertSee('method="post"', false);

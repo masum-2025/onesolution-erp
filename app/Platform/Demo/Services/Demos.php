@@ -7,6 +7,7 @@ use App\Platform\Audit\AuditLogger;
 use App\Platform\Demo\Events\DemoPrepared;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Identity\Services\SessionSignIn;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Actions\EnterSessionContext;
 use App\Platform\Tenancy\Enums\MembershipType;
@@ -42,11 +43,21 @@ class Demos
      */
     public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class];
 
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit, private SectorCatalog $sectors) {}
 
     public function find(string $product): ?Demo
     {
         return Demo::query()->with(['organization', 'user'])->where('product', strtolower($product))->where('is_active', true)->first();
+    }
+
+    /** @return Collection<int, Demo> The other demos of its sector (a college beside a school), open when it is. */
+    public function besides(Demo $demo): Collection
+    {
+        $group = fn (Demo $one) => $this->sectors->has($one->product) ? $this->sectors->get($one->product)->group : null;
+        $mine = $group($demo);
+
+        return $mine === null ? collect() : Demo::query()->where('is_active', true)->whereKeyNot($demo->getKey())->orderBy('sort_order')->with('organization')->get()
+            ->filter(fn (Demo $other) => $group($other) === $mine)->values();
     }
 
     /** The active demo of an organization (a module asks: "is this a demo?"), or null. */

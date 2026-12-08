@@ -11,6 +11,7 @@ return [
         'point_read_only' => 'You can open every screen; saving is turned off.',
         'button' => 'Demo login',
         'website' => 'See the website',
+        'others' => 'More demos:',
     ],
     'bar' => [
         'text' => 'This is a demo website.',

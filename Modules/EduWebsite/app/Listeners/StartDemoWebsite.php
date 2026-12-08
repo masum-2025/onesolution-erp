@@ -6,6 +6,8 @@ use App\Platform\Demo\Events\DemoPrepared;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Modules\Services\ModuleToggleService;
+use App\Platform\Rules\RuleContextFactory;
+use App\Platform\Rules\RuleResolver;
 use Illuminate\Support\Facades\Log;
 use Modules\EduWebsite\Services\Sites;
 use Throwable;
@@ -20,7 +22,7 @@ class StartDemoWebsite
 {
     private const KEY = 'edu_website';
 
-    public function __construct(private Sites $sites, private ModuleResolver $modules, private ModuleToggleService $toggles, private ModuleRegistry $registry) {}
+    public function __construct(private Sites $sites, private ModuleResolver $modules, private ModuleToggleService $toggles, private ModuleRegistry $registry, private RuleResolver $rules, private RuleContextFactory $contexts) {}
 
     public function handle(DemoPrepared $event): void
     {
@@ -33,11 +35,13 @@ class StartDemoWebsite
             if (! $this->modules->isEnabled(self::KEY, $company)) {
                 $this->toggles->enable($company, self::KEY, 'Demo website', actor: $event->actor);
             }
+            // The sector's own look (a campus, a madrasa), where it is offered.
             $templates = $this->sites->templates($company);
+            $look = $this->rules->get('edu_website.default_template', $this->contexts->forOrganization($company));
             $site = $this->sites->start($company, [
                 'slug' => 'demo-'.$event->demo->product,
                 'title' => ['en' => $company->displayName('en'), 'bn' => $company->displayName('bn')],
-                'template' => $templates[0],
+                'template' => in_array($look, $templates, true) ? $look : $templates[0],
                 'default_locale' => 'bn',
             ], $event->actor);
             $this->sites->publish($company, $site, (int) $site->version, $event->actor);

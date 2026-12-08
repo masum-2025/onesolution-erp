@@ -34,6 +34,7 @@ class DemoController extends Controller
             'demo' => $demo,
             'name' => $demo->organization->displayName(),
             'website' => $this->websites->of($demo->organization),
+            'others' => $this->demos->besides($demo),
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
     }
 
