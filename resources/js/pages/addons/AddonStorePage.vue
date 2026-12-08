@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { PackagePlus, Search } from 'lucide-vue-next';
+import { Info, PackagePlus, Search } from 'lucide-vue-next';
 import { PageFrame, AppButton, AppBadge, AppSegmented, StatusBadge, EmptyState, confirmAction, newOpId, toast } from '@/ui';
 import { api } from '@/lib/http';
 import { invalidate } from '@/lib/cache';
@@ -9,6 +9,9 @@ import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { formatDate, formatMoney } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import ModuleInfoDrawer from '../modules/ModuleInfoDrawer.vue';
+import SectorFilter from './SectorFilter.vue';
+import { useSectorFilter } from './sectorFilter';
 
 /**
  * The add-on store of the account (its top organization): modules beyond
@@ -19,7 +22,8 @@ const router = useRouter();
 const context = currentOrganization();
 const store = useResource(() => api(`/api/organizations/${context.id}/addons`));
 const filter = ref('all');
-const query = ref('');
+const { sector, only, query, matches } = useSectorFilter();
+const infoOf = ref(null); // the module whose info guide is open
 const busy = ref(null);
 
 const data = computed(() => store.data.value?.data ?? null);
@@ -27,19 +31,17 @@ const canBuy = computed(() => !!store.data.value?.can_buy && !!data.value?.open 
 const items = computed(() => data.value?.items ?? []);
 const added = (item) => ['trial', 'active'].includes(item.status);
 
-const shown = computed(() => {
-    const needle = query.value.trim().toLocaleLowerCase();
-    return items.value
-        .filter((item) => item.status !== 'unavailable')
-        .filter((item) => filter.value === 'all' || (filter.value === 'added' ? added(item) : filter.value === item.status))
-        .filter((item) => !needle || item.name.toLocaleLowerCase().includes(needle) || item.description.toLocaleLowerCase().includes(needle))
-        .sort((a, b) => Number(added(b)) - Number(added(a)) || Number(b.status === 'for_sale') - Number(a.status === 'for_sale') || a.name.localeCompare(b.name));
-});
+// In the chosen sector and matching the search; the tabs count these.
+const matching = computed(() => items.value.filter((item) => item.status !== 'unavailable' && matches(item)));
+
+const shown = computed(() => matching.value
+    .filter((item) => filter.value === 'all' || (filter.value === 'added' ? added(item) : filter.value === item.status))
+    .sort((a, b) => Number(added(b)) - Number(added(a)) || Number(b.status === 'for_sale') - Number(a.status === 'for_sale') || a.name.localeCompare(b.name)));
 
 const filters = computed(() => {
-    const count = (test) => items.value.filter(test).length;
+    const count = (test) => matching.value.filter(test).length;
     return [
-        { value: 'all', label: t('addons.filter.all', { count: count((item) => item.status !== 'unavailable') }) },
+        { value: 'all', label: t('addons.filter.all', { count: matching.value.length }) },
         { value: 'for_sale', label: t('addons.filter.for_sale', { count: count((item) => item.status === 'for_sale') }) },
         { value: 'added', label: t('addons.filter.added', { count: count(added) }) },
         { value: 'in_plan', label: t('addons.filter.in_plan', { count: count((item) => item.status === 'in_plan') }) },
@@ -118,6 +120,7 @@ const resume = (item) => act(item, 'resume', {
                     <input v-model="query" type="search" class="w-full rounded-lg border border-line bg-surface py-2 pe-3 ps-9 text-[14px]" :placeholder="t('addons.search')" />
                 </label>
             </div>
+            <SectorFilter v-if="data.sectors.length" v-model:sector="sector" v-model:only="only" :options="data.sectors" />
 
             <EmptyState v-if="!shown.length" :icon="PackagePlus" :title="t('addons.empty_title')" :text="t('addons.empty_text')" />
 
@@ -141,8 +144,9 @@ const resume = (item) => act(item, 'resume', {
                         {{ t('addons.needs', { names: missing(item).map((required) => required.name).join(', ') }) }}
                     </p>
 
-                    <div v-if="canBuy" class="mt-3 flex flex-wrap gap-2">
-                        <template v-if="item.status === 'for_sale'">
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <template v-if="!canBuy" />
+                        <template v-else-if="item.status === 'for_sale'">
                             <AppButton size="sm" :loading="busy === item.key" :disabled="missing(item).length > 0" @click="buy(item)">{{ t('addons.actions.buy') }}</AppButton>
                             <AppButton v-if="item.can_trial" size="sm" variant="secondary" :disabled="busy === item.key || missing(item).length > 0" @click="trial(item)">
                                 {{ t('addons.actions.trial_days', { days: data.trial_days }) }}
@@ -157,10 +161,12 @@ const resume = (item) => act(item, 'resume', {
                             <AppButton v-else size="sm" variant="ghost" :loading="busy === item.key" @click="cancel(item)">{{ t('addons.actions.cancel') }}</AppButton>
                         </template>
                         <AppButton v-else-if="item.status === 'in_plan' && !item.enabled" size="sm" variant="ghost" @click="router.push('/modules')">{{ t('addons.actions.open_modules') }}</AppButton>
+                        <AppButton variant="ghost" size="sm" class="ms-auto" :icon="Info" :aria-label="t('modules.info.open', { name: item.name })" data-module-info @click="infoOf = item">{{ t('modules.info.button') }}</AppButton>
                     </div>
                     <AppBadge v-if="item.billed_by_provider && item.status === 'active'" tone="neutral" class="mt-2 self-start">{{ t('addons.billed_by_provider') }}</AppBadge>
                 </li>
             </ul>
         </div>
+        <ModuleInfoDrawer :module="infoOf" :org-id="context.id" @close="infoOf = null" />
     </PageFrame>
 </template>

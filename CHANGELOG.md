@@ -14,6 +14,9 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
   garments factory (run `php artisan packaging:sync`).
 - "Info" on each module's card: what it does, how to start, its permissions and
   the modules it works with.
+- Add-on store: filter by sector, search by sector and English name, and "Info"
+  on each card. The add-on prices page has the same filter. A company of one
+  sector can no longer buy a module made only for other sectors.
 - Security updates of the PHP and JavaScript packages (Laravel 13.45). The PHP
   packages run on PHP 8.3 again (run `composer install`).
 - Opening the app offline never shows a website or demo page instead.

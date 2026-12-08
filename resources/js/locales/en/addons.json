@@ -18,6 +18,11 @@
     "in_plan_on": "In your plan, and on.",
     "in_plan_off": "In your plan. Turn it on under Modules.",
     "needs": "Needs {names} first.",
+    "sector": {
+        "label": "Sector",
+        "all": "All sectors",
+        "only": "Only those made for this sector"
+    },
     "filter": {
         "all": "All ({count})",
         "for_sale": "Can be added ({count})",
@@ -105,7 +110,8 @@
                 "5": "Press \"Cancel\" when you no longer need it; it ends at the month's end."
             },
             "tips": {
-                "1": "Modules under \"In my plan\" cost nothing extra."
+                "1": "Modules under \"In my plan\" cost nothing extra.",
+                "2": "Press \"Info\" on a card to read what the module does before you add it."
             },
             "mistakes": {
                 "1": "Some add-ons need another module first; the card says which."

@@ -6,6 +6,8 @@ import { api } from '@/lib/http';
 import { useResource } from '@/lib/useResource';
 import { formatDate, formatMoney } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import SectorFilter from '../addons/SectorFilter.vue';
+import { useSectorFilter } from '../addons/sectorFilter';
 
 /**
  * Partner console: add-on prices for the partner's clients (its own, or the
@@ -19,7 +21,7 @@ const canEdit = computed(() => !!prices.data.value?.can_edit);
 const canSetPlatform = computed(() => !!prices.data.value?.can_set_platform);
 const drafts = ref({});
 const saving = ref(null);
-const search = ref('');
+const { sector, only, query: search, matches } = useSectorFilter();
 
 // A currency the platform starts pricing in: a column for every module, empty until a price is saved.
 const extraCurrencies = ref([]);
@@ -31,10 +33,10 @@ function addCurrency() {
     newCurrency.value = '';
 }
 
-// Every module in every currency (a price not set yet is empty); the search only narrows what is shown.
+// Every module in every currency (a price not set yet is empty); the sector and the search only narrow what is shown.
 const allRows = computed(() => (prices.data.value?.data ?? [])
     .map((row) => ({ ...row, prices: currencies.value.map((currency) => row.prices.find((price) => price.currency === currency) ?? { currency, platform_minor: null, own_minor: null, wholesale_minor: null }) })));
-const rows = computed(() => allRows.value.filter((row) => !search.value.trim() || `${row.name} ${row.key}`.toLowerCase().includes(search.value.trim().toLowerCase())));
+const rows = computed(() => allRows.value.filter(matches));
 
 const money = (amount, currency) => formatMoney({ amount, currency });
 const draftKey = (module, currency, kind = 'own') => `${module}:${currency}:${kind}`;
@@ -146,6 +148,7 @@ async function clientAct(item, action) {
                     <Search class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
                     <input v-model="search" type="search" class="field-input ps-9" :placeholder="t('addons.partner.search')" :aria-label="t('addons.partner.search')" />
                 </div>
+                <SectorFilter v-model:sector="sector" v-model:only="only" :options="prices.data.value?.sectors ?? []" />
                 <form v-if="canSetPlatform" class="flex items-end gap-2" @submit.prevent="addCurrency">
                     <AppField :label="t('addons.partner.new_currency')" class="w-32">
                         <template #default="{ id }">

@@ -7,6 +7,7 @@ use App\Platform\Audit\AuditLog;
 use App\Platform\Billing\Models\Invoice;
 use App\Platform\Billing\Services\BillingRun;
 use App\Platform\Modules\ModuleResolver;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Enums\BillingMode;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
@@ -222,4 +223,34 @@ it('uses the partner\'s own price for its clients and keeps every account to its
     // Sales staff cannot set prices.
     $sales = partnerToken(createPartnerStaff($this->w->partnerA, PartnerUserRole::Sales), $this->w->partnerA);
     $this->asToken($sales)->putJson('/api/partner/addons/projects', ['currency' => 'BDT', 'amount_minor' => 1, 'reason' => 'Cheaper'])->assertForbidden();
+});
+
+it('gives each module its sectors and search words, and the filter only to an account of many sectors', function () {
+    $url = "/api/organizations/{$this->w->g1->id}/addons";
+    $this->owner->forceFill(['locale' => 'bn'])->save();
+    $store = ($this->as)()->getJson($url)->assertOk()->json('data');
+
+    expect(array_column($store['sectors'], 'key'))->toEqualCanonicalizing(array_keys(app(SectorCatalog::class)->groups()))
+        ->and(storeItem($store, 'pharmacy')['sectors'])->toBe(['healthcare'])
+        ->and(storeItem($store, 'pharmacy')['keywords'])->toContain('Pharmacy', 'Healthcare', __('packaging.sector_groups.healthcare', [], 'bn'))
+        ->and(storeItem($store, 'projects')['sectors'])->toBe([]);
+
+    // One sector: modules of others are not sold to it, so there is nothing to filter.
+    $this->w->g1->forceFill(['sector_key' => 'school'])->save();
+    $store = ($this->as)()->getJson($url)->assertOk()->json('data');
+    expect($store['sectors'])->toBe([])
+        ->and(storeItem($store, 'pharmacy')['status'])->toBe('unavailable')
+        ->and(storeItem($store, 'projects')['status'])->toBe('for_sale');
+    foreach (['trial', 'buy'] as $action) {
+        ($this->post)('pharmacy', $action, ['op_id' => ($this->op)()])->assertStatus(422)->assertJsonPath('code', 'addon_not_for_sale');
+    }
+    expect(OrganizationAddon::query()->count())->toBe(0);
+});
+
+it('gives the partner price list the same sectors', function () {
+    $owner = partnerToken(createPartnerStaff($this->w->partnerA, PartnerUserRole::Owner), $this->w->partnerA);
+    $response = $this->asToken($owner)->getJson('/api/partner/addons')->assertOk();
+
+    expect($response->json('sectors.0'))->toHaveKeys(['key', 'label'])
+        ->and(collect($response->json('data'))->firstWhere('key', 'pharmacy')['sectors'])->toBe(['healthcare']);
 });

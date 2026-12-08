@@ -740,6 +740,10 @@ php artisan addons:cycle
 | PUT | /api/partner/addons/{module}/platform (kind list or wholesale) | the house's owner, billing |
 | GET / POST | /api/partner/clients/{id}/addons, /addons/{module}/buy, /cancel | all / owner, billing |
 
+Both lists filter by sector (a module for every sector is in each of them) and are also searched
+by English name, sector and category (`ModuleSectors`: sector packages + manifest `sectors`). An
+account with one sector has no filter. "Info" on a store card opens the module's guide.
+
 Screens: Add-on store (`/addons`) for the account, Add-on prices (`/partner/addons`) for the
 partner, including one client's add-ons. Audited: `addons.trial_started`, `addons.bought`,
 `addons.cancelled`, `addons.resumed`, `addons.ended`, `addons.price_set`.
