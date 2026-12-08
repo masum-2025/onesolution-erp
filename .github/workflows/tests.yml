@@ -70,16 +70,24 @@ jobs:
 
       # Modules made from a blueprint keep the platform's rules (no sector/country in code,
       # bn + en texts, integer money, no raw SQL). Older modules: php artisan module:check --all.
+      # No cache table yet at this point: the check needs no database.
       - name: Module rules
+        env:
+          CACHE_STORE: array
         run: php artisan module:check
 
       - name: Tests
-        run: php artisan test --log-junit=junit.xml
+        run: |
+          set -o pipefail
+          php artisan test --log-junit=junit.xml 2>&1 | tee tests.log
 
-      # Failed tests as annotations, readable on the run page without the log.
+      # Failed tests as annotations, readable on the run page without the log;
+      # a run that crashed wrote no report, so the end of its output instead.
       - name: Report failed tests
         if: failure()
-        run: php scripts/ci-annotate.php junit.xml
+        run: |
+          if [ -s junit.xml ]; then php scripts/ci-annotate.php junit.xml
+          elif [ -s tests.log ]; then php scripts/ci-annotate.php --log tests.log; fi
 
       # Phase 8-2: a real backup with the database's own dump tool, restored into a
       # separate database and checked (the same commands the servers schedule).
@@ -141,7 +149,13 @@ jobs:
           php artisan key:generate
 
       - name: Tests with coverage
-        run: php artisan test --parallel --coverage-clover=clover.xml
+        run: |
+          set -o pipefail
+          php artisan test --parallel --coverage-clover=clover.xml 2>&1 | tee coverage.log
+
+      - name: Report the end of the test output
+        if: failure()
+        run: if [ -s coverage.log ]; then php scripts/ci-annotate.php --log coverage.log; fi
 
       - name: Critical-path coverage
         run: php scripts/coverage-gate.php clover.xml
