@@ -27,6 +27,13 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 - `demo:prepare` works on a platform that already has clients: the demo
   seeders find their own "Demo Group" and never touch (or skip because of) a
   real client of the house partner.
+- A product's demo page offers two buttons: the demo company's website and the
+  demo login. The demo group is never billed, and a person who signs up while
+  the demos are being made keeps their account (run `php artisan migrate`).
+  `demo:prepare` run again adds only the demos that are missing.
+- A client's own address shows the client's published website first, with a
+  "Log in" link; without one, sign-in. On a client's or partner's domain
+  `/s/{slug}` opens only their own websites.
 - A refused action says which permission is missing, who can give it and how,
   in Bangla and English; a refused page has "Copy a request".
 

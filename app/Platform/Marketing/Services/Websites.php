@@ -74,7 +74,7 @@ class Websites
     /**
      * MKT-6: the website a guest sees first on an app address ("/" before signing in), or null for
      * the app as before. The platform's address shows the house partner's site, a partner's own app
-     * address that partner's site; a client's own address always opens the app. Only a published
+     * address that partner's site; a client's own address is the client's (OrganizationWebsites). Only a published
      * site at a known address (config or a verified domain), never one taken from the request.
      *
      * @return array{site: Site, address: string|null}|null Address null: shown in place (one address only, SHOW-1).

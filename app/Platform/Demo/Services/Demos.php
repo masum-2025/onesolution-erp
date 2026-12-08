@@ -4,7 +4,6 @@ namespace App\Platform\Demo\Services;
 
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
-use App\Platform\Demo\Contracts\DemoWebsite;
 use App\Platform\Demo\Events\DemoPrepared;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Identity\Services\SessionSignIn;
@@ -13,6 +12,8 @@ use App\Platform\Tenancy\Actions\EnterSessionContext;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
+use App\Platform\Tenancy\Models\OrganizationMembership;
+use App\Platform\Tenancy\Models\Partner;
 use Database\Seeders\DemoAccessSeeder;
 use Database\Seeders\DemoCrmSeeder;
 use Database\Seeders\DemoHealthSeeder;
@@ -28,8 +29,8 @@ use Illuminate\Support\Str;
 
 /**
  * The public product demos (RELEASE-2), the platform's own public service.
- * "/demo/{product}" opens the demo company's website when a module gives it one
- * (DemoWebsite), else the demo software, signed in as a read-only visitor.
+ * "/demo/{product}" offers the demo company's website (when a module gives it one)
+ * and the demo software, signed in as a read-only visitor.
  * Which product shows which company is data (platform_demos), never code.
  */
 class Demos
@@ -53,34 +54,18 @@ class Demos
         return Demo::query()->where('organization_id', $organization->getKey())->where('is_active', true)->first();
     }
 
-    /** The demo company's website, from the first module that has one. */
-    public function website(Demo $demo): ?string
-    {
-        foreach (app()->tagged(DemoWebsite::TAG) as $site) {
-            /** @var DemoWebsite $site */
-            if (($address = $site->address($demo->organization)) !== null) {
-                return $address;
-            }
-        }
-
-        return null;
-    }
-
     /**
      * Adds the demo companies and one demo per product (sector). Everyone the demo data
      * brings in becomes read-only; unless $keepLogins (a developer's own copy) nobody
-     * knows their passwords either. Runs once: with demos already there it adds nothing.
+     * knows their passwords either. Run again, it adds only the demos that are missing.
      *
      * @return Collection<int, Demo>
      */
     public function prepare(User $actor, bool $keepLogins = false): Collection
     {
-        if (Demo::query()->exists()) {
-            return Demo::query()->orderBy('sort_order')->get();
-        }
-        // Everything the demo data adds has a newer id than this (ULIDs carry the real time,
-        // even where a seeder sets the clock back to date its records).
+        // ULIDs carry the real time, even where a seeder sets the clock back to date its records.
         $since = strtolower((string) Str::ulid());
+        $house = Partner::query()->where('is_house', true)->firstOrFail();
         // The demo seeders refuse to run outside "local" (they are meant for development).
         $environment = app()->environment();
         app()->instance('env', 'local');
@@ -90,18 +75,37 @@ class Demos
             }
         } finally {
             app()->instance('env', $environment);
+            // Also when a seeder failed half way: no known password stays open on a live server.
+            if (($group = DemoHierarchySeeder::group($house)) !== null) {
+                $group->forceFill(['is_demo' => true])->save();
+                // A developer's earlier demo people stay as they are.
+                $this->lock($group, $environment === 'local' ? $since : null, $keepLogins);
+            }
         }
 
-        User::query()->where('id', '>', $since)->whereKeyNot($actor->getKey())->each(function (User $user) use ($keepLogins) {
-            $user->forceFill(['is_demo' => true, ...($keepLogins ? [] : ['password' => Hash::make(Str::password(40))])])->save();
-        });
+        $there = Demo::query()->pluck('product');
+        Organization::query()
+            ->where('type', OrganizationType::Company)->whereNotNull('sector_key')->where('root_id', $group->getKey())
+            ->orderBy('id')->get()->unique('sector_key')
+            ->reject(fn (Organization $company) => $there->contains(strtolower((string) $company->sector_key)))->values()
+            ->each(fn (Organization $company, int $index) => $this->add($company, $there->count() + $index, $actor));
 
-        $companies = Organization::query()
-            ->where('type', OrganizationType::Company)->whereNotNull('sector_key')->where('id', '>', $since)
-            ->whereHas('partner', fn ($query) => $query->where('is_house', true))
-            ->orderBy('id')->get()->unique('sector_key')->values();
+        return Demo::query()->orderBy('sort_order')->get();
+    }
 
-        return $companies->map(fn (Organization $company, int $index) => $this->add($company, $index, $actor));
+    /**
+     * The demo data's own people become read-only: members of the demo group with a
+     * "@demo.test" address (a name nobody can own), never a real person, who may be
+     * signing up at this very moment.
+     */
+    private function lock(Organization $group, ?string $since, bool $keepLogins): void
+    {
+        User::query()->where('is_demo', false)->where('email', 'like', '%@demo.test')
+            ->when($since !== null, fn ($query) => $query->where('id', '>', $since))
+            ->whereIn('id', OrganizationMembership::query()->select('user_id')->whereIn('organization_id', Organization::query()->select('id')->where('root_id', $group->getKey())))
+            ->get()->each(function (User $user) use ($keepLogins) {
+                $user->forceFill(['is_demo' => true, ...($keepLogins ? [] : ['password' => Hash::make(Str::password(40))])])->save();
+            });
     }
 
     /** One product's demo: a visitor account (read-only, no known password) that owns a view of the company. */

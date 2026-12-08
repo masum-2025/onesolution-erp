@@ -1,18 +1,17 @@
 <?php
 
 use App\Platform\Audit\AuditLog;
-use App\Platform\Demo\Contracts\DemoWebsite;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Partners\Services\HostResolver;
+use App\Platform\Sites\Contracts\OrganizationWebsite;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 
 /*
- * RELEASE-2: "/demo/{product}" opens the demo company's website first (when a
- * module gives it one), else one button into the demo software, signed in as a
- * read-only visitor. Only on the platform's own address; demo accounts never write.
+ * RELEASE-2: "/demo/{product}" offers the demo company's website (when a module
+ * gives it one) and one button into the demo software, signed in as a read-only visitor. Only on the platform's own address; demo accounts never write.
  */
 
 function demoFor(Organization $company, string $product = 'school'): Demo
@@ -30,22 +29,21 @@ beforeEach(function () {
 
 it('shows a friendly page for a product without a demo', function () {
     $this->get('/demo/garments')->assertNotFound()->assertViewIs('demo.missing');
-    $this->get('/demo/garments/app')->assertNotFound();
     $this->post('/demo/garments/app')->assertNotFound();
 });
 
-it('opens the software page when the demo company has no website, with a form button (no sign-in by link)', function () {
+it('offers only the demo login when the demo company has no website, as a form button (no sign-in by link)', function () {
     demoFor($this->w->c1);
 
-    $this->get('/demo/school')->assertRedirect(url('/demo/school/app'));
-    $this->get('/demo/school/app')->assertOk()->assertViewIs('demo.enter')
-        ->assertSee('method="post"', false)->assertHeader('X-Robots-Tag', 'noindex');
+    $this->get('/demo/school/app')->assertRedirect(url('/demo/school'));
+    $this->get('/demo/school')->assertOk()->assertViewIs('demo.enter')
+        ->assertSee('method="post"', false)->assertDontSee('btn second', false)->assertHeader('X-Robots-Tag', 'noindex');
     expect(Auth::guard('web')->check())->toBeFalse();
 });
 
-it('opens the demo company\'s website first when a module gives it one', function () {
+it('offers the demo company\'s website and the demo login when a module gives it one', function () {
     demoFor($this->w->c1);
-    $site = new class implements DemoWebsite
+    $site = new class implements OrganizationWebsite
     {
         public function address(Organization $organization): ?string
         {
@@ -53,9 +51,9 @@ it('opens the demo company\'s website first when a module gives it one', functio
         }
     };
     app()->instance($site::class, $site);
-    app()->tag([$site::class], DemoWebsite::TAG);
+    app()->tag([$site::class], OrganizationWebsite::TAG);
 
-    $this->get('/demo/school')->assertRedirect('https://example.test/s/demo-school');
+    $this->get('/demo/school')->assertOk()->assertSee('https://example.test/s/demo-school', false)->assertSee('method="post"', false);
 });
 
 it('signs the visitor in to the demo company and records it', function () {

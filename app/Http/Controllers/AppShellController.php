@@ -9,6 +9,7 @@ use App\Platform\Marketing\Http\Controllers\PublicWebsiteController;
 use App\Platform\Marketing\Http\Middleware\ServeMarketingByHost;
 use App\Platform\Marketing\Services\Websites;
 use App\Platform\Partners\HostContext;
+use App\Platform\Sites\OrganizationWebsites;
 use App\Platform\Support\AppPath;
 use App\Platform\Support\LocaleResolver;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class AppShellController extends Controller
 {
-    public function __invoke(BrandResolver $brands, HostContext $host, SignupGate $signup, LocaleResolver $locales, LocalizationState $localization, Request $request, Websites $websites, PublicWebsiteController $website): Response
+    public function __invoke(BrandResolver $brands, HostContext $host, SignupGate $signup, LocaleResolver $locales, LocalizationState $localization, Request $request, Websites $websites, PublicWebsiteController $website, OrganizationWebsites $clientSites): Response
     {
         // MKT-6: a guest opening the address itself sees the company website first (it links to sign-in).
         if ($request->path() === '/' && ! Auth::guard('web')->check() && ($home = $websites->homeFor($host)) !== null) {
@@ -34,6 +35,10 @@ class AppShellController extends Controller
             $page->headers->set('Cache-Control', 'no-store');
 
             return $page;
+        }
+        // SHOW-5a: on a client's own address, that client's published website (it links to sign-in); without one, sign-in.
+        if ($request->path() === '/' && ! Auth::guard('web')->check() && ($client = $host->client()) !== null && ($address = $clientSites->forClient($client)) !== null) {
+            return redirect()->away($address)->header('Cache-Control', 'no-store');
         }
         $brand = $brands->for($host->partner(), $host->client());
         // A client's own address speaks its language (or its country's) until the person picks one.

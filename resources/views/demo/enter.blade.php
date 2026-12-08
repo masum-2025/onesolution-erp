@@ -10,12 +10,12 @@
         <li>{{ __('demo.enter.point_data') }}</li>
         <li>{{ __('demo.enter.point_read_only') }}</li>
     </ul>
+    @if ($website)
+        <a class="btn second" href="{{ $website }}">{{ __('demo.enter.website') }}</a>
+    @endif
     <form method="post" action="{{ url('/demo/'.$demo->product.'/app') }}">
         @csrf
         <button type="submit">{{ __('demo.enter.button') }}</button>
     </form>
-    @if ($website)
-        <a class="link" href="{{ $website }}">{{ __('demo.enter.website') }}</a>
-    @endif
     <a class="link" href="{{ url('/') }}">{{ __('demo.back') }}</a>
 @endsection

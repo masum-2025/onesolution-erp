@@ -86,6 +86,8 @@ class Organization extends Model
             'settings' => 'array',
             'depth' => 'integer',
             'version' => 'integer',
+            // A top organization that only holds the public demos (SHOW-5a); never fillable, never billed.
+            'is_demo' => 'boolean',
         ];
     }
 

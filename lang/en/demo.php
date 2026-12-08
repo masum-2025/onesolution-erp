@@ -6,11 +6,11 @@ return [
     'read_only' => 'This is a demo: you can look at everything, but changes are not saved. Sign up free to use it for real.',
     'enter' => [
         'title' => 'Try :name',
-        'text' => 'Look around the software as the owner of a demo company, with sample data already filled in.',
+        'text' => 'Look around the software as the owner of a demo company, with sample data already filled in. No password needed.',
         'point_data' => 'The names, students, patients and figures are made up.',
         'point_read_only' => 'You can open every screen; saving is turned off.',
-        'button' => 'Open the demo',
-        'website' => 'See this demo\'s website first',
+        'button' => 'Demo login',
+        'website' => 'See the website',
     ],
     'bar' => [
         'text' => 'This is a demo website.',

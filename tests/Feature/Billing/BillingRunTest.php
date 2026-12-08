@@ -42,6 +42,16 @@ function changePlanTo(object $organization, string|PlanChoice $choice): void
 
 // ── Wholesale ──
 
+it('never bills a client that only holds the public demos', function () {
+    setPlan($this->w->g1, 'business');
+    setPlan($this->w->g2, 'starter');
+    $this->w->g1->forceFill(['is_demo' => true])->save();
+
+    ($this->run)($this->w->partnerA);
+
+    expect(Invoice::query()->where('billing_key', "wholesale:{$this->w->partnerA->id}:2026-10")->sole()->lines()->pluck('organization_id')->all())->toBe([$this->w->g2->id]);
+});
+
 it('bills a wholesale partner per client at our wholesale price, in its currency', function () {
     setPlan($this->w->g1, 'business');   // 29.00 USD per client
     setPlan($this->w->g2, 'starter');    //  9.00 USD per client

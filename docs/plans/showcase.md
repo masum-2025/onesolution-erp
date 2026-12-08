@@ -11,7 +11,8 @@ demo, starts a trial and buys. No clients exist yet: the target is a fresh insta
 - Sectors and their categories: education (school, college, university, madrasa, coaching),
   healthcare (hospital, diagnostic, pharmacy), trade (retail, distribution, vehicle dealer),
   manufacturing (factory, garments), general. "All" = a group with one company per sector.
-- Demos only show (no writing); "/demo/{x}" opens the software after one "Enter demo" click.
+- Demos only show (no writing); "/demo/{x}" offers two buttons, the demo's
+  website and the demo login. A client's own address opens its website, or sign-in without one.
   A white-label partner's demos run on its own app domain, in its brand, with its own demo
   companies, which are never billed. Its leads go to that partner only.
 - A module can belong to many sectors (manifest `sectors`). Each module has an info guide in
@@ -64,7 +65,9 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-2b-2 | 39 more guides; a test that every built module has one (7 modules have no screens yet, so no guide) | done |
 | SHOW-3 | Add-on store: sector filter, search, Info (the 7 modules without screens are "upcoming": shown, not sold) | done |
 | SHOW-4 | Clear permission errors (no people's names: "an owner or administrator") | done |
-| SHOW-5a | Demo system (software first) and Education | next |
+| SHOW-5a-1 | Demo page with website and login, a client's website first, demos never billed | done |
+| SHOW-5a-2 | The demo school's full data | next |
+| SHOW-5a-3 | College, university, madrasa and coaching demos | |
 | SHOW-5b, 5c, 5d | Healthcare, Trade, Manufacturing | |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |

@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 
 /**
  * Adds the public product demos to an installed copy (the installer's "demo data"
- * choice does the same). Once only: with demos already there it adds nothing.
+ * choice does the same). Run again, it adds only the demos that are missing.
  */
 class PrepareDemos extends Command
 {

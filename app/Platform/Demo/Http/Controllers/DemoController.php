@@ -7,19 +7,20 @@ use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Marketing\Services\SectorSwitches;
 use App\Platform\Partners\HostContext;
+use App\Platform\Sites\OrganizationWebsites;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * "/demo/{product}" for anyone: the demo company's website first (when a module
- * gives it one), else a page with one button into the read-only demo software.
+ * "/demo/{product}" for anyone: a page that offers the demo company's website
+ * (when a module gives it one) and the read-only demo software (SHOW-5a).
  * Only on the platform's own address: a partner's or client's address never
  * opens the platform's demo companies.
  */
 class DemoController extends Controller
 {
-    public function __construct(private Demos $demos, private SectorSwitches $switches) {}
+    public function __construct(private Demos $demos, private SectorSwitches $switches, private OrganizationWebsites $websites) {}
 
     public function show(HostContext $host, string $product): Response
     {
@@ -27,26 +28,19 @@ class DemoController extends Controller
         if ($demo === null) {
             return $this->missing();
         }
-        if (($website = $this->demos->website($demo)) !== null) {
-            return redirect()->away($website);
-        }
 
-        return redirect()->to(url('/demo/'.$demo->product.'/app'));
-    }
-
-    /** The page with the button (a form post, so nobody is signed in by a link alone). */
-    public function app(HostContext $host, string $product): Response
-    {
-        $demo = $this->demoOn($host, $product);
-        if ($demo === null) {
-            return $this->missing();
-        }
-
+        // The login button is a form post, so nobody is signed in by a link alone.
         return response()->view('demo.enter', [
             'demo' => $demo,
             'name' => $demo->organization->displayName(),
-            'website' => $this->demos->website($demo),
+            'website' => $this->websites->of($demo->organization),
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
+    }
+
+    /** The software page's address before SHOW-5a. */
+    public function app(string $product): RedirectResponse
+    {
+        return redirect()->to(url('/demo/'.$product));
     }
 
     public function enter(Request $request, HostContext $host, string $product): RedirectResponse|Response
