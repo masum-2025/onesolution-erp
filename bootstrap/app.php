@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ApplyRequestLocale;
 use App\Http\Middleware\SecurityHeaders;
+use App\Platform\Access\RefusalExplainer;
 use App\Platform\Demo\Http\Middleware\DemoReadOnly;
 use App\Platform\Identity\Http\Middleware\RequireRecentTwoFactor;
 use App\Platform\Identity\Http\Middleware\TrackUserSession;
@@ -20,6 +21,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 // A fresh upload (no .env) or an unfinished install: only the installer answers,
 // with nothing that needs a database, Redis or an app key yet. Providers also
@@ -96,4 +98,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // The app's own endpoints always answer in JSON, never with an HTML page.
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*', 'session/*') || $request->expectsJson());
+        // A refused action says which permission is missing, who can give it and how (SHOW-4).
+        $exceptions->render(fn (HttpException $e, Request $request) => $e->getStatusCode() === 403 && ($request->is('api/*', 'session/*') || $request->expectsJson())
+            ? app(RefusalExplainer::class)->render($e)
+            : null);
     })->create();

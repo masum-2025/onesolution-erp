@@ -354,6 +354,15 @@ Code: `app/Platform/Access`. Every permission check answers three questions
 Every catalog permission is also a Gate ability: `Gate::authorize('payroll.run', $org)` or
 the `can:payroll.run` route middleware (the target defaults to the current organization).
 
+### Refused actions say why (SHOW-4)
+
+`RefusalExplainer` turns a refused check into a 403 with `message`, `code`
+(`permission_missing`, `module_disabled`, `permission_separated`, `outside_unit`) and
+`missing[]` (key, label, module). Modules do nothing for it: `Gate::authorize(...)`, or a
+bare `abort(403)` right after `Gate::any([...])`, is enough. A 403 with its own text or code
+stays as it is. Portal, support and connection contexts get the general text; no person is
+named. A new sector, country or partner needs no code: labels come from the manifests.
+
 ### Permissions and templates (data)
 
 - Core permissions: `app/Platform/Access/core-permissions.php`. Module permissions: the

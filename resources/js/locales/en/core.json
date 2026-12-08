@@ -174,7 +174,11 @@
     "states": {
         "loading": "Loading…",
         "error_title": "Could not load this",
-        "offline_title": "You are offline"
+        "offline_title": "You are offline",
+        "refused_title": "Permission needed",
+        "refused_copy": "Copy a request",
+        "refused_request": "Please give me the permission {permissions} in {organization}.",
+        "refused_or": "or"
     },
     "theme": {
         "label": "Appearance",

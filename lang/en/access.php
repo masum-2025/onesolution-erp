@@ -17,6 +17,15 @@ return [
         'owner_only' => 'Only an owner can make someone an owner or change an owner.',
     ],
 
+    // Why an action was refused (SHOW-4).
+    'refused' => [
+        'missing' => 'You need the permission :permissions. Ask an owner or administrator to add it to your role in "Roles & permissions".',
+        'missing_any' => 'You need one of these permissions: :permissions. Ask an owner or administrator to add one to your role in "Roles & permissions".',
+        'outside_unit' => 'This belongs to a unit outside :organization, where you are working now. Ask an administrator of that unit, or switch to it if you work there too.',
+        'separated' => 'You cannot use ":permission": one person may not hold both it and ":other". Ask an owner or administrator to give them to different people.',
+        'separated_owner' => 'You cannot use ":permission": one person may not hold both it and ":other", so an owner does not get them automatically. Give them to two different people in "Roles & permissions".',
+    ],
+
     'validation' => [
         'name_required' => 'Enter a name for the role in at least one language.',
         'unknown_permission' => 'This permission does not exist. Reload the page and choose again.',

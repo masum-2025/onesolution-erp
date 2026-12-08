@@ -63,8 +63,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-2b-1 | Module info guides: the system, Info button, education and healthcare | done |
 | SHOW-2b-2 | 39 more guides; a test that every built module has one (7 modules have no screens yet, so no guide) | done |
 | SHOW-3 | Add-on store: sector filter, search, Info (the 7 modules without screens are "upcoming": shown, not sold) | done |
-| SHOW-4 | Clear permission errors | next |
-| SHOW-5a | Demo system (software first) and Education | |
+| SHOW-4 | Clear permission errors (no people's names: "an owner or administrator") | done |
+| SHOW-5a | Demo system (software first) and Education | next |
 | SHOW-5b, 5c, 5d | Healthcare, Trade, Manufacturing | |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |

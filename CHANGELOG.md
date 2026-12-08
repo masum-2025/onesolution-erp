@@ -27,6 +27,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 - `demo:prepare` works on a platform that already has clients: the demo
   seeders find their own "Demo Group" and never touch (or skip because of) a
   real client of the house partner.
+- A refused action says which permission is missing, who can give it and how,
+  in Bangla and English; a refused page has "Copy a request".
 
 ## 1.0.1 - 2026-11-18
 
