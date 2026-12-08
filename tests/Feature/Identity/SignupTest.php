@@ -274,8 +274,7 @@ it('keeps a person\'s personal workspace and their employer apart', function () 
     $person = User::where('email', 'me@example.com')->sole();
     $workspace = Organization::where('type', OrganizationType::Personal)->sole();
     addMemberTo($w->c1, $person);
-    // From here on an API client with tokens, not the browser session.
-    Auth::guard('web')->logout();
+    becomeApiClient();
 
     // From the personal workspace, the employer's organizations are out of reach, and the other way round.
     $this->asToken(orgToken($person, $workspace))->getJson("/api/organizations/{$w->c1->id}")->assertNotFound();
@@ -294,7 +293,7 @@ it('gives personal workspaces personal plans only, and business clients business
     app(ChangePlan::class)->handle($workspace, 'personal_plus', 'Upgrade', $person);
     expect($workspace->fresh()->plan_key)->toBe('personal_plus');
 
-    Auth::guard('web')->logout();
+    becomeApiClient();
     $w = tenancyWorld();
     expect(fn () => app(ChangePlan::class)->handle($w->g1, 'personal_plus', 'Test', $person))->toThrow(PackagingException::class, 'wrong_audience_business');
 
@@ -310,6 +309,13 @@ it('gives personal workspaces personal plans only, and business clients business
     partnerRule($this->house, 'partners.max_clients', 1);
     app(PartnerClientService::class)->assertClientSlot($this->house);
 });
+
+/** From here on an API client with tokens: no browser session and no browser Origin. */
+function becomeApiClient(): void
+{
+    Auth::guard('web')->logout();
+    test()->flushSession()->flushHeaders();
+}
 
 function addMemberTo(Organization $organization, User $user): void
 {

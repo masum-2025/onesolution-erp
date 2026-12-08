@@ -14,6 +14,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
   garments factory (run `php artisan packaging:sync`).
 - "Info" on each module's card: what it does, how to start, its permissions and
   the modules it works with.
+- Security updates of the PHP and JavaScript packages (Laravel 13.45). The PHP
+  packages run on PHP 8.3 again (run `composer install`).
 - Opening the app offline never shows a website or demo page instead.
 - `demo:prepare` works on a platform that already has clients: the demo
   seeders find their own "Demo Group" and never touch (or skip because of) a

@@ -52,7 +52,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          # The lock file needs PHP 8.4 (Symfony 8), like the servers and local dev.
+          # PHP 8.4 like the servers and local dev (the lock file itself is for PHP 8.3+).
           php-version: '8.4'
           extensions: mbstring, pdo_mysql, pdo_pgsql, intl, sodium
           coverage: none
