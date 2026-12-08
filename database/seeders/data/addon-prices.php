@@ -80,6 +80,16 @@ $prices = [
     'patient_billing' => [50000, 30000, 500, 300],
     'patients' => [50000, 30000, 500, 300],
     'pharmacy' => [50000, 30000, 500, 300],
+    // Dealers, factories, purchasing and the no-code builder (approved 2026-12-08).
+    'dealer_sales' => [200000, 120000, 2000, 1200],
+    'nocode' => [300000, 180000, 3000, 1800],
+    'dealer_network' => [100000, 60000, 1000, 600],
+    'field_force' => [100000, 60000, 1000, 600],
+    'procurement' => [100000, 60000, 1000, 600],
+    'merchandising' => [100000, 60000, 1000, 600],
+    'production_planning' => [100000, 60000, 1000, 600],
+    'product_dev' => [50000, 30000, 500, 300],
+    'trade_schemes' => [50000, 30000, 500, 300],
 ];
 
 $entries = [];

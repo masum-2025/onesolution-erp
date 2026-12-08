@@ -17,6 +17,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 - Add-on store: filter by sector, search by sector and English name, and "Info"
   on each card. The add-on prices page has the same filter. A company of one
   sector can no longer buy a module made only for other sectors.
+- Add-on prices for the nine modules that had none: dealers, field visits,
+  purchasing, garments and the no-code builder (run `php artisan addons:sync-prices`).
 - Security updates of the PHP and JavaScript packages (Laravel 13.45). The PHP
   packages run on PHP 8.3 again (run `composer install`).
 - Opening the app offline never shows a website or demo page instead.
