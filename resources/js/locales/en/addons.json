@@ -18,6 +18,7 @@
     "in_plan_on": "In your plan, and on.",
     "in_plan_off": "In your plan. Turn it on under Modules.",
     "needs": "Needs {names} first.",
+    "upcoming": "Being built. It cannot be added yet.",
     "sector": {
         "label": "Sector",
         "all": "All sectors",
@@ -34,6 +35,7 @@
         "trial": "On trial",
         "active": "Added",
         "in_plan": "In plan",
+        "upcoming": "Coming soon",
         "unavailable": "Not available"
     },
     "actions": {

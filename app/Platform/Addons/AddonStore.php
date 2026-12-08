@@ -55,6 +55,8 @@ class AddonStore
 
             $status = match (true) {
                 $running => $row->status,
+                // Not built yet: also when the plan has it. Another sector's or a hidden one is not announced.
+                $module->upcoming && $module->allowsSector($root->sector_key) && $state->reason->value !== 'not_offered' => 'upcoming',
                 $state->available => 'in_plan',
                 ! $module->sellable || ! $module->allowsSector($root->sector_key) || in_array($state->reason->value, ['not_offered', 'sector_not_allowed'], true) => 'unavailable',
                 ! $priced => 'unavailable',

@@ -71,6 +71,8 @@ final readonly class ModuleDefinition
         public array $menuGroups = [],
         // Its reports (EDU-16), listed together on the reports page: [{key, label, route, permission, description?, sectors?, sector_labels?}].
         public array $reports = [],
+        // Not built yet (manifest status 'upcoming'): the store shows it as coming soon and never sells it.
+        public bool $upcoming = false,
     ) {}
 
     /**
@@ -105,9 +107,10 @@ final readonly class ModuleDefinition
             ledgerAccounts: $manifest['ledger_accounts'] ?? [],
             portalPages: array_values($manifest['portal_pages'] ?? []),
             connectionKinds: array_values($manifest['connection_kinds'] ?? []),
-            sellable: ! ($manifest['is_core'] ?? false) && (bool) ($manifest['addon']['sellable'] ?? true),
+            sellable: ! ($manifest['is_core'] ?? false) && ($manifest['status'] ?? null) !== 'upcoming' && (bool) ($manifest['addon']['sellable'] ?? true),
             menuGroups: array_values($manifest['menu_groups'] ?? []),
             reports: array_values($manifest['reports'] ?? []),
+            upcoming: ($manifest['status'] ?? null) === 'upcoming',
         );
     }
 

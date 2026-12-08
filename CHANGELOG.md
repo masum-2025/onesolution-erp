@@ -17,6 +17,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 - Add-on store: filter by sector, search by sector and English name, and "Info"
   on each card. The add-on prices page has the same filter. A company of one
   sector can no longer buy a module made only for other sectors.
+- Modules not built yet (manifest `'status' => 'upcoming'`) show as "Coming soon"
+  in the add-on store and cannot be tried or bought.
 - Add-on prices for the nine modules that had none: dealers, field visits,
   purchasing, garments and the no-code builder (run `php artisan addons:sync-prices`).
 - Security updates of the PHP and JavaScript packages (Laravel 13.45). The PHP

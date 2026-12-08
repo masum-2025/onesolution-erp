@@ -10,6 +10,8 @@ return [
     'name' => 'external_integrations::module.name',
     'description' => 'external_integrations::module.description',
     'version' => '0.1.0',
+    // No screens yet: shown as coming soon, not for sale. Remove this line when it is built.
+    'status' => 'upcoming',
     'category' => 'platform',
     'requires' => ['api_integration'],
     'sectors' => ['*'],

@@ -10,6 +10,8 @@ return [
     'name' => 'document_ai::module.name',
     'description' => 'document_ai::module.description',
     'version' => '0.1.0',
+    // No screens yet: shown as coming soon, not for sale. Remove this line when it is built.
+    'status' => 'upcoming',
     'category' => 'ai',
     'requires' => [],
     'sectors' => ['*'],

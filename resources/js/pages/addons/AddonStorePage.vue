@@ -36,7 +36,7 @@ const matching = computed(() => items.value.filter((item) => item.status !== 'un
 
 const shown = computed(() => matching.value
     .filter((item) => filter.value === 'all' || (filter.value === 'added' ? added(item) : filter.value === item.status))
-    .sort((a, b) => Number(added(b)) - Number(added(a)) || Number(b.status === 'for_sale') - Number(a.status === 'for_sale') || a.name.localeCompare(b.name)));
+    .sort((a, b) => Number(added(b)) - Number(added(a)) || Number(b.status === 'for_sale') - Number(a.status === 'for_sale') || Number(a.status === 'upcoming') - Number(b.status === 'upcoming') || a.name.localeCompare(b.name)));
 
 const filters = computed(() => {
     const count = (test) => matching.value.filter(test).length;
@@ -48,7 +48,7 @@ const filters = computed(() => {
     ];
 });
 
-const tones = { trial: 'brand', active: 'ok', in_plan: 'neutral', for_sale: 'outline' };
+const tones = { trial: 'brand', active: 'ok', in_plan: 'neutral', for_sale: 'outline', upcoming: 'warn' };
 
 function priceText(item) {
     if (item.billed_by_provider) return item.price ? t('addons.price_provider_set', { price: formatMoney({ amount: item.price.amount_minor, currency: item.price.currency }) }) : t('addons.price_provider');
@@ -137,6 +137,7 @@ const resume = (item) => act(item, 'resume', {
                     <p v-if="item.status === 'active' && item.period_end" class="mt-3 text-[13px]">
                         {{ item.cancel_at_period_end ? t('addons.ends_on', { date: formatDate(item.period_end) }) : t('addons.renews_on', { date: formatDate(item.period_end) }) }}
                     </p>
+                    <p v-if="item.status === 'upcoming'" class="mt-3 text-[13px] text-muted">{{ t('addons.upcoming') }}</p>
                     <p v-if="item.status === 'in_plan'" class="mt-3 text-[13px] text-muted">
                         {{ item.enabled ? t('addons.in_plan_on') : t('addons.in_plan_off') }}
                     </p>

@@ -52,7 +52,7 @@ it('is not reached through another client or another partner\'s client', functio
 it('has a whole guide for every module that has screens', function () {
     $registry = app(ModuleRegistry::class);
     // Only a name, a switch and a menu line so far: a guide would promise what is not there.
-    // Building one of them takes it off this list and adds its guide.php.
+    // Building one of them takes it off this list, removes its 'status' => 'upcoming' and adds its guide.php.
     $notBuilt = [
         'api_integration', 'carbon_management', 'custom_reports', 'document_ai',
         'energy_monitoring', 'external_integrations', 'multi_currency',
@@ -81,5 +81,6 @@ it('has a whole guide for every module that has screens', function () {
         }
     }
 
-    expect($without)->toEqualCanonicalizing($notBuilt);
+    expect($without)->toEqualCanonicalizing($notBuilt)
+        ->and(array_keys(array_filter($registry->all(), fn ($module) => $module->upcoming)))->toEqualCanonicalizing($notBuilt);
 });

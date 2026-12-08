@@ -742,7 +742,8 @@ php artisan addons:cycle
 
 Both lists filter by sector (a module for every sector is in each of them) and are also searched
 by English name, sector and category (`ModuleSectors`: sector packages + manifest `sectors`). An
-account with one sector has no filter. "Info" on a store card opens the module's guide.
+account with one sector has no filter. A module with `'status' => 'upcoming'` in its manifest (not
+built yet) shows as "Coming soon" and cannot be tried or bought. "Info" on a store card opens the module's guide.
 
 Screens: Add-on store (`/addons`) for the account, Add-on prices (`/partner/addons`) for the
 partner, including one client's add-ons. Audited: `addons.trial_started`, `addons.bought`,

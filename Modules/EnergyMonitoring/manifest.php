@@ -10,6 +10,8 @@ return [
     'name' => 'energy_monitoring::module.name',
     'description' => 'energy_monitoring::module.description',
     'version' => '0.1.0',
+    // No screens yet: shown as coming soon, not for sale. Remove this line when it is built.
+    'status' => 'upcoming',
     'category' => 'sustainability',
     'requires' => [],
     'sectors' => ['*'],
