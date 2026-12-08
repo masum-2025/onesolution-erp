@@ -6,8 +6,8 @@ use App\Models\User;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Tenancy\Models\Organization;
 use Modules\Education\Directory\AcademicDirectory;
-use Modules\Recognition\Exceptions\RecognitionException;
 use Modules\Hrm\Directory\EmployeeDirectory;
+use Modules\Recognition\Exceptions\RecognitionException;
 
 /**
  * Who can receive an award, read from the module that keeps the person:

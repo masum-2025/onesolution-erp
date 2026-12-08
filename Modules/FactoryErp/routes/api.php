@@ -2,11 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\FactoryErp\Http\Controllers\BtbLcController;
+use Modules\FactoryErp\Http\Controllers\CapaController;
 use Modules\FactoryErp\Http\Controllers\CuttingRoomController;
 use Modules\FactoryErp\Http\Controllers\ExportDocController;
-use Modules\FactoryErp\Http\Controllers\RealisationController;
 use Modules\FactoryErp\Http\Controllers\FloorController;
-use Modules\FactoryErp\Http\Controllers\CapaController;
 use Modules\FactoryErp\Http\Controllers\IncomingQcController;
 use Modules\FactoryErp\Http\Controllers\InlineQcController;
 use Modules\FactoryErp\Http\Controllers\JobOrderController;
@@ -14,9 +13,10 @@ use Modules\FactoryErp\Http\Controllers\LcController;
 use Modules\FactoryErp\Http\Controllers\OrderController;
 use Modules\FactoryErp\Http\Controllers\PackingController;
 use Modules\FactoryErp\Http\Controllers\PieceController;
-use Modules\FactoryErp\Http\Controllers\QcReportController;
 use Modules\FactoryErp\Http\Controllers\ProductSetupController;
 use Modules\FactoryErp\Http\Controllers\QcController;
+use Modules\FactoryErp\Http\Controllers\QcReportController;
+use Modules\FactoryErp\Http\Controllers\RealisationController;
 use Modules\FactoryErp\Http\Controllers\SetupController;
 use Modules\FactoryErp\Http\Controllers\SewingController;
 use Modules\FactoryErp\Http\Controllers\ShipmentController;

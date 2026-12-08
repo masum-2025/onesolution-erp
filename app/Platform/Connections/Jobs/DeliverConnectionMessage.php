@@ -128,7 +128,7 @@ class DeliverConnectionMessage implements ShouldQueue
     /**
      * Copy each file into the receiver's area of the private disk and compare checksums.
      *
-     * @return list<array{path: string, name: string, mime: string, size: int, sha256: string}>|null  null: a file is gone or damaged.
+     * @return list<array{path: string, name: string, mime: string, size: int, sha256: string}>|null null: a file is gone or damaged.
      */
     private function copyFiles(ConnectionMessage $message, Organization $to): ?array
     {

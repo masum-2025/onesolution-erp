@@ -254,7 +254,7 @@ class Orders
      * Each item at the dealer's price on the day, in the order's currency; items without one are refused together.
      *
      * @param  list<array{item_id: string, quantity_milli: int}>  $lines
-     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>|null}  The lines (paid, then free goods from schemes) and the schemes that applied or were left out.
+     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>|null} The lines (paid, then free goods from schemes) and the schemes that applied or were left out.
      */
     private function priced(Organization $company, array $dealer, array $lines, CarbonImmutable $on, string $currency): array
     {

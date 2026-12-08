@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\FactoryErp\Http\Requests\DowntimeRequest;
-use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\Downtimes;
+use Modules\FactoryErp\Services\Floor;
 
 /**
  * A line stop written on a phone without a network (kind factory_erp.downtime; not money).

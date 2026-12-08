@@ -7,5 +7,5 @@ return [
     'nurse' => 'Write nursing notes and medicines given',
     'round' => 'See admitted patients and write rounds (doctors)',
     'discharge' => 'Discharge patients',
-    'manage' => 'Set up wards and beds'
+    'manage' => 'Set up wards and beds',
 ];

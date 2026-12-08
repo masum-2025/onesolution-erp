@@ -1,7 +1,6 @@
 <?php
 
 use App\Platform\Audit\AuditLog;
-use App\Platform\Rules\Enums\RuleMode;
 use App\Platform\Tenancy\Enums\MembershipType;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;

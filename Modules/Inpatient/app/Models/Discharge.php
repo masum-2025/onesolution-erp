@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Databases\UsesTenantDatabase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * A discharge summary: diagnosis, treatment, advice, follow-up and outcome.
  * A draft (with its version) until the patient is discharged, then signed and

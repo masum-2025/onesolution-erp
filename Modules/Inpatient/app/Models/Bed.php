@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Databases\UsesTenantDatabase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * A bed of a ward: its code, the billing service of its daily charge, and its
  * state (free, occupied, cleaning, blocked) with a version, so two admissions

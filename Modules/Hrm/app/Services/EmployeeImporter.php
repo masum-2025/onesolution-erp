@@ -6,16 +6,17 @@ use App\Models\User;
 use App\Platform\Access\Models\Role;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Localization\LanguageRegistry;
-use App\Platform\Tenancy\Exceptions\TenancyException;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Databases\TenantDatabases;
 use App\Platform\Tenancy\Enums\OrganizationStatus;
 use App\Platform\Tenancy\Enums\OrganizationType;
+use App\Platform\Tenancy\Exceptions\TenancyException;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -530,7 +531,7 @@ class EmployeeImporter
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, Role>  $roles
+     * @param  Collection<int, Role>  $roles
      */
     private function roleIn($roles, Organization $unit, string $name): ?string
     {

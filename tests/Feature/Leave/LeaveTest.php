@@ -4,7 +4,6 @@ use App\Models\User;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Notifications\Models\NotificationDelivery;
 use App\Platform\Portal\Models\PortalLink;
-use App\Platform\Rules\Enums\RuleMode;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;

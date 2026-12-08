@@ -42,7 +42,9 @@ class AttendanceSummary
             $row['late_minutes'] += $day->late_minutes;
             $row['early_minutes'] += $day->early_minutes;
             $row['early_days'] += $day->early_minutes > 0 ? 1 : 0;
-            $row['unpaid_leave_halves'] += match ($day->leave) { 'unpaid' => 2, 'unpaid_half' => 1, default => 0 };
+            $row['unpaid_leave_halves'] += match ($day->leave) {
+                'unpaid' => 2, 'unpaid_half' => 1, default => 0
+            };
             $row['overtime_minutes'] += $day->overtime_minutes;
             unset($row);
         }

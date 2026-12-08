@@ -8,8 +8,8 @@ use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Modules\OnlineOrders\Couriers\CourierDrivers;
-use Modules\OnlineOrders\Models\Courier;
 use Modules\OnlineOrders\Http\Requests\CourierRequest;
+use Modules\OnlineOrders\Models\Courier;
 use Modules\OnlineOrders\Services\Couriers;
 use Modules\OnlineOrders\Services\OrderBook;
 

@@ -75,6 +75,7 @@ beforeEach(function () {
     // A register line by the factory's company people.
     $this->line = function (Organization $factory, string $code, string $provider, ?string $expires = '2026-12-01', ?string $token = null) {
         $services = $this->services;
+
         return $this->asToken($token ?? $this->hrac)->postJson(($this->api)('audits', str_starts_with($factory->path, $this->w->c2->path) ? $this->w->c2 : $this->w->c1), [
             'unit_id' => $factory->id, 'service_id' => $services[$code], 'provider_id' => $provider, 'last_audit_on' => '2025-12-02', 'expires_on' => $expires,
         ])->assertCreated()->json('data');

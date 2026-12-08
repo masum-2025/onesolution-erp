@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Databases\UsesTenantDatabase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * One bed day of a stay put on the patient's bill (day 1, 2, …), at the
  * price of the bed the patient was in when the day began. Append-only; one

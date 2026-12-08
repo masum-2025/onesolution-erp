@@ -3,7 +3,9 @@
 use App\Platform\Audit\AuditLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
+use Modules\FactoryErp\Events\CartonPacked;
 use Modules\FactoryErp\Events\PackingConfirmed;
+use Modules\FactoryErp\Models\PackingList;
 
 /*
  * MF-8 part 1: carton types and packing lists (solid, ratio, assorted),
@@ -81,7 +83,7 @@ it('packs solid cartons with weights, a part carton by rule, and numbers running
     expect($preview->json('data.summary'))->toBe(['cartons' => 6, 'pieces' => 150, 'net_grams' => 37500, 'gross_grams' => 37500 + 6 * 800, 'volume_cm3' => 6 * 72000])
         ->and(array_column($preview->json('data.cartons'), 'carton_no'))->toBe([1, 2, 3, 4, 5, 6])
         ->and($preview->json('data.cartons.3.lines'))->toBe([$this->m => 10]);
-    expect(\Modules\FactoryErp\Models\PackingList::query()->count())->toBe(0);
+    expect(PackingList::query()->count())->toBe(0);
 
     // Rule: leave the rest for another list.
     orgRule($this->w->c1, 'factory_erp.pack_part_carton', 'leave');
@@ -149,7 +151,7 @@ it('changes a draft, confirms it (audited, event) and lets only a manager cancel
 });
 
 it('packs cartons by scanning their code, once, on pallets, and takes one back by mistake', function () {
-    Event::fake([\Modules\FactoryErp\Events\CartonPacked::class]);
+    Event::fake([CartonPacked::class]);
     $list = ($this->solid)()->assertCreated()->json('data');
     $code = $list['cartons_list'][0]['code'];
     $scan = fn (array $data, ?string $token = null) => ($this->as)($token ?? $this->packer)->postJson(($this->fac)('packing/scan'), $data);
@@ -163,7 +165,7 @@ it('packs cartons by scanning their code, once, on pallets, and takes one back b
     expect($first->json('data'))->toMatchArray(['carton_no' => 1, 'status' => 'packed', 'pallet_no' => 'P1'])
         ->and($first->json('meta'))->toMatchArray(['already' => false])->and($first->json('meta.list.packed'))->toBe(1);
     $scan(['code' => $code])->assertOk()->assertJsonPath('meta.already', true)->assertJsonPath('data.pallet_no', 'P1');
-    Event::assertDispatchedTimes(\Modules\FactoryErp\Events\CartonPacked::class, 1);
+    Event::assertDispatchedTimes(CartonPacked::class, 1);
 
     // Cartons 2–4 on pallet P2, then carton 1 taken back.
     $detail = ($this->as)($this->packer)->postJson(($this->fac)("packing-lists/{$list['id']}/pallet"), ['from_no' => 2, 'to_no' => 4, 'pallet_no' => 'P2'])->assertOk();

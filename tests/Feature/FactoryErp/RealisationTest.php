@@ -114,8 +114,8 @@ beforeEach(function () {
     ]);
     // The buyer's invoices (made as drafts when shipped) posted by accounts.
     $this->postInvoices = function () {
-        trustedOrgRule($this->w->c1, "accounting.allow_backdated_entries_days", 30);
-        $sales = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ["accounting.view", "accounting.sell"], "Sales accountant")), $this->w->c1);
+        trustedOrgRule($this->w->c1, 'accounting.allow_backdated_entries_days', 30);
+        $sales = orgToken(staffWithRoles($this->w->c1, makeRole($this->w->c1, ['accounting.view', 'accounting.sell'], 'Sales accountant')), $this->w->c1);
         foreach (DB::table('fac_shipments')->whereIn('id', [$this->first, $this->second])->pluck('invoice_id') as $invoice) {
             $version = DB::table('acc_documents')->where('id', $invoice)->value('version');
             ($this->as)($sales)->postJson("/api/organizations/{$this->w->c1->id}/accounting/documents/{$invoice}/submit", ['base_version' => $version])->assertOk();

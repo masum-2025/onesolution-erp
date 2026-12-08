@@ -9,6 +9,7 @@ use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Compliance\Models\Audit;
 use Modules\Compliance\Models\AuditChange;
@@ -34,7 +35,7 @@ class CompliancePresenter
     /** @var array<string, Organization|null> */
     private array $units = [];
 
-    /** @var array<string, \Illuminate\Support\Collection<string, Model>> Factory id => its services by code. */
+    /** @var array<string, Collection<string, Model>> Factory id => its services by code. */
     private array $services = [];
 
     /** @var array<string, string|null> Connection message id => its status. */

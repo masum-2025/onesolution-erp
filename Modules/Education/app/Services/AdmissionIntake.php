@@ -212,7 +212,7 @@ class AdmissionIntake
         $code = Digits::latin(trim($code));
         $wrong = fn () => ValidationException::withMessages(['code' => __('education::education.validation.admission_code')]);
 
-        $admission = $this->education->transaction($company, function () use ($company, $number, $code, $wrong) {
+        $admission = $this->education->transaction($company, function () use ($company, $number, $code) {
             /** @var Admission|null $admission */
             $admission = $this->education->query(Admission::class, $company)->where('number', trim($number))->where('source', 'online')
                 ->whereNull('confirmed_at')->where('created_at', '>=', now()->subHours(self::CONFIRM_HOURS))->lockForUpdate()->first();

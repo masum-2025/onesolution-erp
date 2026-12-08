@@ -99,7 +99,7 @@ class Medicines
      * Medicines with their item, generic and maker, by id or all (active only unless asked).
      *
      * @param  list<string>|null  $ids
-     * @return Collection<string, array<string, mixed>>  keyed by medicine id
+     * @return Collection<string, array<string, mixed>> keyed by medicine id
      */
     public function details(Organization $company, ?array $ids = null, bool $activeOnly = false): Collection
     {

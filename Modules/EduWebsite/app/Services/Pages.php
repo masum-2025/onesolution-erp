@@ -2,7 +2,6 @@
 
 namespace Modules\EduWebsite\Services;
 
-use App\Models\User;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;

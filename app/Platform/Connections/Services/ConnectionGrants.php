@@ -103,7 +103,7 @@ class ConnectionGrants
         }
         $until = $expiresOn === null ? null : CarbonImmutable::parse($expiresOn, 'UTC')->endOfDay();
 
-        return DB::transaction(function () use ($connection, $client, $module, $permissions, $until, $actor) {
+        return DB::transaction(function () use ($connection, $module, $permissions, $until, $actor) {
             $grant = ConnectionGrant::query()->where('connection_id', $connection->getKey())->where('module', $module)->lockForUpdate()->first()
                 ?? (new ConnectionGrant)->forceFill(['connection_id' => $connection->getKey(), 'module' => $module, 'version' => 0]);
             $old = $grant->exists ? $this->values($grant) : [];

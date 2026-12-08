@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Databases\UsesTenantDatabase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+
 /** A nurse's note on a stay: vitals, what was seen, the medicines given. Append-only. */
 #[Fillable(['organization_id', 'admission_id', 'vitals', 'note', 'medicines_given', 'noted_by', 'noted_at', 'op_id'])]
 class NursingNote extends Model

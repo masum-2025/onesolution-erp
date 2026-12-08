@@ -3,6 +3,7 @@
 namespace Modules\FactoryErp\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -214,7 +215,7 @@ class ShopFloorController extends Controller
         return response()->json(['data' => $this->presenter->downtimeReason($this->downtimes->saveReason($company, $found, $request->validated(), $request->user()))]);
     }
 
-    /** @return array{0: \App\Platform\Tenancy\Models\Organization, 1: \App\Platform\Tenancy\Models\Organization, 2: Downtime} */
+    /** @return array{0: Organization, 1: Organization, 2: Downtime} */
     private function downtimeOf(string $organization, string $id): array
     {
         [$unit, $company] = $this->workplace($organization);

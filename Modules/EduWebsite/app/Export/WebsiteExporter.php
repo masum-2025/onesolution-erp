@@ -5,6 +5,7 @@ namespace Modules\EduWebsite\Export;
 use App\Platform\DataExport\Contracts\ExportsModuleData;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
+use Illuminate\Database\Eloquent\Model;
 use Modules\EduWebsite\Models\Block;
 use Modules\EduWebsite\Models\Enquiry;
 use Modules\EduWebsite\Models\Media;
@@ -56,7 +57,7 @@ class WebsiteExporter implements ExportsModuleData
     }
 
     /**
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  class-string<Model>  $model
      * @param  list<string>  $organizationIds
      * @return iterable<array<string, mixed>>
      */

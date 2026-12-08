@@ -223,7 +223,7 @@ class Consultations
 
     /**
      * @param  list<array<string, mixed>>  $rows
-     * @return list<array<string, mixed>>  medicine_id only for the pharmacy's medicines in use
+     * @return list<array<string, mixed>> medicine_id only for the pharmacy's medicines in use
      */
     private function medicines(Organization $company, array $rows): array
     {

@@ -220,7 +220,7 @@ class Sites
     /** Take a slug in the central list of site addresses (refused when another site has it). */
     private function claim(Organization $company, string $slug, ?string $previous = null): void
     {
-        DB::transaction(function () use ($company, $slug, $previous) {
+        DB::transaction(function () use ($company, $slug) {
             $taken = SiteAddress::query()->where('slug', $slug)->where('organization_id', '!=', $company->getKey())->lockForUpdate()->exists();
             if ($taken) {
                 throw WebsiteException::slugTaken();

@@ -18,10 +18,10 @@ use Modules\Education\Http\EducationPresenter;
 use Modules\Education\Http\Requests\AdmissionRequest;
 use Modules\Education\Models\Admission;
 use Modules\Education\Models\AdmissionFile;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Modules\Education\Services\Admissions;
 use Modules\Education\Services\Education;
 use Modules\Education\Services\Enrollments;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Applications at the unit in the address and the campuses below, all with

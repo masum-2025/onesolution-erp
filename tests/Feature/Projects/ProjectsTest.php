@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Notifications\Models\NotificationDelivery;
 use App\Platform\Tenancy\Enums\AccessScope;
@@ -43,7 +44,7 @@ beforeEach(function () {
     $this->outsider = $person($this->w->c2, ['projects.view', 'projects.work'], 'Other company');
     $this->groupOwner = orgToken(createMember($this->w->g1), $this->w->g1);
     $this->api = fn (string $path = '', ?Organization $at = null) => '/api/organizations/'.($at ?? $this->w->c1)->id.'/projects'.($path === '' ? '' : "/{$path}");
-    $this->as = fn (\App\Models\User $user, ?Organization $at = null) => $this->asToken(orgToken($user, $at ?? $this->w->c1));
+    $this->as = fn (User $user, ?Organization $at = null) => $this->asToken(orgToken($user, $at ?? $this->w->c1));
 
     // The group keeps a template of the usual steps.
     $this->template = fn () => $this->asToken($this->groupOwner)->postJson(($this->api)('templates', $this->w->g1), [

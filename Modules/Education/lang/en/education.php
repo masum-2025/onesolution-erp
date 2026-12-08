@@ -48,7 +48,7 @@ return [
         'asset_not_found' => 'That image does not exist here.',
         'template_not_active' => 'This design is not in use. Make it active before issuing documents with it.',
         'issued_elsewhere' => 'A :kind is issued from its exam: open Exams, pick the exam and print the admit cards there.',
-        'document_exists' =>':name already has a valid :kind (:number). Revoke it, or issue a new one that replaces it.',
+        'document_exists' => ':name already has a valid :kind (:number). Revoke it, or issue a new one that replaces it.',
         'document_revoked' => 'This document is already revoked.',
         'bad_asset' => 'Use a JPG, PNG or WebP image of up to :kb KB.',
         'not_active_student' => 'An ID card is for students studying now; :name is :status.',

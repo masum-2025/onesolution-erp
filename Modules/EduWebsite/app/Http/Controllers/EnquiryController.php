@@ -7,6 +7,7 @@ use App\Platform\Audit\AuditLogger;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Modules\EduWebsite\Exceptions\WebsiteException;
 use Modules\EduWebsite\Http\Controllers\Concerns\FindsSite;
 use Modules\EduWebsite\Http\Requests\EnquiryRequest;
@@ -77,7 +78,7 @@ class EnquiryController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Enquiry>
+     * @return Collection<int, Enquiry>
      */
     private function rows(Organization $company, ?string $status, ?string $search)
     {

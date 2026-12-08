@@ -12,6 +12,7 @@ use App\Platform\Tenancy\Databases\TenantDatabases;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\NoCode\Events\RecordsMoved;
@@ -197,7 +198,7 @@ class MoveToCode
         return $this->scoped($db, 'nocode_records', $company, $app)->where('entity', $entity)->orderBy('id')->get();
     }
 
-    private function scoped(Connection $db, string $table, Organization $company, string $app): \Illuminate\Database\Query\Builder
+    private function scoped(Connection $db, string $table, Organization $company, string $app): Builder
     {
         return $db->table($table)->where('organization_id', $company->getKey())->where('app_key', $app);
     }

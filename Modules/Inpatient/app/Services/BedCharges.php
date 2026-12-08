@@ -10,9 +10,9 @@ use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Modules\Inpatient\Models\Admission;
+use Modules\Inpatient\Models\Bed;
 use Modules\Inpatient\Models\BedCharge;
 use Modules\Inpatient\Models\BedMove;
-use Modules\Inpatient\Models\Bed;
 use Modules\PatientBilling\Contracts\PatientCharges;
 
 /**

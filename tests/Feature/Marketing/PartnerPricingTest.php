@@ -6,6 +6,7 @@ use App\Platform\Packaging\Models\PartnerPlan;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Partners\Services\HostResolver;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 
@@ -84,7 +85,7 @@ it('drops an archived plan from the website and refuses it in new sections', fun
     $this->asToken($this->ownerA)->postJson('/api/partner/website/publish')->assertOk();
 
     $this->asToken($this->ownerA)->postJson("/api/partner/plans/{$college}/archive", ['reason' => 'No longer offered'])->assertOk();
-    \Illuminate\Support\Facades\Cache::flush();
+    Cache::flush();
 
     expect(pricingPage($this))->toContain('School Plus')->not->toContain('College');
     addPricing($this, [$college])->assertUnprocessable()->assertJsonValidationErrors('data.plans.0');
