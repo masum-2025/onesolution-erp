@@ -16,6 +16,7 @@ use App\Platform\Tenancy\Models\OrganizationMembership;
 use App\Platform\Tenancy\Models\Partner;
 use Database\Seeders\DemoAccessSeeder;
 use Database\Seeders\DemoCrmSeeder;
+use Database\Seeders\DemoEducationSeeder;
 use Database\Seeders\DemoHealthSeeder;
 use Database\Seeders\DemoHierarchySeeder;
 use Database\Seeders\DemoModulesSeeder;
@@ -39,7 +40,7 @@ class Demos
      * The demo data a public demo is made of: the house partner's demo companies
      * (no demo partner and no demo personal account: those are for development).
      */
-    public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class];
+    public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class];
 
     public function __construct(private AuditLogger $audit) {}
 
@@ -72,12 +73,13 @@ class Demos
         try {
             foreach (self::SEEDERS as $seeder) {
                 Artisan::call('db:seed', ['--class' => $seeder, '--force' => true]);
+                // Marked as soon as it is there, so the data that follows sends no messages.
+                DemoHierarchySeeder::group($house)?->forceFill(['is_demo' => true])->save();
             }
         } finally {
             app()->instance('env', $environment);
             // Also when a seeder failed half way: no known password stays open on a live server.
             if (($group = DemoHierarchySeeder::group($house)) !== null) {
-                $group->forceFill(['is_demo' => true])->save();
                 // A developer's earlier demo people stay as they are.
                 $this->lock($group, $environment === 'local' ? $since : null, $keepLogins);
             }

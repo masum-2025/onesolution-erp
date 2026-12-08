@@ -66,8 +66,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-3 | Add-on store: sector filter, search, Info (the 7 modules without screens are "upcoming": shown, not sold) | done |
 | SHOW-4 | Clear permission errors (no people's names: "an owner or administrator") | done |
 | SHOW-5a-1 | Demo page with website and login, a client's website first, demos never billed | done |
-| SHOW-5a-2 | The demo school's full data | next |
-| SHOW-5a-3 | College, university, madrasa and coaching demos | |
+| SHOW-5a-2 | The demo school's full data; demo companies send no SMS or mail | done |
+| SHOW-5a-3 | College, university, madrasa and coaching demos | next |
 | SHOW-5b, 5c, 5d | Healthcare, Trade, Manufacturing | |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |

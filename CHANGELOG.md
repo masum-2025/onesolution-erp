@@ -31,6 +31,8 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
   demo login. The demo group is never billed, and a person who signs up while
   the demos are being made keeps their account (run `php artisan migrate`).
   `demo:prepare` run again adds only the demos that are missing.
+- The demo school has a term of data: students, routine, attendance, fees,
+  results, notices and library. Demo companies never send SMS or mail.
 - A client's own address shows the client's published website first, with a
   "Log in" link; without one, sign-in. On a client's or partner's domain
   `/s/{slug}` opens only their own websites.

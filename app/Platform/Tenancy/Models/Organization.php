@@ -78,6 +78,12 @@ class Organization extends Model
         }
     }
 
+    /** Whether it is in a public demo's tree (is_demo is on the top organization). */
+    public function inDemo(): bool
+    {
+        return $this->is_demo || ($this->root_id !== $this->getKey() && self::query()->whereKey($this->root_id)->where('is_demo', true)->exists());
+    }
+
     protected function casts(): array
     {
         return [

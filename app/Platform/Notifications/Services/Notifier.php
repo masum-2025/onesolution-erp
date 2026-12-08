@@ -19,6 +19,8 @@ use App\Platform\Tenancy\Services\OrganizationSettingsResolver;
  *
  * Email first; people without an email (self-serve by phone, Phase 5C) get
  * SMS on their verified phone, where the partner has SMS turned on.
+ *
+ * A demo company's people and numbers are made up: nothing is sent for it (SHOW-5a).
  */
 class Notifier
 {
@@ -45,6 +47,9 @@ class Notifier
         ?string $locale = null,
         bool $allChannels = false,
     ): array {
+        if ($organization?->inDemo()) {
+            return [];
+        }
         $definition = $this->catalog->get($key);
         $supported = LanguageRegistry::codes();
         $fixed = in_array($locale, $supported, true) ? $locale : null;
@@ -103,6 +108,9 @@ class Notifier
         array $channels = ['mail', 'sms'],
         ?string $path = null,
     ): array {
+        if ($organization?->inDemo()) {
+            return [];
+        }
         $definition = $this->catalog->get($key);
         $supported = LanguageRegistry::codes();
         $organizationLocale = $this->locale($organization);
