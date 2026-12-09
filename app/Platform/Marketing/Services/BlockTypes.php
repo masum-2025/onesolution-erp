@@ -35,7 +35,7 @@ final class BlockTypes
 
     public const COLORS = ['blue', 'green', 'red', 'violet', 'sky', 'amber', 'navy'];
 
-    public const ICONS = ['school', 'university', 'mosque', 'factory', 'shop', 'briefcase', 'buildings', 'person', 'bolt', 'phone', 'lock', 'landmark', 'globe', 'chart', 'users', 'box', 'heart', 'star', 'chat', 'gear'];
+    public const ICONS = ['school', 'university', 'mosque', 'factory', 'shop', 'briefcase', 'buildings', 'person', 'bolt', 'phone', 'lock', 'landmark', 'globe', 'chart', 'users', 'box', 'heart', 'star', 'chat', 'gear', 'book', 'flask', 'pill', 'truck', 'car', 'shirt'];
 
     public function __construct(private ModuleRegistry $modules, private PlanCatalog $plans) {}
 
@@ -96,7 +96,8 @@ final class BlockTypes
             // Cards with an icon: sectors, solutions, services.
             'cards' => [
                 ...$head,
-                'items' => ['required', 'array', 'list', 'min:1', 'max:12'],
+                // Room for one card for each sector category (SHOW-5b).
+                'items' => ['required', 'array', 'list', 'min:1', 'max:16'],
                 'items.*.icon' => ['required', Rule::in(self::ICONS)],
                 'items.*.color' => ['required', Rule::in(self::COLORS)],
                 ...$this->text($main, 'items.*.title', 60, true), ...$this->text($main, 'items.*.text', 200),

@@ -73,17 +73,17 @@ it('opens the app at "/" once the website is turned off, whatever the installer 
 
 it('hides a sector that is off at once, its demo too, without removing anything', function () {
     switchDemo($this);
-    $this->get('/site')->assertSee('Schools &amp; colleges', false)->assertSee('/demo/school', false);
+    $this->get('/site')->assertSee('Coaching centres', false)->assertSee('/demo/school', false);
     $this->get('/demo/school')->assertOk();
 
     switchSite($this, $this->owner, ['sectors' => ['healthcare']])->assertOk()->assertJsonPath('data.site.sectors', ['healthcare']);
-    $this->get('/site')->assertDontSee('Schools &amp; colleges', false)->assertDontSee('/demo/school', false)->assertSee('Hospitals &amp; pharmacies', false);
+    $this->get('/site')->assertDontSee('Coaching centres', false)->assertDontSee('/demo/school', false)->assertSee('Diagnostic centres', false);
     $this->get('/demo/school')->assertNotFound();
     $this->post('/demo/school/app')->assertNotFound();
     expect(Demo::query()->count())->toBe(1);
 
     switchSite($this, $this->owner, ['sectors' => null])->assertOk();
-    $this->get('/site')->assertSee('Schools &amp; colleges', false);
+    $this->get('/site')->assertSee('Coaching centres', false);
     $this->get('/demo/school')->assertOk();
 });
 
@@ -91,7 +91,7 @@ it('closes every demo and its links with the demo switch, keeping the sector car
     switchDemo($this);
     switchSite($this, $this->owner, ['demos_on' => false])->assertOk();
 
-    $this->get('/site')->assertSee('Schools &amp; colleges', false)->assertDontSee('/demo/', false);
+    $this->get('/site')->assertSee('Coaching centres', false)->assertDontSee('/demo/', false);
     $this->get('/demo/school')->assertNotFound();
 });
 

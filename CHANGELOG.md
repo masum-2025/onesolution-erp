@@ -6,6 +6,11 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- The website's Solutions part shows every sector category with its own card
+  (colleges, coaching centres, diagnostic centres, pharmacies, distributors,
+  vehicle dealers, garments and more) and links each live demo; the footer
+  names each sector. A new website gets it; an existing one is changed in the
+  website editor.
 - Two more healthcare demos: a diagnostic centre (two weeks of orders from
   referring doctors, reports checked and handed over, commission paid) and a
   neighbourhood pharmacy (a month of counter sales, stock bought again, a
