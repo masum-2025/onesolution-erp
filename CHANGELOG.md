@@ -6,6 +6,12 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- A vehicle dealer demo: a motorcycle brand's distributor with showroom
+  dealers and sub-dealers in two regions, a month of orders, deliveries,
+  invoices and collections (one cheque bounces), a launch discount on the
+  new 165 cc model, a free helmet offer waiting for approval, this month's
+  targets, and its own showroom counter selling motorcycles, helmets and
+  parts every day.
 - A distributor demo: a month of an FMCG distributor's work up to the day it
   is made. Territories with distributors and shops (each with a KYC paper),
   dealer orders from the depot with invoices in the books, money collected in

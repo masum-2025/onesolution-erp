@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     public const BASE = [HousePartnerSeeder::class, RulesSeeder::class, CountriesSeeder::class, AccessSeeder::class, PackagingSeeder::class, BillingSeeder::class, LegalSeeder::class];
 
     /** Local demo data; DemoHouseSeeder adds the demo owner login. */
-    public const DEMO = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoPartnerSeeder::class, DemoHouseSeeder::class, DemoIdentitySeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class];
+    public const DEMO = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoPartnerSeeder::class, DemoHouseSeeder::class, DemoIdentitySeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class, DemoMotorsSeeder::class];
 
     /**
      * Seed the application's database.

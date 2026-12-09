@@ -23,6 +23,7 @@ use Database\Seeders\DemoEducationSeeder;
 use Database\Seeders\DemoHealthSeeder;
 use Database\Seeders\DemoHierarchySeeder;
 use Database\Seeders\DemoModulesSeeder;
+use Database\Seeders\DemoMotorsSeeder;
 use Database\Seeders\DemoPharmacySeeder;
 use Database\Seeders\DemoStockSeeder;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class Demos
      * The demo data a public demo is made of: the house partner's demo companies
      * (no demo partner and no demo personal account: those are for development).
      */
-    public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class];
+    public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class, DemoMotorsSeeder::class];
 
     public function __construct(private AuditLogger $audit, private SectorCatalog $sectors) {}
 

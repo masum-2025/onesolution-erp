@@ -71,8 +71,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-5b-1 | The demo hospital's two weeks of work (outdoor, lab, bills, pharmacy, wards) | done |
 | SHOW-5b-2 | Diagnostic centre and pharmacy demos (no website yet, see 5g) | done |
 | SHOW-5c-1 | Distributor demo: a month of network, dealer orders, collections, schemes, targets and SR visits (no website yet) | done |
-| SHOW-5c-2 | Vehicle dealer demo (motorcycles, showroom POS, sub-dealers); serials and warranty wait for the DL plan | next |
-| SHOW-5d | Manufacturing | |
+| SHOW-5c-2 | Vehicle dealer demo (motorcycles, showroom POS, sub-dealers); serials and warranty wait for the DL plan | done |
+| SHOW-5d | Manufacturing | next |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |
 | SHOW-5g | Healthcare websites (hospital, diagnostic, pharmacy): a new website module, its demo sites; planned later | |
