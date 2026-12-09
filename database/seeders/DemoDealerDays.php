@@ -2,14 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Platform\Rules\Enums\RuleMode;
-use App\Platform\Rules\RuleTargets;
-use App\Platform\Rules\Services\RuleService;
-use App\Platform\Tenancy\Context\ContextResolver;
-use App\Platform\Tenancy\Context\CurrentContext;
-use App\Platform\Tenancy\Models\Organization;
-use App\Platform\Tenancy\Services\OrganizationSettingsResolver;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +11,6 @@ use Modules\Accounting\Enums\DocumentStatus;
 use Modules\Accounting\Models\Document;
 use Modules\Accounting\Services\Books;
 use Modules\Accounting\Services\Documents as BookDocuments;
-use Modules\Accounting\Services\FiscalCalendar;
 use Modules\DealerNetwork\Models\Dealer;
 use Modules\DealerNetwork\Models\Territory;
 use Modules\DealerNetwork\Services\DealerDirectory;
@@ -58,16 +49,7 @@ use Modules\TradeSchemes\Services\Targets;
  */
 abstract class DemoDealerDays
 {
-    protected Organization $company;
-
-    protected CarbonImmutable $today;
-
-    protected CarbonImmutable $now;
-
-    protected string $tz;
-
-    /** @var array<string, User> By e-mail. */
-    protected array $people;
+    use ActsInDemoCompany;
 
     /** @var array<string, string> Item ids by sku. */
     protected array $items = [];
@@ -98,9 +80,6 @@ abstract class DemoDealerDays
 
     protected ?Delivery $lastDelivery = null;
 
-    /** The people's e-mail prefix ("distribution", "motors"). */
-    abstract protected function prefix(): string;
-
     /** @return list<array{0: string, 1: string, 2: string, 3: string, 4: int, 5: int, 6: int, 7: int}> [sku, en, bn, category, cost, list, dealer, retail] in paisa */
     abstract protected function catalogue(): array;
 
@@ -121,29 +100,6 @@ abstract class DemoDealerDays
     abstract protected function bouncer(): string;
 
     // ── Setting up ──────────────────────────────────────────────────────────
-
-    /** @param  array<string, User>  $people  By e-mail: the company's demo people. */
-    protected function begin(Organization $company, array $people, CarbonImmutable $now, int $days): CarbonImmutable
-    {
-        $this->company = $company;
-        $this->people = $people;
-        $this->now = $now;
-        $this->tz = (app(OrganizationSettingsResolver::class)->values($company)['timezone'] ?? null) ?: 'UTC';
-        $this->today = $now->setTimezone($this->tz)->startOfDay();
-        $first = $this->today->subDays($days);
-        $this->at($first, '08:00');
-        $this->nextFiscalYear($first);
-
-        return $first;
-    }
-
-    /** @param  array<string, mixed>  $rules  Set on the company, trusted (demo data). */
-    protected function rules(array $rules): void
-    {
-        foreach ($rules as $key => $value) {
-            app(RuleService::class)->set(app(RuleTargets::class)->organization($this->company), $key, RuleMode::Set, $value, 'Demo data', trusted: true);
-        }
-    }
 
     /** One territory under its parent (the preset's levels by code). */
     protected function territory(string $level, ?Territory $parent, string $code, string $en, string $bn): Territory
@@ -519,53 +475,5 @@ abstract class DemoDealerDays
     protected function sales(string $model): Builder
     {
         return app(SalesBooks::class)->query($model, $this->company);
-    }
-
-    /** The books start in the fiscal year of the first day; in early July today is already in the next. */
-    protected function nextFiscalYear(CarbonImmutable $first): void
-    {
-        $year = fn (CarbonImmutable $day) => $day->month >= 7 ? $day->year : $day->year - 1;
-        if ($year($first) !== $year($this->today)) {
-            app(FiscalCalendar::class)->addYear($this->company, null, $this->owner());
-        }
-    }
-
-    /** Whether the step at this time (default: the clock) has already happened (today stops at the moment it runs). */
-    protected function happened(?CarbonImmutable $at = null): bool
-    {
-        return ($at ?? $this->clock())->lte($this->now->setTimezone($this->tz));
-    }
-
-    protected function at(CarbonImmutable $day, string $time): void
-    {
-        Carbon::setTestNow($day->setTimeFromTimeString($time));
-    }
-
-    protected function clock(): CarbonImmutable
-    {
-        return CarbonImmutable::now($this->tz);
-    }
-
-    protected function owner(): User
-    {
-        return $this->person('owner');
-    }
-
-    /** One of the company's people by role ("manager") or full name before the @ ("motors.cashier"). */
-    protected function person(string $who): User
-    {
-        $email = str_contains($who, '.') ? "{$who}@demo.test" : "{$this->prefix()}.{$who}@demo.test";
-
-        return $this->act($this->people[$email]);
-    }
-
-    /** The person about to act is the one signed in: permissions are checked for them, as on the screens. */
-    protected function act(User $user): User
-    {
-        if (app(CurrentContext::class)->user()?->is($user) !== true) {
-            app(ContextResolver::class)->enterOrganization($user, $this->company->getKey());
-        }
-
-        return $user;
     }
 }

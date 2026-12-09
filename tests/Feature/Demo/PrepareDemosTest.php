@@ -27,7 +27,7 @@ beforeEach(function () {
 it('makes one read-only demo per product, the school with its website', function () {
     $demos = app(Demos::class)->prepare($this->owner);
 
-    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'diagnostic', 'pharmacy', 'retail', 'distribution', 'vehicle_dealer')
+    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'diagnostic', 'pharmacy', 'retail', 'distribution', 'vehicle_dealer', 'garments')
         ->and(User::query()->where('is_demo', true)->count())->toBeGreaterThan(3)
         ->and($this->owner->fresh()->is_demo)->toBeFalse()
         // The healthcare demos link one another (SHOW-5b).

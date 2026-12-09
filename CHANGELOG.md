@@ -6,6 +6,16 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- A garments demo: a knitwear factory's two months of orders from two
+  European buyers. A polo order won after a counter-offer, with its cost
+  sheet, tech pack, approved fit and PP samples, time-and-action plan (one
+  step late), fabric and trims booked, quoted by two mills, bought, received
+  in two lots and billed, and planned on two sewing lines from this week; a
+  T-shirt order whose fit sample is still with the buyer; an inquiry lost on
+  price and a new quotation waiting for an answer.
+- Merchandisers, production managers, commercial officers and store keepers
+  now get the garments modules' permissions in their role templates
+  (approvals stay with another person).
 - A vehicle dealer demo: a motorcycle brand's distributor with showroom
   dealers and sub-dealers in two regions, a month of orders, deliveries,
   invoices and collections (one cheque bounces), a launch discount on the
