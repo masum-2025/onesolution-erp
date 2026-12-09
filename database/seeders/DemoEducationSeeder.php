@@ -194,6 +194,10 @@ class DemoEducationSeeder extends Seeder
 
         mt_srand(20261209);
         try {
+            // The website module first: the package sets its look for the sector only where it is on.
+            foreach (['education', 'edu_website'] as $module) {
+                app(ModuleToggleService::class)->enable($company, $module, 'Demo data');
+            }
             app(ApplySectorPackage::class)->handle($company->fresh());
             foreach (app(SectorCatalog::class)->get($sector)->modules as $module) {
                 app(ModuleToggleService::class)->enable($company, $module, 'Demo data');

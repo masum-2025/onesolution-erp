@@ -74,18 +74,17 @@ it('opens the app at "/" once the website is turned off, whatever the installer 
 it('hides a sector that is off at once, its demo too, without removing anything', function () {
     switchDemo($this);
     $this->get('/site')->assertSee('Schools &amp; colleges', false)->assertSee('/demo/school', false);
-    $this->get('/demo/school/app')->assertOk();
+    $this->get('/demo/school')->assertOk();
 
     switchSite($this, $this->owner, ['sectors' => ['healthcare']])->assertOk()->assertJsonPath('data.site.sectors', ['healthcare']);
     $this->get('/site')->assertDontSee('Schools &amp; colleges', false)->assertDontSee('/demo/school', false)->assertSee('Hospitals &amp; pharmacies', false);
     $this->get('/demo/school')->assertNotFound();
-    $this->get('/demo/school/app')->assertNotFound();
     $this->post('/demo/school/app')->assertNotFound();
     expect(Demo::query()->count())->toBe(1);
 
     switchSite($this, $this->owner, ['sectors' => null])->assertOk();
     $this->get('/site')->assertSee('Schools &amp; colleges', false);
-    $this->get('/demo/school/app')->assertOk();
+    $this->get('/demo/school')->assertOk();
 });
 
 it('closes every demo and its links with the demo switch, keeping the sector cards', function () {
@@ -93,7 +92,7 @@ it('closes every demo and its links with the demo switch, keeping the sector car
     switchSite($this, $this->owner, ['demos_on' => false])->assertOk();
 
     $this->get('/site')->assertSee('Schools &amp; colleges', false)->assertDontSee('/demo/', false);
-    $this->get('/demo/school/app')->assertNotFound();
+    $this->get('/demo/school')->assertNotFound();
 });
 
 it('checks the choices', function () {
@@ -114,7 +113,7 @@ it('lets only the owner switch, and a partner only its own site (partner isolati
 
     $house = Site::query()->where('partner_id', $this->house->id)->first();
     expect($house->demos_on)->toBeTrue()->and($house->sectors)->toBeNull();
-    $this->get('/demo/school/app')->assertOk();
+    $this->get('/demo/school')->assertOk();
 });
 
 it('sends "www." typed or left out to the configured address, and no other host', function () {
