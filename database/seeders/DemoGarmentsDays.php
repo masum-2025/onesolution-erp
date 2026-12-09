@@ -5,17 +5,38 @@ namespace Database\Seeders;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Modules\Accounting\Models\Document;
+use Modules\Accounting\Services\Documents;
 use Modules\Accounting\Services\Parties;
 use Modules\Crm\Services\Organizations;
 use Modules\FactoryErp\Models\AttributeSet;
+use Modules\FactoryErp\Models\BackToBackLc;
+use Modules\FactoryErp\Models\LetterOfCredit;
 use Modules\FactoryErp\Models\Order as FactoryOrder;
 use Modules\FactoryErp\Models\Style;
+use Modules\FactoryErp\Services\BackToBackLcs;
 use Modules\FactoryErp\Services\BuyerOrders;
+use Modules\FactoryErp\Services\Capas;
+use Modules\FactoryErp\Services\Cuttings;
+use Modules\FactoryErp\Services\Downtimes;
+use Modules\FactoryErp\Services\ExportDocs;
+use Modules\FactoryErp\Services\IncomingQuality;
+use Modules\FactoryErp\Services\InlineChecks;
+use Modules\FactoryErp\Services\Issues;
+use Modules\FactoryErp\Services\Markers;
+use Modules\FactoryErp\Services\Outputs;
+use Modules\FactoryErp\Services\PackingLists;
+use Modules\FactoryErp\Services\Quality;
+use Modules\FactoryErp\Services\Realisations;
+use Modules\FactoryErp\Services\Receipts as GoodsReceipts;
+use Modules\FactoryErp\Services\Shipments;
 use Modules\FactoryErp\Services\Floor;
+use Modules\FactoryErp\Services\LettersOfCredit;
 use Modules\FactoryErp\Services\Lines;
 use Modules\FactoryErp\Services\Orders as FactoryOrders;
 use Modules\FactoryErp\Services\Presets;
 use Modules\FactoryErp\Services\Styles;
+use Modules\FactoryErp\Support\VariantKey;
 use Modules\Inventory\Services\Catalog;
 use Modules\Merchandising\Models\Booking;
 use Modules\Merchandising\Models\Inquiry;
@@ -51,20 +72,26 @@ use Modules\ProductionPlanning\Services\Curves;
 use Modules\ProductionPlanning\Services\Plans;
 
 /**
- * SHOW-5d-1a: two months of a knitwear factory's order desk for the demo garments company, ending at the
+ * SHOW-5d-1a/1b: three months of a knitwear factory's order desk, floor and export desk for the demo garments company, ending at the
  * moment it runs. Two European buyers; a polo order won after a counter-offer (cost sheet approved first,
  * tech pack released, fit and PP samples approved, TNA milestones done on time but one late, fabric and
  * trims booked, quoted by two mills, ordered, received in two lots and billed, planned on two lines from
  * this week); a T-shirt order won later (its fit sample with the buyer, its purchase order sent, planned
  * for next month); an inquiry lost on price and a new one with a quotation waiting for the buyer.
- * Only through the modules' own services, each person signed in. The floor, export and workers follow
- * in SHOW-5d-1b and 5d-1c.
+ * Before them a basic T-shirt order went the whole way: export L/C, BTB L/C for its fabric, cut, sewn,
+ * into the finished goods store, final inspection, packed, shipped, documents presented, accepted and
+ * paid, the BTB settled. The polo is on lines 1 and 2 since three days ago (inline checks, one red, one
+ * machine stop); a failed fabric lot was taken on deviation with a CAPA open; its BTB L/C is accepted.
+ * Only through the modules' own services, each person signed in. The workers follow in SHOW-5d-1c.
  */
 class DemoGarmentsDays
 {
     use ActsInDemoCompany;
 
-    public const DAYS = 60;
+    public const DAYS = 90;
+
+    /** Dollars to taka on the demo's export papers. */
+    private const RATE = '121.50';
 
     /** Fabric and trims: [sku, en, bn, unit, cost in paisa]. */
     private const MATERIALS = [
@@ -82,12 +109,17 @@ class DemoGarmentsDays
     private const BOM = [
         'polo' => [['FAB-PQ', 2900, 500], ['TRM-BTN', 36000, 200], ['TRM-THR', 1000, 0], ['TRM-LBL', 12000, 0], ['TRM-CARE', 12000, 0], ['TRM-POLY', 12000, 0], ['TRM-CTN', 500, 0]],
         'tee' => [['FAB-SJ', 2000, 500], ['TRM-THR', 800, 0], ['TRM-LBL', 12000, 0], ['TRM-CARE', 12000, 0], ['TRM-POLY', 12000, 0], ['TRM-CTN', 500, 0]],
+        'basic' => [['FAB-SJ', 1900, 500], ['TRM-THR', 800, 0], ['TRM-LBL', 12000, 0], ['TRM-CARE', 12000, 0], ['TRM-POLY', 12000, 0], ['TRM-CTN', 500, 0]],
     ];
+
+    /** The shipped basic T-shirt order: [size, colour, pieces]. */
+    private const BASIC_LINES = [['S', 'White', 400], ['M', 'White', 800], ['L', 'White', 600], ['XL', 'White', 300], ['S', 'Black', 300], ['M', 'Black', 800], ['L', 'Black', 600], ['XL', 'Black', 400]];
 
     /** Sewing operations: [name, minutes a piece in thousandths]. */
     private const OPERATIONS = [
         'polo' => [['Collar attach', 3200], ['Placket', 3800], ['Sleeve attach', 2600], ['Side seam', 2400], ['Hem', 2000]],
         'tee' => [['Shoulder join', 1200], ['Neck rib', 1800], ['Sleeve attach', 1600], ['Side seam', 1800], ['Hem', 1600]],
+        'basic' => [['Shoulder join', 1100], ['Neck rib', 1700], ['Sleeve attach', 1500], ['Side seam', 1700], ['Hem', 1500]],
     ];
 
     /** @var array<string, string> Material item ids by sku. */
@@ -95,10 +127,12 @@ class DemoGarmentsDays
 
     private string $store;
 
+    private string $goods;
+
     /** @var array<string, string> Buyers' CRM ids by name. */
     private array $buyers = [];
 
-    /** @var array<string, Style> By key (polo, tee, hoodie, kids). */
+    /** @var array<string, Style> By key (polo, tee, hoodie, kids, basic). */
     private array $styles = [];
 
     /** @var array<string, string> Mills and trim suppliers (Accounting vendors) by name. */
@@ -110,10 +144,16 @@ class DemoGarmentsDays
     /** @var array<string, string> Factory orders by key. */
     private array $orders = [];
 
+    /** @var array<string, array<string, array{0: array<string, string>, 1: int}>> Cut pieces not yet sewn: by order, by variant key, [variant, pieces]. */
+    private array $onFloor = [];
+
     public function run(Organization $company, array $people, CarbonImmutable $now): void
     {
         $first = $this->begin($company, $people, $now, self::DAYS);
         $this->setUp($first);
+
+        // An earlier order, already made, shipped and paid for: the whole way from inquiry to the money home.
+        $this->shippedOrder();
 
         // The polo: costed, quoted, countered and won; the order, its samples, materials and plan.
         $this->at($this->day(57), '10:00');
@@ -132,7 +172,15 @@ class DemoGarmentsDays
         $this->sample('polo', 'fit', 48, 45, 40);
         $this->sample('polo', 'pp', 30, 27, 22);
         $this->at($this->day(49), '10:00');
-        $this->purchase('polo', $this->day(30), [['Meghna Knit Fabrics', 1], ['Padma Textile Mills', 0]], 47, 45, [35, 30], 28);
+        $this->at($this->day(48), '12:00');
+        $poloLc = $this->exportLc('polo', 'Baltic Basics GmbH', 'DEUT-HH-27-0418', 6000 * 460, $this->today->addDays(30), $this->today->addDays(45), 30);
+        $this->at($this->day(49), '10:00');
+        [$poloPo] = $this->purchase('polo', $this->day(30), [['Meghna Knit Fabrics', 1], ['Padma Textile Mills', 0]], 47, 45, [35, 30], 28);
+        $this->at($this->day(44), '12:00');
+        $poloBtb = $this->btb($poloLc, $poloPo, 'BTB-27-0112');
+        $this->at($this->day(30), '15:00');
+        $poloBtb = app(BackToBackLcs::class)->accept($this->company, $poloBtb, ['base_version' => $poloBtb->version, 'accepted_minor' => $poloBtb->amount_minor, 'accepted_on' => $this->day(30)->toDateString()], $this->person('commercial'));
+        $this->fabricChecks($poloPo);
         $this->at($this->day(44), '16:00');
         $this->plan('polo', ['L-01' => 3000, 'L-02' => 3000], $this->day(3));
         $this->milestones('polo', true);
@@ -164,6 +212,9 @@ class DemoGarmentsDays
         $this->at($this->day(10), '16:00');
         $this->plan('tee', ['L-03' => 4500, 'L-04' => 4500], $this->today->addDays(18));
         $this->milestones('tee', false);
+
+        // The polo on the floor: fabric issued, cut in bundles, sewn on two lines since three days ago.
+        $this->poloOnTheFloor();
 
         // A new inquiry; its quotation waits for the buyer.
         $this->at($this->day(3), '10:00');
@@ -208,6 +259,17 @@ class DemoGarmentsDays
         $this->store = $catalog->create($this->company, 'warehouse', [
             'code' => 'RAW', 'name' => ['en' => 'Fabric and trims store', 'bn' => 'কাপড় ও ট্রিমস স্টোর'], 'unit_id' => $this->company->getKey(),
         ], $keeper)->getKey();
+        $this->goods = $catalog->create($this->company, 'warehouse', [
+            'code' => 'FG', 'name' => ['en' => 'Finished goods store', 'bn' => 'তৈরি পোশাকের স্টোর'], 'unit_id' => $this->company->getKey(),
+        ], $keeper)->getKey();
+        $finished = $catalog->create($this->company, 'category', ['code' => 'FG', 'name' => ['en' => 'Finished garments', 'bn' => 'তৈরি পোশাক']], $keeper)->getKey();
+        $made = [];
+        foreach (['polo' => ['FG-POLO', 'Pique polo (finished)', 'পিকে পোলো (তৈরি)'], 'tee' => ['FG-TEE', 'Crew neck T-shirt (finished)', 'ক্রু নেক টি-শার্ট (তৈরি)'],
+            'basic' => ['FG-BASIC', 'Basic T-shirt (finished)', 'বেসিক টি-শার্ট (তৈরি)']] as $key => [$sku, $en, $bn]) {
+            $made[$key] = $catalog->create($this->company, 'item', [
+                'sku' => $sku, 'name' => ['en' => $en, 'bn' => $bn], 'unit_id' => $units['PCS'], 'category_id' => $finished, 'kind' => 'stock',
+            ], $keeper)->getKey();
+        }
 
         $merchandiser = $this->person('merchandiser');
         foreach ([
@@ -222,9 +284,11 @@ class DemoGarmentsDays
             'tee' => ['Nordlys Outdoor AS', 'NO-TS-27', 'Crew neck T-shirt', ['S', 'M', 'L'], ['Black', 'White', 'Grey Melange']],
             'hoodie' => ['Nordlys Outdoor AS', 'NO-HD-27', 'Fleece hoodie', ['M', 'L', 'XL'], ['Navy']],
             'kids' => ['Baltic Basics GmbH', 'BB-KT-27', 'Organic kids T-shirt', ['4Y', '6Y', '8Y'], ['White', 'Sky']],
+            'basic' => ['Baltic Basics GmbH', 'BB-BT-26', 'Basic crew T-shirt', ['S', 'M', 'L', 'XL'], ['White', 'Black']],
         ] as $key => [$buyer, $code, $name, $sizes, $colours]) {
             $style = app(Styles::class)->save($this->company, null, [
                 'buyer_id' => $this->buyers[$buyer], 'code' => $code, 'name' => $name, 'attribute_set_id' => $set, 'variant_values' => ['size' => $sizes, 'color' => $colours],
+                'finished_item_id' => $made[$key] ?? null,
             ], $merchandiser);
             if (isset(self::BOM[$key])) {
                 $style = app(Styles::class)->saveBom($this->company, $style, $style->version, array_map(fn (array $row) => [
@@ -347,8 +411,9 @@ class DemoGarmentsDays
      *
      * @param  list<array{0: string, 1: int}>  $quotes
      * @param  list<int>  $received
+     * @return array{0: PurchaseOrder, 1: list<\Modules\Procurement\Models\Receipt>}
      */
-    private function purchase(string $order, CarbonImmutable $neededBy, array $quotes, int $quotedOn, int $orderedOn, array $received, ?int $billedOn): void
+    private function purchase(string $order, CarbonImmutable $neededBy, array $quotes, int $quotedOn, int $orderedOn, array $received, ?int $billedOn): array
     {
         $summary = app(BuyerOrders::class)->summary($this->company, $this->orders[$order]);
         $booking = app(Bookings::class)->book($this->company, $summary, $neededBy->toDateString(), $this->person('merchandiser'));
@@ -394,6 +459,8 @@ class DemoGarmentsDays
             $this->at($this->day($billedOn), '14:00');
             app(Receiving::class)->bill($this->company, $receipts[0]->fresh(), $receipts[0]->fresh()->version, $this->day($billedOn)->toDateString(), $this->person('commercial'));
         }
+
+        return [$po->fresh(), $receipts];
     }
 
     /**
@@ -427,5 +494,278 @@ class DemoGarmentsDays
             $this->at($done, '17:00');
             app(TnaPlans::class)->updateTask($this->company, $task, $task->version, ['actual_on' => $done->toDateString()], true, $this->person('merchandiser'));
         }
+    }
+
+    // ── The floor and the export desk (SHOW-5d-1b) ─────────────────────────
+
+    /**
+     * The basic T-shirt for Baltic Basics, inquiry to money home: costed, quoted and won; the buyer's L/C;
+     * fabric bought on a back-to-back L/C; issued, cut, sewn on lines 3 and 4, into the finished goods
+     * store, passed by the final inspection, packed and shipped by sea; the document set presented,
+     * accepted by the bank and paid, the BTB settled from the proceeds.
+     */
+    private function shippedOrder(): void
+    {
+        $this->at($this->day(89), '10:00');
+        $this->costSheet('basic', 7500, 1000, true);
+        $inquiry = $this->inquiry('Baltic Basics GmbH', 'basic', 'Basic crew T-shirt, repeat', 'AW26', 4200, 215, $this->day(48));
+        $this->at($this->day(87), '11:00');
+        $quote = $this->quote($inquiry, 220, 'LC 30 days');
+        $this->at($this->day(85), '12:00');
+        $quote = app(Quotations::class)->accept($this->company, $quote, $quote->version, $this->person('merchandiser'));
+        $this->at($this->day(84), '10:00');
+        $this->orders['basic'] = $this->makeOrder($quote, 'BB-PO-4302', self::BASIC_LINES);
+        $this->at($this->day(83), '10:00');
+        [$po] = $this->purchase('basic', $this->day(70), [['Padma Textile Mills', 0], ['Meghna Knit Fabrics', 1]], 80, 78, [66], 60);
+        $this->at($this->day(80), '12:00');
+        $lc = $this->exportLc('basic', 'Baltic Basics GmbH', 'DEUT-HH-26-1187', 4200 * 220, $this->day(45), $this->day(5), 30);
+        $this->at($this->day(77), '12:00');
+        $btb = $this->btb($lc, $po, 'BTB-26-0981');
+        $this->at($this->day(66), '15:00');
+        $btb = app(BackToBackLcs::class)->accept($this->company, $btb, ['base_version' => $btb->version, 'accepted_minor' => $btb->amount_minor, 'accepted_on' => $this->day(66)->toDateString()], $this->person('commercial'));
+
+        // The floor.
+        $order = $this->order('basic');
+        $this->at($this->day(64), '09:00');
+        $this->issue($order, 'FAB-SJ', 680000, $this->day(64));
+        $colours = collect(self::BASIC_LINES)->groupBy(1);
+        foreach (['White' => 63, 'Black' => 62] as $colour => $ago) {
+            $this->at($this->day($ago), '09:30');
+            $this->cut($order, $this->day($ago), ['lines' => $colours[$colour]->map(fn (array $line) => ['variant' => ['size' => $line[0], 'color' => $line[1]], 'quantity' => $line[2]])->all()], 'T-'.($ago % 3 + 1));
+        }
+        foreach ($this->workdays(61, 50) as $index => $ago) {
+            foreach (['L-03' => 60, 'L-04' => 50] as $code => $start) {
+                $this->sewDay('basic', $code, $this->day($ago), $start + 15 * min($index, 3));
+            }
+            if (($this->onFloor['basic'] ?? []) === []) {
+                break;
+            }
+        }
+        $this->at($this->day(49), '11:00');
+        app(GoodsReceipts::class)->record($this->company, $this->company, $this->order('basic'), [
+            'op_id' => (string) Str::ulid(), 'warehouse_id' => $this->goods, 'received_on' => $this->day(49)->toDateString(), 'is_last' => true,
+            'lines' => array_map(fn (array $line) => ['variant' => ['size' => $line[0], 'color' => $line[1]], 'quantity' => $line[2]], self::BASIC_LINES),
+        ], $this->person('production'));
+        $this->at($this->day(48), '10:00');
+        app(Quality::class)->record($this->company, $this->company, ['op_id' => (string) Str::ulid(), 'kind' => 'final', 'order_id' => $this->orders['basic'],
+            'inspected_on' => $this->day(48)->toDateString(), 'lot_size' => 4200, 'note' => 'AQL 2.5 final, buyer QA present'], $this->person('qc'));
+
+        $this->at($this->day(47), '14:00');
+        $style = $this->styles['basic'];
+        $list = app(PackingLists::class)->create($this->company, $this->company, $this->order('basic'), [
+            'op_id' => (string) Str::ulid(), 'order_id' => $this->orders['basic'], 'method' => 'solid', 'net_grams_each' => 180,
+            'lines' => array_map(fn (array $line) => ['variant_key' => VariantKey::pattern($style, ['size' => $line[0], 'color' => $line[1]]), 'quantity' => $line[2], 'per_carton' => 20], self::BASIC_LINES),
+        ], $this->person('production'));
+        $list = app(PackingLists::class)->confirm($this->company, $this->company, $list, $list->version, $this->person('production'));
+
+        $this->at($this->day(46), '16:00');
+        $shipment = app(Shipments::class)->save($this->company, $this->company, null, [
+            'op_id' => (string) Str::ulid(), 'order_id' => $this->orders['basic'], 'ship_on' => $this->day(46)->toDateString(), 'mode' => 'sea', 'carrier' => 'Maersk Line',
+            'transport_ref' => 'MAEU-226418830', 'destination' => 'Hamburg, Germany', 'lc_id' => $lc->getKey(), 'export_permit_no' => 'EXP-0921-26-4417',
+            'export_permit_on' => $this->day(47)->toDateString(), 'warehouse_id' => $this->goods, 'exchange_rate' => self::RATE, 'is_last' => true, 'packing_list_ids' => [$list->getKey()],
+        ], $this->person('commercial'));
+        $shipment = app(Shipments::class)->ship($this->company, $shipment, $shipment->version, $this->person('commercial'), false);
+        // Accounts post the buyer's invoice the shipment made as a draft.
+        $this->at($this->day(46), '17:30');
+        $accounts = $this->person('accounts');
+        $invoice = Document::query()->findOrFail($shipment->invoice_id);
+        app(Documents::class)->submit($this->company, $invoice, $invoice->version, $accounts);
+
+        // The document set: every paper ready, presented, accepted, paid; the BTB paid from the proceeds.
+        $this->at($this->day(44), '11:00');
+        $docs = app(ExportDocs::class);
+        $set = $docs->save($this->company, $this->company, null, ['lc_id' => $lc->getKey(), 'shipment_ids' => [$shipment->getKey()]], $this->person('commercial'));
+        foreach ($docs->items($this->company, $set) as $item) {
+            $docs->updateItem($this->company, $set, $item, ['ref_no' => strtoupper(substr($item->document, 0, 3)).'-26-'.mt_rand(1000, 9999), 'issued_on' => $this->day(45)->toDateString(), 'done' => true], $this->person('commercial'));
+        }
+        $set = $set->fresh();
+        $this->at($this->day(43), '12:00');
+        $set = $docs->submit($this->company, $this->company, $set, ['base_version' => $set->version, 'submitted_on' => $this->day(43)->toDateString(), 'bank_ref' => 'EBL-EXP-26-0733'], $this->person('commercial'));
+        $this->at($this->day(36), '12:00');
+        $set = $docs->accept($this->company, $set, ['base_version' => $set->version, 'accepted_on' => $this->day(36)->toDateString()], $this->person('commercial'));
+        $this->at($this->day(8), '11:30');
+        $btb = $btb->fresh();
+        app(Realisations::class)->record($this->company, $set->fresh(), [
+            'op_id' => (string) Str::ulid(), 'received_on' => $this->day(8)->toDateString(), 'amount_minor' => (int) $set->value_minor - 4500, 'bank_charges_minor' => 4500,
+            'exchange_rate' => '121.80', 'bank_ref' => 'EBL-PRC-26-1180', 'btbs' => [['btb_lc_id' => $btb->getKey(), 'amount_minor' => (int) $btb->amount_minor]],
+        ], $this->person('commercial'));
+        $btb = $btb->fresh();
+        if ($btb->status === 'accepted') {
+            app(BackToBackLcs::class)->pay($this->company, $btb, ['base_version' => $btb->version, 'paid_minor' => (int) $btb->amount_minor, 'paid_on' => $this->day(8)->toDateString()], $this->person('commercial'));
+        }
+    }
+
+    /** The polo's fabric checked as it came in: the first lot passes; the second fails, is taken on deviation by the production manager, and a CAPA follows. */
+    private function fabricChecks(PurchaseOrder $po): void
+    {
+        $quality = app(IncomingQuality::class);
+        $types = app(Quality::class)->defectTypesFor($this->company, 'incoming')->pluck('id')->values();
+        foreach ([[35, 'MKF-L1', 'pass', []], [30, 'MKF-L2', 'fail', [[$types[0] ?? null, 9], [$types[1] ?? null, 4]]]] as [$ago, $lot, $result, $defects]) {
+            $this->at($this->day($ago), '14:00');
+            $inspection = $quality->record($this->company, $this->company, [
+                'op_id' => (string) Str::ulid(), 'method' => 'visual', 'item_id' => $this->items['FAB-PQ'], 'supplier_party_id' => $po->party_id, 'lot_no' => $lot,
+                'inspected_on' => $this->day($ago)->toDateString(), 'lot_size' => 40, 'sample' => 8, 'result' => $result,
+                'defects' => array_values(array_map(fn (array $row) => ['defect_type_id' => $row[0], 'count' => $row[1]], array_filter($defects, fn (array $row) => $row[0] !== null))),
+                'note' => $result === 'pass' ? null : 'Shade variation and holes in 3 of 8 rolls',
+            ], $this->person('qc'));
+            $this->at($this->day($ago), '16:30');
+            $decided = $result === 'pass'
+                ? $quality->decide($this->company, $inspection, $inspection->version, 'accept', null, false, $this->person('qc'))
+                : $quality->decide($this->company, $inspection, $inspection->version, 'deviation', 'Used for the navy lays; shade-sorted, bad rolls set aside', true, $this->person('production'));
+            if ($result === 'fail') {
+                $capas = app(Capas::class);
+                $capa = $capas->forSource($this->company, 'incoming', $decided->getKey()) ?? $capas->open($this->company, $this->company, [
+                    'op_id' => (string) Str::ulid(), 'source_kind' => 'incoming', 'source_id' => $decided->getKey(), 'title' => 'Pique lot '.$lot.' failed incoming check',
+                    'problem' => 'Shade variation and holes in 3 of 8 rolls', 'owner_id' => $this->person('qc')->getKey(),
+                ], $this->person('qc'));
+                $capas->update($this->company, $capa, ['base_version' => $capa->version, 'root_cause' => 'The mill dyed the lot in two batches', 'corrective' => 'Rolls shade-sorted before cutting',
+                    'preventive' => 'Mill to send a shade band with every lot', 'due_on' => $this->today->addDays(4)->toDateString()], $this->person('qc'));
+            }
+        }
+    }
+
+    /** The polo's fabric issued, a marker made, three lays cut in bundles; sewn on lines 1 and 2 hour by hour since three days ago, checked inline, one stop for a broken machine. */
+    private function poloOnTheFloor(): void
+    {
+        $order = $this->order('polo');
+        $this->at($this->day(6), '09:00');
+        $this->issue($order, 'FAB-PQ', 800000, $this->day(6));
+        $this->at($this->day(6), '15:00');
+        $marker = app(Markers::class)->create($this->company, $order, [
+            'item_id' => $this->items['FAB-PQ'], 'length_milli' => 6200, 'width_milli' => 1800, 'efficiency_bp' => 8200,
+            'ratios' => [['variant' => ['size' => 'S', 'color' => 'Navy'], 'ratio' => 1], ['variant' => ['size' => 'M', 'color' => 'Navy'], 'ratio' => 2],
+                ['variant' => ['size' => 'L', 'color' => 'Navy'], 'ratio' => 2], ['variant' => ['size' => 'XL', 'color' => 'Navy'], 'ratio' => 1]],
+            'note' => 'Navy, 1-2-2-1',
+        ], $this->person('production'));
+        foreach ([5, 4, 3] as $lay => $ago) {
+            $this->at($this->day($ago), '09:00');
+            $this->cut($this->order('polo'), $this->day($ago), ['marker_id' => $marker->getKey(), 'plies' => 150], 'T-'.($lay + 1),
+                ['S' => 150, 'M' => 300, 'L' => 300, 'XL' => 150]);
+        }
+
+        $sewing = app(Quality::class)->defectTypesFor($this->company, 'sewing')->pluck('id')->values();
+        $limits = app(InlineChecks::class)->limits($this->company);
+        $reason = app(Downtimes::class)->reasons($this->company, true)->first();
+        foreach ($this->workdays(3, 0) as $index => $ago) {
+            foreach (['L-01' => 25, 'L-02' => 20] as $code => $start) {
+                $day = $this->day($ago);
+                $this->sewDay('polo', $code, $day, $start + 12 * $index);
+                foreach ([1 => '10:30', 2 => '15:30'] as $round => $time) {
+                    $this->at($day, $time);
+                    if (! $this->happened()) {
+                        continue;
+                    }
+                    $red = $index === 1 && $code === 'L-02' && $round === 1;
+                    $count = $red ? max(1, (int) $limits['red_at']) : mt_rand(0, max(0, (int) $limits['yellow_at'] - 1));
+                    app(InlineChecks::class)->record($this->company, $this->company, [
+                        'op_id' => (string) Str::ulid(), 'line_id' => $this->lines[$code]['id'], 'order_id' => $this->orders['polo'], 'checked_on' => $day->toDateString(), 'round' => $round,
+                        'checked' => max(1, (int) $limits['sample']), 'defects' => $count > 0 && $sewing->isNotEmpty() ? [['defect_type_id' => $sewing[mt_rand(0, $sewing->count() - 1)], 'count' => $count]] : [],
+                        'note' => $red ? 'Placket puckering; operator retrained' : null,
+                    ], $this->person('qc'));
+                }
+            }
+            if ($index === 1 && $reason !== null) {
+                $this->at($this->day($ago), '11:56');
+                app(Downtimes::class)->record($this->company, $this->company, [
+                    'op_id' => (string) Str::ulid(), 'line_id' => $this->lines['L-01']['id'], 'reason_id' => $reason->getKey(), 'worked_on' => $this->day($ago)->toDateString(),
+                    'started_at' => '11:10', 'ended_at' => '11:55', 'machine_ref' => 'SNLS-14', 'note' => 'Needle bar broke; mechanic changed it',
+                ], $this->person('production'));
+            }
+        }
+    }
+
+    /** The buyer's export L/C for an order, received by the commercial desk. */
+    private function exportLc(string $order, string $buyer, string $number, int $amountCents, CarbonImmutable $latestShip, CarbonImmutable $expires, int $paymentDays): LetterOfCredit
+    {
+        return app(LettersOfCredit::class)->save($this->company, $this->company, null, [
+            'buyer_id' => $this->buyers[$buyer], 'number' => $number, 'issued_on' => $this->clock()->toDateString(), 'issuing_bank' => 'Deutsche Bank AG, Hamburg',
+            'advising_bank' => 'Eastern Bank PLC, Gulshan', 'currency' => 'USD', 'amount_minor' => $amountCents, 'tolerance_bp' => 500,
+            'latest_ship_on' => $latestShip->toDateString(), 'expires_on' => $expires->toDateString(), 'partial_allowed' => true, 'port_loading' => 'Chattogram', 'port_discharge' => 'Hamburg',
+            'payment_days' => $paymentDays, 'documents' => ['commercial_invoice', 'packing_list', 'bill_of_lading', 'certificate_of_origin', 'bill_of_exchange'],
+            'order_ids' => [$this->orders[$order]],
+        ], $this->person('commercial'));
+    }
+
+    /** A back-to-back L/C for the mill against the export L/C, for the fabric purchase order (in dollars at the demo's rate). */
+    private function btb(LetterOfCredit $lc, PurchaseOrder $po, string $number): BackToBackLc
+    {
+        return app(BackToBackLcs::class)->save($this->company, $this->company, null, [
+            'lc_id' => $lc->getKey(), 'supplier_id' => $po->party_id, 'currency' => 'USD', 'number' => $number, 'opened_on' => $this->clock()->toDateString(),
+            'bank' => 'Eastern Bank PLC, Gulshan', 'amount_minor' => max(1, intdiv((int) $po->total_minor * 10, 1215)), 'purpose' => 'fabric', 'usance_days' => 90,
+            'expires_on' => $this->clock()->addDays(120)->toDateString(), 'purchase_orders' => [['po_id' => $po->getKey()]], 'accept_over_limit' => true,
+        ], $this->person('commercial'));
+    }
+
+    private function order(string $key): FactoryOrder
+    {
+        return app(Floor::class)->query(FactoryOrder::class, $this->company)->findOrFail($this->orders[$key]);
+    }
+
+    /** Fabric from the store to the cutting room for the order. */
+    private function issue(FactoryOrder $order, string $sku, int $milli, CarbonImmutable $on): void
+    {
+        app(Issues::class)->record($this->company, $this->company, $order, [
+            'op_id' => (string) Str::ulid(), 'kind' => 'issue', 'warehouse_id' => $this->store, 'issued_on' => $on->toDateString(), 'allow_over' => true,
+            'lines' => [['item_id' => $this->items[$sku], 'quantity_milli' => $milli]],
+        ], $this->person('store'));
+    }
+
+    /**
+     * A lay cut and tied in bundles of 30; its pieces wait for the lines.
+     *
+     * @param  array<string, mixed>  $data  lines, or marker_id and plies
+     * @param  array<string, int>|null  $bySize  Pieces by size of a marker lay (navy).
+     */
+    private function cut(FactoryOrder $order, CarbonImmutable $on, array $data, string $table, ?array $bySize = null): void
+    {
+        app(Cuttings::class)->record($this->company, $this->company, $order, ['op_id' => (string) Str::ulid(), 'cut_on' => $on->toDateString(), 'table_no' => $table, 'bundle_size' => 30, ...$data], $this->person('production'));
+        $key = array_search($order->getKey(), $this->orders, true);
+        $cells = $bySize !== null
+            ? array_map(fn (string $size, int $pieces) => [['size' => $size, 'color' => 'Navy'], $pieces], array_keys($bySize), $bySize)
+            : array_map(fn (array $line) => [$line['variant'], $line['quantity']], $data['lines']);
+        foreach ($cells as [$variant, $pieces]) {
+            $variantKey = VariantKey::pattern($this->styles[$key], $variant);
+            $this->onFloor[$key][$variantKey] = [$variant, ($this->onFloor[$key][$variantKey][1] ?? 0) + $pieces];
+        }
+    }
+
+    /** A line's day on an order: about $perHour good pieces each working hour that has passed, from the cut pieces waiting. */
+    private function sewDay(string $order, string $code, CarbonImmutable $day, int $perHour): void
+    {
+        foreach ([8, 9, 10, 11, 12, 14, 15, 16] as $hour) {
+            $this->at($day, sprintf('%02d:58', $hour));
+            if (! $this->happened() || ($this->onFloor[$order] ?? []) === []) {
+                return;
+            }
+            $want = max(1, $perHour + mt_rand(-6, 6));
+            $lines = [];
+            foreach ($this->onFloor[$order] as $variantKey => [$variant, $left]) {
+                if ($want <= 0) {
+                    break;
+                }
+                $good = min($want, $left);
+                $want -= $good;
+                $lines[] = ['variant' => $variant, 'good' => $good, 'rejects' => 0];
+                $left -= $good;
+                if ($left <= 0) {
+                    unset($this->onFloor[$order][$variantKey]);
+                } else {
+                    $this->onFloor[$order][$variantKey][1] = $left;
+                }
+            }
+            app(Outputs::class)->record($this->company, $this->company, [
+                'op_id' => (string) Str::ulid(), 'line_id' => $this->lines[$code]['id'], 'order_id' => $this->orders[$order], 'worked_on' => $day->toDateString(), 'hour' => $hour, 'lines' => $lines,
+            ], $this->person('production'));
+        }
+    }
+
+    /**
+     * The days from $from days ago to $to days ago, Fridays off.
+     *
+     * @return list<int>
+     */
+    private function workdays(int $from, int $to): array
+    {
+        return array_values(array_filter(range($from, $to), fn (int $ago) => ! $this->day($ago)->isFriday()));
     }
 }

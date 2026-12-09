@@ -8,7 +8,14 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoGarmentsSeeder;
 use Database\Seeders\DemoHierarchySeeder;
 use Database\Seeders\DemoModulesSeeder;
+use Modules\FactoryErp\Models\BackToBackLc;
+use Modules\FactoryErp\Models\Capa;
+use Modules\FactoryErp\Models\Downtime;
+use Modules\FactoryErp\Models\InlineCheck;
 use Modules\FactoryErp\Models\Order as FactoryOrder;
+use Modules\FactoryErp\Models\Output;
+use Modules\FactoryErp\Models\Realisation;
+use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Services\Floor;
 use Modules\Merchandising\Models\Inquiry;
 use Modules\Merchandising\Models\Quotation;
@@ -24,11 +31,11 @@ use Modules\ProductionPlanning\Models\Plan;
 use Modules\ProductionPlanning\Services\Planner;
 
 /*
- * SHOW-5d: the demo garments factory's two months of orders, made through the modules' own services on
+ * SHOW-5d: the demo garments factory's three months of orders, floor and export, made through the modules' own services on
  * any day; nothing dated after the moment it runs; run twice it adds nothing; nothing leaves the platform.
  */
 
-it('fills the demo garments factory with two months of orders, once, on any day', function (string $now) {
+it('fills the demo garments factory with three months of orders, floor and export, once, on any day', function (string $now) {
     $this->travelTo(CarbonImmutable::parse($now, 'UTC'));
     $this->seed([...DatabaseSeeder::BASE, DemoHierarchySeeder::class, DemoModulesSeeder::class]);
     DemoHierarchySeeder::group(Partner::query()->where('is_house', true)->first())->forceFill(['is_demo' => true])->save();
@@ -38,18 +45,29 @@ it('fills the demo garments factory with two months of orders, once, on any day'
     $merch = fn (string $model) => app(Merchandise::class)->query($model, $company);
     $buy = fn (string $model) => app(Procurements::class)->query($model, $company);
 
-    expect(app(Floor::class)->query(FactoryOrder::class, $company)->count())->toBe(2)
-        ->and($merch(Inquiry::class)->pluck('status')->sort()->values()->all())->toBe(['lost', 'quoted', 'won', 'won'])
+    $floor = fn (string $model) => app(Floor::class)->query($model, $company);
+
+    expect($floor(FactoryOrder::class)->pluck('status')->sort()->values()->all())->toBe(['confirmed', 'in_production', 'shipped'])
+        ->and($merch(Inquiry::class)->pluck('status')->sort()->values()->all())->toBe(['lost', 'quoted', 'won', 'won', 'won'])
         ->and($merch(Quotation::class)->where('status', 'sent')->count())->toBe(1)
         ->and($merch(TnaTask::class)->whereNotNull('actual_on')->count())->toBeGreaterThan(3)
         ->and($merch(TnaTask::class)->whereNull('actual_on')->where('planned_on', '<', now()->toDateString())->exists())->toBeTrue()
         ->and(app(Workshop::class)->query(Sample::class, $company)->where('status', 'approved')->count())->toBe(2)
         ->and(app(Workshop::class)->query(Sample::class, $company)->where('status', 'sent')->count())->toBe(1)
-        ->and(app(Workshop::class)->query(CostSheet::class, $company)->where('status', 'approved')->count())->toBe(2)
-        ->and($buy(PurchaseOrder::class)->count())->toBe(2)
-        ->and($buy(Receipt::class)->count())->toBe(2)
-        ->and($buy(Receipt::class)->whereNotNull('bill_id')->count())->toBe(1)
+        ->and(app(Workshop::class)->query(CostSheet::class, $company)->where('status', 'approved')->count())->toBe(3)
+        ->and($buy(PurchaseOrder::class)->count())->toBe(3)
+        ->and($buy(Receipt::class)->count())->toBe(3)
+        ->and($buy(Receipt::class)->whereNotNull('bill_id')->count())->toBe(2)
         ->and(app(Planner::class)->query(Plan::class, $company)->where('status', 'firm')->count())->toBe(4)
+        // SHOW-5d-1b: the earlier order shipped and paid, the polo on the lines.
+        ->and($floor(Shipment::class)->where('status', 'shipped')->count())->toBe(1)
+        ->and($floor(Realisation::class)->count())->toBe(1)
+        ->and($floor(BackToBackLc::class)->pluck('status')->sort()->values()->all())->toBe(['accepted', 'paid'])
+        ->and($floor(Capa::class)->where('status', 'open')->count())->toBe(1)
+        ->and($floor(Output::class)->where('order_id', $floor(FactoryOrder::class)->where('status', 'in_production')->value('id'))->sum('good'))->toBeGreaterThan(500)
+        ->and($floor(InlineCheck::class)->count())->toBeGreaterThan(5)
+        ->and($floor(Downtime::class)->count())->toBe(1)
+        ->and($floor(Output::class)->where('worked_on', '>', now()->addDay()->toDateString())->exists())->toBeFalse()
         // Nothing after the moment it ran, nothing sent.
         ->and($merch(Inquiry::class)->where('created_at', '>', now())->exists())->toBeFalse()
         ->and($buy(Receipt::class)->where('created_at', '>', now())->exists())->toBeFalse()

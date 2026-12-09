@@ -14,7 +14,7 @@ use Illuminate\Database\Seeder;
  * Local-only demo knitwear factory (SHOW-5d): "Demo Garments", a garments company in the demo group with
  * the garments package, its merchandising, production, commercial, store and accounts people, then two
  * months of its work up to the day it runs (DemoGarmentsDays). It only adds: it stops when the company exists.
- * Logins (local only): garments.owner@, .merchandiser@, .production@, .commercial@, .store@ and
+ * Logins (local only): garments.owner@, .merchandiser@, .production@, .commercial@, .store@, .qc@ and
  * .accounts@demo.test, password DemoHealthSeeder::PASSWORD.
  */
 class DemoGarmentsSeeder extends Seeder
@@ -51,6 +51,7 @@ class DemoGarmentsSeeder extends Seeder
                 ['Rezaul Production', 'garments.production@demo.test', ['production_manager']],
                 ['Mamun Commercial', 'garments.commercial@demo.test', ['commercial_officer']],
                 ['Kabir Store', 'garments.store@demo.test', ['store_keeper']],
+                ['Shirin Quality', 'garments.qc@demo.test', ['qc_inspector']],
                 ['Nipa Accounts', 'garments.accounts@demo.test', ['accountant']],
             ], 'factory');
             app(DemoGarmentsDays::class)->run($this->company, $this->people, $now);

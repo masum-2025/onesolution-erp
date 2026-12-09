@@ -73,8 +73,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-5c-1 | Distributor demo: a month of network, dealer orders, collections, schemes, targets and SR visits (no website yet) | done |
 | SHOW-5c-2 | Vehicle dealer demo (motorcycles, showroom POS, sub-dealers); serials and warranty wait for the DL plan | done |
 | SHOW-5d-1a | Garments demo: inquiries, quotations (one countered, one lost, one waiting), cost sheets, tech packs, samples, TNA, fabric and trims bought and received, sewing plans; merchandiser, production and commercial roles get their module permissions | done |
-| SHOW-5d-1b | Garments floor to export: cutting, sewing output, QC, packing, shipment, export LC, BTB LC, realisation | next |
-| SHOW-5d-1c | Garments workers: a month of attendance, piece rate, payroll | |
+| SHOW-5d-1b | Garments floor to export: a shipped and paid order (export LC, BTB LC, cut, sewn, final inspection, packed, shipped, documents, realisation); the polo on two lines with inline checks, a machine stop, a failed fabric lot with a CAPA | done |
+| SHOW-5d-1c | Garments workers: a month of attendance, piece rate, payroll | next |
 | SHOW-5d-2 | Plastic factory demo; the manufacturing demos link one another | |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |

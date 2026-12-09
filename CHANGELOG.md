@@ -6,6 +6,13 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- The garments demo now runs its floor and export desk too: an earlier
+  T-shirt order went all the way (the buyer's L/C, a back-to-back L/C for
+  its fabric, cut in bundles, sewn hour by hour, final inspection, packed,
+  shipped by sea, the document set presented, accepted and paid, the BTB
+  settled), and the polo is on two sewing lines with inline checks (one
+  red), a machine stop, and a failed fabric lot taken on deviation with a
+  CAPA open.
 - A garments demo: a knitwear factory's two months of orders from two
   European buyers. A polo order won after a counter-offer, with its cost
   sheet, tech pack, approved fit and PP samples, time-and-action plan (one
