@@ -6,6 +6,10 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- Two more healthcare demos: a diagnostic centre (two weeks of orders from
+  referring doctors, reports checked and handed over, commission paid) and a
+  neighbourhood pharmacy (a month of counter sales, stock bought again, a
+  return to the supplier). The healthcare demos link one another.
 - The demo hospital has two weeks of work up to the day it is made: outdoor
   serials and prescriptions, lab reports (one waiting for the check), patient
   bills paid in full or in part, a cash day each day, pharmacy stock in

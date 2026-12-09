@@ -4,24 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Platform\Access\AccessResolver;
-use App\Platform\Access\Models\Role;
-use App\Platform\Access\Services\RoleService;
-use App\Platform\Modules\Services\ModuleToggleService;
-use App\Platform\Packaging\Actions\ApplySectorPackage;
-use App\Platform\Packaging\SectorCatalog;
-use App\Platform\Tenancy\Actions\AddMember;
-use App\Platform\Tenancy\Actions\CreateOrganization;
 use App\Platform\Tenancy\Context\ContextResolver;
 use App\Platform\Tenancy\Context\CurrentContext;
-use App\Platform\Tenancy\Enums\AccessScope;
-use App\Platform\Tenancy\Enums\MembershipType;
-use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\Partner;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
-use Modules\Accounting\Services\ChartOfAccounts;
 use Modules\Diagnostics\Services\Tests;
 use Modules\Inpatient\Services\Beds;
 use Modules\Inpatient\Services\Wards;
@@ -50,6 +39,8 @@ use Modules\Pharmacy\Services\Medicines;
  */
 class DemoHealthSeeder extends Seeder
 {
+    use BuildsDemoHealthCompany;
+
     public const PASSWORD = 'One@2002';
 
     public const HOSPITAL = 'Demo City Hospital';
@@ -57,11 +48,6 @@ class DemoHealthSeeder extends Seeder
     /** The hospital's people (local logins). */
     public const LOGINS = ['hospital.owner@demo.test', 'doctor1@demo.test', 'doctor2@demo.test', 'doctor3@demo.test', 'nurse@demo.test', 'reception@demo.test',
         'lab@demo.test', 'pathologist@demo.test', 'pharmacist@demo.test', 'billing@demo.test'];
-
-    private Organization $company;
-
-    /** @var array<string, User> */
-    private array $people = [];
 
     public function run(): void
     {
@@ -91,7 +77,7 @@ class DemoHealthSeeder extends Seeder
             if ($there === null) {
                 $owner = $this->hospital($group);
                 $this->prices($owner);
-                $this->lab($owner);
+                $this->labTests($owner);
                 $this->medicines($owner);
                 $this->outdoor($owner);
                 $this->wards($owner);
@@ -119,86 +105,29 @@ class DemoHealthSeeder extends Seeder
     /** The company with the hospital package, its people and books. */
     private function hospital(Organization $group): User
     {
-        $this->company = app(CreateOrganization::class)->handle(OrganizationType::Company, [
-            'name' => ['en' => self::HOSPITAL, 'bn' => 'ডেমো সিটি হাসপাতাল'],
-            'sector_key' => 'hospital',
-        ], parent: $group);
-        app(ApplySectorPackage::class)->handle($this->company->fresh());
-        // On whatever the demo group's plan includes.
-        foreach (app(SectorCatalog::class)->get('hospital')->modules as $module) {
-            app(ModuleToggleService::class)->enable($this->company, $module, 'Demo data');
-        }
-
-        $owner = $this->person('Hospital Owner', 'hospital.owner@demo.test');
-        app(AddMember::class)->handle($this->company, $owner, MembershipType::Owner);
-        app(ContextResolver::class)->enterOrganization($owner, $this->company->id);
-        foreach ([1 => 'Dr. Ayesha Rahman', 2 => 'Dr. Kamrul Hasan', 3 => 'Dr. Nusrat Jahan'] as $n => $name) {
-            $this->staff($this->person($name, "doctor{$n}@demo.test"), ['doctor'], $owner);
-        }
-        foreach ([
+        return $this->openCompany($group, ['en' => self::HOSPITAL, 'bn' => 'ডেমো সিটি হাসপাতাল'], 'hospital', 'Hospital Owner', 'hospital.owner@demo.test', [
+            ['Dr. Ayesha Rahman', 'doctor1@demo.test', ['doctor']],
+            ['Dr. Kamrul Hasan', 'doctor2@demo.test', ['doctor']],
+            ['Dr. Nusrat Jahan', 'doctor3@demo.test', ['doctor']],
             ['Shirin Nurse', 'nurse@demo.test', ['nurse', 'ward_incharge']],
             ['Rubel Reception', 'reception@demo.test', ['receptionist']],
             ['Lima Lab', 'lab@demo.test', ['lab_technician']],
             ['Dr. Faruk Pathologist', 'pathologist@demo.test', ['pathologist']],
             ['Sohel Pharmacist', 'pharmacist@demo.test', ['pharmacist']],
             ['Mitu Billing', 'billing@demo.test', ['billing_officer']],
-        ] as [$name, $email, $templates]) {
-            $this->staff($this->person($name, $email), $templates, $owner);
-        }
-
-        // Books on the hospital chart from the start of the fiscal year (July in Bangladesh).
-        $now = CarbonImmutable::now();
-        app(ChartOfAccounts::class)->setUp($this->company, 'hospital', ($now->month >= 7 ? $now->format('Y') : $now->subYear()->format('Y')).'-07-01', $owner);
-
-        return $owner;
+        ]);
     }
 
-    /** Billing services: doctors' fees, beds and every lab test (code, name, price in paisa). */
+    /** Billing services: doctors' fees and beds (code, name, price in paisa); the lab's tests come with labTests(). */
     private function prices(User $owner): void
     {
-        $services = app(Services::class);
-        $rows = [
+        $this->services($owner, [
             ['FEE-MED', 'Medicine consultation', 'মেডিসিন পরামর্শ', 'consultation', 80000],
             ['FEE-GYN', 'Gynaecology consultation', 'গাইনি পরামর্শ', 'consultation', 100000],
             ['FEE-CHD', 'Child specialist consultation', 'শিশু বিশেষজ্ঞ পরামর্শ', 'consultation', 70000],
             ['BED-GEN', 'General ward bed (a day)', 'সাধারণ ওয়ার্ডের বেড (প্রতিদিন)', 'bed', 100000],
             ['BED-CAB', 'Cabin (a day)', 'কেবিন (প্রতিদিন)', 'bed', 350000],
-        ];
-        foreach (self::tests() as [$code, $en, $bn, , , $price]) {
-            $rows[] = [$code, $en, $bn, 'test', $price];
-        }
-        foreach ($rows as [$code, $en, $bn, $category, $price]) {
-            $services->save($this->company, $this->company, null, ['code' => $code, 'name' => ['en' => $en, 'bn' => $bn], 'category' => $category, 'price_minor' => $price, 'is_active' => true], $owner);
-        }
-    }
-
-    private function lab(User $owner): void
-    {
-        $tests = app(Tests::class);
-        foreach (self::tests() as [$code, $en, $bn, $department, $sample]) {
-            $tests->save($this->company, $this->company, null, [
-                'code' => $code, 'name' => ['en' => $en, 'bn' => $bn], 'department' => $department, 'sample_type' => $sample, 'service_code' => $code, 'is_active' => true,
-            ], $owner);
-        }
-    }
-
-    /** 25 generics, four strengths or forms each: 100 medicines with MRPs (paisa). */
-    private function medicines(User $owner): void
-    {
-        $generics = app(Generics::class);
-        $medicines = app(Medicines::class);
-        foreach (self::generics() as [$en, $bn, $controlled, $variants]) {
-            $generic = $generics->save($this->company, $this->company, null, ['name' => ['en' => $en, 'bn' => $bn], 'is_controlled' => $controlled, 'in_use' => true], $owner);
-            foreach ($variants as $index => [$strength, $form, $mrp]) {
-                $medicines->save($this->company, $this->company, null, [
-                    'brand_name' => ['en' => "{$en} {$strength}", 'bn' => "{$bn} {$strength}"],
-                    'sku' => self::sku($en, $index, $strength),
-                    'generic_id' => $generic->getKey(), 'strength' => $strength, 'form' => $form, 'mrp_minor' => $mrp,
-                    'pieces_per_strip' => in_array($form, ['tablet', 'capsule'], true) ? 10 : null,
-                    'requires_prescription' => $controlled || in_array($form, ['injection'], true),
-                ], $owner);
-            }
-        }
+        ]);
     }
 
     /** Three doctors, two chambers and their weekly sessions; each doctor signs in to see their own queue. */
@@ -250,28 +179,6 @@ class DemoHealthSeeder extends Seeder
         ] as [$name, $sex, $age, $mobile]) {
             $patients->register($this->company, $this->company, ['name' => $name, 'sex' => $sex, 'age_years' => $age, 'mobile' => $mobile, 'confirm_new' => true], $owner);
         }
-    }
-
-    private function person(string $name, string $email): User
-    {
-        return $this->people[$email] = User::query()->where('email', $email)->first()
-            ?? User::query()->forceCreate(['name' => $name, 'email' => $email, 'password' => self::PASSWORD, 'email_verified_at' => now()]);
-    }
-
-    /**
-     * @param  list<string>  $templates
-     */
-    private function staff(User $person, array $templates, User $owner): void
-    {
-        app(AddMember::class)->handle($this->company, $person, MembershipType::Staff, AccessScope::Descendants, actor: $owner);
-        $roles = app(RoleService::class);
-        $ids = [];
-        foreach ($templates as $template) {
-            $ids[] = (Role::query()->where('organization_id', $this->company->id)->where('template_key', $template)->first()
-                ?? $roles->create($this->company, ['en' => __("access.templates.{$template}.name", [], 'en'), 'bn' => __("access.templates.{$template}.name", [], 'bn')],
-                    null, null, $template, $owner, 'Demo data'))->id;
-        }
-        $roles->syncMembershipRoles($this->company->memberships()->where('user_id', $person->id)->sole(), $ids, $owner, 'Demo data');
     }
 
     /** A medicine's stock code: the generic's first letters, its place and its strength's digits. */

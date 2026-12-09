@@ -27,9 +27,11 @@ beforeEach(function () {
 it('makes one read-only demo per product, the school with its website', function () {
     $demos = app(Demos::class)->prepare($this->owner);
 
-    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'retail')
+    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'diagnostic', 'pharmacy', 'retail')
         ->and(User::query()->where('is_demo', true)->count())->toBeGreaterThan(3)
-        ->and($this->owner->fresh()->is_demo)->toBeFalse();
+        ->and($this->owner->fresh()->is_demo)->toBeFalse()
+        // The healthcare demos link one another (SHOW-5b).
+        ->and(app(Demos::class)->besides($demos->firstWhere('product', 'hospital'))->pluck('product')->sort()->values()->all())->toBe(['diagnostic', 'pharmacy']);
     // A live server: the seeders' known passwords no longer work.
     $shopOwner = User::query()->where('email', 'shop.owner@demo.test')->first();
     expect($shopOwner->is_demo)->toBeTrue()->and(Hash::check(DemoStockSeeder::PASSWORD, $shopOwner->password))->toBeFalse();
