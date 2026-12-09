@@ -37,8 +37,9 @@ trait BuildsDemoHealthCompany
     /**
      * @param  array{en: string, bn: string}  $name
      * @param  list<array{0: string, 1: string, 2: list<string>}>  $staff  name, e-mail, role templates
+     * @param  string|null  $chart  The chart of accounts; null = the sector's own (a trade company uses "retail").
      */
-    protected function openCompany(Organization $group, array $name, string $sector, string $ownerName, string $ownerEmail, array $staff): User
+    protected function openCompany(Organization $group, array $name, string $sector, string $ownerName, string $ownerEmail, array $staff, ?string $chart = null): User
     {
         $this->company = app(CreateOrganization::class)->handle(OrganizationType::Company, ['name' => $name, 'sector_key' => $sector], parent: $group);
         app(ApplySectorPackage::class)->handle($this->company->fresh());
@@ -56,7 +57,7 @@ trait BuildsDemoHealthCompany
 
         // Books on the sector's chart from the start of the fiscal year (July in Bangladesh).
         $now = CarbonImmutable::now();
-        app(ChartOfAccounts::class)->setUp($this->company, $sector, ($now->month >= 7 ? $now->format('Y') : $now->subYear()->format('Y')).'-07-01', $owner);
+        app(ChartOfAccounts::class)->setUp($this->company, $chart ?? $sector, ($now->month >= 7 ? $now->format('Y') : $now->subYear()->format('Y')).'-07-01', $owner);
 
         return $owner;
     }

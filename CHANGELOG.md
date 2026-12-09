@@ -6,6 +6,13 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- A distributor demo: a month of an FMCG distributor's work up to the day it
+  is made. Territories with distributors and shops (each with a KYC paper),
+  dealer orders from the depot with invoices in the books, money collected in
+  cash, bKash and cheques (one bounces, that dealer goes on hold), a damage
+  claim, trade schemes, monthly targets with commission, and three SRs
+  visiting shops on the timer. Some things wait for a person, so a visitor
+  sees the approval steps. The trade demos link one another.
 - The website's Solutions part shows every sector category with its own card
   (colleges, coaching centres, diagnostic centres, pharmacies, distributors,
   vehicle dealers, garments and more) and links each live demo; the footer

@@ -9,7 +9,7 @@ use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Database\Seeder;
 
 /**
- * Local-only: puts the demo group on the "business" plan and gives the demo
+ * Local-only: puts the demo group on the "enterprise" plan (one company per sector: a multi-sector group, SHOW-5c) and gives the demo
  * school its sector package (modules, settings, roles), as onboarding does.
  */
 class DemoModulesSeeder extends Seeder
@@ -26,7 +26,7 @@ class DemoModulesSeeder extends Seeder
             return;
         }
 
-        $group->forceFill(['plan_key' => 'business'])->save();
+        $group->forceFill(['plan_key' => 'enterprise'])->save();
         $apply->handle($company->fresh());
     }
 }
