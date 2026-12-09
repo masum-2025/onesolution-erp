@@ -6,6 +6,9 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- A new college, university or madrasa gets its sector's website look and home
+  page blocks even before the website is turned on: a sector package now sets
+  the values of a module that is in the plan but still off.
 - The website on any address: shown right at `/` on a copy with one address,
   with or without `www.`, and in a folder. The website, each sector and the
   live demos can be turned on and off (run `php artisan migrate`).

@@ -3,6 +3,8 @@
 use App\Platform\Modules\Enums\ResolutionReason;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Packaging\SectorCatalog;
+use App\Platform\Rules\RuleContextFactory;
+use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\OrganizationType;
@@ -68,4 +70,18 @@ it('starts a garments factory with its modules and roles, and offers the factory
 
     $templates = array_column($this->asToken($token)->getJson("/api/organizations/{$id}/role-templates")->assertOk()->json('data'), 'key');
     expect($templates)->toContain('line_supervisor', 'administrator')->not->toContain('teacher');
+});
+
+it('gives a new college its website look even before the website is turned on', function () {
+    $w = tenancyWorld();
+    $token = orgToken(createMember($w->g1, MembershipType::Owner, AccessScope::Descendants), $w->g1);
+    $id = $this->asToken($token)->postJson('/api/organizations', [
+        'parent_id' => $w->g1->id, 'type' => 'company', 'name' => ['en' => 'College'], 'sector_key' => 'college',
+    ])->assertCreated()->json('data.id');
+    $college = Organization::findOrFail($id);
+    $rule = fn (string $key) => app(RuleResolver::class)->resolve($key, app(RuleContextFactory::class)->forOrganization($college))->value;
+
+    expect(resolvedModule('edu_website', $college)->enabled)->toBeFalse()
+        ->and($rule('edu_website.default_template'))->toBe('campus')
+        ->and($rule('edu_website.starter_blocks'))->toBe(['hero', 'notices', 'calendar', 'contact']);
 });

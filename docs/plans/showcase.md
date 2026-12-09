@@ -67,7 +67,7 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-4 | Clear permission errors (no people's names: "an owner or administrator") | done |
 | SHOW-5a-1 | Demo page with website and login, a client's website first, demos never billed | done |
 | SHOW-5a-2 | The demo school's full data; demo companies send no SMS or mail | done |
-| SHOW-5a-3 | College, university, madrasa and coaching demos; a demo page links its sector's other demos | done |
+| SHOW-5a-3 | College, university, madrasa and coaching demos; a demo page links its sector's other demos; a sector package sets the website look before the website is on | done |
 | SHOW-5b, 5c, 5d | Healthcare, Trade, Manufacturing | 5b next |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |
