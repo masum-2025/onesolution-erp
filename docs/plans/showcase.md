@@ -68,9 +68,12 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-5a-1 | Demo page with website and login, a client's website first, demos never billed | done |
 | SHOW-5a-2 | The demo school's full data; demo companies send no SMS or mail | done |
 | SHOW-5a-3 | College, university, madrasa and coaching demos; a demo page links its sector's other demos; a sector package sets the website look before the website is on | done |
-| SHOW-5b, 5c, 5d | Healthcare, Trade, Manufacturing | 5b next |
+| SHOW-5b-1 | The demo hospital's two weeks of work (outdoor, lab, bills, pharmacy, wards) | done |
+| SHOW-5b-2 | Diagnostic centre and pharmacy demos (no website yet, see 5g) | next |
+| SHOW-5c, 5d | Trade, Manufacturing | |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |
+| SHOW-5g | Healthcare websites (hospital, diagnostic, pharmacy): a new website module, its demo sites; planned later | |
 | SHOW-6 | Sector and module pages; one sector on = its page first; fresh install check | |
 | SHOW-7a | Packages & Pricing screen, client packages, registration charge | |
 | SHOW-7b | Seller packages, monthly fee, special deals | |

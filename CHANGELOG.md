@@ -6,6 +6,10 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- The demo hospital has two weeks of work up to the day it is made: outdoor
+  serials and prescriptions, lab reports (one waiting for the check), patient
+  bills paid in full or in part, a cash day each day, pharmacy stock in
+  batches and its counter sales, one patient discharged and one in a bed.
 - A new college, university or madrasa gets its sector's website look and home
   page blocks even before the website is turned on: a sector package now sets
   the values of a module that is in the plan but still off.
