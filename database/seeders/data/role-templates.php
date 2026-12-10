@@ -44,7 +44,8 @@ return [
     [
         'key' => 'staff',
         'sector' => null,
-        'permissions' => ['*.view', '*.use', 'leave.request', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
+        // Staff work on the project tasks they are given (SHOW-5e).
+        'permissions' => ['*.view', '*.use', 'leave.request', 'expenses.claim', 'appraisals.self', 'projects.work', '!recruitment.view', '!appraisals.view', '!letters.view'],
     ],
     [
         'key' => 'accountant',

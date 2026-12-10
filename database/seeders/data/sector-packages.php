@@ -29,7 +29,8 @@ return [
     [
         'key' => 'general',
         'group' => 'general',
-        'modules' => ['hrm', 'attendance', 'accounting', 'crm', 'fixed_assets'],
+        // What the website's "Any business" card promises (SHOW-5e): HR, attendance, leave, payroll, books, CRM, projects.
+        'modules' => ['hrm', 'attendance', 'leave', 'payroll', 'accounting', 'crm', 'projects', 'fixed_assets'],
         'rules' => [],
         'role_templates' => ['administrator', 'manager', 'staff', 'sales_person', 'sales_manager'],
     ],

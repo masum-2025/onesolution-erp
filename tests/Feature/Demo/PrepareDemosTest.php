@@ -27,7 +27,7 @@ beforeEach(function () {
 it('makes one read-only demo per product, the school with its website', function () {
     $demos = app(Demos::class)->prepare($this->owner);
 
-    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'diagnostic', 'pharmacy', 'retail', 'distribution', 'vehicle_dealer', 'garments', 'factory')
+    expect($demos->pluck('product')->all())->toContain('school', 'college', 'university', 'madrasa', 'coaching', 'hospital', 'diagnostic', 'pharmacy', 'retail', 'distribution', 'vehicle_dealer', 'garments', 'factory', 'general')
         ->and(User::query()->where('is_demo', true)->count())->toBeGreaterThan(3)
         ->and($this->owner->fresh()->is_demo)->toBeFalse()
         // The healthcare demos link one another (SHOW-5b).
@@ -35,7 +35,9 @@ it('makes one read-only demo per product, the school with its website', function
         // And the trade demos (SHOW-5c).
         ->and(app(Demos::class)->besides($demos->firstWhere('product', 'distribution'))->pluck('product')->sort()->values()->all())->toBe(['retail', 'vehicle_dealer'])
         // And the manufacturing demos (SHOW-5d).
-        ->and(app(Demos::class)->besides($demos->firstWhere('product', 'garments'))->pluck('product')->all())->toBe(['factory']);
+        ->and(app(Demos::class)->besides($demos->firstWhere('product', 'garments'))->pluck('product')->all())->toBe(['factory'])
+        // The general package's demo stands alone (no other demo in its group).
+        ->and(app(Demos::class)->besides($demos->firstWhere('product', 'general'))->all())->toBe([]);
     // A live server: the seeders' known passwords no longer work.
     $shopOwner = User::query()->where('email', 'shop.owner@demo.test')->first();
     expect($shopOwner->is_demo)->toBeTrue()->and(Hash::check(DemoStockSeeder::PASSWORD, $shopOwner->password))->toBeFalse();
