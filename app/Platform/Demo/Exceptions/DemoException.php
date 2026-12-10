@@ -12,6 +12,12 @@ class DemoException extends TenancyException
         return 'demo.errors.'.$this->errorCode;
     }
 
+    /** Only the platform (house partner) makes demos: a partner's own client as a demo would never be billed. */
+    public static function houseOnly(): self
+    {
+        return new self('house_only', 403);
+    }
+
     public static function notFound(): self
     {
         return new self('not_found', 404);

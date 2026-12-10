@@ -12,30 +12,36 @@ import SkeletonRows from '@/components/SkeletonRows.vue';
 import { api } from '@/lib/http';
 import { useResource } from '@/lib/useResource';
 import { confirmAction } from '@/lib/dialogs';
-import { session } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 
 /**
- * Partner console (SHOW-5f): the partner's own clients shown as the live demos of its
- * website, opened on its own app address. Owners choose and close them.
+ * Partner console (SHOW-5f): the platform's live demos, shown on every partner's website
+ * and opened on its own app address. Only the platform's owners choose and close them.
  */
 const demos = useResource(() => api('/api/partner/demos'));
-const clients = useResource(() => api('/api/partner/organizations', { query: { per_page: 100 } }).then((response) => response.data.filter((org) => org.parent_id === null)));
-const canEdit = computed(() => session.me?.context?.role === 'owner');
+const canEdit = computed(() => demos.data.value?.can_manage === true);
+// The platform's own clients, asked for only when its owner opens the dialog.
+const clients = ref([]);
 const list = computed(() => demos.data.value?.data ?? []);
 // Clients already shown as a live demo are not offered again.
-const free = computed(() => (clients.data.value ?? []).filter((client) => !list.value.some((demo) => demo.is_active && demo.client.id === client.id)));
+const free = computed(() => clients.value.filter((client) => !list.value.some((demo) => demo.is_active && demo.client.id === client.id)));
 
 const adding = ref(false);
 const chosen = ref('');
 const error = ref('');
 const saving = ref(false);
 
-function openAdd() {
+async function openAdd() {
     chosen.value = '';
     error.value = '';
     adding.value = true;
+    try {
+        const response = await api('/api/partner/organizations', { query: { per_page: 100 } });
+        clients.value = response.data.filter((org) => org.parent_id === null);
+    } catch (failure) {
+        error.value = failure.message;
+    }
 }
 
 async function choose() {
@@ -82,7 +88,7 @@ async function close(demo) {
             <AppButton v-if="canEdit" variant="primary" :icon="Plus" @click="openAdd">{{ t('partner.demos.add') }}</AppButton>
         </template>
 
-        <p v-if="!canEdit" class="mb-4 flex items-center gap-2 rounded-xl bg-subtle p-3.5 text-[13px] text-fg-2">
+        <p v-if="demos.data.value && !canEdit" class="mb-4 flex items-center gap-2 rounded-xl bg-subtle p-3.5 text-[13px] text-fg-2">
             <Lock class="size-4 shrink-0 text-muted" aria-hidden="true" />{{ t('partner.demos.read_only') }}
         </p>
         <p v-if="demos.data.value && !demos.data.value.app_address" class="mb-4 flex items-start gap-2 rounded-xl border border-warn/25 bg-warn-soft/60 p-3.5 text-[13px] text-fg-2">

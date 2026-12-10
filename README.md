@@ -7493,16 +7493,16 @@ A partner's own marketing website, edited in the partner console; the house part
   Settings > On and off; the installer's sector ticks (`app:install --sectors=education,trade`), and its
   demo tick sets `demos_on` (`demo:prepare` turns it on later). The service worker keeps only
   pages with `X-App-Shell` for opening offline. Plan: `docs/plans/showcase.md`.
-- **Partners' own demos (SHOW-5f)**: `platform_demos.partner_id` (unique with `product`); each address
-  opens its own partner's demos (the platform's address the house partner's from `demo:prepare`, a
-  partner's verified app domain that partner's, a client's own domain none). A white-label partner or
-  reseller makes one of its own clients a demo on Partner console > Live demos
-  (`GET/POST /api/partner/demos`, `DELETE /api/partner/demos/{demo}` with a reason; owners only, audited
-  `demo.prepared` / `demo.removed`): a top company becomes its sector's demo, a group `all`. The client
-  gets `is_demo` (never billed, sends no SMS or mail) and a read-only visitor; closing it suspends the
-  visitor and bills the client again, nothing is deleted. Its website's demo cards link only once the
-  demo exists and the partner has its own app address (else they would open the platform's demo).
-  Copying the ready demo data for a partner is SHOW-5f-2 (later).
+- **Demos on partners' pages (SHOW-5f)**: only the house partner makes demos (`demo:prepare`, or its
+  owner on Partner console > Live demos: `POST /api/partner/demos` with one of its own top clients,
+  `DELETE /api/partner/demos/{demo}` with a reason; audited `demo.prepared` / `demo.removed`). Any other
+  partner or reseller gets `house_only` (403): its own client as a demo would never be billed. The
+  house's demos open on the platform's address and on every partner's own app address, in that
+  partner's brand, following that partner's website switches (`HostContext::allowsOrganization` lets
+  a house demo organization through there; never on a client's own address). Every partner sees the
+  open demos (`GET /api/partner/demos`) and where they open for it. Its website's demo cards link
+  only once the demo exists and the partner has its own app address. `platform_demos.partner_id` is
+  the house partner's. Copying demo data per partner (SHOW-5f-2) is not planned now.
 - **Which module is for which sector (SHOW-2a)**: a manifest's `sectors` lists the categories it is
   for (`['*']`: all); elsewhere the module is off, its data kept. Hospital, lab, pharmacy, online-order
   and factory modules name theirs. Role templates of one category are offered to its whole group

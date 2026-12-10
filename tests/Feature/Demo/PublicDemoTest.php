@@ -105,9 +105,10 @@ it('limits how often one address enters a demo', function () {
     $this->post('/demo/school/app')->assertStatus(429)->assertViewIs('demo.busy');
 });
 
-it('never opens the platform\'s demos on a partner\'s own address (partner isolation)', function () {
+// SHOW-5f: a partner's own address shows the platform's demos (PartnerDemosTest); a client's never.
+it('never opens the platform\'s demos on a client\'s own address (tenant isolation)', function () {
     demoFor($this->w->c1);
-    PartnerDomain::create(['partner_id' => $this->w->partnerB->id, 'host' => 'erp.partner-b.test', 'serves' => 'app', 'status' => 'active', 'verification_token' => 'x', 'verified_at' => now()]);
+    PartnerDomain::create(['partner_id' => $this->w->partnerB->id, 'organization_id' => $this->w->g3->id, 'host' => 'erp.partner-b.test', 'serves' => 'app', 'status' => 'active', 'verification_token' => 'x', 'verified_at' => now()]);
     app(HostResolver::class)->forget('erp.partner-b.test');
 
     $this->get('http://erp.partner-b.test/demo/school')->assertNotFound();
@@ -154,9 +155,9 @@ it('signs the group visitor in at the group, lets it switch to the group\'s comp
     $this->patchJson('/api/me/account', ['name' => 'Changed'])->assertForbidden()->assertJsonPath('code', 'demo_read_only');
 });
 
-it('closes /demo/all with the website\'s demos, and on a partner\'s own address', function () {
+it('closes /demo/all with the website\'s demos, and on a client\'s own address', function () {
     demoForGroup($this->w->g1);
-    PartnerDomain::create(['partner_id' => $this->w->partnerB->id, 'host' => 'erp.partner-b.test', 'serves' => 'app', 'status' => 'active', 'verification_token' => 'x', 'verified_at' => now()]);
+    PartnerDomain::create(['partner_id' => $this->w->partnerB->id, 'organization_id' => $this->w->g3->id, 'host' => 'erp.partner-b.test', 'serves' => 'app', 'status' => 'active', 'verification_token' => 'x', 'verified_at' => now()]);
     app(HostResolver::class)->forget('erp.partner-b.test');
 
     $this->get('http://erp.partner-b.test/demo/all')->assertNotFound();

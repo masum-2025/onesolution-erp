@@ -62,9 +62,10 @@ class SectorSwitches
     }
 
     /**
-     * A demo link on a partner's website (SHOW-5f) only once that partner has the demo and its own
-     * app address: without one the link would open the platform's demo instead.
-     * The house partner's demos are made with its demo switch (demo:prepare turns it on).
+     * A demo link on a partner's website (SHOW-5f) only once the platform has that demo (only the
+     * house partner makes demos) and the partner its own app address: without one the visitor
+     * would land on the platform's address and its lead would not reach the partner.
+     * The house partner's own website follows its demo switch (demo:prepare turns it on).
      */
     private function linkable(Site $site, string $category): bool
     {
@@ -75,7 +76,7 @@ class SectorSwitches
             return true;
         }
 
-        return Demo::query()->where('partner_id', $site->partner_id)->where('product', strtolower($category))->where('is_active', true)->exists()
+        return Demo::query()->whereHas('partner', fn ($query) => $query->where('is_house', true))->where('product', strtolower($category))->where('is_active', true)->exists()
             && PartnerDomain::query()->where('partner_id', $site->partner_id)->whereNull('organization_id')
                 ->where('status', DomainStatus::Active)->where('serves', DomainServes::App)->exists();
     }

@@ -32,6 +32,7 @@ return [
         'done' => 'Demos are ready. Demo accounts can look but not change anything.',
     ],
     'errors' => [
+        'house_only' => 'Only the platform makes demos. Its demos already show on your website and your own address.',
         'not_found' => 'This client or demo was not found in your account.',
         'not_top' => 'Choose a client itself (its top company or group), not a branch or a company inside a group.',
         'no_sector' => 'This company has no sector yet. Set its sector first, then make it a demo.',

@@ -16,11 +16,13 @@ use App\Platform\Partners\Http\Requests\PartnerReasonRequest;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Tenancy\Enums\PartnerUserRole;
 use App\Platform\Tenancy\Models\Organization;
+use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Partner console (SHOW-5f): a partner, white-label or reseller, makes its own clients
- * the live demos of its website. Everyone in the partner sees them; owners change them.
+ * Partner console (SHOW-5f): the platform's live demos. Only the house partner's owners
+ * make or close them; every partner (white-label or reseller) sees them and where they
+ * open on its own address, in its brand.
  */
 class PartnerDemoController extends Controller
 {
@@ -31,17 +33,21 @@ class PartnerDemoController extends Controller
     public function index(): JsonResponse
     {
         $base = $this->base();
+        $house = Partner::query()->where('is_house', true)->first();
+        $demos = $house === null ? collect() : $this->demos->of($house);
 
         return response()->json([
-            'data' => $this->demos->of($this->partner())->map(fn (Demo $demo) => $this->present($demo, $base))->values(),
-            // Without its own app address a partner's demos open nowhere (the platform's address opens the platform's).
+            // A partner sees only the demos that are open.
+            'data' => $demos->filter(fn (Demo $demo) => $this->partner()->is_house || $demo->is_active)->map(fn (Demo $demo) => $this->present($demo, $base))->values(),
+            // Without its own app address a partner's website shows no demo links.
             'app_address' => $base,
+            'can_manage' => $this->partner()->is_house && $this->hasRole(PartnerUserRole::Owner),
         ]);
     }
 
     public function store(ChooseDemoRequest $request): JsonResponse
     {
-        $this->requireRole(PartnerUserRole::Owner);
+        $this->requireHouseOwner();
         // Any other partner's organization is the same "not found".
         $client = Organization::query()->where('partner_id', $this->partner()->getKey())->whereKey($request->validated('organization_id'))->first()
             ?? throw DemoException::notFound();
@@ -52,7 +58,7 @@ class PartnerDemoController extends Controller
 
     public function destroy(PartnerReasonRequest $request, string $demo): JsonResponse
     {
-        $this->requireRole(PartnerUserRole::Owner);
+        $this->requireHouseOwner();
         $found = Demo::query()->with('organization')->where('partner_id', $this->partner()->getKey())->whereKey($demo)->where('is_active', true)->first()
             ?? throw DemoException::notFound();
         $this->demos->withdraw($found, $request->user(), $request->validated('reason'));
@@ -60,7 +66,15 @@ class PartnerDemoController extends Controller
         return response()->json(['message' => __('demo.messages.withdrawn')]);
     }
 
-    /** Where this partner's demos open: the platform's address for the house partner, else its own app address once proven. */
+    private function requireHouseOwner(): void
+    {
+        if (! $this->partner()->is_house) {
+            throw DemoException::houseOnly();
+        }
+        $this->requireRole(PartnerUserRole::Owner);
+    }
+
+    /** Where the demos open for this partner: the platform's address for the house partner, else its own app address once proven. */
     private function base(): ?string
     {
         if ($this->partner()->is_house) {

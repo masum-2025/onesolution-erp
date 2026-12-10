@@ -46,8 +46,8 @@ use Illuminate\Support\Str;
  * "/demo/{product}" offers the demo company's website (when a module gives it one)
  * and the demo software, signed in as a read-only visitor.
  * Which product shows which company is data (platform_demos), never code.
- * Every partner has its own demos, opened on its own address only (SHOW-5f):
- * the house partner's come from the demo data, another partner chooses its own clients.
+ * Only the house partner makes demos (SHOW-5f): from the demo data, or one of its own
+ * clients; they open on the platform's address and on every partner's own app address.
  */
 class Demos
 {
@@ -142,12 +142,16 @@ class Demos
     }
 
     /**
-     * A partner makes one of its own clients a demo (SHOW-5f): a company opens as its
+     * The house partner makes one of its own clients a demo (SHOW-5f): a company opens as its
      * sector's demo, a group as "all". The client is never billed and sends no SMS or mail
      * from now on (is_demo), and a read-only visitor owns a view of it. Its data stays as it is.
      */
     public function choose(Partner $partner, Organization $client, User $actor): Demo
     {
+        // Any other partner could stop a paying client's bill by calling it a demo.
+        if (! $partner->is_house) {
+            throw DemoException::houseOnly();
+        }
         if ($client->partner_id !== $partner->getKey()) {
             throw DemoException::notFound();
         }
@@ -188,7 +192,7 @@ class Demos
             return $earlier;
         });
 
-        // No DemoPrepared: the partner's own client shows what the partner made (no website started for it).
+        // No DemoPrepared: the client shows what was made in it (no website started for it).
         return $demo->load('organization');
     }
 
@@ -237,10 +241,8 @@ class Demos
     {
         $demo = DB::transaction(function () use ($partner, $company, $index, $actor, $product) {
             $product ??= strtolower((string) $company->sector_key);
-            // One visitor per partner and product: an address nobody can own.
-            $email = $partner->is_house ? "demo.{$product}@demo.invalid" : 'demo.'.$product.'.'.strtolower((string) $partner->getKey()).'@demo.invalid';
             $visitor = User::query()->forceCreate([
-                'name' => 'Demo', 'email' => $email,
+                'name' => 'Demo', 'email' => "demo.{$product}@demo.invalid",
                 'password' => Hash::make(Str::password(40)), 'email_verified_at' => now(), 'is_demo' => true,
             ]);
             app(AddMember::class)->handle($company, $visitor, MembershipType::Owner, $product === self::ALL ? AccessScope::Descendants : AccessScope::Own, actor: $actor);

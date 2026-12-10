@@ -16,8 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * "/demo/{product}" for anyone: a page that offers the demo company's website
  * (when a module gives it one) and the read-only demo software (SHOW-5a).
- * Each address opens its own partner's demos (SHOW-5f): the platform's address the
- * house partner's, a partner's address that partner's; a client's own address none.
+ * Only the house partner makes demos; they open on the platform's address and on every
+ * partner's own app address, in that partner's brand (SHOW-5f); never on a client's address.
  */
 class DemoController extends Controller
 {
@@ -36,7 +36,7 @@ class DemoController extends Controller
             'name' => $demo->organization->displayName(),
             'website' => $this->websites->of($demo->organization),
             // A demo whose sector the website has off is not offered (SHOW-1), from "all" (SHOW-5e-2) or beside its own.
-            'others' => $this->demos->besides($demo)->filter(fn (Demo $other) => $this->switches->demoOpen($demo->partner, $other->organization->sector_key ?? $other->product))->values(),
+            'others' => $this->demos->besides($demo)->filter(fn (Demo $other) => $this->switches->demoOpen($host->partner() ?? $demo->partner, $other->organization->sector_key ?? $other->product))->values(),
             'whole' => $demo->product === Demos::ALL,
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
     }
@@ -60,11 +60,11 @@ class DemoController extends Controller
 
     private function demoOn(HostContext $host, string $product): ?Demo
     {
-        $partner = $host->isPlatform() ? Partner::query()->where('is_house', true)->first() : ($host->clientRootId() === null ? $host->partner() : null);
-        $demo = $partner === null ? null : $this->demos->find($product, $partner);
+        $house = Partner::query()->where('is_house', true)->first();
+        $demo = $house === null || $host->clientRootId() !== null ? null : $this->demos->find($product, $house);
 
-        // SHOW-1: closed while the partner's website has its demos, or this demo's sector, off.
-        return $demo !== null && $this->switches->demoOpen($partner, $demo->organization->sector_key ?? $demo->product) ? $demo : null;
+        // SHOW-1: closed while this address's website (the partner's, else the platform's) has its demos, or this demo's sector, off.
+        return $demo !== null && $this->switches->demoOpen($host->partner() ?? $house, $demo->organization->sector_key ?? $demo->product) ? $demo : null;
     }
 
     private function missing(): Response
