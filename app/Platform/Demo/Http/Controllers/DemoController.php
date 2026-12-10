@@ -40,8 +40,8 @@ class DemoController extends Controller
             'others' => $this->demos->besides($demo)->filter(fn (Demo $other) => $this->switches->demoOpen($host->partner() ?? $demo->partner, $other->organization->sector_key ?? $other->product))->values(),
             'whole' => $demo->product === Demos::ALL,
             // SHOW-5h: whom else it can be seen as, one per role.
-            'people' => $this->people->of($demo),
-            'atOnce' => DemoPeople::AT_ONCE,
+            'people' => $people = $this->people->of($demo),
+            'atOnce' => $this->people->atOnce($people),
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
     }
 

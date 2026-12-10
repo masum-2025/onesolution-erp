@@ -26,14 +26,15 @@ use Database\Seeders\DemoCrmSeeder;
 use Database\Seeders\DemoDiagnosticSeeder;
 use Database\Seeders\DemoDistributionSeeder;
 use Database\Seeders\DemoEducationSeeder;
-use Database\Seeders\DemoHealthSeeder;
-use Database\Seeders\DemoHierarchySeeder;
-use Database\Seeders\DemoModulesSeeder;
 use Database\Seeders\DemoFactorySeeder;
 use Database\Seeders\DemoGarmentsSeeder;
 use Database\Seeders\DemoGeneralSeeder;
+use Database\Seeders\DemoHealthSeeder;
+use Database\Seeders\DemoHierarchySeeder;
+use Database\Seeders\DemoModulesSeeder;
 use Database\Seeders\DemoMotorsSeeder;
 use Database\Seeders\DemoPharmacySeeder;
+use Database\Seeders\DemoPortalPeopleSeeder;
 use Database\Seeders\DemoStockSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -56,7 +57,7 @@ class Demos
      * The demo data a public demo is made of: the house partner's demo companies
      * (no demo partner and no demo personal account: those are for development).
      */
-    public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class, DemoMotorsSeeder::class, DemoGarmentsSeeder::class, DemoFactorySeeder::class, DemoGeneralSeeder::class];
+    public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class, DemoMotorsSeeder::class, DemoGarmentsSeeder::class, DemoFactorySeeder::class, DemoGeneralSeeder::class, DemoPortalPeopleSeeder::class];
 
     /**
      * The multi-sector demo ("/demo/all", SHOW-5e-2): the whole demo group, every demo company in it.
@@ -289,7 +290,7 @@ class Demos
     private function reachEveryCompany(Demo $demo): void
     {
         $have = OrganizationMembership::query()->where('user_id', $demo->user_id)->pluck('organization_id');
-        Organization::query()->where('parent_id', $demo->organization_id)->where('type', OrganizationType::Company)
+        Organization::query()->where('parent_id', $demo->organization_id)->where('type', OrganizationType::Company)->where('status', OrganizationStatus::Active)
             ->whereNotIn('id', $have)->orderBy('id')->get()
             ->each(fn (Organization $company) => app(AddMember::class)->handle($company, $demo->user, MembershipType::Owner, AccessScope::Descendants));
     }

@@ -3,7 +3,9 @@
 use App\Models\User;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Models\DemoPerson;
+use App\Platform\Demo\Services\DemoPeople;
 use App\Platform\Demo\Services\Demos;
+use App\Platform\Portal\Models\PortalLink;
 use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
@@ -85,6 +87,19 @@ it('makes one read-only demo per product beside the real clients, and adds only 
     }
     expect(DemoPerson::query()->where('demo_id', $demos->firstWhere('product', Demos::ALL)->id)->exists())->toBeFalse();
 
+    // SHOW-5h-2: the portal people, one per kind of record and relation, each linked to one record of its own only.
+    $portal = fn (string $product) => DemoPerson::query()->with('membership')->where('demo_id', $demos->firstWhere('product', $product)->id)->where('kind', 'portal')->get()
+        ->map(fn (DemoPerson $person) => app(DemoPeople::class)->link($person->membership))->filter();
+    expect($portal('school')->map(fn (PortalLink $link) => $link->subject_type.':'.$link->relation)->all())->toContain('education.student:guardian', 'education.student:self')
+        ->and($portal('hospital')->pluck('subject_type')->all())->toContain('patients.patient')
+        ->and($portal('distribution')->pluck('subject_type')->all())->toContain('dealer_network.dealer');
+    $links = PortalLink::query()->where('status', PortalLink::ACTIVE)->get();
+    expect($links)->not->toBeEmpty()
+        ->and($links->groupBy('membership_id')->every(fn ($own) => $own->count() === 1))->toBeTrue()
+        ->and($links->groupBy(fn (PortalLink $link) => $link->subject_type.':'.$link->subject_id)->every(fn ($same) => $same->count() === 1))->toBeTrue()
+        ->and($links->every(fn (PortalLink $link) => str_ends_with(User::query()->find($link->user_id)->email, '@demo.test') && User::query()->find($link->user_id)->is_demo))->toBeTrue();
+    $portalLinks = $links->count();
+
     // The real client and the person who signed up meanwhile are as they were.
     expect($demos->pluck('organization_id'))->not->toContain($real->id)
         ->and($real->fresh()->only(['sector_key', 'plan_key', 'parent_id']))->toBe($before)
@@ -103,7 +118,8 @@ it('makes one read-only demo per product beside the real clients, and adds only 
 
     expect(app(Demos::class)->prepare($this->owner)->pluck('product')->sort()->values()->all())->toBe($demos->pluck('product')->sort()->values()->all())
         ->and(Organization::query()->count())->toBe($companies)
-        ->and(DemoPerson::query()->count())->toBe($people);
+        ->and(DemoPerson::query()->count())->toBe($people)
+        ->and(PortalLink::query()->where('status', PortalLink::ACTIVE)->count())->toBe($portalLinks);
 });
 
 it('keeps the known passwords on a developer\'s own copy when asked', function () {

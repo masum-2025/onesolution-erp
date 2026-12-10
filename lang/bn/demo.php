@@ -49,6 +49,10 @@ return [
     ],
     'people' => [
         'staff' => 'কর্মী',
+        'related' => ':relation (:kind)',
+        'relations' => [
+            'guardian' => 'অভিভাবক',
+        ],
         'portal' => 'পোর্টাল',
         'portal_hint' => 'পোর্টালে শুধু নিজের তথ্য দেখেন।',
     ],

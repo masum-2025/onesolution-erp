@@ -51,6 +51,10 @@ return [
         'staff' => 'Staff',
         'portal' => 'Portal',
         'portal_hint' => 'Sees only their own records in the portal.',
+        'related' => ':relation (:kind)',
+        'relations' => [
+            'guardian' => 'Guardian',
+        ],
     ],
     'partner' => [
         'all' => 'Groups of companies',

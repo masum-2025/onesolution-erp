@@ -1,18 +1,22 @@
 <?php
 
 use App\Models\User;
+use App\Platform\Access\Models\Role;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Models\DemoPerson;
 use App\Platform\Demo\Services\DemoPeople;
 use App\Platform\Partners\Services\HostResolver;
+use App\Platform\Portal\Models\PortalLink;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
+use App\Platform\Tenancy\Models\OrganizationMembership;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 /*
  * SHOW-5h: a demo is seen as its owner (the visitor) or as any of its people, one per
@@ -39,7 +43,7 @@ function demoPersonLike(Organization $organization, string $email, string $templ
 {
     $user = User::factory()->create(['email' => $email, 'is_demo' => true]);
     app(AddMember::class)->handle($organization, $user, MembershipType::Staff);
-    $role = \App\Platform\Access\Models\Role::query()->where('organization_id', $organization->id)->where('template_key', $template)->firstOrFail();
+    $role = Role::query()->where('organization_id', $organization->id)->where('template_key', $template)->firstOrFail();
     giveRoles($user, $organization, $role);
 
     return $user;
@@ -105,7 +109,7 @@ it('signs in as the owner without a person, as before', function () {
 });
 
 it('never signs in as anyone outside this demo\'s list (no real person, no other demo, no hidden one)', function () {
-    $this->post('/demo/school/app', ['person' => (string) \Illuminate\Support\Str::ulid()])->assertNotFound();
+    $this->post('/demo/school/app', ['person' => (string) Str::ulid()])->assertNotFound();
     $this->post('/demo/school/app', ['person' => $this->real->id])->assertNotFound();
 
     // Another demo's person.
@@ -152,4 +156,51 @@ it('shows six people at once and the rest under "More"', function () {
 
     expect(DemoPerson::query()->count())->toBe(8);
     $this->get('/demo/school')->assertOk()->assertSee('<details', false)->assertSee('More people');
+});
+
+/** SHOW-5h-2: a portal person of the demo data, linked to a record of one kind and relation. */
+function demoPortalPerson(Organization $organization, string $email, string $kind, string $relation): User
+{
+    $user = demoPerson($organization, $email, type: MembershipType::Portal);
+    $membership = OrganizationMembership::query()->where('user_id', $user->id)->where('organization_id', $organization->id)->firstOrFail();
+    (new PortalLink)->forceFill([
+        'organization_id' => $organization->id, 'membership_id' => $membership->id, 'user_id' => $user->id, 'subject_type' => $kind,
+        'subject_id' => (string) Str::ulid(), 'relation' => $relation, 'status' => PortalLink::ACTIVE, 'linked_via' => 'invitation',
+    ])->save();
+
+    return $user;
+}
+
+it('adds the portal people seeded later, one per kind and relation, after those already there', function () {
+    $student = demoPortalPerson($this->school, 'student@demo.test', 'education.student', 'self');
+    demoPortalPerson($this->school, 'student2@demo.test', 'education.student', 'self');
+    $parent = demoPortalPerson($this->school, 'parent@demo.test', 'education.student', 'guardian');
+    // Hidden by the platform before: it stays hidden.
+    personAs($this, 'accountant')->update(['is_shown' => false]);
+
+    $people = app(DemoPeople::class)->pick($this->demo);
+
+    expect($people->map(fn (DemoPerson $person) => $person->label('en'))->all())->toBe(['Teacher', 'Accountant', 'Guardian', 'Student', 'Guardian (Student)'])
+        ->and($people->slice(3)->pluck('membership.user_id')->all())->toBe([$student->id, $parent->id])
+        ->and(personAs($this, 'accountant')->is_shown)->toBeFalse()
+        ->and($people->firstWhere('membership.user_id', $parent->id)->label('bn'))->toBe('অভিভাবক (শিক্ষার্থী)');
+    // Run again, nothing changes.
+    expect(app(DemoPeople::class)->pick($this->demo)->count())->toBe(5);
+
+    $this->post('/demo/school/app', ['person' => $people->firstWhere('membership.user_id', $parent->id)->id])->assertRedirect(url('/'));
+    expect(Auth::guard('web')->id())->toBe($parent->id);
+});
+
+it('keeps the portal people in sight, before "More"', function () {
+    foreach (['Librarian', 'Clerk Two', 'Driver', 'Nurse', 'Guard'] as $index => $role) {
+        demoPerson($this->school, "extra{$index}@demo.test", $role);
+    }
+    demoPortalPerson($this->school, 'patient@demo.test', 'patients.patient', 'self');
+    app(DemoPeople::class)->pick($this->demo);
+
+    $page = app(DemoPeople::class)->of($this->demo);
+    expect(app(DemoPeople::class)->atOnce($page))->toBe(8)
+        ->and($page->map(fn (DemoPerson $person) => $person->label('en'))->all())
+        ->toBe(['Teacher', 'Accountant', 'Librarian', 'Clerk Two', 'Driver', 'Nurse', 'Guardian', 'Patient', 'Guard']);
+    $this->get('/demo/school')->assertOk()->assertSeeInOrder(['Nurse', 'Patient', 'More people']);
 });

@@ -3,12 +3,15 @@
 namespace App\Platform\Demo\Models;
 
 use App\Platform\Access\Models\Role;
+use App\Platform\Demo\Services\DemoPeople;
+use App\Platform\Portal\PortalSubjects;
 use App\Platform\Tenancy\Models\OrganizationMembership;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Whom a demo can be seen as (SHOW-5h): one of the demo data's own people (read-only,
@@ -44,10 +47,29 @@ class DemoPerson extends Model
         return $this->belongsTo(Role::class);
     }
 
-    /** What the button says: the role's name (translatable), else "Portal". */
+    /**
+     * What the button says: the role's name (translatable); in the portal the kind of record
+     * ("Student", "Patient") or, for a relation other than self, "Guardian (Student)"; else "Portal".
+     */
     public function label(?string $locale = null): string
     {
-        return $this->role?->displayName($locale) ?? __('demo.people.'.$this->kind, [], $locale);
+        if ($this->role !== null) {
+            return $this->role->displayName($locale);
+        }
+        $link = $this->kind === self::PORTAL && $this->membership !== null ? app(DemoPeople::class)->link($this->membership) : null;
+        $subjects = app(PortalSubjects::class);
+        if ($link === null || ! $subjects->has($link->subject_type)) {
+            return __('demo.people.'.$this->kind, [], $locale);
+        }
+        $kind = rescue(fn () => $subjects->provider($link->subject_type)->label($locale), null, false);
+        if ($kind === null) {
+            return __('demo.people.'.$this->kind, [], $locale);
+        }
+
+        // A relation without a name of its own (a project's "client") is the kind of record alone.
+        $relation = 'demo.people.relations.'.$link->relation;
+
+        return $link->relation === 'self' || ! Lang::has($relation, $locale) ? $kind : __('demo.people.related', ['relation' => __($relation, [], $locale), 'kind' => $kind], $locale);
     }
 
     /** One line on what this person sees: the role's own description, if it has one. */
