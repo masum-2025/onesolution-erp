@@ -120,7 +120,7 @@ class ShipmentController extends Controller
                 'lcs' => $this->lcs->of($company, $company, 'open')->where('buyer_id', $order->buyer_id)->where('currency', $order->currency)
                     ->map(fn (LetterOfCredit $lc) => ['id' => $lc->getKey(), 'number' => $lc->number])->values(),
                 'export_permit' => [
-                    'required' => (bool) $this->rules->get('factory_erp.export_permit_required', $this->contexts->forOrganization($company)),
+                    'required' => $this->shipments->needsExportPermit($shipment, rescue(fn () => $this->floor->currency($company), null, false), $this->contexts->forOrganization($company)),
                     'label' => (string) $this->rules->get('factory_erp.export_permit_label', $this->contexts->forOrganization($company)),
                 ],
                 'company_currency' => rescue(fn () => $this->floor->currency($company), null, false),
