@@ -4321,6 +4321,10 @@ warehouses in use).
   and colour up to ordered + `factory_erp.over_cut_bp` (300 = 3%, rounded down); the first lay
   puts a confirmed order into production; a wrong lay is voided with a reason (`base_version`) and
   stops counting.
+- **No cutting stage** (SHOW-5d-2): a product whose stage template has no `counts_as: cut` stage (a
+  plastic, food or any "make and pack" factory, preset `generic`) is not cut: its pieces ready to make
+  are the order's own quantities (`Progress::cuts`), so output and piece tickets go up to the order;
+  it is put into production with the order's Start step. A product without a template still cuts.
 - Screens: the order page has tabs Pieces / Materials / Cutting (`?tab=`). Store keeper template
   gains `factory_erp.view|issue`, production manager `factory_erp.produce`. `Stock::warehouses` lists
   stores for the issue dialog.

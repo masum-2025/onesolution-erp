@@ -75,7 +75,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-5d-1a | Garments demo: inquiries, quotations (one countered, one lost, one waiting), cost sheets, tech packs, samples, TNA, fabric and trims bought and received, sewing plans; merchandiser, production and commercial roles get their module permissions | done |
 | SHOW-5d-1b | Garments floor to export: a shipped and paid order (export LC, BTB LC, cut, sewn, final inspection, packed, shipped, documents, realisation); the polo on two lines with inline checks, a machine stop, a failed fabric lot with a CAPA | done |
 | SHOW-5d-1c | Garments workers: 28 key workers (48 made the test too slow), fingerprint punches from the month before last, piece tickets each sewing evening, payroll (one paid, one waiting) | done |
-| SHOW-5d-2 | Plastic factory demo; the manufacturing demos link one another | next |
+| SHOW-5d-2 | Plastic factory demo (make and pack: resin bought, four moulding machines, deliveries with invoices, workers and payroll); the manufacturing demos link one another. Found and fixed: a product without a cutting stage could not write any output (it now starts from the order) | done |
+| SHOW-5d-3 | Furniture factory demo (the furniture preset: cutting, assembly, finishing, packing) | later |
 | SHOW-5e | General and Multi-sector ("/demo/all") | |
 | SHOW-5f | Demos on partner websites | |
 | SHOW-5g | Healthcare websites (hospital, diagnostic, pharmacy): a new website module, its demo sites; planned later | |

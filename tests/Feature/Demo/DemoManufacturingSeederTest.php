@@ -5,6 +5,7 @@ use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\Partner;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoFactorySeeder;
 use Database\Seeders\DemoGarmentsSeeder;
 use Database\Seeders\DemoHierarchySeeder;
 use Database\Seeders\DemoModulesSeeder;
@@ -92,4 +93,28 @@ it('fills the demo garments factory with three months of orders, floor, export a
     $before = $merch(Inquiry::class)->count();
     $this->seed(DemoGarmentsSeeder::class);
     expect($merch(Inquiry::class)->count())->toBe($before);
+})->with(['a weekday evening' => '2026-12-09 12:00:00', 'just into a new fiscal year' => '2027-07-03 06:00:00']);
+
+it('fills the demo plastic factory with weeks of making and delivering, once, on any day', function (string $now) {
+    $this->travelTo(CarbonImmutable::parse($now, 'UTC'));
+    $this->seed([...DatabaseSeeder::BASE, DemoHierarchySeeder::class, DemoModulesSeeder::class]);
+    DemoHierarchySeeder::group(Partner::query()->where('is_house', true)->first())->forceFill(['is_demo' => true])->save();
+    $this->seed(DemoFactorySeeder::class);
+
+    $company = Organization::query()->where('sector_key', 'factory')->sole();
+    $floor = fn (string $model) => app(Floor::class)->query($model, $company);
+
+    expect($floor(FactoryOrder::class)->pluck('status')->sort()->values()->all())->toBe(['confirmed', 'in_production', 'shipped', 'shipped'])
+        ->and($floor(Shipment::class)->where('status', 'shipped')->count())->toBe(3)
+        ->and($floor(Shipment::class)->whereNull('invoice_id')->exists())->toBeFalse()
+        ->and($floor(Output::class)->where('worked_on', '>', now()->addDay()->toDateString())->exists())->toBeFalse()
+        ->and($floor(Downtime::class)->count())->toBe(1)
+        ->and(count(app(EmployeeDirectory::class)->inUnits($company, [$company->id])))->toBe(18)
+        ->and(app(Workplace::class)->query(Punch::class, $company)->where('punched_at', '>', now())->exists())->toBeFalse()
+        ->and(app(Payrolls::class)->query(Run::class, $company)->orderBy('period')->pluck('status')->all())->toBe([Run::PAID, Run::PENDING])
+        ->and(NotificationDelivery::query()->count())->toBe(0);
+
+    $before = $floor(FactoryOrder::class)->count();
+    $this->seed(DemoFactorySeeder::class);
+    expect(app(Floor::class)->query(FactoryOrder::class, $company)->count())->toBe($before);
 })->with(['a weekday evening' => '2026-12-09 12:00:00', 'just into a new fiscal year' => '2027-07-03 06:00:00']);

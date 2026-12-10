@@ -32,7 +32,7 @@ class PieceRates
 {
     public function __construct(
         private Floor $floor,
-        private Cuttings $cuttings,
+        private Progress $progress,
         private EmployeeDirectory $employees,
         private ModuleResolver $modules,
         private AuditLogger $audit,
@@ -103,7 +103,8 @@ class PieceRates
             if ($order->status !== 'in_production') {
                 throw FactoryException::wrongStatus();
             }
-            $cut = array_sum($this->cuttings->cut($company, $order));
+            // Pieces ready for the operation: what is cut, or the order itself where its product is not cut.
+            $cut = array_sum(array_column($this->progress->of($company, $order), 'cut'));
             $done = (int) $this->floor->query(PieceTicket::class, $company)->where('order_id', $order->getKey())->where('operation_id', $operation->getKey())->whereNull('voided_at')->sum('pieces');
             if ($done + $pieces > $cut) {
                 throw FactoryException::overOperation($operation->name, $cut - $done);

@@ -6,6 +6,16 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- A factory that does not cut (plastic, food, any "make and pack" product)
+  can now write what its machines made: making is counted against the order
+  instead of lays it never has. Before, such a factory could not record any
+  output or piece ticket.
+- A plastic factory demo: resin bought in lots, customers' orders made on
+  four injection moulding machines hour by hour with end-of-line checks and
+  a mould change, bottle crates and paint buckets delivered by truck with
+  their invoices posted, garden chairs on a machine now and a repeat order
+  waiting; its workers punch the machine every day and are paid monthly.
+  The garments and factory demos link one another.
 - The garments demo has its workers: key operators of each line, cutters,
   finishers, a checker and a mechanic on the general shift, punching the
   fingerprint machine every day (a few late, overtime on busy days, one away
