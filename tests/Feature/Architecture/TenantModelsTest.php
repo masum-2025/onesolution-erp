@@ -24,6 +24,7 @@ use App\Platform\Connections\Models\ConnectionUnit;
 use App\Platform\Countries\Models\Country;
 use App\Platform\DataExport\Models\DataExport;
 use App\Platform\Demo\Models\Demo;
+use App\Platform\Demo\Models\DemoPerson;
 use App\Platform\Identity\Models\OtpChallenge;
 use App\Platform\Identity\Models\Passkey;
 use App\Platform\Identity\Models\RecoveryCode;
@@ -138,6 +139,8 @@ const PLATFORM_MODELS = [
     // The platform's own demo accounts and the module Studio (VB-3a, VB-5a): house-partner data,
     // partner-scoped (DemoController, StudioController, StudioPublicationController, PartnerConsole).
     Demo::class,
+    // Whom a demo can be seen as (SHOW-5h): a list of the demo's own people, read through the demo only (DemoPeople).
+    DemoPerson::class,
     StudioAppKey::class,
     StudioBlueprint::class,
     StudioPublication::class,
