@@ -4,10 +4,10 @@ namespace App\Platform\Marketing\Services;
 
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Marketing\Models\Site;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Partners\Enums\DomainServes;
 use App\Platform\Partners\Enums\DomainStatus;
 use App\Platform\Partners\Models\PartnerDomain;
-use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Models\Partner;
 
 /**

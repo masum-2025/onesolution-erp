@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Modules\Attendance\Services\DevicePunches;

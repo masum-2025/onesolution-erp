@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Modules\Accounting\Enums\DocumentStatus;
@@ -471,7 +472,7 @@ abstract class DemoDealerDays
         return app(DealerDirectory::class)->find($this->company, $byId ? $nameOrId : $this->dealers[$nameOrId]->getKey());
     }
 
-    /** @param  class-string<\Illuminate\Database\Eloquent\Model>  $model */
+    /** @param  class-string<Model>  $model */
     protected function sales(string $model): Builder
     {
         return app(SalesBooks::class)->query($model, $this->company);

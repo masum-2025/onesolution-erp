@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Platform\Audit\AuditLog;
+use App\Platform\Demo\Exceptions\DemoException;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Marketing\Models\Site;
@@ -64,7 +65,7 @@ it('refuses a demo from any partner or reseller other than the platform (no unbi
 
     expect($own->fresh()->is_demo)->toBeFalse()->and($this->w->g3->fresh()->is_demo)->toBeFalse()
         ->and(Demo::query()->count())->toBe(1)->and(Demo::query()->findOrFail($id)->is_active)->toBeTrue();
-    expect(fn () => app(Demos::class)->choose($this->w->partnerA, $own, User::factory()->create()))->toThrow(\App\Platform\Demo\Exceptions\DemoException::class);
+    expect(fn () => app(Demos::class)->choose($this->w->partnerA, $own, User::factory()->create()))->toThrow(DemoException::class);
 });
 
 it('shows the platform\'s demos on a partner\'s own address, and signs the visitor in there', function () {

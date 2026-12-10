@@ -1,7 +1,7 @@
 <?php
 
-use App\Platform\Audit\AuditLog;
 use App\Models\User;
+use App\Platform\Audit\AuditLog;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Marketing\Models\Site;

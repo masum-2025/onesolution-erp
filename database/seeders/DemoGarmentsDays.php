@@ -22,26 +22,25 @@ use Modules\FactoryErp\Services\Capas;
 use Modules\FactoryErp\Services\Cuttings;
 use Modules\FactoryErp\Services\Downtimes;
 use Modules\FactoryErp\Services\ExportDocs;
+use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\IncomingQuality;
 use Modules\FactoryErp\Services\InlineChecks;
 use Modules\FactoryErp\Services\Issues;
+use Modules\FactoryErp\Services\LettersOfCredit;
+use Modules\FactoryErp\Services\Lines;
 use Modules\FactoryErp\Services\Markers;
+use Modules\FactoryErp\Services\Orders as FactoryOrders;
 use Modules\FactoryErp\Services\Outputs;
 use Modules\FactoryErp\Services\PackingLists;
 use Modules\FactoryErp\Services\PieceRates;
+use Modules\FactoryErp\Services\Presets;
 use Modules\FactoryErp\Services\Quality;
 use Modules\FactoryErp\Services\Realisations;
 use Modules\FactoryErp\Services\Receipts as GoodsReceipts;
 use Modules\FactoryErp\Services\Shipments;
-use Modules\FactoryErp\Services\Floor;
-use Modules\FactoryErp\Services\LettersOfCredit;
-use Modules\FactoryErp\Services\Lines;
-use Modules\FactoryErp\Services\Orders as FactoryOrders;
-use Modules\FactoryErp\Services\Presets;
 use Modules\FactoryErp\Services\Styles;
 use Modules\FactoryErp\Support\VariantKey;
 use Modules\Inventory\Services\Catalog;
-use Modules\Merchandising\Models\Booking;
 use Modules\Merchandising\Models\Inquiry;
 use Modules\Merchandising\Models\Quotation;
 use Modules\Merchandising\Models\TnaPlan;
@@ -56,6 +55,7 @@ use Modules\Merchandising\Services\TnaPlans;
 use Modules\Merchandising\Services\TnaTemplates;
 use Modules\Procurement\Models\Order as PurchaseOrder;
 use Modules\Procurement\Models\OrderLine as PurchaseOrderLine;
+use Modules\Procurement\Models\Receipt;
 use Modules\Procurement\Models\Requisition;
 use Modules\Procurement\Models\RfqLine;
 use Modules\Procurement\Services\Orders as PurchaseOrders;
@@ -437,7 +437,7 @@ class DemoGarmentsDays
      *
      * @param  list<array{0: string, 1: int}>  $quotes
      * @param  list<int>  $received
-     * @return array{0: PurchaseOrder, 1: list<\Modules\Procurement\Models\Receipt>}
+     * @return array{0: PurchaseOrder, 1: list<Receipt>}
      */
     private function purchase(string $order, CarbonImmutable $neededBy, array $quotes, int $quotedOn, int $orderedOn, array $received, ?int $billedOn): array
     {
