@@ -3,14 +3,15 @@
 namespace App\Platform\Demo\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Demo\Http\Requests\EnterDemoRequest;
 use App\Platform\Demo\Models\Demo;
+use App\Platform\Demo\Services\DemoPeople;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Marketing\Services\SectorSwitches;
 use App\Platform\Partners\HostContext;
 use App\Platform\Sites\OrganizationWebsites;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -21,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class DemoController extends Controller
 {
-    public function __construct(private Demos $demos, private SectorSwitches $switches, private OrganizationWebsites $websites) {}
+    public function __construct(private Demos $demos, private SectorSwitches $switches, private OrganizationWebsites $websites, private DemoPeople $people) {}
 
     public function show(HostContext $host, string $product): Response
     {
@@ -38,6 +39,9 @@ class DemoController extends Controller
             // A demo whose sector the website has off is not offered (SHOW-1), from "all" (SHOW-5e-2) or beside its own.
             'others' => $this->demos->besides($demo)->filter(fn (Demo $other) => $this->switches->demoOpen($host->partner() ?? $demo->partner, $other->organization->sector_key ?? $other->product))->values(),
             'whole' => $demo->product === Demos::ALL,
+            // SHOW-5h: whom else it can be seen as, one per role.
+            'people' => $this->people->of($demo),
+            'atOnce' => DemoPeople::AT_ONCE,
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
     }
 
@@ -47,13 +51,19 @@ class DemoController extends Controller
         return redirect()->to(url('/demo/'.$product));
     }
 
-    public function enter(Request $request, HostContext $host, string $product): RedirectResponse|Response
+    public function enter(EnterDemoRequest $request, HostContext $host, string $product): RedirectResponse|Response
     {
         $demo = $this->demoOn($host, $product);
         if ($demo === null) {
             return $this->missing();
         }
-        $this->demos->enter($request, $demo);
+        // Only someone on this demo's own list, never anyone else.
+        $chosen = $request->validated('person');
+        $person = $chosen === null ? null : $this->people->find($demo, $chosen);
+        if ($chosen !== null && $person === null) {
+            return $this->missing();
+        }
+        $this->demos->enter($request, $demo, $person);
 
         return redirect()->to(url('/'));
     }

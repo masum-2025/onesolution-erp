@@ -7503,6 +7503,13 @@ A partner's own marketing website, edited in the partner console; the house part
   open demos (`GET /api/partner/demos`) and where they open for it. Its website's demo cards link
   only once the demo exists and the partner has its own app address. `platform_demos.partner_id` is
   the house partner's. Copying demo data per partner (SHOW-5f-2) is not planned now.
+- **See a demo as anyone (SHOW-5h)**: besides the owner (the demo's visitor), `/demo/{product}` offers one
+  button per role of the demo company (a teacher, an accountant, a dealer in the portal), six at once and
+  the rest under "More". `DemoPeople::pick()` (run by `demo:prepare` and when the house makes a client a
+  demo) takes one active, read-only `@demo.test` member per role template into `platform_demo_people`;
+  never a real person, an owner or someone without a role. The button posts the person's id
+  (`EnterDemoRequest`); anything not on that demo's shown list is a 404. Labels are the roles'
+  translatable names and descriptions, so a new sector's demo needs no code. Audit: `demo.entered` with `as`.
 - **Which module is for which sector (SHOW-2a)**: a manifest's `sectors` lists the categories it is
   for (`['*']`: all); elsewhere the module is off, its data kept. Hospital, lab, pharmacy, online-order
   and factory modules name theirs. Role templates of one category are offered to its whole group

@@ -10,6 +10,9 @@ return [
         'point_data' => 'The names, students, patients and figures are made up.',
         'point_read_only' => 'You can open every screen; saving is turned off.',
         'button' => 'Demo login',
+        'as_owner' => 'As the owner',
+        'as' => 'Or see it as:',
+        'more' => 'More people',
         'website' => 'See the website',
         'others' => 'More demos:',
         'inside' => 'One login, every company of the group. Inside it:',
@@ -43,6 +46,11 @@ return [
     'messages' => [
         'chosen' => 'The demo is ready. Visitors can look around it, but cannot change anything.',
         'withdrawn' => 'The demo is closed. The client and all its data stay as they were.',
+    ],
+    'people' => [
+        'staff' => 'Staff',
+        'portal' => 'Portal',
+        'portal_hint' => 'Sees only their own records in the portal.',
     ],
     'partner' => [
         'all' => 'Groups of companies',

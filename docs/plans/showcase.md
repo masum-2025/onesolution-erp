@@ -80,6 +80,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-5e-1 | General demo "Demo Consultancy" (IT and consulting firm, 90 days: staff, attendance, leave, payroll, CRM deals and quotations, client projects with tasks and invoices, office bills, laptops and depreciation); the general package now also has leave, payroll and projects (what the "Any business" card promises); staff can work on project tasks | done |
 | SHOW-5e-2 | Multi-sector "/demo/all": a read-only visitor owning the demo group, switching between every demo company; the "Groups of companies" card links to it; a sector the website has off is left out of its list; "all" can never be a sector key | built |
 | SHOW-5f | Only the platform (house partner) makes demos, never another partner or reseller (a demo is never billed); the platform's demos show on every partner's website and open on its own app address, in its brand; never on a client's address | built |
+| SHOW-5h-1 | See a demo as anyone: one button per role (picked from the demo data's own read-only people), six at once, the rest under "More" | built |
+| SHOW-5h-2 | Portal people in the demos (guardians and students, patients) | |
 | SHOW-5g | Healthcare websites (hospital, diagnostic, pharmacy): a new website module, its demo sites; planned later | |
 | SHOW-6 | Sector and module pages; one sector on = its page first; fresh install check | |
 | SHOW-7a | Packages & Pricing screen, client packages, registration charge | |

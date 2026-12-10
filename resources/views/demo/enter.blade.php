@@ -15,8 +15,27 @@
     @endif
     <form method="post" action="{{ url('/demo/'.$demo->product.'/app') }}">
         @csrf
-        <button type="submit">{{ __('demo.enter.button') }}</button>
+        <button type="submit">{{ $people->isEmpty() ? __('demo.enter.button') : __('demo.enter.as_owner') }}</button>
     </form>
+    @if ($people->isNotEmpty())
+        {{-- SHOW-5h: one button per role; the first few at once, the rest under "More". --}}
+        <p class="as">{{ __('demo.enter.as') }}</p>
+        <div class="people">
+            @foreach ($people->take($atOnce) as $person)
+                @include('demo.person', ['person' => $person])
+            @endforeach
+        </div>
+        @if ($people->count() > $atOnce)
+            <details class="more">
+                <summary>{{ __('demo.enter.more') }}</summary>
+                <div class="people">
+                    @foreach ($people->slice($atOnce) as $person)
+                        @include('demo.person', ['person' => $person])
+                    @endforeach
+                </div>
+            </details>
+        @endif
+    @endif
     @if ($others->isNotEmpty())
         <p class="others">{{ $whole ? __('demo.enter.inside') : __('demo.enter.others') }}
             @foreach ($others as $other)

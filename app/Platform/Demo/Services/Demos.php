@@ -7,6 +7,7 @@ use App\Platform\Audit\AuditLogger;
 use App\Platform\Demo\Events\DemoPrepared;
 use App\Platform\Demo\Exceptions\DemoException;
 use App\Platform\Demo\Models\Demo;
+use App\Platform\Demo\Models\DemoPerson;
 use App\Platform\Identity\Services\SessionSignIn;
 use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Actions\AddMember;
@@ -137,6 +138,8 @@ class Demos
         if (! Demo::query()->where('partner_id', $house->getKey())->where('product', self::ALL)->exists()) {
             $this->add($house, $group, Demo::query()->where('partner_id', $house->getKey())->count(), $actor, self::ALL);
         }
+        // SHOW-5h: whom each demo can be seen as (a demo that has its people keeps them).
+        Demo::query()->with('organization')->where('partner_id', $house->getKey())->get()->each(fn (Demo $demo) => app(DemoPeople::class)->pick($demo));
 
         return Demo::query()->where('partner_id', $house->getKey())->orderBy('sort_order')->get();
     }
@@ -192,8 +195,10 @@ class Demos
             return $earlier;
         });
 
+        app(DemoPeople::class)->pick($demo->load('organization'));
+
         // No DemoPrepared: the client shows what was made in it (no website started for it).
-        return $demo->load('organization');
+        return $demo;
     }
 
     /**
@@ -258,11 +263,17 @@ class Demos
         return $demo;
     }
 
-    /** Signs the visitor in to the demo company (a new session; the person's own one, if any, ends). */
-    public function enter(Request $request, Demo $demo): void
+    /**
+     * Signs the visitor in to the demo company, or one of its people (SHOW-5h) where they work
+     * (a new session; the person's own one, if any, ends). Both are read-only.
+     */
+    public function enter(Request $request, Demo $demo, ?DemoPerson $person = null): void
     {
-        app(SessionSignIn::class)->finish($request, $demo->user);
-        app(EnterSessionContext::class)->forOrganization($request, $demo->user, $demo->organization_id);
-        $this->audit->record('demo.entered', $demo, new: ['product' => $demo->product], actor: $demo->user, organizationId: $demo->organization_id);
+        $user = $person?->membership->user ?? $demo->user;
+        $organizationId = $person?->membership->organization_id ?? $demo->organization_id;
+        app(SessionSignIn::class)->finish($request, $user);
+        app(EnterSessionContext::class)->forOrganization($request, $user, $organizationId);
+        $as = $person === null ? [] : ['as' => $person->role?->template_key ?? $person->role?->key ?? $person->kind];
+        $this->audit->record('demo.entered', $demo, new: ['product' => $demo->product, ...$as], actor: $user, organizationId: $organizationId);
     }
 }

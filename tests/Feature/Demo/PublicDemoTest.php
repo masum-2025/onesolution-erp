@@ -157,20 +157,21 @@ it('signs the group visitor in at the group, lets it switch to the group\'s comp
 
 it('closes /demo/all with the website\'s demos, and on a client\'s own address', function () {
     demoForGroup($this->w->g1);
+    // A client's own address first: a test's later short addresses go to the host it last asked.
     PartnerDomain::create(['partner_id' => $this->w->partnerB->id, 'organization_id' => $this->w->g3->id, 'host' => 'erp.partner-b.test', 'serves' => 'app', 'status' => 'active', 'verification_token' => 'x', 'verified_at' => now()]);
     app(HostResolver::class)->forget('erp.partner-b.test');
-
     $this->get('http://erp.partner-b.test/demo/all')->assertNotFound();
     $this->post('http://erp.partner-b.test/demo/all/app')->assertNotFound();
+    $platform = rtrim((string) config('app.url'), '/');
 
     // The platform's website turns its demos off (SHOW-1): the group demo closes with them.
     $house = Partner::query()->where('is_house', true)->first() ?? Partner::factory()->house()->create(['name' => 'One Solutions']);
     $owner = partnerToken(createPartnerStaff($house, PartnerUserRole::Owner), $house);
-    $this->get('/demo/all')->assertOk();
-    $this->asToken($owner)->postJson('/api/partner/website')->assertCreated();
-    $this->asToken($owner)->patchJson('/api/partner/website', ['base_version' => Site::query()->where('partner_id', $house->id)->value('version'), 'demos_on' => false])->assertOk();
+    $this->get($platform.'/demo/all')->assertOk();
+    $this->asToken($owner)->postJson($platform.'/api/partner/website')->assertCreated();
+    $this->asToken($owner)->patchJson($platform.'/api/partner/website', ['base_version' => Site::query()->where('partner_id', $house->id)->value('version'), 'demos_on' => false])->assertOk();
     $this->flushHeaders();
     Auth::forgetGuards();
-    $this->get('/demo/all')->assertNotFound();
+    $this->get($platform.'/demo/all')->assertNotFound();
     expect(Auth::guard('web')->check())->toBeFalse();
 });
