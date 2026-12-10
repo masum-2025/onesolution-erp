@@ -99,7 +99,7 @@ class Enquiries
         $perDay = (int) $this->rules->get('edu_website.enquiry_per_phone_day', $this->contexts->forOrganization($company));
 
         $enquiry = $this->place->transaction($company, function () use ($company, $site, $data, $locale, $phone, $hash, $level, $perDay) {
-            $today = $this->place->query(Enquiry::class, $company)->where('phone_hash', $hash)->where('created_at', '>=', now()->subDay())->lockForUpdate()->count();
+            $today = $this->place->query(Enquiry::class, $company)->where('phone_hash', $hash)->where('created_at', '>=', now()->subDay())->lockForUpdate()->pluck('id')->count();
             if ($today >= $perDay) {
                 throw WebsiteException::tooManyEnquiries();
             }

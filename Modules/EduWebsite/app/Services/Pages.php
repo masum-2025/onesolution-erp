@@ -29,7 +29,7 @@ class Pages
     {
         return $this->place->transaction($company, function () use ($company, $site, $data) {
             $max = (int) $this->rules->get('edu_website.max_pages', $this->contexts->forOrganization($company));
-            $count = $this->place->query(Page::class, $company)->where('site_id', $site->getKey())->lockForUpdate()->count();
+            $count = $this->place->query(Page::class, $company)->where('site_id', $site->getKey())->lockForUpdate()->pluck('id')->count();
             if ($count >= $max) {
                 throw WebsiteException::tooManyPages($max);
             }

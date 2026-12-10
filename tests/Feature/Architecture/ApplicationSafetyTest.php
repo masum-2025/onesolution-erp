@@ -88,8 +88,9 @@ it('never locks rows inside an aggregate query (PostgreSQL refuses FOR UPDATE wi
     $locked = [];
 
     foreach (safetySources([...APP_CODE, 'database']) as $path => $contents) {
-        // A builder chain (no statement end in between) that locks, then aggregates in SQL.
-        if (preg_match('/->lockForUpdate\(\)[^;]*?->(max|min|sum|count|avg)\(\s*[\'"]/', $contents) === 1) {
+        // A builder chain (no statement end in between) that locks, then aggregates in SQL
+        // (count() too, with no column). Counting in PHP after pluck() is fine.
+        if (preg_match('/->lockForUpdate\(\)(?:(?!->pluck\()[^;])*?->(max|min|sum|count|avg)\(\s*([\'"]|\))/', $contents) === 1) {
             $locked[] = $path;
         }
     }
