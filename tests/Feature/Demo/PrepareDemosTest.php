@@ -3,11 +3,13 @@
 use App\Models\User;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Demo\Services\Demos;
+use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\OrganizationMembership;
 use App\Platform\Tenancy\Models\Partner;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoHierarchySeeder;
 use Database\Seeders\DemoStockSeeder;
 use Illuminate\Support\Facades\Hash;
 use Modules\EduWebsite\Models\Site;
@@ -37,7 +39,11 @@ it('makes one read-only demo per product, the school with its website', function
         // And the manufacturing demos (SHOW-5d).
         ->and(app(Demos::class)->besides($demos->firstWhere('product', 'garments'))->pluck('product')->all())->toBe(['factory'])
         // The general package's demo stands alone (no other demo in its group).
-        ->and(app(Demos::class)->besides($demos->firstWhere('product', 'general'))->all())->toBe([]);
+        ->and(app(Demos::class)->besides($demos->firstWhere('product', 'general'))->all())->toBe([])
+        // SHOW-5e-2: "/demo/all" is the demo group, its visitor owning every company under it, beside every other demo.
+        ->and($demos->firstWhere('product', Demos::ALL)->organization_id)->toBe(DemoHierarchySeeder::group(Partner::query()->where('is_house', true)->first())->id)
+        ->and(OrganizationMembership::query()->where('user_id', $demos->firstWhere('product', Demos::ALL)->user_id)->sole()->access_scope)->toBe(AccessScope::Descendants)
+        ->and(app(Demos::class)->besides($demos->firstWhere('product', Demos::ALL))->count())->toBe($demos->count() - 1);
     // A live server: the seeders' known passwords no longer work.
     $shopOwner = User::query()->where('email', 'shop.owner@demo.test')->first();
     expect($shopOwner->is_demo)->toBeTrue()->and(Hash::check(DemoStockSeeder::PASSWORD, $shopOwner->password))->toBeFalse();

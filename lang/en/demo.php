@@ -12,6 +12,7 @@ return [
         'button' => 'Demo login',
         'website' => 'See the website',
         'others' => 'More demos:',
+        'inside' => 'One login, every company of the group. Inside it:',
     ],
     'bar' => [
         'text' => 'This is a demo website.',

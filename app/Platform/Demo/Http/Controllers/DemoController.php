@@ -34,7 +34,9 @@ class DemoController extends Controller
             'demo' => $demo,
             'name' => $demo->organization->displayName(),
             'website' => $this->websites->of($demo->organization),
-            'others' => $this->demos->besides($demo),
+            // A demo whose sector the website has off is not offered (SHOW-1), from "all" (SHOW-5e-2) or beside its own.
+            'others' => $this->demos->besides($demo)->filter(fn (Demo $other) => $this->switches->demoOpen($other->organization->sector_key ?? $other->product))->values(),
+            'whole' => $demo->product === Demos::ALL,
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
     }
 

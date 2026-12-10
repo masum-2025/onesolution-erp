@@ -18,7 +18,7 @@
         <button type="submit">{{ __('demo.enter.button') }}</button>
     </form>
     @if ($others->isNotEmpty())
-        <p class="others">{{ __('demo.enter.others') }}
+        <p class="others">{{ $whole ? __('demo.enter.inside') : __('demo.enter.others') }}
             @foreach ($others as $other)
                 <a href="{{ url('/demo/'.$other->product) }}">{{ $other->organization->displayName() }}</a>
             @endforeach

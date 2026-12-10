@@ -1,11 +1,19 @@
 <?php
 
 use App\Platform\Audit\AuditLog;
+use App\Models\User;
 use App\Platform\Demo\Models\Demo;
+use App\Platform\Demo\Services\Demos;
+use App\Platform\Marketing\Models\Site;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Partners\Services\HostResolver;
 use App\Platform\Sites\Contracts\OrganizationWebsite;
+use App\Platform\Tenancy\Actions\AddMember;
+use App\Platform\Tenancy\Enums\AccessScope;
+use App\Platform\Tenancy\Enums\MembershipType;
+use App\Platform\Tenancy\Enums\PartnerUserRole;
 use App\Platform\Tenancy\Models\Organization;
+use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -105,4 +113,57 @@ it('does nothing for an inactive demo', function () {
     demoFor($this->w->c1)->update(['is_active' => false]);
 
     $this->get('/demo/school')->assertNotFound();
+});
+
+/** SHOW-5e-2: the multi-sector demo, a read-only visitor who owns the whole group. */
+function demoForGroup(Organization $group): Demo
+{
+    $visitor = User::factory()->create(['is_demo' => true]);
+    app(AddMember::class)->handle($group, $visitor, MembershipType::Owner, AccessScope::Descendants);
+
+    return Demo::create(['product' => Demos::ALL, 'organization_id' => $group->id, 'user_id' => $visitor->id, 'sort_order' => 9]);
+}
+
+it('offers the whole demo group at /demo/all with every demo company inside it', function () {
+    demoFor($this->w->c1);
+    demoForGroup($this->w->g1);
+
+    $this->get('/demo/all')->assertOk()->assertViewIs('demo.enter')
+        ->assertSee(__('demo.enter.inside'))->assertSee('/demo/school', false)->assertSee('method="post"', false);
+    // A sector demo does not list the group one as "more demos".
+    $this->get('/demo/school')->assertOk()->assertDontSee('/demo/all', false);
+});
+
+it('signs the group visitor in at the group, lets it switch to the group\'s companies only, and never write', function () {
+    $demo = demoForGroup($this->w->g1);
+
+    $this->post('/demo/all/app')->assertRedirect(url('/'));
+    expect(Auth::guard('web')->id())->toBe($demo->user_id)
+        ->and(AuditLog::query()->where('action', 'demo.entered')->where('organization_id', $this->w->g1->id)->exists())->toBeTrue();
+
+    $this->postJson('/session/context', ['organization_id' => $this->w->c2->id])->assertOk();
+    // Tenant isolation: another group of the same partner, and another partner's group, stay closed.
+    $this->postJson('/session/context', ['organization_id' => $this->w->c3->id])->assertForbidden();
+    $this->postJson('/session/context', ['organization_id' => $this->w->c4->id])->assertForbidden();
+    $this->patchJson('/api/me/account', ['name' => 'Changed'])->assertForbidden()->assertJsonPath('code', 'demo_read_only');
+});
+
+it('closes /demo/all with the website\'s demos, and on a partner\'s own address', function () {
+    demoForGroup($this->w->g1);
+    PartnerDomain::create(['partner_id' => $this->w->partnerB->id, 'host' => 'erp.partner-b.test', 'serves' => 'app', 'status' => 'active', 'verification_token' => 'x', 'verified_at' => now()]);
+    app(HostResolver::class)->forget('erp.partner-b.test');
+
+    $this->get('http://erp.partner-b.test/demo/all')->assertNotFound();
+    $this->post('http://erp.partner-b.test/demo/all/app')->assertNotFound();
+
+    // The platform's website turns its demos off (SHOW-1): the group demo closes with them.
+    $house = Partner::query()->where('is_house', true)->first() ?? Partner::factory()->house()->create(['name' => 'One Solutions']);
+    $owner = partnerToken(createPartnerStaff($house, PartnerUserRole::Owner), $house);
+    $this->get('/demo/all')->assertOk();
+    $this->asToken($owner)->postJson('/api/partner/website')->assertCreated();
+    $this->asToken($owner)->patchJson('/api/partner/website', ['base_version' => Site::query()->where('partner_id', $house->id)->value('version'), 'demos_on' => false])->assertOk();
+    $this->flushHeaders();
+    Auth::forgetGuards();
+    $this->get('/demo/all')->assertNotFound();
+    expect(Auth::guard('web')->check())->toBeFalse();
 });

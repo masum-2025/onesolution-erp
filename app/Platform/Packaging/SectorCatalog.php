@@ -24,7 +24,8 @@ final class SectorCatalog
         foreach (array_values($entries) as $order => $entry) {
             $key = $entry['key'] ?? null;
 
-            if (! is_string($key) || ! preg_match('/^[a-z][a-z0-9_]{1,49}$/', $key) || isset($this->packages[$key])) {
+            // "all" is the multi-sector demo's address ("/demo/all"), never a sector.
+            if (! is_string($key) || ! preg_match('/^[a-z][a-z0-9_]{1,49}$/', $key) || $key === 'all' || isset($this->packages[$key])) {
                 throw new LogicException('Every sector package needs a unique key like "school".');
             }
 

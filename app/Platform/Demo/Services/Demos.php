@@ -10,6 +10,7 @@ use App\Platform\Identity\Services\SessionSignIn;
 use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Actions\EnterSessionContext;
+use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
@@ -50,6 +51,12 @@ class Demos
      */
     public const SEEDERS = [DemoHierarchySeeder::class, DemoModulesSeeder::class, DemoAccessSeeder::class, DemoEducationSeeder::class, DemoStockSeeder::class, DemoCrmSeeder::class, DemoHealthSeeder::class, DemoDiagnosticSeeder::class, DemoPharmacySeeder::class, DemoDistributionSeeder::class, DemoMotorsSeeder::class, DemoGarmentsSeeder::class, DemoFactorySeeder::class, DemoGeneralSeeder::class];
 
+    /**
+     * The multi-sector demo ("/demo/all", SHOW-5e-2): the whole demo group, every demo company in it.
+     * Never a sector key: the sector catalogue refuses a package with this key.
+     */
+    public const ALL = 'all';
+
     public function __construct(private AuditLogger $audit, private SectorCatalog $sectors) {}
 
     public function find(string $product): ?Demo
@@ -61,6 +68,9 @@ class Demos
     public function besides(Demo $demo): Collection
     {
         $group = fn (Demo $one) => $this->sectors->has($one->product) ? $this->sectors->get($one->product)->group : null;
+        if ($demo->product === self::ALL) {
+            return Demo::query()->where('is_active', true)->whereKeyNot($demo->getKey())->orderBy('sort_order')->with('organization')->get();
+        }
         $mine = $group($demo);
 
         return $mine === null ? collect() : Demo::query()->where('is_active', true)->whereKeyNot($demo->getKey())->orderBy('sort_order')->with('organization')->get()
@@ -109,6 +119,9 @@ class Demos
             ->orderBy('id')->get()->unique('sector_key')
             ->reject(fn (Organization $company) => $there->contains(strtolower((string) $company->sector_key)))->values()
             ->each(fn (Organization $company, int $index) => $this->add($company, $there->count() + $index, $actor));
+        if (! Demo::query()->where('product', self::ALL)->exists()) {
+            $this->add($group, Demo::query()->count(), $actor, self::ALL);
+        }
 
         return Demo::query()->orderBy('sort_order')->get();
     }
@@ -128,16 +141,19 @@ class Demos
             });
     }
 
-    /** One product's demo: a visitor account (read-only, no known password) that owns a view of the company. */
-    private function add(Organization $company, int $index, User $actor): Demo
+    /**
+     * One product's demo: a visitor account (read-only, no known password) that owns a view of the company;
+     * for "all", of the demo group and every company under it (it can switch between them, nothing outside).
+     */
+    private function add(Organization $company, int $index, User $actor, ?string $product = null): Demo
     {
-        $demo = DB::transaction(function () use ($company, $index, $actor) {
-            $product = strtolower((string) $company->sector_key);
+        $demo = DB::transaction(function () use ($company, $index, $actor, $product) {
+            $product ??= strtolower((string) $company->sector_key);
             $visitor = User::query()->forceCreate([
                 'name' => 'Demo', 'email' => "demo.{$product}@demo.invalid",
                 'password' => Hash::make(Str::password(40)), 'email_verified_at' => now(), 'is_demo' => true,
             ]);
-            app(AddMember::class)->handle($company, $visitor, MembershipType::Owner, actor: $actor);
+            app(AddMember::class)->handle($company, $visitor, MembershipType::Owner, $product === self::ALL ? AccessScope::Descendants : AccessScope::Own, actor: $actor);
             $demo = Demo::create(['product' => $product, 'organization_id' => $company->getKey(), 'user_id' => $visitor->getKey(), 'sort_order' => $index]);
             $this->audit->record('demo.prepared', $demo, new: ['product' => $product], actor: $actor, organizationId: $company->getKey());
 
