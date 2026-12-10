@@ -123,6 +123,13 @@ export default [
         component: () => import('./pages/partner/PartnerDomainsPage.vue'),
         meta: { context: 'partner', ns: ['partner'] },
     },
+    // Its own clients as the live demos of its website (SHOW-5f).
+    {
+        path: 'partner/demos',
+        name: 'partner-demos',
+        component: () => import('./pages/partner/PartnerDemosPage.vue'),
+        meta: { context: 'partner', ns: ['partner'] },
+    },
     // The partner's company website (MKT-2).
     {
         path: 'partner/website',

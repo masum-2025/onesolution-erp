@@ -5,13 +5,17 @@ namespace App\Platform\Demo\Services;
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
 use App\Platform\Demo\Events\DemoPrepared;
+use App\Platform\Demo\Exceptions\DemoException;
 use App\Platform\Demo\Models\Demo;
 use App\Platform\Identity\Services\SessionSignIn;
 use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Actions\AddMember;
+use App\Platform\Tenancy\Actions\ChangeMembership;
 use App\Platform\Tenancy\Actions\EnterSessionContext;
 use App\Platform\Tenancy\Enums\AccessScope;
+use App\Platform\Tenancy\Enums\MembershipStatus;
 use App\Platform\Tenancy\Enums\MembershipType;
+use App\Platform\Tenancy\Enums\OrganizationStatus;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\OrganizationMembership;
@@ -42,6 +46,8 @@ use Illuminate\Support\Str;
  * "/demo/{product}" offers the demo company's website (when a module gives it one)
  * and the demo software, signed in as a read-only visitor.
  * Which product shows which company is data (platform_demos), never code.
+ * Every partner has its own demos, opened on its own address only (SHOW-5f):
+ * the house partner's come from the demo data, another partner chooses its own clients.
  */
 class Demos
 {
@@ -59,22 +65,31 @@ class Demos
 
     public function __construct(private AuditLogger $audit, private SectorCatalog $sectors) {}
 
-    public function find(string $product): ?Demo
+    public function find(string $product, Partner $partner): ?Demo
     {
-        return Demo::query()->with(['organization', 'user'])->where('product', strtolower($product))->where('is_active', true)->first();
+        return Demo::query()->with(['organization', 'user'])->where('partner_id', $partner->getKey())
+            ->where('product', strtolower($product))->where('is_active', true)->first();
+    }
+
+    /** @return Collection<int, Demo> A partner's demos, open or not (its console). */
+    public function of(Partner $partner): Collection
+    {
+        return Demo::query()->with('organization')->where('partner_id', $partner->getKey())->orderBy('sort_order')->get();
     }
 
     /** @return Collection<int, Demo> The other demos of its sector (a college beside a school), open when it is. */
     public function besides(Demo $demo): Collection
     {
         $group = fn (Demo $one) => $this->sectors->has($one->product) ? $this->sectors->get($one->product)->group : null;
+        // Only the same partner's: another partner's demos never show on its address.
+        $others = fn () => Demo::query()->where('partner_id', $demo->partner_id)->where('is_active', true)
+            ->whereKeyNot($demo->getKey())->orderBy('sort_order')->with('organization')->get();
         if ($demo->product === self::ALL) {
-            return Demo::query()->where('is_active', true)->whereKeyNot($demo->getKey())->orderBy('sort_order')->with('organization')->get();
+            return $others();
         }
         $mine = $group($demo);
 
-        return $mine === null ? collect() : Demo::query()->where('is_active', true)->whereKeyNot($demo->getKey())->orderBy('sort_order')->with('organization')->get()
-            ->filter(fn (Demo $other) => $group($other) === $mine)->values();
+        return $mine === null ? collect() : $others()->filter(fn (Demo $other) => $group($other) === $mine)->values();
     }
 
     /** The active demo of an organization (a module asks: "is this a demo?"), or null. */
@@ -113,17 +128,90 @@ class Demos
             }
         }
 
-        $there = Demo::query()->pluck('product');
+        $there = Demo::query()->where('partner_id', $house->getKey())->pluck('product');
         Organization::query()
             ->where('type', OrganizationType::Company)->whereNotNull('sector_key')->where('root_id', $group->getKey())
             ->orderBy('id')->get()->unique('sector_key')
             ->reject(fn (Organization $company) => $there->contains(strtolower((string) $company->sector_key)))->values()
-            ->each(fn (Organization $company, int $index) => $this->add($company, $there->count() + $index, $actor));
-        if (! Demo::query()->where('product', self::ALL)->exists()) {
-            $this->add($group, Demo::query()->count(), $actor, self::ALL);
+            ->each(fn (Organization $company, int $index) => $this->add($house, $company, $there->count() + $index, $actor));
+        if (! Demo::query()->where('partner_id', $house->getKey())->where('product', self::ALL)->exists()) {
+            $this->add($house, $group, Demo::query()->where('partner_id', $house->getKey())->count(), $actor, self::ALL);
         }
 
-        return Demo::query()->orderBy('sort_order')->get();
+        return Demo::query()->where('partner_id', $house->getKey())->orderBy('sort_order')->get();
+    }
+
+    /**
+     * A partner makes one of its own clients a demo (SHOW-5f): a company opens as its
+     * sector's demo, a group as "all". The client is never billed and sends no SMS or mail
+     * from now on (is_demo), and a read-only visitor owns a view of it. Its data stays as it is.
+     */
+    public function choose(Partner $partner, Organization $client, User $actor): Demo
+    {
+        if ($client->partner_id !== $partner->getKey()) {
+            throw DemoException::notFound();
+        }
+        if ($client->parent_id !== null) {
+            throw DemoException::notTop();
+        }
+        if ($client->status !== OrganizationStatus::Active) {
+            throw DemoException::notActive();
+        }
+        $group = $client->type !== OrganizationType::Company;
+        $product = $group ? self::ALL : strtolower((string) $client->sector_key);
+        if ($product === '') {
+            throw DemoException::noSector();
+        }
+        if (Demo::query()->where('organization_id', $client->getKey())->where('is_active', true)->exists()) {
+            throw DemoException::alreadyDemo();
+        }
+        $earlier = Demo::query()->with('organization')->where('partner_id', $partner->getKey())->where('product', $product)->first();
+        if ($earlier?->is_active) {
+            throw DemoException::taken($earlier->organization->displayName());
+        }
+
+        $demo = DB::transaction(function () use ($partner, $client, $actor, $earlier, $product, $group) {
+            $client->forceFill(['is_demo' => true])->save();
+            if ($earlier === null) {
+                return $this->add($partner, $client, Demo::query()->where('partner_id', $partner->getKey())->count(), $actor, $product, false);
+            }
+            // The same visitor comes back, now owning this client.
+            $membership = OrganizationMembership::query()->where('user_id', $earlier->user_id)->where('organization_id', $client->getKey())->first();
+            if ($membership === null) {
+                app(AddMember::class)->handle($client, $earlier->user, MembershipType::Owner, $group ? AccessScope::Descendants : AccessScope::Own, actor: $actor);
+            } else {
+                app(ChangeMembership::class)->handle($membership, ['status' => MembershipStatus::Active->value], $actor);
+            }
+            $earlier->forceFill(['organization_id' => $client->getKey(), 'is_active' => true])->save();
+            $this->audit->record('demo.prepared', $earlier, new: ['product' => $product], actor: $actor, organizationId: $client->getKey(), partnerId: $partner->getKey());
+
+            return $earlier;
+        });
+
+        // No DemoPrepared: the partner's own client shows what the partner made (no website started for it).
+        return $demo->load('organization');
+    }
+
+    /**
+     * The demo closes (SHOW-5f): the visitor can no longer enter and the client is billed again.
+     * Nothing of the client's data is removed.
+     */
+    public function withdraw(Demo $demo, User $actor, ?string $reason = null): Demo
+    {
+        DB::transaction(function () use ($demo, $actor, $reason) {
+            OrganizationMembership::query()->where('user_id', $demo->user_id)->where('organization_id', $demo->organization_id)
+                ->where('status', MembershipStatus::Active)->get()
+                ->each(fn (OrganizationMembership $membership) => app(ChangeMembership::class)->handle($membership, ['status' => MembershipStatus::Suspended->value], $actor));
+            $demo->forceFill(['is_active' => false])->save();
+            // The house partner's demo data keeps its mark on the demo group (a company of it is not a top organization).
+            $client = $demo->organization;
+            if ($client->parent_id === null && ! Demo::query()->where('organization_id', $client->getKey())->where('is_active', true)->exists()) {
+                $client->forceFill(['is_demo' => false])->save();
+            }
+            $this->audit->record('demo.removed', $demo, old: ['product' => $demo->product], reason: $reason, actor: $actor, organizationId: $demo->organization_id, partnerId: $demo->partner_id);
+        });
+
+        return $demo;
     }
 
     /**
@@ -145,21 +233,25 @@ class Demos
      * One product's demo: a visitor account (read-only, no known password) that owns a view of the company;
      * for "all", of the demo group and every company under it (it can switch between them, nothing outside).
      */
-    private function add(Organization $company, int $index, User $actor, ?string $product = null): Demo
+    private function add(Partner $partner, Organization $company, int $index, User $actor, ?string $product = null, bool $announce = true): Demo
     {
-        $demo = DB::transaction(function () use ($company, $index, $actor, $product) {
+        $demo = DB::transaction(function () use ($partner, $company, $index, $actor, $product) {
             $product ??= strtolower((string) $company->sector_key);
+            // One visitor per partner and product: an address nobody can own.
+            $email = $partner->is_house ? "demo.{$product}@demo.invalid" : 'demo.'.$product.'.'.strtolower((string) $partner->getKey()).'@demo.invalid';
             $visitor = User::query()->forceCreate([
-                'name' => 'Demo', 'email' => "demo.{$product}@demo.invalid",
+                'name' => 'Demo', 'email' => $email,
                 'password' => Hash::make(Str::password(40)), 'email_verified_at' => now(), 'is_demo' => true,
             ]);
             app(AddMember::class)->handle($company, $visitor, MembershipType::Owner, $product === self::ALL ? AccessScope::Descendants : AccessScope::Own, actor: $actor);
-            $demo = Demo::create(['product' => $product, 'organization_id' => $company->getKey(), 'user_id' => $visitor->getKey(), 'sort_order' => $index]);
-            $this->audit->record('demo.prepared', $demo, new: ['product' => $product], actor: $actor, organizationId: $company->getKey());
+            $demo = Demo::create(['partner_id' => $partner->getKey(), 'product' => $product, 'organization_id' => $company->getKey(), 'user_id' => $visitor->getKey(), 'sort_order' => $index]);
+            $this->audit->record('demo.prepared', $demo, new: ['product' => $product], actor: $actor, organizationId: $company->getKey(), partnerId: $partner->getKey());
 
             return $demo;
         });
-        DemoPrepared::dispatch($demo, $actor);
+        if ($announce) {
+            DemoPrepared::dispatch($demo, $actor);
+        }
 
         return $demo;
     }

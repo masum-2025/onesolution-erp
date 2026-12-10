@@ -2,8 +2,13 @@
 
 namespace App\Platform\Marketing\Services;
 
+use App\Platform\Demo\Models\Demo;
 use App\Platform\Marketing\Models\Site;
+use App\Platform\Partners\Enums\DomainServes;
+use App\Platform\Partners\Enums\DomainStatus;
+use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Packaging\SectorCatalog;
+use App\Platform\Tenancy\Models\Partner;
 
 /**
  * Which sectors and live demos a company website shows (SHOW-1). A sector is
@@ -28,10 +33,10 @@ class SectorSwitches
         return $site->demos_on && $this->sectorOn($site, $this->sectors->has($category) ? $this->sectors->get($category)->group : null);
     }
 
-    /** The platform's own demos ("/demo/{product}"): as its website says; open while it has no website. */
-    public function demoOpen(string $category): bool
+    /** A partner's demos ("/demo/{product}" on its address): as its website says; open while it has no website. */
+    public function demoOpen(Partner $partner, string $category): bool
     {
-        $site = Site::query()->whereHas('partner', fn ($query) => $query->where('is_house', true))->first();
+        $site = Site::query()->where('partner_id', $partner->getKey())->first();
 
         return $site === null || $this->demoOn($site, $category);
     }
@@ -48,12 +53,31 @@ class SectorSwitches
 
         return array_values(array_map(function (array $item) use ($site) {
             $url = (string) ($item['url'] ?? '');
-            if (str_starts_with($url, self::DEMO) && ! $this->demoOn($site, (string) strtok(substr($url, strlen(self::DEMO)), '/?#'))) {
+            if (str_starts_with($url, self::DEMO) && ! $this->linkable($site, (string) strtok(substr($url, strlen(self::DEMO)), '/?#'))) {
                 $item['url'] = null;
             }
 
             return $item;
         }, $shown));
+    }
+
+    /**
+     * A demo link on a partner's website (SHOW-5f) only once that partner has the demo and its own
+     * app address: without one the link would open the platform's demo instead.
+     * The house partner's demos are made with its demo switch (demo:prepare turns it on).
+     */
+    private function linkable(Site $site, string $category): bool
+    {
+        if (! $this->demoOn($site, $category)) {
+            return false;
+        }
+        if ($site->partner->is_house) {
+            return true;
+        }
+
+        return Demo::query()->where('partner_id', $site->partner_id)->where('product', strtolower($category))->where('is_active', true)->exists()
+            && PartnerDomain::query()->where('partner_id', $site->partner_id)->whereNull('organization_id')
+                ->where('status', DomainStatus::Active)->where('serves', DomainServes::App)->exists();
     }
 
     /** @return list<array{key: string, name: string, categories: list<array{key: string, name: string}>}> */

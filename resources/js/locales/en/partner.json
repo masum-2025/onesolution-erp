@@ -148,6 +148,27 @@
         "remove_text": "The address stops opening your app right away.",
         "read_only": "Only partner owners can manage domains."
     },
+    "demos": {
+        "title": "Live demos",
+        "text": "Make one of your own clients the live demo of its sector. Visitors open it from your website, in your brand, and can look at everything but change nothing.",
+        "add": "Choose a demo",
+        "add_title": "Make a client a demo",
+        "client": "Client",
+        "client_hint": "A client itself: a company becomes its sector's demo, a group becomes the demo of every company in it.",
+        "choose_client": "Pick a client",
+        "warning": "While it is a demo this client is not billed and sends no SMS or e-mail. Use a client you filled with sample data, not a paying one.",
+        "make": "Make it a demo",
+        "empty_title": "No demos yet",
+        "empty_text": "Fill a client with sample data (made-up names and figures), then make it a demo.",
+        "no_address": "Your demos open on your own app address. Connect one under Domains (Opens: the app) and the demo links appear on your website.",
+        "open": "Open",
+        "closed": "Closed",
+        "live": "Live",
+        "remove": "Close demo",
+        "remove_title": "Close the demo of {name}?",
+        "remove_text": "Visitors can no longer open it and the client is billed again. The client and all its data stay as they are.",
+        "read_only": "Only partner owners can choose or close demos."
+    },
     "modules": {
         "title": "Modules for all clients",
         "text": "Turn a module on or off for every client. Unlocked it is a default each client can change; locked, it decides for everyone.",
@@ -351,6 +372,21 @@
             },
             "mistakes": {
                 "1": "\"Remove\" stops the address at once; tell everyone first."
+            }
+        },
+        "demos": {
+            "title": "How to show live demos on your website",
+            "steps": {
+                "1": "Add a client and fill it with sample data: made-up students, patients or sales.",
+                "2": "Press \"Choose a demo\" and pick that client.",
+                "3": "Under Domains, connect your own app address (Opens: the app).",
+                "4": "Your website's sector cards now open the demo, in your brand."
+            },
+            "tips": {
+                "1": "One demo per sector; a group shows all its companies in one demo."
+            },
+            "mistakes": {
+                "1": "Never pick a paying client: a demo is not billed and sends no SMS or e-mail."
             }
         },
         "modules": {

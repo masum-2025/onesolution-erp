@@ -79,7 +79,8 @@ Wholesale per client a month: Small 900, Pro 2,900, Enterprise 9,000; share of i
 | SHOW-5d-3 | Furniture factory demo (the furniture preset: cutting, assembly, finishing, packing) | later |
 | SHOW-5e-1 | General demo "Demo Consultancy" (IT and consulting firm, 90 days: staff, attendance, leave, payroll, CRM deals and quotations, client projects with tasks and invoices, office bills, laptops and depreciation); the general package now also has leave, payroll and projects (what the "Any business" card promises); staff can work on project tasks | done |
 | SHOW-5e-2 | Multi-sector "/demo/all": a read-only visitor owning the demo group, switching between every demo company; the "Groups of companies" card links to it; a sector the website has off is left out of its list; "all" can never be a sector key | built |
-| SHOW-5f | Demos on partner websites | |
+| SHOW-5f-1 | A partner (white-label or reseller) makes its own clients the live demos of its website: they open on its own app address, in its brand, never billed; its website's demo cards link once the demo and the address exist | built |
+| SHOW-5f-2 | Copy the ready demo data (the house partner's demo seeders) for a partner, as a queued job | later |
 | SHOW-5g | Healthcare websites (hospital, diagnostic, pharmacy): a new website module, its demo sites; planned later | |
 | SHOW-6 | Sector and module pages; one sector on = its page first; fresh install check | |
 | SHOW-7a | Packages & Pricing screen, client packages, registration charge | |

@@ -56,6 +56,7 @@ use App\Platform\PartnerApi\Http\Controllers\PartnerApiKeyController;
 use App\Platform\PartnerApi\Http\Controllers\PartnerApiV1Controller;
 use App\Platform\Partners\Http\Controllers\PartnerBrandController;
 use App\Platform\Partners\Http\Controllers\PartnerClientController;
+use App\Platform\Demo\Http\Controllers\PartnerDemoController;
 use App\Platform\Partners\Http\Controllers\PartnerDomainController;
 use App\Platform\Partners\Http\Controllers\PartnerModuleController;
 use App\Platform\Payments\Http\Controllers\MerchantAccountController;
@@ -553,6 +554,13 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
         Route::post('studio/packages/export', [StudioController::class, 'exportPackage']);
         Route::post('studio/packages/inspect', [StudioController::class, 'inspectPackage']);
         Route::post('studio/packages/import', [StudioController::class, 'importPackage']);
+    });
+
+    // The live demos of its website: its own clients (SHOW-5f).
+    Route::get('demos', [PartnerDemoController::class, 'index']);
+    Route::middleware('throttle:tenancy-sensitive')->group(function () {
+        Route::post('demos', [PartnerDemoController::class, 'store']);
+        Route::delete('demos/{demo}', [PartnerDemoController::class, 'destroy'])->where('demo', '[0-9A-Za-z]{26}');
     });
 
     // The partner's company website (MKT-1): pages of sections, published as a snapshot.

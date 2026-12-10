@@ -27,7 +27,13 @@ function demoFor(Organization $company, string $product = 'school'): Demo
     $visitor = createMember($company);
     $visitor->forceFill(['is_demo' => true])->save();
 
-    return Demo::create(['product' => $product, 'organization_id' => $company->id, 'user_id' => $visitor->id]);
+    return Demo::create(['partner_id' => demoHouse()->id, 'product' => $product, 'organization_id' => $company->id, 'user_id' => $visitor->id]);
+}
+
+/** The platform's own address opens the house partner's demos (SHOW-5f). */
+function demoHouse(): Partner
+{
+    return Partner::query()->where('is_house', true)->first() ?? Partner::factory()->house()->create(['name' => 'One Solutions']);
 }
 
 beforeEach(function () {
@@ -121,7 +127,7 @@ function demoForGroup(Organization $group): Demo
     $visitor = User::factory()->create(['is_demo' => true]);
     app(AddMember::class)->handle($group, $visitor, MembershipType::Owner, AccessScope::Descendants);
 
-    return Demo::create(['product' => Demos::ALL, 'organization_id' => $group->id, 'user_id' => $visitor->id, 'sort_order' => 9]);
+    return Demo::create(['partner_id' => demoHouse()->id, 'product' => Demos::ALL, 'organization_id' => $group->id, 'user_id' => $visitor->id, 'sort_order' => 9]);
 }
 
 it('offers the whole demo group at /demo/all with every demo company inside it', function () {

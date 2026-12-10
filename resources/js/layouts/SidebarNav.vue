@@ -30,6 +30,7 @@ import {
     ShieldCheck,
     SlidersHorizontal,
     MonitorSmartphone,
+    PlayCircle,
 } from 'lucide-vue-next';
 import ContextSwitcher from './ContextSwitcher.vue';
 import BrandMark from '@/components/BrandMark.vue';
@@ -95,6 +96,7 @@ const platformSections = computed(() => {
                     // How clients see you first; technical connections last.
                     { to: '/partner/brand', label: t('core.nav.partner_brand'), icon: Palette },
                     { to: '/partner/website', label: t('core.nav.partner_website'), icon: MonitorSmartphone },
+                    { to: '/partner/demos', label: t('core.nav.partner_demos'), icon: PlayCircle },
                     { to: '/partner/domains', label: t('core.nav.partner_domains'), icon: Globe },
                     { to: '/partner/messaging', label: t('core.nav.partner_messaging'), icon: Mail },
                     { to: '/partner/templates', label: t('core.nav.partner_templates'), icon: MessageSquareText },

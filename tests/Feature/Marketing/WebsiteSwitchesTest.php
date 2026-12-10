@@ -46,7 +46,7 @@ function switchDemo(object $test): void
     $company->forceFill(['sector_key' => 'school'])->saveQuietly();
     $visitor = createMember($company);
     $visitor->forceFill(['is_demo' => true])->save();
-    Demo::create(['product' => 'school', 'organization_id' => $company->id, 'user_id' => $visitor->id]);
+    Demo::create(['partner_id' => $test->house->id, 'product' => 'school', 'organization_id' => $company->id, 'user_id' => $visitor->id]);
 }
 
 it('groups every category under a sector named in both languages', function () {

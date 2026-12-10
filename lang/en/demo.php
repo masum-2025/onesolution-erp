@@ -31,4 +31,19 @@ return [
         'no_owner' => 'No platform owner found. Finish the install first.',
         'done' => 'Demos are ready. Demo accounts can look but not change anything.',
     ],
+    'errors' => [
+        'not_found' => 'This client or demo was not found in your account.',
+        'not_top' => 'Choose a client itself (its top company or group), not a branch or a company inside a group.',
+        'no_sector' => 'This company has no sector yet. Set its sector first, then make it a demo.',
+        'not_active' => 'This client is suspended or archived. Make it active first.',
+        'taken' => ':name is already the demo for this sector. Remove that demo first.',
+        'already_demo' => 'This client is already one of your demos.',
+    ],
+    'messages' => [
+        'chosen' => 'The demo is ready. Visitors can look around it, but cannot change anything.',
+        'withdrawn' => 'The demo is closed. The client and all its data stay as they were.',
+    ],
+    'partner' => [
+        'all' => 'Groups of companies',
+    ],
 ];
