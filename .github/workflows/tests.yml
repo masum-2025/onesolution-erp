@@ -76,18 +76,25 @@ jobs:
           CACHE_STORE: array
         run: php artisan module:check
 
+      # One folder at a time, each in its own PHP process: the whole suite in one
+      # process ran out of memory.
       - name: Tests
         run: |
           set -o pipefail
-          php artisan test --log-junit=junit.xml 2>&1 | tee tests.log
+          bash scripts/ci-tests.sh 2>&1 | tee tests.log
 
       # Failed tests as annotations, readable on the run page without the log;
       # a run that crashed wrote no report, so the end of its output instead.
       - name: Report failed tests
         if: failure()
         run: |
-          if [ -s junit.xml ]; then php scripts/ci-annotate.php junit.xml
-          elif [ -s tests.log ]; then php scripts/ci-annotate.php --log tests.log; fi
+          found=0
+          for report in junit/*.xml; do
+            [ -s "$report" ] || continue
+            found=1
+            php scripts/ci-annotate.php "$report" | grep -v '^No failed tests' || true
+          done
+          if [ "$found" = 0 ] && [ -s tests.log ]; then php scripts/ci-annotate.php --log tests.log; fi
 
       # Phase 8-2: a real backup with the database's own dump tool, restored into a
       # separate database and checked (the same commands the servers schedule).
@@ -138,7 +145,8 @@ jobs:
           extensions: mbstring, pdo_mysql, intl, sodium
           coverage: pcov
           # Platform code and module code (Modules/*/app); vendor and storage are skipped.
-          ini-values: pcov.directory=., pcov.exclude="~(vendor|storage|node_modules)~"
+          # 3 GB a worker: with 1 GB the workers ran out of memory (4 workers on a 16 GB runner).
+          ini-values: pcov.directory=., pcov.exclude="~(vendor|storage|node_modules)~", memory_limit=3G
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
