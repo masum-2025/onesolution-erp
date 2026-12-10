@@ -49,7 +49,7 @@ class PatientSubjects implements PortalSubjectPage, PortalSubjectProvider
         $like = '%'.addcslashes($term, '%_\\').'%';
 
         return $this->query($organization)
-            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', $like)->orWhere('mrn', strtoupper($term))->orWhere('mobile', 'like', $like)))
+            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('name', $like)->orWhere('mrn', strtoupper($term))->orWhereLike('mobile', $like)))
             ->orderBy('name')->limit($limit)->get()
             ->map(fn (Patient $patient) => $this->subject($patient))
             ->all();

@@ -48,7 +48,7 @@ class StudentSubjects implements PortalSubjectProvider
     public function search(Organization $organization, string $term, int $limit = 20): array
     {
         return $this->query($organization)
-            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', '%'.$term.'%')->orWhere('code', 'like', '%'.$term.'%')))
+            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('name', '%'.$term.'%')->orWhereLike('code', '%'.$term.'%')))
             ->whereIn('status', ['active', 'suspended'])
             ->orderBy('name')->limit($limit)->get()
             ->map(fn (Student $student) => $this->subject($student))

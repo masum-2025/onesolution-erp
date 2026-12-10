@@ -53,8 +53,8 @@ class JournalController extends Controller
             ->when($request->filled('account_id'), fn ($query) => $query->whereIn('id', $this->books->query(JournalLine::class, $company)
                 ->where('account_id', $request->string('account_id')->toString())->select('journal_id')))
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('number', 'like', '%'.$search.'%')
-                ->orWhere('narration', 'like', '%'.$search.'%')))
+                ->whereLike('number', '%'.$search.'%')
+                ->orWhereLike('narration', '%'.$search.'%')))
             ->orderByDesc('entry_date')->orderByDesc('created_at')
             ->paginate(PerPage::from($request));
 

@@ -43,7 +43,7 @@ class BookController extends Controller
         $page = $this->place->query(Book::class, $company)
             ->when(isset($filters['active']), fn ($query) => $query->where('is_active', (bool) $filters['active']))
             ->when($filters['subject'] ?? null, fn ($query, $subject) => $query->where('subject', $subject))
-            ->when($term !== '', fn ($query) => $query->where(fn ($match) => $match->where('search_text', 'like', Catalogue::like($term))
+            ->when($term !== '', fn ($query) => $query->where(fn ($match) => $match->whereLike('search_text', Catalogue::like($term))
                 ->orWhereIn('id', $this->place->query(Copy::class, $company)->where('accession_no', $this->catalogue->code($term))->orWhere('barcode', $this->catalogue->code($term))->select('book_id'))))
             ->orderBy('created_at', 'desc')->orderBy('id')
             ->paginate(PerPage::from($request, 30));

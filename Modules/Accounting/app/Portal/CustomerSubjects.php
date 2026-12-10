@@ -55,9 +55,9 @@ class CustomerSubjects implements PortalSubjectPage, PortalSubjectProvider
 
         return $query
             ->when($term !== '', fn ($inner) => $inner->where(fn ($match) => $match
-                ->where('name', 'like', '%'.$term.'%')
-                ->orWhere('code', 'like', '%'.$term.'%')
-                ->orWhere('phone', 'like', '%'.$term.'%')))
+                ->whereLike('name', '%'.$term.'%')
+                ->orWhereLike('code', '%'.$term.'%')
+                ->orWhereLike('phone', '%'.$term.'%')))
             ->orderBy('name')->limit($limit)->get()
             ->map(fn (Party $party) => $this->subject($party))
             ->all();

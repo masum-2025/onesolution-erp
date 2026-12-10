@@ -98,6 +98,25 @@ it('never locks rows inside an aggregate query (PostgreSQL refuses FOR UPDATE wi
     expect($locked)->toBe([]);
 });
 
+it('searches with whereLike, so a search finds "Rahim" for "rahim" on PostgreSQL too', function () {
+    // where(column, 'like', ...) ignores letter case on MySQL but not on PostgreSQL; whereLike()
+    // gives the same SQL on MySQL and ILIKE on PostgreSQL. Allowed: matching on our own keys and
+    // paths (not a person's search), where a case-blind ILIKE would also skip the index.
+    $allowed = [
+        'app/Platform/Audit/AuditQuery.php', 'app/Platform/Audit/AuditRetention.php',
+        'app/Platform/Demo/Services/DemoPeople.php', 'app/Platform/Demo/Services/Demos.php',
+        'app/Platform/Identity/Services/PersonalDataExport.php', 'app/Platform/Modules/Listeners/RevokeIntegrationTokens.php',
+        'app/Platform/Studio/Services/Blueprints.php', 'app/Platform/Tenancy/Context/CurrentContext.php',
+        'app/Platform/Tenancy/Models/Organization.php', 'Modules/EducationFees/app/Services/Billing.php',
+        'Modules/Expenses/app/Services/Advances.php', 'Modules/Expenses/app/Services/Claims.php',
+        'Modules/Pharmacy/app/Services/SupplierReturns.php',
+    ];
+
+    $like = safetyLines(safetySources(APP_CODE), '/\bwhere\(.*?,\s*[\'"]like[\'"]\s*,|orWhere\(.*?,\s*[\'"]like[\'"]\s*,/i');
+
+    expect(array_values(array_filter($like, fn (string $line) => ! in_array(strstr($line, ':', true), $allowed, true))))->toBe([]);
+});
+
 it('says why whenever code is left out of the coverage report (Phase 11)', function () {
     $unexplained = [];
 

@@ -36,7 +36,7 @@ class StyleController extends Controller
         $needle = trim((string) ($filters['q'] ?? ''));
         $styles = $this->floor->query(Style::class, $company)
             ->when($filters['buyer_id'] ?? null, fn ($query, $id) => $query->where('buyer_id', $id))
-            ->when($needle !== '', fn ($query) => $query->where(fn ($query) => $query->where('code', 'like', '%'.addcslashes($needle, '%_\\').'%')->orWhere('name', 'like', '%'.addcslashes($needle, '%_\\').'%')))
+            ->when($needle !== '', fn ($query) => $query->where(fn ($query) => $query->whereLike('code', '%'.addcslashes($needle, '%_\\').'%')->orWhereLike('name', '%'.addcslashes($needle, '%_\\').'%')))
             ->when(isset($filters['active']), fn ($query) => $query->where('is_active', filter_var($filters['active'], FILTER_VALIDATE_BOOL)))
             ->orderBy('code')->limit(500)->get();
 

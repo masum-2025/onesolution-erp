@@ -37,7 +37,7 @@ class TestController extends Controller
         $page = $this->store->query(Test::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('service_code', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('code', $like)->orWhereLike('service_code', $like));
             })
             ->when(isset($filters['department']), fn ($query) => $query->where('department', $filters['department']))
             ->when(isset($filters['is_active']), fn ($query) => $query->where('is_active', (bool) $filters['is_active']))

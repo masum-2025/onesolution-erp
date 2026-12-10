@@ -37,7 +37,7 @@ class VehicleController extends Controller
         $page = $this->store->query(Vehicle::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('registration_no', 'like', $like)->orWhere('model', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('registration_no', $like)->orWhereLike('model', $like));
             })
             ->when(isset($filters['kind']), fn ($query) => $query->where('kind', $filters['kind']))
             ->when(isset($filters['in_use']), fn ($query) => $query->where('in_use', (bool) $filters['in_use']))

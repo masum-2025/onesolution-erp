@@ -62,7 +62,7 @@ class Orders
             ->when($dealerIds !== null, fn ($query) => $query->whereIn('dealer_id', $dealerIds === [] ? ['-'] : $dealerIds))
             ->when($filters['dealer_id'] ?? null, fn ($query, $id) => $query->where('dealer_id', $id))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['q'] ?? null, fn ($query, $q) => $query->where('number', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'))
+            ->when($filters['q'] ?? null, fn ($query, $q) => $query->whereLike('number', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'))
             ->orderByDesc('order_on')->orderByDesc('number');
     }
 

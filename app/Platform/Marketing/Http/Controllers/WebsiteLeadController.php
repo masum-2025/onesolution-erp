@@ -41,10 +41,10 @@ class WebsiteLeadController extends Controller
         $query = Lead::query()->where('site_id', $site->getKey())
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['q'] ?? null, fn ($query, $q) => $query->where(fn ($inner) => $inner
-                ->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')
-                ->orWhere('phone', 'like', '%'.addcslashes($q, '%_\\').'%')
-                ->orWhere('email', 'like', '%'.addcslashes($q, '%_\\').'%')
-                ->orWhere('company', 'like', '%'.addcslashes($q, '%_\\').'%')))
+                ->whereLike('name', '%'.addcslashes($q, '%_\\').'%')
+                ->orWhereLike('phone', '%'.addcslashes($q, '%_\\').'%')
+                ->orWhereLike('email', '%'.addcslashes($q, '%_\\').'%')
+                ->orWhereLike('company', '%'.addcslashes($q, '%_\\').'%')))
             ->orderByDesc('created_at')->orderByDesc('id');
         $rows = $query->paginate(PerPage::from($request, 50));
         // A few statuses: one small count each (no raw SQL).

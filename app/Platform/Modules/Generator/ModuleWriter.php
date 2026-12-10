@@ -1091,7 +1091,7 @@ PHP;
         }
         $search = '';
         if ($searchColumns !== []) {
-            $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$inner->where' : '->orWhere')."('{$column}', 'like', \$like)", array_keys($searchColumns), $searchColumns));
+            $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$inner->whereLike' : '->orWhereLike')."('{$column}', \$like)", array_keys($searchColumns), $searchColumns));
             $search = "\n            ->when(\$needle !== '', function (\$query) use (\$needle) {\n                \$like = '%'.addcslashes(\$needle, '%_\\\\').'%';\n                \$query->where(fn (\$inner) => {$ors});\n            })";
         }
         $presenter = lcfirst($entity['class']);

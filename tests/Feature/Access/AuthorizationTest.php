@@ -138,6 +138,27 @@ it('refuses a module permission while the module is off, even with the role', fu
         ->and(app(AccessResolver::class)->effective())->not->toContain('payroll.run');
 });
 
+it('answers organization abilities only for the person acting, never for someone else', function () {
+    $roles = makeRole($this->w->c1, ['roles.manage'], 'Role keeper');
+    $acting = staffWithRoles($this->w->c1, $roles);
+    $other = staffWithRoles($this->w->c1, $roles);
+
+    actInOrganization($acting, $this->w->c1);
+    expect(Gate::forUser($acting)->allows('viewRoles', $this->w->c1))->toBeTrue()
+        ->and(Gate::forUser($other)->allows('viewRoles', $this->w->c1))->toBeFalse();
+});
+
+it('names no separation-of-duties pair for a permission held, or outside an organization', function () {
+    $payroll = makeRole($this->w->c1, ['payroll.view'], 'Payroll reader');
+    $user = staffWithRoles($this->w->c1, $payroll);
+
+    actInOrganization($user, $this->w->c1);
+    expect(app(AccessResolver::class)->separatedFrom('payroll.view'))->toBeNull();
+
+    app(CurrentContext::class)->clear();
+    expect(app(AccessResolver::class)->separatedFrom('payroll.approve'))->toBeNull();
+});
+
 // ── Acceptance 3: separation of duties ──
 
 it('refuses a role that holds both sides of a pair', function () {

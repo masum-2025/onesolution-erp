@@ -79,7 +79,7 @@ class Records
         $needle = mb_strtolower(trim((string) ($filters['q'] ?? '')));
         if ($needle !== '' && $workspace->entity['search'] !== []) {
             $like = '%'.addcslashes($needle, '%_\\').'%';
-            $query->whereIn('id', $this->values($workspace)->whereIn('field', $workspace->entity['search'])->where('text_value', 'like', $like)->select('record_id'));
+            $query->whereIn('id', $this->values($workspace)->whereIn('field', $workspace->entity['search'])->whereLike('text_value', $like)->select('record_id'));
         }
         foreach ($workspace->entity['filters'] as $name) {
             if (! array_key_exists($name, $filters) || $filters[$name] === null || $filters[$name] === '') {

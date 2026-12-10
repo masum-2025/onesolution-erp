@@ -198,7 +198,7 @@ class AwardController extends Controller
             ->when(isset($filters['on_web']), fn ($query) => $query->where('show_on_web', (bool) $filters['on_web']))
             ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('awarded_on', '>=', $from))
             ->when($filters['to'] ?? null, fn ($query, $to) => $query->whereDate('awarded_on', '<=', $to))
-            ->when(trim((string) ($filters['q'] ?? '')) !== '', fn ($query) => $query->where('recipient_name', 'like', '%'.addcslashes(trim($filters['q']), '%_\\').'%'));
+            ->when(trim((string) ($filters['q'] ?? '')) !== '', fn ($query) => $query->whereLike('recipient_name', '%'.addcslashes(trim($filters['q']), '%_\\').'%'));
     }
 
     /**

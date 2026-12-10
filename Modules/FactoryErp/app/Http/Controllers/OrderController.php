@@ -48,7 +48,7 @@ class OrderController extends Controller
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['buyer_id'] ?? null, fn ($query, $id) => $query->where('buyer_id', $id))
             ->when($filters['style_id'] ?? null, fn ($query, $id) => $query->where('style_id', $id))
-            ->when($needle !== '', fn ($query) => $query->where(fn ($query) => $query->where('number', 'like', '%'.addcslashes($needle, '%_\\').'%')->orWhere('po_number', 'like', '%'.addcslashes($needle, '%_\\').'%')))
+            ->when($needle !== '', fn ($query) => $query->where(fn ($query) => $query->whereLike('number', '%'.addcslashes($needle, '%_\\').'%')->orWhereLike('po_number', '%'.addcslashes($needle, '%_\\').'%')))
             ->orderBy('ship_on')->orderBy('number')->paginate(PerPage::from($request, 25));
         $orders = collect($page->items());
         $pieces = $this->floor->query(OrderLine::class, $company)->whereIn('order_id', $orders->pluck('id'))->get(['order_id', 'quantity'])->groupBy('order_id')->map(fn ($lines) => (int) $lines->sum('quantity'));

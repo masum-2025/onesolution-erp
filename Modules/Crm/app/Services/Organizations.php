@@ -39,7 +39,7 @@ class Organizations
 
         return $this->crm->query(Contact::class, $company)->where('kind', 'organization')->where('is_active', true)->whereNull('anonymized_at')
             ->whereJsonContains('tags', $tag)
-            ->when($needle !== '', fn ($query) => $query->where('name', 'like', '%'.addcslashes($needle, '%_\\').'%'))
+            ->when($needle !== '', fn ($query) => $query->whereLike('name', '%'.addcslashes($needle, '%_\\').'%'))
             ->orderBy('name')->limit($limit)->get()->map(fn (Contact $contact) => self::shape($contact))->values()->all();
     }
 

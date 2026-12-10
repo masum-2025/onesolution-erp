@@ -71,9 +71,9 @@ class EmployeeController extends Controller
             ->when($request->filled('position_id'), fn ($query) => $query->where('position_id', $request->string('position_id')->toString()))
             ->when($request->input('login') === 'without', fn ($query) => $query->whereNull('user_id'))
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('full_name', 'like', '%'.$search.'%')
-                ->orWhere('full_name_local', 'like', '%'.$search.'%')
-                ->orWhere('employee_code', 'like', '%'.$search.'%')))
+                ->whereLike('full_name', '%'.$search.'%')
+                ->orWhereLike('full_name_local', '%'.$search.'%')
+                ->orWhereLike('employee_code', '%'.$search.'%')))
             ->orderBy('full_name')
             ->paginate(PerPage::from($request));
 
@@ -203,7 +203,7 @@ class EmployeeController extends Controller
             ->distinct()->pluck('user_id')->all();
 
         return response()->json(['data' => User::query()->whereKey($users)
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('name', "%{$search}%")->orWhereLike('email', "%{$search}%")))
             ->orderBy('name')->limit(20)->get(['id', 'name', 'email'])
             ->map(fn (User $user) => $user->only(['id', 'name', 'email']))->values()]);
     }

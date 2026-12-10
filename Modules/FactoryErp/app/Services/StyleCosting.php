@@ -36,7 +36,7 @@ class StyleCosting
         return $this->floor->query(Style::class, $company)
             ->when($ids === null, fn ($query) => $query->where('is_active', true))
             ->when($ids !== null, fn ($query) => $query->whereKey($ids))
-            ->when($needle !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('code', 'like', "%{$needle}%")->orWhere('name', 'like', "%{$needle}%")))
+            ->when($needle !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('code', "%{$needle}%")->orWhereLike('name', "%{$needle}%")))
             ->orderBy('code')->limit($limit)->get()
             ->map(fn (Style $style) => $this->basics($style))->values()->all();
     }

@@ -49,7 +49,7 @@ class InquiryController extends Controller
         $inquiries = $this->merchandise->query(Inquiry::class, $company)->whereIn('unit_id', $this->unitIds($unit))
             ->when(! empty($filters['status']), fn ($query) => $query->where('status', $filters['status']))
             ->when(! empty($filters['buyer_id']), fn ($query) => $query->where('buyer_id', $filters['buyer_id']))
-            ->when(! empty($filters['q']), fn ($query) => $query->where(fn ($inner) => $inner->where('number', 'like', '%'.$filters['q'].'%')->orWhere('title', 'like', '%'.$filters['q'].'%')))
+            ->when(! empty($filters['q']), fn ($query) => $query->where(fn ($inner) => $inner->whereLike('number', '%'.$filters['q'].'%')->orWhereLike('title', '%'.$filters['q'].'%')))
             ->orderByDesc('received_on')->orderByDesc('created_at')->limit(300)->get();
         $buyers = $this->presenter->buyers($company, $inquiries->pluck('buyer_id')->all());
         $people = $this->presenter->people($inquiries->pluck('merchandiser_id')->all());

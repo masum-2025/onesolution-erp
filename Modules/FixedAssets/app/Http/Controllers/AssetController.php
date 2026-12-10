@@ -57,7 +57,7 @@ class AssetController extends Controller
         $units = ($filters['unit_id'] ?? null) === null ? null
             : (in_array($filters['unit_id'], $this->place->subtreeIds($unit), true) ? $this->place->subtreeIds(Organization::query()->findOrFail($filters['unit_id'])) : []);
         $page = $this->register->visible($company, $unit)
-            ->when($term !== '', fn ($query) => $query->where('search_text', 'like', '%'.addcslashes(mb_strtolower($term), '%_\\').'%'))
+            ->when($term !== '', fn ($query) => $query->whereLike('search_text', '%'.addcslashes(mb_strtolower($term), '%_\\').'%'))
             ->when(($filters['status'] ?? null) !== null, fn ($query) => $query->where('status', $filters['status']))
             ->when(($filters['status'] ?? null) === null, fn ($query) => $query->where('status', '!=', 'disposed'))
             ->when(($filters['category_id'] ?? null) !== null, fn ($query) => $query->where('category_id', $filters['category_id']))

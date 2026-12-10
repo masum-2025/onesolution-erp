@@ -59,7 +59,7 @@ class Schemes
             ->when($filters['kind'] ?? null, fn ($query, $kind) => $query->where('kind', $kind))
             ->when($filters['dealer_id'] ?? null, fn ($query, $dealer) => $query->where('dealer_id', $dealer))
             ->when($filters['budget_id'] ?? null, fn ($query, $budget) => $query->where('budget_id', $budget))
-            ->when($term !== '', fn ($query) => $query->where('number', 'like', $like))
+            ->when($term !== '', fn ($query) => $query->whereLike('number', $like))
             ->orderByDesc('starts_on')->orderByDesc('number');
     }
 

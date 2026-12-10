@@ -45,8 +45,8 @@ class ReceivedGoods
             return [];
         }
         $orders = $this->procurements->query(Order::class, $company)->whereIn('unit_id', $unitIds)
-            ->when($search !== null && trim($search) !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('number', 'like', '%'.trim($search).'%')
-                ->orWhereIn('id', $this->procurements->query(Receipt::class, $company)->where('grn_number', 'like', '%'.trim($search).'%')->select('order_id'))))
+            ->when($search !== null && trim($search) !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('number', '%'.trim($search).'%')
+                ->orWhereIn('id', $this->procurements->query(Receipt::class, $company)->whereLike('grn_number', '%'.trim($search).'%')->select('order_id'))))
             ->get()->keyBy('id');
         $receipts = $this->procurements->query(Receipt::class, $company)->whereIn('order_id', $orders->keys())
             ->when($since !== null, fn ($query) => $query->where('received_on', '>=', $since))
