@@ -36,5 +36,6 @@ return [
         'backup_done' => 'Backup written.',
         'step_failed' => 'Step ":step" failed. The site stays in maintenance mode. Fix the problem and run php artisan app:upgrade again, or restore the backup (docs/ops/release.md).',
         'done' => 'Upgrade finished. The site is back online at version :version.',
+        'after_failed' => 'Step ":step" failed after the upgrade. The site works; run php artisan :step again when the problem is fixed.',
     ],
 ];

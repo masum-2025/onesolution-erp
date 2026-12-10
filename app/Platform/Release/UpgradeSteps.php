@@ -2,7 +2,9 @@
 
 namespace App\Platform\Release;
 
+use App\Platform\Demo\Models\Demo;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The commands an upgrade runs after new code is in place, in order — the same
@@ -26,6 +28,18 @@ class UpgradeSteps
             ['optimize:clear', []],
             ['queue:restart', []],
         ];
+    }
+
+    /**
+     * Commands run once the site is back online: a failure warns, it never keeps the site down.
+     * The live demos get what the new release adds to them (demo:prepare adds only what is
+     * missing and changes nothing else), on a copy that has demos; one without stays without.
+     *
+     * @return list<array{0: string, 1: array<string, mixed>}>
+     */
+    public function afterOnline(): array
+    {
+        return Schema::hasTable((new Demo)->getTable()) && Demo::query()->exists() ? [['demo:prepare', []]] : [];
     }
 
     public function has(string $command): bool

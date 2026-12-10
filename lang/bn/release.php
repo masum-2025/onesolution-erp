@@ -36,5 +36,6 @@ return [
         'backup_done' => 'Backup লেখা হয়েছে।',
         'step_failed' => '":step" ধাপ ব্যর্থ হয়েছে। সাইট maintenance mode-এ থাকছে। সমস্যা ঠিক করে আবার php artisan app:upgrade চালান, অথবা backup ফিরিয়ে আনুন (docs/ops/release.md)।',
         'done' => 'আপডেট শেষ। সাইট আবার চালু, সংস্করণ :version।',
+        'after_failed' => 'আপডেটের পরে ":step" ধাপ ব্যর্থ হয়েছে। সাইট চলছে; সমস্যা ঠিক করে আবার php artisan :step চালান।',
     ],
 ];

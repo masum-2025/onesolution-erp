@@ -133,6 +133,7 @@ release বানানোর সময় `install.sql` নিজে থেক�
       - `optimize:clear`, `queue:restart`
    6. সাইট আবার চালু করে।
    7. নতুন নম্বর lock-এ লেখে আর audit log-এ রাখে (`app.upgraded`)।
+   8. সাইট চালু হওয়ার পরে, কপিতে ডেমো থাকলে `demo:prepare` চালায়: নতুন release ডেমোতে যা যোগ করেছে শুধু তা আসে, আর কিছু বদলায় না। এই ধাপ ব্যর্থ হলে শুধু সতর্কবার্তা আসে, সাইট চালুই থাকে; পরে `php artisan demo:prepare` আবার চালান।
 3. **SSH নেই (cPanel):** "Cron Jobs"-এ একবারের জন্য `php /home/USER/APP/artisan app:upgrade --no-interaction` যোগ করুন, কয়েক মিনিট পরের সময় দিয়ে। চলা শেষ হলে cron-টা মুছে দিন। ফলাফল `storage/logs` বা ইমেইলে আসে। browser থেকে আপডেট চালানোর কোনো পথ ইচ্ছে করেই রাখা হয়নি।
 4. **নিজের backup থাকলে** `--no-backup` দিতে পারেন, কিন্তু দায় আপনার।
 
