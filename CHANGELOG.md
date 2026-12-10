@@ -6,6 +6,12 @@ All notable changes, newest first. Numbers follow MAJOR.MINOR.PATCH
 
 ## Unreleased
 
+- The garments demo has its workers: key operators of each line, cutters,
+  finishers, a checker and a mechanic on the general shift, punching the
+  fingerprint machine every day (a few late, overtime on busy days, one away
+  three days running), sewing operators' piece tickets for what their line
+  made, the month before last's payroll paid and last month's waiting for the
+  owner's approval.
 - The garments demo now runs its floor and export desk too: an earlier
   T-shirt order went all the way (the buyer's L/C, a back-to-back L/C for
   its fabric, cut in bundles, sewn hour by hour, final inspection, packed,

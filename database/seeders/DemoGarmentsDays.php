@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use App\Platform\Tenancy\Models\Organization;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Modules\Accounting\Models\Document;
@@ -12,6 +14,7 @@ use Modules\Crm\Services\Organizations;
 use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\BackToBackLc;
 use Modules\FactoryErp\Models\LetterOfCredit;
+use Modules\FactoryErp\Models\Operation;
 use Modules\FactoryErp\Models\Order as FactoryOrder;
 use Modules\FactoryErp\Models\Style;
 use Modules\FactoryErp\Services\BackToBackLcs;
@@ -26,6 +29,7 @@ use Modules\FactoryErp\Services\Issues;
 use Modules\FactoryErp\Services\Markers;
 use Modules\FactoryErp\Services\Outputs;
 use Modules\FactoryErp\Services\PackingLists;
+use Modules\FactoryErp\Services\PieceRates;
 use Modules\FactoryErp\Services\Quality;
 use Modules\FactoryErp\Services\Realisations;
 use Modules\FactoryErp\Services\Receipts as GoodsReceipts;
@@ -37,7 +41,15 @@ use Modules\FactoryErp\Services\Orders as FactoryOrders;
 use Modules\FactoryErp\Services\Presets;
 use Modules\FactoryErp\Services\Styles;
 use Modules\FactoryErp\Support\VariantKey;
+use Modules\Attendance\Services\DevicePunches;
+use Modules\Attendance\Services\Schedules;
+use Modules\Hrm\Directory\EmployeeDirectory;
+use Modules\Hrm\Services\EmployeeLifecycle;
 use Modules\Inventory\Services\Catalog;
+use Modules\Payroll\Models\Run;
+use Modules\Payroll\Services\PaySetup;
+use Modules\Payroll\Services\Runs;
+use Modules\Payroll\Services\Salaries;
 use Modules\Merchandising\Models\Booking;
 use Modules\Merchandising\Models\Inquiry;
 use Modules\Merchandising\Models\Quotation;
@@ -82,7 +94,9 @@ use Modules\ProductionPlanning\Services\Plans;
  * into the finished goods store, final inspection, packed, shipped, documents presented, accepted and
  * paid, the BTB settled. The polo is on lines 1 and 2 since three days ago (inline checks, one red, one
  * machine stop); a failed fabric lot was taken on deviation with a CAPA open; its BTB L/C is accepted.
- * Only through the modules' own services, each person signed in. The workers follow in SHOW-5d-1c.
+ * Twenty-eight workers punch the machine every day, the sewing operators write piece tickets, the month
+ * before last's payroll is paid and last month's waits for the owner (SHOW-5d-1c).
+ * Only through the modules' own services, each person signed in.
  */
 class DemoGarmentsDays
 {
@@ -92,6 +106,27 @@ class DemoGarmentsDays
 
     /** Dollars to taka on the demo's export papers. */
     private const RATE = '121.50';
+
+    /** The workers (a demo's share of a floor: the key operators of each line): [how many, section, line code or null, basic pay range in taka]. */
+    private const SECTIONS = [
+        [3, 'cutting', null, [7200, 7600]],
+        [5, 'sewing', 'L-01', [7000, 7900]], [5, 'sewing', 'L-02', [7000, 7900]], [5, 'sewing', 'L-03', [7000, 7900]], [5, 'sewing', 'L-04', [7000, 7900]],
+        [3, 'finishing', null, [6900, 7300]],
+        [1, 'quality', null, [7600, 8000]],
+        [1, 'maintenance', null, [9200, 9800]],
+    ];
+
+    /** First names [en, bn, gender] and family names [en, bn] the workers are made from. */
+    private const FIRST_NAMES = [
+        ['Rahima', 'রহিমা', 'female'], ['Shathi', 'সাথী', 'female'], ['Moriom', 'মরিয়ম', 'female'], ['Nasima', 'নাসিমা', 'female'], ['Ruma', 'রুমা', 'female'],
+        ['Taslima', 'তাসলিমা', 'female'], ['Jesmin', 'জেসমিন', 'female'], ['Kulsum', 'কুলসুম', 'female'], ['Rokeya', 'রোকেয়া', 'female'], ['Parvin', 'পারভীন', 'female'],
+        ['Sumi', 'সুমি', 'female'], ['Laboni', 'লাবনী', 'female'], ['Mukta', 'মুক্তা', 'female'], ['Bithi', 'বীথি', 'female'], ['Hasina', 'হাসিনা', 'female'],
+        ['Rina', 'রিনা', 'female'], ['Shila', 'শিলা', 'female'], ['Mitu', 'মিতু', 'female'], ['Popy', 'পপি', 'female'], ['Josna', 'জোছনা', 'female'],
+        ['Rafiq', 'রফিক', 'male'], ['Jamal', 'জামাল', 'male'], ['Sohel', 'সোহেল', 'male'], ['Babul', 'বাবুল', 'male'], ['Kamal', 'কামাল', 'male'],
+        ['Liton', 'লিটন', 'male'], ['Hanif', 'হানিফ', 'male'], ['Alamgir', 'আলমগীর', 'male'], ['Monir', 'মনির', 'male'], ['Rubel', 'রুবেল', 'male'],
+    ];
+
+    private const FAMILY_NAMES = [['Akter', 'আক্তার'], ['Begum', 'বেগম'], ['Khatun', 'খাতুন'], ['Islam', 'ইসলাম'], ['Hossain', 'হোসেন'], ['Mia', 'মিয়া'], ['Sarkar', 'সরকার']];
 
     /** Fabric and trims: [sku, en, bn, unit, cost in paisa]. */
     private const MATERIALS = [
@@ -115,11 +150,11 @@ class DemoGarmentsDays
     /** The shipped basic T-shirt order: [size, colour, pieces]. */
     private const BASIC_LINES = [['S', 'White', 400], ['M', 'White', 800], ['L', 'White', 600], ['XL', 'White', 300], ['S', 'Black', 300], ['M', 'Black', 800], ['L', 'Black', 600], ['XL', 'Black', 400]];
 
-    /** Sewing operations: [name, minutes a piece in thousandths]. */
+    /** Sewing operations: [name, minutes a piece in thousandths, piece rate in paisa]. */
     private const OPERATIONS = [
-        'polo' => [['Collar attach', 3200], ['Placket', 3800], ['Sleeve attach', 2600], ['Side seam', 2400], ['Hem', 2000]],
-        'tee' => [['Shoulder join', 1200], ['Neck rib', 1800], ['Sleeve attach', 1600], ['Side seam', 1800], ['Hem', 1600]],
-        'basic' => [['Shoulder join', 1100], ['Neck rib', 1700], ['Sleeve attach', 1500], ['Side seam', 1700], ['Hem', 1500]],
+        'polo' => [['Collar attach', 3200, 120], ['Placket', 3800, 140], ['Sleeve attach', 2600, 100], ['Side seam', 2400, 90], ['Hem', 2000, 80]],
+        'tee' => [['Shoulder join', 1200, 45], ['Neck rib', 1800, 65], ['Sleeve attach', 1600, 55], ['Side seam', 1800, 60], ['Hem', 1600, 50]],
+        'basic' => [['Shoulder join', 1100, 45], ['Neck rib', 1700, 65], ['Sleeve attach', 1500, 55], ['Side seam', 1700, 60], ['Hem', 1500, 50]],
     ];
 
     /** @var array<string, string> Material item ids by sku. */
@@ -144,6 +179,18 @@ class DemoGarmentsDays
     /** @var array<string, string> Factory orders by key. */
     private array $orders = [];
 
+    /** @var array<string, array<string, array<string, int>>> Good pieces sewn: by order, by line code, by date. */
+    private array $sewn = [];
+
+    /** @var array<string, array{id: string, line: string|null, basic: int}> The workers by code. */
+    private array $workers = [];
+
+    /** @var array<string, array<string, true>> The workers away: by date, by worker code. */
+    private array $away = [];
+
+    /** The first day of the punches (the first of the month before last). */
+    private CarbonImmutable $attendanceFrom;
+
     /** @var array<string, array<string, array{0: array<string, string>, 1: int}>> Cut pieces not yet sewn: by order, by variant key, [variant, pieces]. */
     private array $onFloor = [];
 
@@ -151,6 +198,9 @@ class DemoGarmentsDays
     {
         $first = $this->begin($company, $people, $now, self::DAYS);
         $this->setUp($first);
+
+        // The workers hired before anything is sewn; who is away on which day is known up front.
+        $this->hireWorkers();
 
         // An earlier order, already made, shipped and paid for: the whole way from inquiry to the money home.
         $this->shippedOrder();
@@ -215,6 +265,10 @@ class DemoGarmentsDays
 
         // The polo on the floor: fabric issued, cut in bundles, sewn on two lines since three days ago.
         $this->poloOnTheFloor();
+
+        // The workers' punches from the machine every day, and the payroll.
+        $this->attendance();
+        $this->payroll();
 
         // A new inquiry; its quotation waits for the buyer.
         $this->at($this->day(3), '10:00');
@@ -294,7 +348,7 @@ class DemoGarmentsDays
                 $style = app(Styles::class)->saveBom($this->company, $style, $style->version, array_map(fn (array $row) => [
                     'item_id' => $this->items[$row[0]], 'consumption_milli' => $row[1], 'wastage_bp' => $row[2],
                 ], self::BOM[$key]), $merchandiser);
-                $style = app(Styles::class)->saveOperations($this->company, $style, $style->version, array_map(fn (array $row) => ['name' => $row[0], 'smv_milli' => $row[1]], self::OPERATIONS[$key]), $this->owner());
+                $style = app(Styles::class)->saveOperations($this->company, $style, $style->version, array_map(fn (array $row) => ['name' => $row[0], 'smv_milli' => $row[1], 'piece_rate_minor' => $row[2]], self::OPERATIONS[$key]), $this->owner());
             }
             $this->styles[$key] = $style;
         }
@@ -735,7 +789,7 @@ class DemoGarmentsDays
         foreach ([8, 9, 10, 11, 12, 14, 15, 16] as $hour) {
             $this->at($day, sprintf('%02d:58', $hour));
             if (! $this->happened() || ($this->onFloor[$order] ?? []) === []) {
-                return;
+                break;
             }
             $want = max(1, $perHour + mt_rand(-6, 6));
             $lines = [];
@@ -753,10 +807,13 @@ class DemoGarmentsDays
                     $this->onFloor[$order][$variantKey][1] = $left;
                 }
             }
+            $date = $day->toDateString();
+            $this->sewn[$order][$code][$date] = ($this->sewn[$order][$code][$date] ?? 0) + array_sum(array_column($lines, 'good'));
             app(Outputs::class)->record($this->company, $this->company, [
                 'op_id' => (string) Str::ulid(), 'line_id' => $this->lines[$code]['id'], 'order_id' => $this->orders[$order], 'worked_on' => $day->toDateString(), 'hour' => $hour, 'lines' => $lines,
             ], $this->person('production'));
         }
+        $this->pieceTickets($order, $code, $day);
     }
 
     /**
@@ -767,5 +824,164 @@ class DemoGarmentsDays
     private function workdays(int $from, int $to): array
     {
         return array_values(array_filter(range($from, $to), fn (int $ago) => ! $this->day($ago)->isFriday()));
+    }
+
+    // ── The workers (SHOW-5d-1c) ────────────────────────────────────────────
+
+    /**
+     * Twenty-eight workers hired on the general shift (Fridays off) with a pay structure and their basic pay.
+     * Who is away on which day is drawn now (a day off now and then, one worker away the last three working
+     * days), so the piece tickets written each evening and the machine's punches agree.
+     */
+    private function hireWorkers(): void
+    {
+        $this->attendanceFrom = $this->today->subMonthsNoOverflow(2)->startOfMonth();
+        $this->at($this->day(92), '10:00');
+        $this->rules(['attendance.weekend_days' => ['fri'], 'factory_erp.piece_rate_per' => 'piece']);
+        $hr = $this->person('hr');
+        $shift = app(Schedules::class)->createShift($this->company, ['code' => 'GEN', 'name' => ['en' => 'General shift', 'bn' => 'সাধারণ শিফট'],
+            'start_minute' => 480, 'end_minute' => 1020, 'break_minutes' => 60], $hr);
+        $structure = $this->payStructure();
+
+        $records = [];
+        $phone = 1712300000;
+        $number = 0;
+        foreach (self::SECTIONS as [$count, $section, $line, [$low, $high]]) {
+            for ($i = 0; $i < $count; $i++) {
+                $code = sprintf('W%02d', ++$number);
+                $first = self::FIRST_NAMES[$section === 'maintenance' || $section === 'cutting' ? 20 + ($number % 10) : ($number * 7) % 20];
+                $family = self::FAMILY_NAMES[($number * 3) % count(self::FAMILY_NAMES)];
+                $joined = $this->today->subDays(mt_rand(400, 1800));
+                $employee = app(EmployeeLifecycle::class)->hire($this->company, [
+                    'full_name' => "{$first[0]} {$family[0]}", 'full_name_local' => "{$first[1]} {$family[1]}", 'gender' => $first[2], 'phone' => '0'.($phone + $number),
+                    'employment_type' => 'permanent', 'joined_on' => $joined->toDateString(),
+                ], $hr);
+                $record = app(EmployeeDirectory::class)->find($this->company, $employee->getKey());
+                $basic = mt_rand($low, $high) * 100;
+                app(Salaries::class)->assign($this->company, $record, ['structure_id' => $structure, 'basic_minor' => $basic, 'effective_from' => $joined->toDateString(),
+                    'reason' => 'Grade wage, '.ucfirst($section)], $this->person('accounts'));
+                $records[] = $record;
+                $this->workers[$code] = ['id' => $employee->getKey(), 'line' => $line, 'basic' => $basic];
+            }
+        }
+        app(Schedules::class)->assign($this->company, $records, $shift, $this->day(92), $hr);
+
+        $workdays = array_values(array_filter(array_map(fn (int $ago) => $this->day($ago), range(92, 0)), fn (CarbonImmutable $day) => ! $day->isFriday()));
+        $streak = array_map(fn (CarbonImmutable $day) => $day->toDateString(), array_slice(array_filter($workdays, fn (CarbonImmutable $day) => $day->lt($this->today)), -3));
+        foreach ($workdays as $day) {
+            foreach (array_keys($this->workers) as $code) {
+                if (($code === 'W05' && in_array($day->toDateString(), $streak, true)) || mt_rand(1, 40) === 1) {
+                    $this->away[$day->toDateString()][$code] = true;
+                }
+            }
+        }
+    }
+
+    /** House rent half of basic, and fixed medical, transport and food allowances; returns the structure's id. */
+    private function payStructure(): string
+    {
+        $setup = app(PaySetup::class);
+        $accounts = $this->person('accounts');
+        $items = [];
+        foreach ([['HOUSE', 'House rent', 'বাড়িভাড়া', 'percent_of_basic', 5000], ['MEDICAL', 'Medical', 'চিকিৎসা', 'fixed', 75000],
+            ['TRANSPORT', 'Transport', 'যাতায়াত', 'fixed', 45000], ['FOOD', 'Food', 'খাদ্য', 'fixed', 125000]] as [$code, $en, $bn, $calc, $value]) {
+            $component = $setup->createComponent($this->company, ['code' => $code, 'name' => ['en' => $en, 'bn' => $bn], 'kind' => 'earning', 'taxable' => false], $accounts);
+            $items[] = ['component_id' => $component->getKey(), 'calc' => $calc, ...($calc === 'fixed' ? ['amount_minor' => $value] : ['rate_bp' => $value])];
+        }
+
+        return $setup->createStructure($this->company, ['code' => 'WORKER', 'name' => ['en' => 'Garment worker', 'bn' => 'গার্মেন্টস শ্রমিক'], 'items' => $items], $accounts)->getKey();
+    }
+
+    /** The machine's punches day by day from the first of the month before last, as the HR officer brings them in each evening. */
+    private function attendance(): void
+    {
+        $hr = $this->person('hr');
+        for ($day = $this->attendanceFrom; $day->lte($this->today); $day = $day->addDay()) {
+            if ($day->isFriday()) {
+                continue;
+            }
+            $date = $day->toDateString();
+            $busy = [];
+            foreach ($this->sewn as $byLine) {
+                foreach ($byLine as $code => $byDate) {
+                    $busy[$code] = ($busy[$code] ?? false) || isset($byDate[$date]);
+                }
+            }
+            $punches = [];
+            foreach ($this->workers as $code => $worker) {
+                if (isset($this->away[$date][$code])) {
+                    continue;
+                }
+                $in = $day->setTime(7, 45)->addMinutes(mt_rand(1, 25) === 1 ? mt_rand(27, 50) : mt_rand(0, 20));
+                $out = $worker['line'] !== null && ($busy[$worker['line']] ?? false)
+                    ? $day->setTime(19, 0)->addMinutes(mt_rand(0, 12))
+                    : $day->setTime(17, 0)->addMinutes(mt_rand(0, 15));
+                foreach ([$in, $out] as $at) {
+                    if ($this->happened($at)) {
+                        $punches[] = ['employee_id' => $worker['id'], 'at' => $at];
+                    }
+                }
+            }
+            if ($punches === []) {
+                continue;
+            }
+            $evening = $day->setTime(20, 0);
+            Carbon::setTestNow($this->happened($evening) ? $evening : $this->now);
+            app(DevicePunches::class)->record($this->company, $punches, $hr);
+        }
+    }
+
+    /**
+     * The line's operators' tickets for what it sewed that day, written in the evening: one operator on each
+     * operation (two share one where a line has more operators than operations); one away writes nothing.
+     */
+    private function pieceTickets(string $order, string $line, CarbonImmutable $day): void
+    {
+        $date = $day->toDateString();
+        $pieces = $this->sewn[$order][$line][$date] ?? 0;
+        if ($pieces === 0) {
+            return;
+        }
+        $evening = $day->setTime(19, 30);
+        Carbon::setTestNow($this->happened($evening) ? $evening : $this->now);
+        $operations = app(Floor::class)->query(Operation::class, $this->company)->where('style_id', $this->styles[$order]->getKey())->orderBy('sort_order')->pluck('id')->values();
+        $operators = array_keys(array_filter($this->workers, fn (array $worker) => $worker['line'] === $line));
+        foreach ($operations as $index => $operation) {
+            $sharing = array_values(array_filter($operators, fn (string $code, int $at) => $at % $operations->count() === $index && ! isset($this->away[$date][$code]), ARRAY_FILTER_USE_BOTH));
+            foreach ($sharing as $share => $code) {
+                $count = intdiv($pieces, count($sharing)) + ($share === 0 ? $pieces % count($sharing) : 0);
+                app(PieceRates::class)->record($this->company, $this->company, [
+                    'op_id' => (string) Str::ulid(), 'employee_id' => $this->workers[$code]['id'], 'order_id' => $this->orders[$order],
+                    'operation_id' => $operation, 'worked_on' => $date, 'pieces' => $count,
+                ], $this->person('production'));
+            }
+        }
+    }
+
+    /** The month before last: calculated, submitted by accounts, approved by the owner, paid on the 7th. Last month: submitted, waiting for the owner. */
+    private function payroll(): void
+    {
+        $runs = app(Runs::class);
+        $accounts = $this->person('accounts');
+        foreach ([2, 1] as $back) {
+            $month = $this->today->subMonthsNoOverflow($back)->startOfMonth();
+            $opened = $month->addMonth()->addDay();
+            $this->at($opened, '10:00');
+            if (! $this->happened()) {
+                continue;
+            }
+            $run = $runs->open($this->company, $month->format('Y-m'), $accounts);
+            $run = $runs->calculate($this->company, $run, $run->version, $accounts);
+            $run = $runs->submit($this->company, $run, $run->version, $accounts);
+            if ($back === 1) {
+                continue;
+            }
+            $this->at($opened->addDays(2), '12:00');
+            $run = $runs->approve($this->company, $run, $run->version, $this->owner());
+            $this->at($month->addMonth()->addDays(6), '11:00');
+            if ($run->status === Run::APPROVED) {
+                $runs->pay($this->company, $run, $run->version, $month->addMonth()->addDays(6), $accounts);
+            }
+        }
     }
 }

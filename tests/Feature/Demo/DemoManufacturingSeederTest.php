@@ -14,10 +14,16 @@ use Modules\FactoryErp\Models\Downtime;
 use Modules\FactoryErp\Models\InlineCheck;
 use Modules\FactoryErp\Models\Order as FactoryOrder;
 use Modules\FactoryErp\Models\Output;
+use Modules\FactoryErp\Models\PieceTicket;
 use Modules\FactoryErp\Models\Realisation;
 use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Services\Floor;
+use Modules\Attendance\Models\Punch;
+use Modules\Attendance\Services\Workplace;
+use Modules\Hrm\Directory\EmployeeDirectory;
 use Modules\Merchandising\Models\Inquiry;
+use Modules\Payroll\Models\Run;
+use Modules\Payroll\Services\Payrolls;
 use Modules\Merchandising\Models\Quotation;
 use Modules\Merchandising\Models\TnaTask;
 use Modules\Merchandising\Services\Merchandise;
@@ -31,11 +37,11 @@ use Modules\ProductionPlanning\Models\Plan;
 use Modules\ProductionPlanning\Services\Planner;
 
 /*
- * SHOW-5d: the demo garments factory's three months of orders, floor and export, made through the modules' own services on
+ * SHOW-5d: the demo garments factory's three months of orders, floor, export and workers, made through the modules' own services on
  * any day; nothing dated after the moment it runs; run twice it adds nothing; nothing leaves the platform.
  */
 
-it('fills the demo garments factory with three months of orders, floor and export, once, on any day', function (string $now) {
+it('fills the demo garments factory with three months of orders, floor, export and workers, once, on any day', function (string $now) {
     $this->travelTo(CarbonImmutable::parse($now, 'UTC'));
     $this->seed([...DatabaseSeeder::BASE, DemoHierarchySeeder::class, DemoModulesSeeder::class]);
     DemoHierarchySeeder::group(Partner::query()->where('is_house', true)->first())->forceFill(['is_demo' => true])->save();
@@ -68,6 +74,12 @@ it('fills the demo garments factory with three months of orders, floor and expor
         ->and($floor(InlineCheck::class)->count())->toBeGreaterThan(5)
         ->and($floor(Downtime::class)->count())->toBe(1)
         ->and($floor(Output::class)->where('worked_on', '>', now()->addDay()->toDateString())->exists())->toBeFalse()
+        // SHOW-5d-1c: the workers, their punches, piece tickets and payroll.
+        ->and(count(app(EmployeeDirectory::class)->inUnits($company, [$company->id])))->toBe(28)
+        ->and(app(Workplace::class)->query(Punch::class, $company)->count())->toBeGreaterThan(1000)
+        ->and(app(Workplace::class)->query(Punch::class, $company)->where('punched_at', '>', now())->exists())->toBeFalse()
+        ->and($floor(PieceTicket::class)->sum('amount_minor'))->toBeGreaterThan(0)
+        ->and(app(Payrolls::class)->query(Run::class, $company)->orderBy('period')->pluck('status')->all())->toBe([Run::PAID, Run::PENDING])
         // Nothing after the moment it ran, nothing sent.
         ->and($merch(Inquiry::class)->where('created_at', '>', now())->exists())->toBeFalse()
         ->and($buy(Receipt::class)->where('created_at', '>', now())->exists())->toBeFalse()
