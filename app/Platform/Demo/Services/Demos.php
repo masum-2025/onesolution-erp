@@ -271,9 +271,26 @@ class Demos
     {
         $user = $person?->membership->user ?? $demo->user;
         $organizationId = $person?->membership->organization_id ?? $demo->organization_id;
+        if ($person === null && $demo->product === self::ALL) {
+            $this->reachEveryCompany($demo);
+        }
         app(SessionSignIn::class)->finish($request, $user);
         app(EnterSessionContext::class)->forOrganization($request, $user, $organizationId);
         $as = $person === null ? [] : ['as' => $person->role?->template_key ?? $person->role?->key ?? $person->kind];
         $this->audit->record('demo.entered', $demo, new: ['product' => $demo->product, ...$as], actor: $user, organizationId: $organizationId);
+    }
+
+    /**
+     * The group visitor ("/demo/all") switches companies, and switching needs a membership
+     * in the company itself: it gets one in every company of the demo group that it lacks,
+     * also companies added after the demo was made. Never outside the group; the visitor
+     * already holds the group's seat, so no seat is taken.
+     */
+    private function reachEveryCompany(Demo $demo): void
+    {
+        $have = OrganizationMembership::query()->where('user_id', $demo->user_id)->pluck('organization_id');
+        Organization::query()->where('parent_id', $demo->organization_id)->where('type', OrganizationType::Company)
+            ->whereNotIn('id', $have)->orderBy('id')->get()
+            ->each(fn (Organization $company) => app(AddMember::class)->handle($company, $demo->user, MembershipType::Owner, AccessScope::Descendants));
     }
 }
