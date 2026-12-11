@@ -123,6 +123,17 @@ jobs:
 
       # Phase 8-2: a real backup with the database's own dump tool, restored into a
       # separate database and checked (the same commands the servers schedule).
+      # The runner's own pg_dump may be newer than the server (postgres:16) and write
+      # settings a 16 server refuses on restore: use the tools of the server's version.
+      - name: PostgreSQL 16 client tools
+        if: matrix.connection == 'pgsql'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-client-16
+          /usr/lib/postgresql/16/bin/pg_dump --version
+          echo "BACKUP_PG_DUMP=/usr/lib/postgresql/16/bin/pg_dump" >> "$GITHUB_ENV"
+          echo "BACKUP_PSQL=/usr/lib/postgresql/16/bin/psql" >> "$GITHUB_ENV"
+
       - name: Backup and restore drill
         env:
           BACKUP_DRILL_DATABASE: onesolution_erp_restore_drill
@@ -130,6 +141,7 @@ jobs:
           if [ "${{ matrix.connection }}" = "mysql" ]; then
             mysql -h 127.0.0.1 -P ${{ matrix.port }} -u root -psecret -e "CREATE DATABASE IF NOT EXISTS onesolution_erp_restore_drill"
           else
+            pg_dump --version
             PGPASSWORD=secret createdb -h 127.0.0.1 -U postgres onesolution_erp_restore_drill
           fi
           php artisan migrate --force
