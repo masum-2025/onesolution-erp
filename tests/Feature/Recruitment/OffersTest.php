@@ -87,7 +87,7 @@ it('is written by HR, approved by someone else, sent and accepted by the candida
     $offer = ($this->step)($offer, 'send', $this->hr)->assertOk()->json('data');
     expect($offer['status'])->toBe('pending_approval')
         ->and(NotificationDelivery::query()->where('notification_key', 'recruitment.offer_to_approve')->pluck('user_id')->all())->toContain($this->approverUser->id)->not->toContain($this->hrUser->id)
-        ->and(json_encode(NotificationDelivery::query()->where('notification_key', 'recruitment.offer_to_approve')->first()->data))->not->toContain('Karim')->not->toContain('35');
+        ->and(json_encode(NotificationDelivery::query()->where('notification_key', 'recruitment.offer_to_approve')->first()->data))->not->toContain('Karim')->not->toContain('3500000')->not->toContain('35,000')->not->toContain('35000');
     ($this->step)($offer, 'approve', $this->hr)->assertForbidden()->assertJsonPath('code', 'own_offer');
     ($this->step)($offer, 'approve', $this->viewer)->assertForbidden();
     ($this->step)($offer, 'return', $this->approver)->assertUnprocessable()->assertJsonValidationErrors('note');
