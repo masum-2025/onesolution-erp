@@ -5,9 +5,11 @@ namespace Modules\Projects\Http;
 use App\Models\User;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Models\Organization;
+use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Modules\Projects\Models\Member;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Models\TaskAssignee;
@@ -29,6 +31,52 @@ class ProjectsPresenter
 
     /** @var array<string, string> */
     private array $names = [];
+
+    /** @var array<string, string|null> The signed-in person's team role per project (PJ-2). */
+    private array $roles = [];
+
+    /** The request the roles were read for (a reused presenter must not keep another request's roles). */
+    private ?int $rolesRequest = null;
+
+    /**
+     * Remember the signed-in person's team roles for a list of projects.
+     *
+     * @param  Collection<int, Project>  $projects
+     */
+    public function loadRoles(Collection $projects): void
+    {
+        $user = auth()->user();
+        if ($this->rolesRequest !== spl_object_id(request())) {
+            $this->roles = [];
+            $this->rolesRequest = spl_object_id(request());
+        }
+        $missing = $projects->reject(fn (Project $project) => array_key_exists($project->getKey(), $this->roles));
+        if ($user === null || $missing->isEmpty()) {
+            return;
+        }
+        foreach ($missing->groupBy('organization_id') as $organizationId => $group) {
+            $found = Member::inTenantOf($organizationId)->withoutGlobalScope(OrganizationScope::class)
+                ->whereIn('project_id', $group->map(fn (Project $project) => $project->getKey())->all())->where('user_id', $user->getKey())->pluck('role', 'project_id')->all();
+            foreach ($group as $project) {
+                $this->roles[$project->getKey()] = $found[$project->getKey()] ?? null;
+            }
+        }
+    }
+
+    /** The signed-in person's role on the project's team, if any. */
+    public function roleOf(Project $project): ?string
+    {
+        $this->loadRoles(collect([$project]));
+
+        return $this->roles[$project->getKey()] ?? null;
+    }
+
+    /** Runs the project's tasks: projects.manage there, or its team manager who works on projects. */
+    private function runsTasks(Organization $unit, Project $project): bool
+    {
+        return Gate::allows('projects.manage', $unit)
+            || ($this->roleOf($project) === Member::MANAGER && Gate::allows('projects.work', $unit));
+    }
 
     /**
      * Remember people's names for a list.
@@ -52,6 +100,7 @@ class ProjectsPresenter
         $unit = $this->unit($project->organization_id);
         $writes = $unit !== null && app(CurrentContext::class)->canWriteTo($unit->getKey());
         $manages = $writes && Gate::allows('projects.manage', $unit);
+        $runs = $writes && $this->runsTasks($unit, $project);
         $this->loadNames([$project->manager_id]);
 
         return [
@@ -74,9 +123,13 @@ class ProjectsPresenter
             // Opened from a connected client's renewal request: the answer and the result go back over it.
             'connected' => $project->connection_id !== null,
             'version' => $project->version,
+            // The signed-in person's place on the team (manager, member, viewer or none).
+            'my_role' => $this->roleOf($project),
             'can' => [
                 'edit' => $manages && $project->isOpen(),
-                'tasks' => $manages && $project->isOpen(),
+                'tasks' => $runs && $project->isOpen(),
+                // PJ-2: add, change and remove the team.
+                'team' => $runs && $project->isOpen(),
                 'send_result' => $manages && $project->connection_id !== null && $project->status !== Project::CANCELLED,
                 'steps' => $manages ? $this->steps($project) : [],
             ],
@@ -91,7 +144,7 @@ class ProjectsPresenter
     {
         $unit = $this->unit($task->organization_id);
         $writes = $unit !== null && app(CurrentContext::class)->canWriteTo($unit->getKey()) && $project->isOpen();
-        $manages = $writes && Gate::allows('projects.manage', $unit);
+        $manages = $writes && $this->runsTasks($unit, $project);
         $mine = $viewer !== null && $people->contains('user_id', $viewer->getKey());
         $this->loadNames([...$people->pluck('user_id')->all(), $task->done_by]);
 
@@ -169,6 +222,46 @@ class ProjectsPresenter
             'steps' => $steps?->map(fn (TemplateTask $step) => [
                 'title' => $step->textIn('title'), 'titles' => $step->texts('title'), 'due_after_days' => $step->due_after_days,
             ])->values(),
+        ];
+    }
+
+    /**
+     * The team, managers first (PJ-2).
+     *
+     * @param  Collection<int, Member>  $members
+     * @param  array<string, int>  $openTasks
+     * @return list<array<string, mixed>>
+     */
+    public function team(Project $project, Collection $members, array $openTasks, bool $changes): array
+    {
+        $this->loadNames($members->pluck('user_id')->all());
+        $order = array_flip(Member::ROLES);
+
+        return $members->sortBy(fn (Member $member) => [$order[$member->role] ?? 9, mb_strtolower($this->names[$member->user_id] ?? '')])
+            ->map(fn (Member $member) => $this->member($project, $member, $openTasks[$member->user_id] ?? 0, $changes))->values()->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function member(Project $project, Member $member, int $openTasks, bool $changes): array
+    {
+        $this->loadNames([$member->user_id]);
+        // The project's manager stays; someone with open tasks keeps them until they go to someone else.
+        $isProjectManager = $member->user_id === $project->manager_id;
+
+        return [
+            'id' => $member->getKey(),
+            'user_id' => $member->user_id,
+            'name' => $this->names[$member->user_id] ?? null,
+            'role' => $member->role,
+            'open_tasks' => $openTasks,
+            'project_manager' => $isProjectManager,
+            'version' => $member->version,
+            'can' => [
+                'change' => $changes && ! $isProjectManager,
+                'remove' => $changes && ! $isProjectManager && $openTasks === 0,
+            ],
         ];
     }
 

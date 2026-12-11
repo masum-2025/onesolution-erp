@@ -25,6 +25,11 @@ return [
         'name' => 'Client',
         'company_name' => 'Company',
     ],
+    'team_roles' => [
+        'manager' => 'Manager',
+        'member' => 'Member',
+        'viewer' => 'Viewer',
+    ],
     'errors' => [
         'not_workplace' => 'Projects run at a company or a branch that is open. Choose one of them.',
         'advice_not_found' => 'This payment advice was not found on this project. Open the project again.',
@@ -58,6 +63,13 @@ return [
         'item_not_found' => 'This checklist item was not found on the task. Reload the task.',
         'too_many_items' => 'A task\'s checklist can have at most :max items. Split the work into another task.',
         'checklist_open' => ':count checklist item(s) are still open. Tick them, or remove the ones not needed, then mark the task done.',
+        'member_not_found' => 'This person is not on the project\'s team any more. Reload the project.',
+        'not_teamable' => 'Choose someone who works on projects here. A viewer may also be someone who only sees projects.',
+        'already_on_team' => 'This person is already on the team. Change their role instead.',
+        'team_full' => 'A project\'s team can have at most :max people. Remove someone first, or ask to raise the limit.',
+        'project_manager_stays' => 'The project\'s manager stays a team manager. Choose another project manager first.',
+        'member_has_tasks' => 'This person still has :count open task(s) here. Give those tasks to someone else first.',
+        'not_on_team' => 'Tasks go only to the project\'s managers and members. Add the person to the team first.',
         'not_your_task' => 'You can change only the tasks you are on. Ask the project\'s manager.',
     ],
 ];

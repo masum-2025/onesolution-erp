@@ -35,6 +35,7 @@ class Tasks
         private Notifier $notifier,
         private AuditLogger $audit,
         private Checklists $checklists,
+        private Teams $teams,
     ) {}
 
     /**
@@ -101,7 +102,7 @@ class Tasks
     {
         $unit = Organization::query()->findOrFail($project->organization_id);
         $userIds = array_values(array_unique($data['user_ids'] ?? []));
-        $this->checkPeople($unit, $userIds, $data['lead_id'] ?? null);
+        $this->checkPeople($project, $unit, $userIds, $data['lead_id'] ?? null);
 
         $task = $this->place->transaction($unit, function () use ($unit, $project, $data, $userIds, $actor) {
             $project = $this->openProject($project);
@@ -206,7 +207,7 @@ class Tasks
     {
         $unit = Organization::query()->findOrFail($project->organization_id);
         $userIds = array_values(array_unique($userIds));
-        $this->checkPeople($unit, $userIds, $leadId);
+        $this->checkPeople($project, $unit, $userIds, $leadId);
 
         [$task, $added] = $this->place->transaction($unit, function () use ($project, $task, $baseVersion, $userIds, $leadId, $actor) {
             $this->openProject($project);
@@ -305,7 +306,7 @@ class Tasks
     /**
      * @param  list<string>  $userIds
      */
-    private function checkPeople(Organization $unit, array $userIds, ?string $leadId): void
+    private function checkPeople(Project $project, Organization $unit, array $userIds, ?string $leadId): void
     {
         $max = (int) $this->rules->get('projects.max_assignees', $this->contexts->forOrganization($unit));
         if (count($userIds) > $max) {
@@ -313,6 +314,10 @@ class Tasks
         }
         if (($leadId !== null && ! in_array($leadId, $userIds, true)) || ! $this->people->allAssignable($unit, $userIds)) {
             throw ProjectsException::notAssignable();
+        }
+        // PJ-2: only the project's managers and members.
+        if (array_diff($userIds, $this->teams->workerIds($project)) !== []) {
+            throw ProjectsException::notOnTeam();
         }
     }
 

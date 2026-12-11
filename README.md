@@ -1613,8 +1613,19 @@ is needed; CRM is used for clients when it is on.
   `…/items/{item}` (PATCH `title`/`done`, DELETE with `base_version`). Screens (PJ-1b): the
   task drawer's "Checklist" (tick, add, tap a name to rename, up/down, remove with Undo, a
   progress bar); the card shows "3/5" (green when all are done) on the board and in My tasks.
-- **Who may be given a task:** people holding `projects.work` or `projects.manage` at the
-  project's unit (owners included).
+- **Project team (PJ-2a):** `prj_members` (project, person, role `manager`/`member`/`viewer`,
+  `version`, `op_id`). The project's manager is always a team manager (`project_manager_stays`).
+  The team sees its projects without `projects.view` (list and page; others get 404); a viewer
+  only reads; a team manager who holds `projects.work` runs this project's tasks and team (the
+  project itself, its steps and money stay with `projects.manage`). Managers and members need
+  `projects.work`/`projects.manage`; a viewer may also hold only `projects.view`
+  (`not_teamable`). Someone with open tasks stays until the tasks go to someone else
+  (`member_has_tasks`). Rule `projects.max_team_size` (50). Audited (`projects.member_*`);
+  `projects.team_added` tells the person added. The migration puts each project's manager
+  (manager) and today's task people (member) on the team. API: `{id}/team` (GET with
+  `meta.choices`, POST), `{id}/team/{member}` (PATCH `role`, DELETE, both with `base_version`).
+- **Who may be given a task:** the project's team managers and members (`not_on_team`), who
+  hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`
   daily 02:40 UTC tells a task's people once per due day when it is past it
   (`projects.overdue_alert`). Bell: your overdue and blocked tasks. Dashboard: projects under

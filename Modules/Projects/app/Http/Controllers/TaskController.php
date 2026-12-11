@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Exceptions\OrganizationAccessDenied;
 use App\Platform\Tenancy\Models\Organization;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +26,7 @@ use Modules\Projects\Models\Task;
 use Modules\Projects\Services\Checklists;
 use Modules\Projects\Services\ProjectBook;
 use Modules\Projects\Services\Tasks;
+use Modules\Projects\Services\Teams;
 use Modules\Projects\Services\Workplace;
 
 /**
@@ -43,6 +45,7 @@ class TaskController extends Controller
         private Tasks $tasks,
         private ProjectsPresenter $presenter,
         private Checklists $checklists,
+        private Teams $teams,
     ) {}
 
     /** The person's own tasks at the unit and below (not done unless asked), with their projects. */
@@ -115,8 +118,8 @@ class TaskController extends Controller
         $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
         $found = $this->projects->find($unit, $project);
         $item = $this->tasks->find($found, $task);
-        // Without projects.view: only the notes of one's own tasks.
-        if (! Gate::allows('projects.view', $unit) && ! $this->tasks->isOn($item, request()->user())) {
+        // Without projects.view: the project's team, or the notes of one's own tasks.
+        if (! $this->teams->canSee($unit, $found, request()->user()) && ! $this->tasks->isOn($item, request()->user())) {
             throw ProjectsException::notYourTask();
         }
 
@@ -137,7 +140,7 @@ class TaskController extends Controller
         $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
         $found = $this->projects->find($unit, $project);
         $item = $this->tasks->find($found, $task);
-        if (! Gate::allows('projects.view', $unit) && ! $this->tasks->isOn($item, request()->user())) {
+        if (! $this->teams->canSee($unit, $found, request()->user()) && ! $this->tasks->isOn($item, request()->user())) {
             throw ProjectsException::notYourTask();
         }
 
@@ -187,9 +190,18 @@ class TaskController extends Controller
      */
     private function managed(string $organization, string $project): array
     {
-        $unit = $this->unit($organization, 'projects.view');
+        $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
         $found = $this->projects->find($unit, $project);
-        $this->writable($found->organization_id, 'projects.manage');
+        if (! $this->teams->canSee($unit, $found, request()->user())) {
+            throw ProjectsException::projectNotFound();
+        }
+        if (! app(CurrentContext::class)->canWriteTo($found->organization_id)) {
+            throw OrganizationAccessDenied::writeOutsideScope();
+        }
+        // PJ-2: projects.manage there, or the project's team manager.
+        if (! $this->teams->canManage($found, request()->user())) {
+            throw new AuthorizationException(__('tenancy.errors.forbidden'));
+        }
 
         return [$found];
     }
@@ -208,7 +220,7 @@ class TaskController extends Controller
         if (! app(CurrentContext::class)->canWriteTo($at->getKey())) {
             throw OrganizationAccessDenied::writeOutsideScope();
         }
-        $manages = Gate::allows('projects.manage', $at);
+        $manages = $this->teams->canManage($found, $user);
         if (! $manages && ! (Gate::allows('projects.work', $at) && $this->tasks->isOn($item, $user))) {
             throw ProjectsException::notYourTask();
         }

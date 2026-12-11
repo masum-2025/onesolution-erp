@@ -56,6 +56,8 @@ return [
         // PJ-1: a task's checklist; on: a task with open items cannot be marked done.
         $rule('max_checklist_items', 'integer', 50, ['schema' => ['minimum' => 1, 'maximum' => 200], 'sort_order' => 60]),
         $rule('done_needs_checklist', 'boolean', false, ['sort_order' => 70]),
+        // PJ-2: the most people on one project's team.
+        $rule('max_team_size', 'integer', 50, ['schema' => ['minimum' => 1, 'maximum' => 200], 'sort_order' => 80]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],
@@ -93,6 +95,12 @@ return [
             'placeholders' => ['product', 'organization', 'project', 'task', 'due', 'by', 'link'],
             'audience' => 'client',
             'path' => '/projects/my-tasks',
+        ],
+        'projects.team_added' => [
+            'channels' => ['mail'],
+            'placeholders' => ['product', 'organization', 'project', 'role', 'by', 'link'],
+            'audience' => 'client',
+            'path' => '/projects',
         ],
         'projects.payment_advised' => [
             'channels' => ['mail'],

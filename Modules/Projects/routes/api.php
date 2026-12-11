@@ -6,6 +6,7 @@ use Modules\Projects\Http\Controllers\MoneyController;
 use Modules\Projects\Http\Controllers\PortalProjectController;
 use Modules\Projects\Http\Controllers\ProjectController;
 use Modules\Projects\Http\Controllers\TaskController;
+use Modules\Projects\Http\Controllers\TeamController;
 use Modules\Projects\Http\Controllers\TemplateController;
 
 /*
@@ -30,6 +31,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('{project}/tasks/{task}/notes', [TaskController::class, 'notes']);
         Route::get('{project}/tasks/{task}/items', [TaskController::class, 'items']);
         // The project's quotes (CRM) and invoices (Accounting), PRJ-2.
+        Route::get('{project}/team', [TeamController::class, 'index']);
         Route::get('{project}/money', [MoneyController::class, 'show']);
 
         Route::middleware('throttle:projects-writes')->group(function () {
@@ -51,6 +53,9 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::post('{project}/tasks/{task}/items/order', [TaskController::class, 'orderItems']);
             Route::patch('{project}/tasks/{task}/items/{entry}', [TaskController::class, 'changeItem']);
             Route::delete('{project}/tasks/{task}/items/{entry}', [TaskController::class, 'removeItem']);
+            Route::post('{project}/team', [TeamController::class, 'store']);
+            Route::patch('{project}/team/{member}', [TeamController::class, 'update']);
+            Route::delete('{project}/team/{member}', [TeamController::class, 'destroy']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

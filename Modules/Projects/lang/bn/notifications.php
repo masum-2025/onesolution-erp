@@ -22,6 +22,11 @@ return [
             'body' => '{{ project }} ({{ organization }})-এর "{{ task }}" কাজটার শেষ দিন ছিল {{ due }}, এখনো শেষ হয়নি।',
             'action' => 'আমার কাজ খুলুন',
         ],
+        'projects_team_added' => [
+            'subject' => 'আপনি {{ project }}-এর দলে আছেন',
+            'body' => '{{ by }} আপনাকে {{ project }} ({{ organization }})-এর দলে {{ role }} হিসেবে যোগ করেছেন।',
+            'action' => 'প্রজেক্ট খুলুন',
+        ],
     ],
     'catalog' => [
         'projects_task_assigned' => [
@@ -39,6 +44,10 @@ return [
         'projects_task_overdue' => [
             'name' => 'শেষ দিন পেরোনো কাজ',
             'description' => 'কাজের শেষ দিন পেরোলে আর শেষ না হলে, তার লোকদের একবার।',
+        ],
+        'projects_team_added' => [
+            'name' => 'প্রজেক্টের দলে যোগ',
+            'description' => 'প্রজেক্টের দলে যোগ হওয়া প্রত্যেককে (নিজেকে যিনি যোগ করেন তাঁকে নয়)।',
         ],
     ],
 ];

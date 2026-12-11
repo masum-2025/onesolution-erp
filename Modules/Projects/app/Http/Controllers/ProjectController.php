@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Modules\Projects\Exceptions\ProjectsException;
 use Modules\Projects\Http\Controllers\Concerns\FindsWorkplace;
 use Modules\Projects\Http\ProjectsPresenter;
 use Modules\Projects\Http\Requests\ClientRequest;
@@ -23,6 +24,7 @@ use Modules\Projects\Services\Clients;
 use Modules\Projects\Services\People;
 use Modules\Projects\Services\ProjectBook;
 use Modules\Projects\Services\Tasks;
+use Modules\Projects\Services\Teams;
 use Modules\Projects\Services\Templates;
 use Modules\Projects\Services\Workplace;
 
@@ -46,6 +48,7 @@ class ProjectController extends Controller
         private People $people,
         private Clients $clients,
         private ProjectsPresenter $presenter,
+        private Teams $teams,
     ) {}
 
     /** What the screens choose from here, and what the person may do. */
@@ -98,14 +101,19 @@ class ProjectController extends Controller
 
     public function index(Request $request, string $organization): JsonResponse
     {
-        $unit = $this->unit($organization, 'projects.view');
+        $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
         $filters = $request->validate([
             'status' => ['nullable', 'in:'.implode(',', Project::STATUSES)],
             'manager_id' => ['nullable', 'string', 'size:26'],
             'client_contact_id' => ['nullable', 'string', 'size:26'],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
+        // PJ-2: without projects.view, only the projects the person is on the team of.
+        if (! Gate::allows('projects.view', $unit)) {
+            $filters['only'] = $this->teams->projectIdsOf($unit, $this->place->subtreeIds($unit), $request->user());
+        }
         $projects = $this->projects->list($unit, $filters);
+        $this->presenter->loadRoles($projects);
         $counts = $this->counts($unit, $projects);
 
         return response()->json([
@@ -126,9 +134,13 @@ class ProjectController extends Controller
 
     public function show(Request $request, string $organization, string $project): JsonResponse
     {
-        $unit = $this->unit($organization, 'projects.view');
+        $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
+        $found = $this->projects->find($unit, $project);
+        if (! $this->teams->canSee($unit, $found, $request->user())) {
+            throw ProjectsException::projectNotFound();
+        }
 
-        return response()->json(['data' => $this->detail($unit, $this->projects->find($unit, $project), $request->user())]);
+        return response()->json(['data' => $this->detail($unit, $found, $request->user())]);
     }
 
     public function update(ProjectRequest $request, string $organization, string $project): JsonResponse

@@ -22,6 +22,11 @@ return [
             'body' => 'The task "{{ task }}" in {{ project }} ({{ organization }}) was due on {{ due }} and is not done yet.',
             'action' => 'Open my tasks',
         ],
+        'projects_team_added' => [
+            'subject' => 'You are on the team of {{ project }}',
+            'body' => '{{ by }} added you to the team of {{ project }} ({{ organization }}) as {{ role }}.',
+            'action' => 'Open projects',
+        ],
     ],
     'catalog' => [
         'projects_task_assigned' => [
@@ -39,6 +44,10 @@ return [
         'projects_task_overdue' => [
             'name' => 'Task past its due day',
             'description' => 'To a task\'s people, once, when it passes its due day and is not done.',
+        ],
+        'projects_team_added' => [
+            'name' => 'Added to a project team',
+            'description' => 'To each person added to a project\'s team (not the person who added themselves).',
         ],
     ],
 ];

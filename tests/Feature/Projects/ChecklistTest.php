@@ -37,6 +37,8 @@ beforeEach(function () {
 
     $this->project = $this->asToken($this->manager)->postJson(($this->api)(), ['name' => 'Rider BSCI', 'client_name' => 'Rider Group', 'starts_on' => '2026-11-01'])
         ->assertCreated()->json('data');
+    // PJ-2: tasks go to the project's team.
+    $this->asToken($this->manager)->postJson(($this->api)("{$this->project['id']}/team"), ['user_id' => $this->ayesha->id, 'role' => 'member'])->assertCreated();
     $this->task = $this->asToken($this->manager)->postJson(($this->api)("{$this->project['id']}/tasks"), ['title' => 'Collect wage records', 'user_ids' => [$this->ayesha->id]])
         ->assertCreated()->json('data');
     $this->items = ($this->api)("{$this->project['id']}/tasks/{$this->task['id']}/items");

@@ -186,6 +186,45 @@ class ProjectsException extends TenancyException
         return new self('connection_closed', 409);
     }
 
+    public static function memberNotFound(): self
+    {
+        return new self('member_not_found', 404);
+    }
+
+    /** PJ-2: managers and members work on projects here; viewers at least see them. */
+    public static function notTeamable(): self
+    {
+        return new self('not_teamable', 422, [], ['field' => 'user_id']);
+    }
+
+    public static function alreadyOnTeam(): self
+    {
+        return new self('already_on_team', 409, [], ['field' => 'user_id']);
+    }
+
+    public static function teamFull(int $max): self
+    {
+        return new self('team_full', 422, ['max' => $max]);
+    }
+
+    /** The project's manager stays a team manager (choose another project manager first). */
+    public static function projectManagerStays(): self
+    {
+        return new self('project_manager_stays', 409);
+    }
+
+    /** Their open tasks go to someone else first. */
+    public static function memberHasTasks(int $open): self
+    {
+        return new self('member_has_tasks', 409, ['count' => $open]);
+    }
+
+    /** Tasks go only to the project's managers and members. */
+    public static function notOnTeam(): self
+    {
+        return new self('not_on_team', 422, [], ['field' => 'user_ids']);
+    }
+
     /** Someone with projects.work changes only tasks they are on. */
     public static function notYourTask(): self
     {

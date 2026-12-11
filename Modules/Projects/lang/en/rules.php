@@ -29,4 +29,8 @@ return [
         'label' => 'Tick the checklist before a task is done',
         'description' => 'On: a task cannot be marked done while its checklist has open items.',
     ],
+    'max_team_size' => [
+        'label' => 'People on one project\'s team',
+        'description' => 'The most people (managers, members and viewers) one project\'s team may have.',
+    ],
 ];

@@ -104,6 +104,9 @@ it('works without CRM: the client is a name', function () {
 
 it('gives a task to several people; they move it and add notes, others cannot', function () {
     $project = ($this->open)()->assertCreated()->json('data');
+    foreach ([$this->ayesha, $this->karim] as $person) {
+        $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/team"), ['user_id' => $person->id, 'role' => 'member'])->assertCreated();
+    }
     $task = $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/tasks"), [
         'title' => 'Collect wage records', 'due_on' => '2026-11-05', 'priority' => 'high', 'user_ids' => [$this->ayesha->id, $this->karim->id], 'lead_id' => $this->ayesha->id, 'op_id' => 'off-1',
     ])->assertCreated()->json('data');
@@ -164,6 +167,9 @@ it('moves a project through its steps; tasks change only while it is open', func
 
 it('tells a task\'s people once when it passes its due day', function () {
     $project = ($this->open)()->json('data');
+    foreach ([$this->ayesha, $this->karim] as $person) {
+        $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/team"), ['user_id' => $person->id, 'role' => 'member'])->assertCreated();
+    }
     $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/tasks"), ['title' => 'Send the plan', 'due_on' => '2026-11-02', 'user_ids' => [$this->ayesha->id, $this->karim->id]])->assertCreated();
     $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/tasks"), ['title' => 'Nobody yet', 'due_on' => '2026-11-02'])->assertCreated();
     NotificationDelivery::query()->delete();
@@ -197,7 +203,8 @@ it('keeps projects to the right people, units and tenants', function () {
     $worker = createMember($this->w->c1, MembershipType::Staff, AccessScope::Descendants);
     giveRoles($worker, $this->w->c1, makeRole($this->w->c1, ['projects.work'], 'Helper'));
     ($this->as)($worker)->getJson(($this->api)('my-tasks'))->assertOk();
-    ($this->as)($worker)->getJson(($this->api)($project['id']))->assertForbidden();
+    // Not on the project's team (PJ-2): as if it were not there.
+    ($this->as)($worker)->getJson(($this->api)($project['id']))->assertNotFound();
 
     // Templates: kept by a group or a company with projects.configure; one kept above is changed there.
     $template = ($this->template)();
@@ -224,6 +231,9 @@ it('works for a client kept in its own database', function () {
     placeClient($this->w->g1);
     $template = ($this->template)();
     $project = ($this->open)(['template_id' => $template['id']])->assertCreated()->json('data');
+    foreach ([$this->ayesha] as $person) {
+        $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/team"), ['user_id' => $person->id, 'role' => 'member'])->assertCreated();
+    }
     $this->asToken($this->manager)->postJson(($this->api)("{$project['id']}/tasks"), ['title' => 'Extra', 'user_ids' => [$this->ayesha->id]])->assertCreated();
 
     expect(Task::inTenantOf($this->w->c1)->withoutGlobalScope(OrganizationScope::class)->where('project_id', $project['id'])->count())->toBe(4);

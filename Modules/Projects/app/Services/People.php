@@ -32,6 +32,24 @@ class People
     }
 
     /**
+     * People who may be on a project's team (PJ-2): those who work on or
+     * manage projects here, and, as viewers, those who only see them.
+     *
+     * @return Collection<int, User>
+     */
+    public function teamable(Organization $unit, bool $viewer): Collection
+    {
+        $people = $this->assignable($unit);
+        if ($viewer) {
+            $people = $people->merge($this->recipients->holding('projects.view', $unit))
+                ->unique(fn (User $user) => $user->getKey())
+                ->sortBy(fn (User $user) => mb_strtolower((string) $user->name))->values();
+        }
+
+        return $people;
+    }
+
+    /**
      * @param  list<string>  $userIds
      */
     public function allAssignable(Organization $unit, array $userIds): bool

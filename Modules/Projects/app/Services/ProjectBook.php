@@ -45,12 +45,13 @@ class ProjectBook
         private RuleContextFactory $contexts,
         private OrganizationSettingsResolver $settings,
         private AuditLogger $audit,
+        private Teams $teams,
     ) {}
 
     /**
      * Projects at the unit and below, newest first.
      *
-     * @param  array{status?: string|null, manager_id?: string|null, client_contact_id?: string|null, q?: string|null}  $filters
+     * @param  array{status?: string|null, manager_id?: string|null, client_contact_id?: string|null, q?: string|null, only?: list<string>}  $filters  only: just these projects (a team's, PJ-2)
      * @return Collection<int, Project>
      */
     public function list(Organization $unit, array $filters = [], int $limit = 500): Collection
@@ -58,6 +59,7 @@ class ProjectBook
         $needle = trim((string) ($filters['q'] ?? ''));
 
         return $this->place->query(Project::class, $unit, $this->place->subtreeIds($unit))
+            ->when(array_key_exists('only', $filters), fn ($query) => $query->whereKey($filters['only']))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['manager_id'] ?? null, fn ($query, $manager) => $query->where('manager_id', $manager))
             ->when($filters['client_contact_id'] ?? null, fn ($query, $client) => $query->where('client_contact_id', $client))
@@ -126,6 +128,7 @@ class ProjectBook
 
             $this->audit->record('projects.project_opened', $project, new: [...$this->values($project), 'tasks' => $steps->count()],
                 actor: $actor, organizationId: $unit->getKey());
+            $this->teams->keepManager($project, $actor);
 
             return $project;
         });
@@ -158,6 +161,7 @@ class ProjectBook
             $project->version++;
             $project->save();
             $this->audit->record('projects.project_changed', $project, old: $old, new: $this->values($project), actor: $actor, organizationId: $project->organization_id);
+            $this->teams->keepManager($project, $actor);
 
             return $project;
         });
