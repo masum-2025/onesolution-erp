@@ -56,6 +56,8 @@ in the project dialog is hidden. Found on the live server 2026-12-11.
 
 ### PJ-2: project team (a ≈1.5h, b ≈1h)
 
+Done 2026-12-12 (PJ-2a c09ae389, PJ-2b a2cb3c8b). PJ-1 done the same day (5e388639).
+
 - `prj_members`: project_id, user_id, role (`manager`, `member`, `viewer`), added_by.
 - Tasks can only be given to team members. The team sees the project even without branch-wide
   rights; a viewer only reads.
