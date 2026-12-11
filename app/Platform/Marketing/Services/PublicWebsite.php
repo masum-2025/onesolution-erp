@@ -140,7 +140,8 @@ class PublicWebsite
         $address = fn (string $path, string $code) => $signature === null
             ? $base.($code === $main ? '' : '/'.$code).'/'.$path.$lookQuery
             : $base.'?'.http_build_query([...$signature, 'page' => $path, 'lang' => $code]);
-        $link = function (?string $url) use ($address, $locale, $appBase): string {
+        $onHome = (bool) ($page['is_home'] ?? false);
+        $link = function (?string $url) use ($address, $locale, $appBase, $onHome): string {
             $url = (string) $url;
             if ($url === '') {
                 return '#';
@@ -150,6 +151,11 @@ class PublicWebsite
             }
             if (str_starts_with($url, '/')) {
                 [$path, $anchor] = array_pad(explode('#', $url, 2), 2, null);
+                // A part of the home page from the home page itself ("/#solutions"): stay on this page,
+                // also where it is shown in place at the app's "/" (not "/site#solutions").
+                if ($onHome && $anchor !== null && trim($path, '/') === '') {
+                    return '#'.$anchor;
+                }
 
                 return $address(trim($path, '/'), $locale).($anchor !== null ? '#'.$anchor : '');
             }
