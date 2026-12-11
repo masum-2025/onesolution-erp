@@ -26,7 +26,7 @@ use Modules\Patients\Events\PatientsMerged;
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-02 04:00:00', 'UTC'));
     config(['tenancy.throttle.sensitive' => 1000]);
-    $this->w = tenancyWorld();
+    $this->w = tenancyWorld('hospital');
     setPlan($this->w->g1, 'business');
     toggles()->enable($this->w->g1, 'patients', 'Test setup');
 

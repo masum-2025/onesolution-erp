@@ -91,6 +91,7 @@
         "partner_rules": "Settings for all clients",
         "partner_brand": "Brand",
         "partner_domains": "Domains",
+        "partner_demos": "Live demos",
         "partner_website": "Website",
         "partner_modules": "Modules",
         "partner_support": "Support access",
@@ -174,7 +175,11 @@
     "states": {
         "loading": "Loading…",
         "error_title": "Could not load this",
-        "offline_title": "You are offline"
+        "offline_title": "You are offline",
+        "refused_title": "Permission needed",
+        "refused_copy": "Copy a request",
+        "refused_request": "Please give me the permission {permissions} in {organization}.",
+        "refused_or": "or"
     },
     "theme": {
         "label": "Appearance",

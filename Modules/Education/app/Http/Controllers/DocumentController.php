@@ -47,7 +47,7 @@ class DocumentController extends Controller
         $page = $this->education->query(Document::class, $company)->whereIn('unit_id', $this->unitIds($unit))
             ->when($filters['student_id'] ?? null, fn ($query, $student) => $query->where('student_id', $student))
             ->when($filters['kind'] ?? null, fn ($query, $kind) => $query->where('kind', $kind))
-            ->when($filters['q'] ?? null, fn ($query, $term) => $query->where('number', 'like', '%'.strtoupper($term).'%'))
+            ->when($filters['q'] ?? null, fn ($query, $term) => $query->whereLike('number', '%'.strtoupper($term).'%'))
             ->when(($filters['status'] ?? null) === 'revoked', fn ($query) => $query->whereNotNull('revoked_at'))
             ->when(($filters['status'] ?? null) === 'valid', fn ($query) => $query->whereNull('revoked_at')->where(fn ($inner) => $inner->whereNull('valid_until')->orWhere('valid_until', '>=', $today)))
             ->when(($filters['status'] ?? null) === 'expired', fn ($query) => $query->whereNull('revoked_at')->where('valid_until', '<', $today))

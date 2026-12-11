@@ -178,9 +178,9 @@ class ContactController extends Controller
         if (! empty($filters['q'])) {
             $needle = trim($filters['q']);
             $phone = $this->contacts->phone($company, $needle);
-            $query->where(fn ($inner) => $inner->where('name', 'like', "%{$needle}%")->orWhere('company_name', 'like', "%{$needle}%")
-                ->orWhere('email', 'like', '%'.mb_strtolower($needle).'%')->when($phone !== null, fn ($or) => $or->orWhere('phone', $phone))
-                ->when($phone === null && preg_match('/^\+?\d{4,}$/', $needle) === 1, fn ($or) => $or->orWhere('phone', 'like', '%'.ltrim($needle, '+0').'%')));
+            $query->where(fn ($inner) => $inner->whereLike('name', "%{$needle}%")->orWhereLike('company_name', "%{$needle}%")
+                ->orWhereLike('email', '%'.mb_strtolower($needle).'%')->when($phone !== null, fn ($or) => $or->orWhere('phone', $phone))
+                ->when($phone === null && preg_match('/^\+?\d{4,}$/', $needle) === 1, fn ($or) => $or->orWhereLike('phone', '%'.ltrim($needle, '+0').'%')));
         }
         if (! empty($filters['tag'])) {
             $query->whereJsonContains('tags', $filters['tag']);

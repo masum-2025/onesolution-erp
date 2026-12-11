@@ -300,6 +300,8 @@ class BillingRun
             ->where('partner_id', $partner->getKey())
             ->whereNull('parent_id')
             ->where('status', OrganizationStatus::Active)
+            // SHOW-5a: the public demos are nobody's client.
+            ->where('is_demo', false)
             ->lazyById();
     }
 

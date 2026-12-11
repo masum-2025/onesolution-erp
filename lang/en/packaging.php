@@ -55,6 +55,15 @@ return [
         ],
     ],
 
+    // The sectors of the website and the add-on store (SHOW-1); "sectors" below are their categories.
+    'sector_groups' => [
+        'education' => 'Education',
+        'healthcare' => 'Healthcare',
+        'trade' => 'Trade',
+        'manufacturing' => 'Manufacturing',
+        'general' => 'General business',
+    ],
+
     'sectors' => [
         'general' => [
             'name' => 'General business',
@@ -67,6 +76,10 @@ return [
         'factory' => [
             'name' => 'Factory',
             'description' => 'Workers, shifts, payroll, stock and production.',
+        ],
+        'garments' => [
+            'name' => 'Garments factory',
+            'description' => "Buyers' orders, samples, planning, production, workers and payroll.",
         ],
         'retail' => [
             'name' => 'Retail shop',

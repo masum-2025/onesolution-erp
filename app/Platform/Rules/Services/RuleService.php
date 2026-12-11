@@ -58,9 +58,10 @@ class RuleService
         ?CarbonInterface $effectiveFrom = null,
         bool $trusted = false,
         array $auditContext = [],
+        bool $moduleMayBeOff = false,
     ): RuleValue {
         $rule = $this->catalog->get($key);
-        $this->assertAllowed($target, $rule, $mode, $value, $countryCode, $effectiveFrom);
+        $this->assertAllowed($target, $rule, $mode, $value, $countryCode, $effectiveFrom, $moduleMayBeOff);
 
         return DB::transaction(function () use ($target, $rule, $mode, $value, $reason, $actor, $countryCode, $effectiveFrom, $trusted, $auditContext) {
             // Lock the rows, then take the highest (PostgreSQL refuses FOR UPDATE with MAX()).
@@ -287,7 +288,11 @@ class RuleService
         return $changes;
     }
 
-    public function assertAllowed(RuleTarget $target, RuleDefinition $rule, RuleMode $mode, mixed $value, ?string $countryCode, ?CarbonInterface $effectiveFrom): void
+    /**
+     * $moduleMayBeOff: a module the company can have (in its plan) but has not turned on yet
+     * may still get its values, so they are ready when it is turned on (sector packages).
+     */
+    public function assertAllowed(RuleTarget $target, RuleDefinition $rule, RuleMode $mode, mixed $value, ?string $countryCode, ?CarbonInterface $effectiveFrom, bool $moduleMayBeOff = false): void
     {
         $label = $rule->label();
 
@@ -301,7 +306,9 @@ class RuleService
 
         if ($target->organization !== null
             && $rule->moduleKey !== RuleCatalog::CORE_MODULE
-            && ! $this->modules->isEnabled($rule->moduleKey, $target->organization)) {
+            && ! ($moduleMayBeOff
+                ? $this->modules->resolve($rule->moduleKey, $target->organization)->available
+                : $this->modules->isEnabled($rule->moduleKey, $target->organization))) {
             throw RuleException::moduleDisabled($label);
         }
 

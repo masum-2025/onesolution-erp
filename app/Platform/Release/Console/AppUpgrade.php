@@ -92,6 +92,24 @@ class AppUpgrade extends Command
         $audit->record('app.upgraded', old: ['version' => $from], new: ['version' => (string) $code]);
         $this->info(__('release.upgrade.done', ['version' => $code]));
 
+        // Online again: these only warn when they fail (the live demos, for one).
+        foreach ($steps->afterOnline() as [$command, $parameters]) {
+            if (! $steps->has($command)) {
+                continue;
+            }
+            $this->line("→ {$command}");
+            try {
+                $exit = $steps->run($command, $parameters);
+            } catch (Throwable $exception) {
+                $exit = self::FAILURE;
+                $this->line(class_basename($exception).': '.$exception->getMessage());
+            }
+            if ($exit !== self::SUCCESS) {
+                $this->line(trim($steps->output()));
+                $this->warn(__('release.upgrade.after_failed', ['step' => $command]));
+            }
+        }
+
         return self::SUCCESS;
     }
 }

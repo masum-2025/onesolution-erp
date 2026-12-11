@@ -45,9 +45,9 @@ class PartyController extends Controller
             ->when($request->input('role') === 'vendors', fn ($query) => $query->where('is_vendor', true))
             ->when(! $request->boolean('inactive'), fn ($query) => $query->where('is_active', true))
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('name', 'like', '%'.$search.'%')
-                ->orWhere('code', 'like', '%'.$search.'%')
-                ->orWhere('phone', 'like', '%'.$search.'%')))
+                ->whereLike('name', '%'.$search.'%')
+                ->orWhereLike('code', '%'.$search.'%')
+                ->orWhereLike('phone', '%'.$search.'%')))
             ->orderBy('name')
             ->paginate(PerPage::from($request));
 

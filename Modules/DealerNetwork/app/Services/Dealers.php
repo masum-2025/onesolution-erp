@@ -62,8 +62,8 @@ class Dealers
             ->when($filters['tier_id'] ?? null, fn ($query, $tier) => $query->where('tier_id', $tier))
             ->when($filters['territory_id'] ?? null, fn ($query, $territory) => $query->where('territory_id', $territory))
             ->when($filters['parent_dealer_id'] ?? null, fn ($query, $parent) => $query->where('parent_dealer_id', $parent))
-            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', $like)
-                ->orWhere('number', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('owner_name', 'like', $like)))
+            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('name', $like)
+                ->orWhereLike('number', $like)->orWhereLike('phone', $like)->orWhereLike('owner_name', $like)))
             ->orderBy('name');
     }
 

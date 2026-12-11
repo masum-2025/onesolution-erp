@@ -14,11 +14,11 @@ use Modules\FactoryErp\Http\Controllers\Concerns\FindsFactory;
 use Modules\FactoryErp\Http\FactoryPresenter;
 use Modules\FactoryErp\Http\Requests\FieldRequest;
 use Modules\FactoryErp\Models\Field;
-use Modules\FactoryErp\Services\Fields;
-use Modules\FactoryErp\Services\ProductSetup;
-use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\CommercialAccess;
+use Modules\FactoryErp\Services\Fields;
+use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\PackAccess;
+use Modules\FactoryErp\Services\ProductSetup;
 use Modules\FactoryErp\Services\Styles;
 use Modules\Inventory\Services\Stock;
 

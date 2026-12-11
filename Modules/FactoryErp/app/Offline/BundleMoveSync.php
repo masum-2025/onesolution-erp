@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\FactoryErp\Http\Requests\BundleMoveRequest;
-use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\BundleMoves;
+use Modules\FactoryErp\Services\Floor;
 
 /**
  * A bundle scanned at a stage on a phone without a network (kind factory_erp.bundle_move; not money).

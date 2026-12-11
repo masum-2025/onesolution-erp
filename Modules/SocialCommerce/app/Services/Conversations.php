@@ -326,11 +326,13 @@ class Conversations
         $thread = $query()->first();
         if ($thread === null) {
             try {
-                $thread = $this->book->query(Thread::class, $company)->create([
+                // In its own transaction (a savepoint when nested): on PostgreSQL a failed insert
+                // would otherwise abort the caller's whole transaction.
+                $thread = $this->book->transaction($company, fn () => $this->book->query(Thread::class, $company)->create([
                     'organization_id' => $company->getKey(), 'page_id' => $page->getKey(), 'kind' => $kind, 'thread_key' => mb_substr($key, 0, 200),
                     'customer_ref' => $customer, 'customer_name' => $name !== '' ? mb_substr($name, 0, 150) : null, 'fb_post_id' => $fbPost,
                     'status' => Thread::OPEN, 'unknown_count' => 0, 'version' => 1,
-                ]);
+                ]));
             } catch (UniqueConstraintViolationException) {
                 $thread = $query()->firstOrFail();
             }
@@ -357,7 +359,7 @@ class Conversations
     private function firstTime(Organization $company, string $eventId): bool
     {
         try {
-            $this->book->query(WebhookEvent::class, $company)->create(['organization_id' => $company->getKey(), 'event_id' => mb_substr($eventId, 0, 150)]);
+            $this->book->transaction($company, fn () => $this->book->query(WebhookEvent::class, $company)->create(['organization_id' => $company->getKey(), 'event_id' => mb_substr($eventId, 0, 150)]));
         } catch (UniqueConstraintViolationException) {
             return false;
         }

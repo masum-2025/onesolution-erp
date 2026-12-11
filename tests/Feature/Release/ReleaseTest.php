@@ -1,11 +1,14 @@
 <?php
 
+use App\Models\User;
 use App\Platform\Audit\AuditLog;
+use App\Platform\Demo\Models\Demo;
 use App\Platform\Install\Installation;
 use App\Platform\Monitoring\HealthReport;
 use App\Platform\Release\ReleasePackager;
 use App\Platform\Release\UpgradeSteps;
 use App\Platform\Release\Version;
+use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Facades\File;
 
 /*
@@ -81,7 +84,13 @@ class FakeUpgradeSteps extends UpgradeSteps
     /** @var list<string> */
     public array $calls = [];
 
-    public function __construct(public int $backupExit = 0, public ?string $failAt = null) {}
+    /** @param  list<array{0: string, 1: array<string, mixed>}>  $after */
+    public function __construct(public int $backupExit = 0, public ?string $failAt = null, public array $after = []) {}
+
+    public function afterOnline(): array
+    {
+        return $this->after;
+    }
 
     public function steps(): array
     {
@@ -226,6 +235,25 @@ it('upgrades: backup, maintenance mode, steps, back online, version recorded and
     $steps->calls = [];
     $this->artisan('app:upgrade')->expectsOutputToContain('Already at version')->assertSuccessful();
     expect($steps->calls)->toBe([]);
+});
+
+it('brings the live demos up to the release once the site is online; a failure there only warns', function () {
+    installedCopy('0.1.0');
+    app()->instance(UpgradeSteps::class, $steps = new FakeUpgradeSteps(failAt: 'demo:prepare', after: [['demo:prepare', []]]));
+
+    $this->artisan('app:upgrade', ['--no-backup' => true])->expectsOutputToContain('The site works')->assertSuccessful();
+    expect($steps->calls)->toBe(['down', 'migrate', 'rules:sync', 'up', 'demo:prepare'])
+        ->and(app(Installation::class)->installedVersion())->toBe(config('app.version'));
+});
+
+it('prepares the demos on upgrade only where the copy has demos', function () {
+    expect((new UpgradeSteps)->afterOnline())->toBe([]);
+
+    $house = Partner::query()->where('is_house', true)->first() ?? Partner::factory()->house()->create();
+    $company = createGroup($house, 'Demo Group');
+    Demo::create(['partner_id' => $house->id, 'product' => 'school', 'organization_id' => $company->id, 'user_id' => User::factory()->create()->id]);
+
+    expect((new UpgradeSteps)->afterOnline())->toBe([['demo:prepare', []]]);
 });
 
 it('refuses to go back to an older release', function () {

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { BadgeCheck, Briefcase, Leaf, Link2, Lock, MoreHorizontal, Plug, Scale, Sparkles, Undo2, Trash2, ShieldCheck, ShieldOff } from 'lucide-vue-next';
+import { BadgeCheck, Briefcase, Info, Leaf, Link2, Lock, MoreHorizontal, Plug, Scale, Sparkles, Undo2, Trash2, ShieldCheck, ShieldOff } from 'lucide-vue-next';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppMenu from '@/components/AppMenu.vue';
@@ -15,7 +15,7 @@ const props = defineProps({
     busy: Boolean,
 });
 
-const emit = defineEmits(['toggle', 'inherit', 'consent', 'withdraw-consent', 'purge']);
+const emit = defineEmits(['toggle', 'inherit', 'consent', 'withdraw-consent', 'purge', 'info']);
 
 const ICONS = { business: Briefcase, governance: Scale, ai: Sparkles, platform: Plug, sustainability: Leaf };
 const TINTS = {
@@ -80,6 +80,7 @@ const menu = computed(() =>
                 {{ t('modules.needs', { name: names[dependency] ?? dependency }) }}
             </AppBadge>
             <div class="flex-1" />
+            <AppButton variant="ghost" size="sm" :icon="Info" :aria-label="t('modules.info.open', { name: module.name })" data-module-info @click="emit('info')">{{ t('modules.info.button') }}</AppButton>
             <AppMenu v-if="manageable && menu.length" :items="menu" :label="t('modules.actions.more', { name: module.name })">
                 <template #trigger="{ toggle, attrs }">
                     <AppButton variant="ghost" size="icon-sm" :icon="MoreHorizontal" v-bind="attrs" @click="toggle(false)" />

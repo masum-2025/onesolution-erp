@@ -135,7 +135,7 @@ class SupplierReturns
     {
         $prefix = (string) (((array) $this->rules->get('number_prefixes', Organization::query()->findOrFail($return->unit_id)))['return'] ?? 'SR');
         $year = CarbonImmutable::now($this->store->timezone($company))->year;
-        $count = $this->store->query(SupplierReturn::class, $company)->whereNotNull('number')->where('number', 'like', "{$prefix}-{$year}-%")->lockForUpdate()->count();
+        $count = $this->store->query(SupplierReturn::class, $company)->whereNotNull('number')->where('number', 'like', "{$prefix}-{$year}-%")->lockForUpdate()->pluck('id')->count();
 
         return sprintf('%s-%d-%06d', $prefix, $year, $count + 1);
     }

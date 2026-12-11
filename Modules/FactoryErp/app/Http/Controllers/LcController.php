@@ -3,6 +3,7 @@
 namespace Modules\FactoryErp\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -11,21 +12,20 @@ use Modules\FactoryErp\Exceptions\FactoryException;
 use Modules\FactoryErp\Http\Controllers\Concerns\FindsFactory;
 use Modules\FactoryErp\Http\FactoryPresenter;
 use Modules\FactoryErp\Http\Requests\LetterOfCreditRequest;
-use App\Platform\Tenancy\Models\Organization;
 use Modules\FactoryErp\Models\BackToBackLc;
 use Modules\FactoryErp\Models\ExportDoc;
 use Modules\FactoryErp\Models\LcAmendment;
 use Modules\FactoryErp\Models\LcPermit;
 use Modules\FactoryErp\Models\LetterOfCredit;
+use Modules\FactoryErp\Models\Order;
+use Modules\FactoryErp\Models\Shipment;
 use Modules\FactoryErp\Services\BackToBackLcs;
 use Modules\FactoryErp\Services\Capas;
 use Modules\FactoryErp\Services\CommercialAccess;
 use Modules\FactoryErp\Services\ExportDocs;
+use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\LcAmendments;
 use Modules\FactoryErp\Services\LcPermits;
-use Modules\FactoryErp\Models\Order;
-use Modules\FactoryErp\Models\Shipment;
-use Modules\FactoryErp\Services\Floor;
 use Modules\FactoryErp\Services\LettersOfCredit;
 
 /**

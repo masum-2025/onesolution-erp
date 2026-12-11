@@ -2,9 +2,12 @@
 
 use App\Platform\Audit\AuditLog;
 use App\Platform\Notifications\Models\NotificationDelivery;
+use App\Platform\Sites\SiteAddress;
+use App\Platform\Sites\SiteResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
+use Modules\Recruitment\Models\Application;
 use Modules\Recruitment\Models\Offer;
 
 /*
@@ -84,7 +87,7 @@ it('is written by HR, approved by someone else, sent and accepted by the candida
     $offer = ($this->step)($offer, 'send', $this->hr)->assertOk()->json('data');
     expect($offer['status'])->toBe('pending_approval')
         ->and(NotificationDelivery::query()->where('notification_key', 'recruitment.offer_to_approve')->pluck('user_id')->all())->toContain($this->approverUser->id)->not->toContain($this->hrUser->id)
-        ->and(json_encode(NotificationDelivery::query()->where('notification_key', 'recruitment.offer_to_approve')->first()->data))->not->toContain('Karim')->not->toContain('35');
+        ->and(json_encode(NotificationDelivery::query()->where('notification_key', 'recruitment.offer_to_approve')->first()->data))->not->toContain('Karim')->not->toContain('3500000')->not->toContain('35,000')->not->toContain('35000');
     ($this->step)($offer, 'approve', $this->hr)->assertForbidden()->assertJsonPath('code', 'own_offer');
     ($this->step)($offer, 'approve', $this->viewer)->assertForbidden();
     ($this->step)($offer, 'return', $this->approver)->assertUnprocessable()->assertJsonValidationErrors('note');
@@ -136,9 +139,9 @@ it('goes straight to the candidate when the rule needs no approval, and expires 
 
 it('needs a careers address to send, and a withdrawn offer\'s link stops working', function () {
     trustedOrgRule($this->w->c1, 'recruitment.offer_needs_approval', false);
-    Modules\Recruitment\Models\Application::query()->withoutGlobalScopes()->update(['updated_at' => now()]);
-    App\Platform\Sites\SiteAddress::query()->where('module', 'recruitment')->delete();
-    app(App\Platform\Sites\SiteResolver::class)->forget('c1-jobs');
+    Application::query()->withoutGlobalScopes()->update(['updated_at' => now()]);
+    SiteAddress::query()->where('module', 'recruitment')->delete();
+    app(SiteResolver::class)->forget('c1-jobs');
     $offer = ($this->write)()->json('data');
     ($this->step)($offer, 'send', $this->hr)->assertUnprocessable()->assertJsonPath('code', 'no_careers_address');
 

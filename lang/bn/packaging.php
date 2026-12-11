@@ -55,6 +55,15 @@ return [
         ],
     ],
 
+    // The sectors of the website and the add-on store (SHOW-1); "sectors" below are their categories.
+    'sector_groups' => [
+        'education' => 'শিক্ষা',
+        'healthcare' => 'স্বাস্থ্যসেবা',
+        'trade' => 'ব্যবসা-বাণিজ্য',
+        'manufacturing' => 'উৎপাদন',
+        'general' => 'সাধারণ ব্যবসা',
+    ],
+
     'sectors' => [
         'general' => [
             'name' => 'সাধারণ ব্যবসা',
@@ -67,6 +76,10 @@ return [
         'factory' => [
             'name' => 'কারখানা',
             'description' => 'শ্রমিক, শিফট, বেতন, মজুদ ও উৎপাদন।',
+        ],
+        'garments' => [
+            'name' => 'গার্মেন্টস কারখানা',
+            'description' => 'বায়ারের অর্ডার, স্যাম্পল, পরিকল্পনা, উৎপাদন, কর্মী ও বেতন।',
         ],
         'retail' => [
             'name' => 'খুচরা দোকান',

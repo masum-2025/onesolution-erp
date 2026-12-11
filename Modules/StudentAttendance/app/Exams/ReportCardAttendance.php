@@ -26,10 +26,15 @@ class ReportCardAttendance implements StudentAttendance
         }
         $days = $this->ledger->days($company, $studentIds, CarbonImmutable::parse($session['starts_on']), CarbonImmutable::parse($session['ends_on']), $sessionId);
 
-        return collect($days)->map(function (array $studentDays) use ($company) {
-            $totals = $this->ledger->totals($company, $studentDays);
+        // In the order asked for, so every database gives the same answer.
+        $result = [];
+        foreach ($studentIds as $id) {
+            if (isset($days[$id])) {
+                $totals = $this->ledger->totals($company, $days[$id]);
+                $result[$id] = ['present' => $totals['present'], 'days' => $totals['days']];
+            }
+        }
 
-            return ['present' => $totals['present'], 'days' => $totals['days']];
-        })->all();
+        return $result;
     }
 }

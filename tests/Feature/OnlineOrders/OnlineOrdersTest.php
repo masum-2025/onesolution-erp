@@ -17,7 +17,7 @@ use Modules\OnlineOrders\Services\OrderMath;
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-09 04:00:00', 'UTC'));
-    $this->w = hrmWorld($this);
+    $this->w = hrmWorld($this, 'retail');
     foreach ([$this->w->g1, $this->w->g2, $this->w->g3] as $group) {
         // Beyond the starter plan online orders is an add-on; the business plan has every module.
         setPlan($group, 'business');

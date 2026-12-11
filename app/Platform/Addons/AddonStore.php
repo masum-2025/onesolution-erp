@@ -6,6 +6,7 @@ use App\Platform\Addons\Models\OrganizationAddon;
 use App\Platform\Modules\ModuleDefinition;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
+use App\Platform\Modules\ModuleSectors;
 use App\Platform\Modules\ResolvedModule;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
@@ -25,6 +26,7 @@ class AddonStore
         private AddonPriceBook $prices,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private ModuleSectors $sectors,
     ) {}
 
     /**
@@ -53,8 +55,10 @@ class AddonStore
 
             $status = match (true) {
                 $running => $row->status,
+                // Not built yet: also when the plan has it. Another sector's or a hidden one is not announced.
+                $module->upcoming && $module->allowsSector($root->sector_key) && $state->reason->value !== 'not_offered' => 'upcoming',
                 $state->available => 'in_plan',
-                ! $module->sellable || in_array($state->reason->value, ['not_offered', 'sector_not_allowed'], true) => 'unavailable',
+                ! $module->sellable || ! $module->allowsSector($root->sector_key) || in_array($state->reason->value, ['not_offered', 'sector_not_allowed'], true) => 'unavailable',
                 ! $priced => 'unavailable',
                 default => 'for_sale',
             };
@@ -64,6 +68,7 @@ class AddonStore
                 'name' => $module->label(),
                 'description' => __($module->description),
                 'category' => $module->category,
+                ...$this->sectors->describe($module),
                 'status' => $status,
                 'enabled' => $state->enabled,
                 // Wholesale partners bill their own clients: the price shown is theirs, when they set one.
@@ -83,6 +88,8 @@ class AddonStore
             'trial_days' => $trialDays,
             'currency' => $currency,
             'provider' => $root->partner->is_house ? null : $root->partner->name,
+            // The sector filter; an account of one sector is only sold that sector's modules, so it has none.
+            'sectors' => $root->sector_key === null ? $this->sectors->options() : [],
             'items' => $items,
         ];
     }

@@ -41,7 +41,7 @@ class QuoteController extends Controller
             }
         }
         if (! empty($filters['q'])) {
-            $query->where(fn ($inner) => $inner->where('number', 'like', '%'.$filters['q'].'%')->orWhere('subject', 'like', '%'.$filters['q'].'%'));
+            $query->where(fn ($inner) => $inner->whereLike('number', '%'.$filters['q'].'%')->orWhereLike('subject', '%'.$filters['q'].'%'));
         }
         $quotes = $query->get();
         $contacts = $this->crm->query(Contact::class, $company)->whereKey($quotes->pluck('contact_id')->unique()->all())->get(['id', 'name', 'company_name'])->keyBy('id');

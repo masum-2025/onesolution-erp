@@ -188,6 +188,34 @@ class AccessResolver
     }
 
     /**
+     * The permission that keeps the acting membership from holding this one:
+     * they hold the other side of a separation-of-duties pair, their roles give
+     * both sides (then neither works), or they are an owner (holds neither side
+     * without a role). Null when no pair is the reason.
+     */
+    public function separatedFrom(string $permission): ?string
+    {
+        if (! $this->context->hasOrganization() || $this->holds($permission)) {
+            return null;
+        }
+
+        $blocked = $this->memo['blocked:'.($this->context->membership()->getKey() ?? 'unsaved')] ?? [];
+
+        foreach ($this->separationPairs($this->context->organization()) as $pair) {
+            $other = match ($permission) {
+                $pair['first'] => $pair['second'],
+                $pair['second'] => $pair['first'],
+                default => null,
+            };
+            if ($other !== null && ($this->isOwner() || $this->holds($other) || (in_array($permission, $blocked, true) && in_array($other, $blocked, true)))) {
+                return $other;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Pairs that a set of permissions breaks.
      *
      * @param  list<string>  $permissions
@@ -246,11 +274,15 @@ class AccessResolver
             $this->catalog->keys(),
         ));
 
+        $blocked = [];
         // Fail closed: if a pair was added after roles were given, neither side works
         // until an administrator fixes the roles.
         foreach ($this->conflicts($held, $organization) as $pair) {
             $held = array_values(array_diff($held, [$pair['first'], $pair['second']]));
+            $blocked = [...$blocked, $pair['first'], $pair['second']];
         }
+
+        $this->memo['blocked:'.($membership->getKey() ?? 'unsaved')] = $blocked;
 
         sort($held);
 

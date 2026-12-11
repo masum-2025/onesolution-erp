@@ -10,6 +10,8 @@ return [
     'name' => 'custom_reports::module.name',
     'description' => 'custom_reports::module.description',
     'version' => '0.1.0',
+    // No screens yet: shown as coming soon, not for sale. Remove this line when it is built.
+    'status' => 'upcoming',
     'category' => 'governance',
     'requires' => [],
     'sectors' => ['*'],

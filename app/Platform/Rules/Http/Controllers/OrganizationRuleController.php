@@ -4,6 +4,7 @@ namespace App\Platform\Rules\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Platform\Access\AccessResolver;
+use App\Platform\Access\RefusedPermission;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Modules\ResolvedModule;
 use App\Platform\Rules\Enums\RuleMode;
@@ -246,7 +247,11 @@ class OrganizationRuleController extends Controller
     {
         [$organization, $target] = $this->load($organizationId, 'view');
 
-        if (! $this->mayEdit($this->known($key, $organization), $organization)) {
+        $rule = $this->known($key, $organization);
+        if (! $this->mayEdit($rule, $organization)) {
+            if ($rule->organizationEditable) {
+                (new RefusedPermission([$rule->editPermission], $organization))->authorize();
+            }
             throw new AuthorizationException(__('tenancy.errors.forbidden'));
         }
 

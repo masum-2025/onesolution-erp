@@ -83,6 +83,18 @@
         "text": "The {module} module is on for your organization. Its pages arrive in its own release.",
         "back": "Back to modules"
     },
+    "info": {
+        "button": "Info",
+        "open": "Info: {name}",
+        "does": "What it does",
+        "start": "How to start",
+        "permissions": "Permissions",
+        "works_with": "Works with",
+        "required": "Needed",
+        "sectors": "Made for",
+        "all_sectors": "Every sector",
+        "missing": "This module is not ready yet: it has no screens to work with."
+    },
     "guide": {
         "list": {
             "title": "How to turn modules on or off",

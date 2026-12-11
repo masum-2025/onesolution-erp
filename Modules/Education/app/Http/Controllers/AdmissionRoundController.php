@@ -4,6 +4,7 @@ namespace Modules\Education\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Platform\Tenancy\Enums\OrganizationType;
+use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -69,7 +70,7 @@ class AdmissionRoundController extends Controller
         return response()->json(['data' => $this->presenter->round($this->rounds->move($company, $found, (int) $data['base_version'], $data['status'], $request->user()))]);
     }
 
-    /** @return array{0: \App\Platform\Tenancy\Models\Organization, 1: AdmissionRound} */
+    /** @return array{0: Organization, 1: AdmissionRound} */
     private function round(string $organization, string $round): array
     {
         [$unit, $company] = $this->workplace($organization);

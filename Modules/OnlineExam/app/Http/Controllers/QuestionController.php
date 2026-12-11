@@ -56,7 +56,7 @@ class QuestionController extends Controller
             ->when($filters['difficulty'] ?? null, fn ($query, $value) => $query->where('difficulty', $value))
             ->when($filters['type'] ?? null, fn ($query, $value) => $query->where('type', $value))
             ->when(array_key_exists('active', $filters) && $filters['active'] !== null, fn ($query) => $query->where('is_active', filter_var($filters['active'], FILTER_VALIDATE_BOOL)))
-            ->when(trim((string) ($filters['search'] ?? '')) !== '', fn ($query) => $query->where('body', 'like', '%'.addcslashes(trim($filters['search']), '%_\\').'%'))
+            ->when(trim((string) ($filters['search'] ?? '')) !== '', fn ($query) => $query->whereLike('body', '%'.addcslashes(trim($filters['search']), '%_\\').'%'))
             ->orderByDesc('created_at')->paginate(PerPage::from($request, 20));
         $items = collect($page->items());
         $options = $this->place->query(QuestionOption::class, $company)->whereIn('question_id', $items->pluck('id'))->orderBy('sort_order')->get()->groupBy('question_id');

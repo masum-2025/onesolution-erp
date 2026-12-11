@@ -63,6 +63,13 @@ final class HostContext
             return true;
         }
 
+        // SHOW-5f: the platform's public demos also open on every partner's own app address,
+        // in that partner's brand (only the house partner makes demos); never on a client's address.
+        if ($this->clientRootId === null && $organization->partner_id !== $this->partner->getKey()
+            && $organization->partner?->is_house && $organization->inDemo()) {
+            return true;
+        }
+
         return $organization->partner_id === $this->partner->getKey()
             && ($this->clientRootId === null || $organization->root_id === $this->clientRootId);
     }

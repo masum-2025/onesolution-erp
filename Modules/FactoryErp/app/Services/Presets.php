@@ -11,7 +11,6 @@ use Modules\FactoryErp\Models\AttributeSet;
 use Modules\FactoryErp\Models\DefectType;
 use Modules\FactoryErp\Models\DowntimeReason;
 use Modules\FactoryErp\Models\StageTemplate;
-use Modules\FactoryErp\Models\Term;
 
 /**
  * Ready-made setups for a kind of factory (database/data/presets/{key}.php):

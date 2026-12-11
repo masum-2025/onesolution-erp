@@ -65,6 +65,7 @@ return [
         'owner_password' => 'Password',
         'owner_password_confirmation' => 'Password again',
         'demo' => 'Add the product demos (a demo school, hospital and shop)',
+        'website_sectors' => 'Sectors shown on the website',
         'website_first' => 'Show the company website first on the address',
     ],
 
@@ -88,6 +89,7 @@ return [
         'owner' => 'This account runs the platform: partners, plans and clients. Keep the password safe.',
         'owner_password' => 'At least 12 characters.',
         'demo' => 'Visitors open them from the website\'s "See the demo" links. Demo accounts can look but never change anything.',
+        'website_sectors' => 'Leave all ticked to show every sector. Change it any time under Company website > Settings.',
         'website_first' => 'Visitors see the website at "/"; the sign-in page stays at /login. Works on a domain, a subdomain or a folder.',
         'wait' => 'Installing takes a few minutes. Do not close the page.',
     ],

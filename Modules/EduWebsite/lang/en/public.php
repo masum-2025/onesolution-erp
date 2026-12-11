@@ -4,6 +4,7 @@
 return [
     'skip' => 'Skip to the content',
     'menu' => 'Menu',
+    'login' => 'Log in',
     'language' => 'Language',
     'lang_bn' => 'বাং',
     'lang_en' => 'EN',

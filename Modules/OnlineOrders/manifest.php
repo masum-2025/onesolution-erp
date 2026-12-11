@@ -30,7 +30,7 @@ return [
     'category' => 'business',
     // Items, prices and stock are Inventory's; CRM (customers) and Accounting (books) are used when on.
     'requires' => ['inventory'],
-    'sectors' => ['*'],
+    'sectors' => ['retail', 'distribution', 'vehicle_dealer', 'pharmacy', 'factory', 'garments', 'general'],
     'plans' => ['*'],
     'permissions' => [
         // See the orders of a branch and below.

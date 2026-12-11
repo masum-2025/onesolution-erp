@@ -6,6 +6,8 @@ use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Databases\TenantTables;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -60,13 +62,42 @@ abstract class TestCase extends BaseTestCase
      */
     protected function migrateDatabases()
     {
-        $this->baseMigrateDatabases();
+        // migrate:fresh of thousands of tables takes minutes: a run skips it while no migration
+        // changed since the last one and the test database is clean (tests roll back).
+        // TEST_FRESH_DB=1 always starts fresh.
+        $marker = storage_path('framework/testing/schema-'.DB::connection()->getDatabaseName().'.txt');
+        $fingerprint = $this->schemaFingerprint();
+        $unchanged = ! env('TEST_FRESH_DB') && is_file($marker) && trim((string) file_get_contents($marker)) === $fingerprint
+            && Schema::hasTable('migrations') && Schema::hasTable('users') && DB::table('users')->count() === 0;
+        if (! $unchanged) {
+            // Gone first: a run stopped half way through migrating never counts as done.
+            @unlink($marker);
+            $this->baseMigrateDatabases();
+            @mkdir(dirname($marker), 0775, true);
+            file_put_contents($marker, $fingerprint);
+        }
 
         $this->artisan('access:sync');
         $this->artisan('packaging:sync');
         $this->artisan('billing:sync-prices');
         $this->artisan('addons:sync-prices');
         $this->artisan('legal:sync');
+    }
+
+    /** Every migration file the fresh migrate runs: its path, size and last change. */
+    private function schemaFingerprint(): string
+    {
+        $files = [];
+        foreach ($this->migrateFreshUsing()['--path'] as $path) {
+            foreach (is_dir($path) ? new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)) : [] as $file) {
+                if ($file->getExtension() === 'php') {
+                    $files[] = $file->getPathname().':'.$file->getSize().':'.$file->getMTime();
+                }
+            }
+        }
+        sort($files);
+
+        return sha1(implode("\n", $files));
     }
 
     /**

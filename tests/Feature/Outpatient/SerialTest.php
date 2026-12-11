@@ -18,7 +18,7 @@ beforeEach(function () {
     // Monday 2 November 2026, 10:00 in Dhaka.
     $this->travelTo(CarbonImmutable::parse('2026-11-02 04:00:00', 'UTC'));
     config(['tenancy.throttle.sensitive' => 1000]);
-    $this->w = tenancyWorld();
+    $this->w = tenancyWorld('hospital');
     setPlan($this->w->g1, 'business');
     foreach (['patients', 'patient_billing', 'outpatient'] as $module) {
         toggles()->enable($this->w->g1, $module, 'Test setup');

@@ -50,7 +50,7 @@
 
 @if (! empty($demo))
     {{-- RELEASE-2: a demo school's site says so, with the way into the demo software. --}}
-    <div class="demo-bar">{{ __('demo.bar.text', [], $locale) }} <a href="{{ $demo['app'] }}">{{ __('demo.bar.app', [], $locale) }}</a></div>
+    <div class="demo-bar">{{ __('demo.bar.text', [], $locale) }} <a href="{{ $login }}">{{ __('demo.bar.app', [], $locale) }}</a></div>
 @endif
 
 @if (filled($site->motto))
@@ -73,6 +73,7 @@
                 @endforeach
             </div>
         @endif
+        <a class="login" href="{{ $login }}" rel="nofollow">@include('edu_website::icon', ['name' => 'users']){{ $ui('login') }}</a>
     </div>
 </div>
 

@@ -182,3 +182,15 @@ it('puts the company website first inside the app, never on a developer\'s host 
     // The demos may be chosen on a live server too (demo accounts are read-only there).
     expect(InstallSettings::from(installForm(['app_env' => 'production', 'demo' => '1']))->get('demo'))->toBeTrue();
 });
+
+it('offers the website\'s sectors, all ticked, and takes only known ones (SHOW-1b)', function () {
+    freshCopy();
+    $this->get('/install')->assertOk()->assertSee('name="website_sectors[]" value="education" checked', false);
+
+    expect(InstallSettings::from(installForm())->get('website_sectors'))->toBeNull()
+        ->and(InstallSettings::from(installForm(['website_sectors' => ['trade']]))->get('website_sectors'))->toBe(['trade']);
+
+    $rules = Arr::only(InstallSettings::rules(), ['website_sectors', 'website_sectors.*']);
+    expect(Validator::make(['website_sectors' => ['trade']], $rules)->passes())->toBeTrue()
+        ->and(Validator::make(['website_sectors' => ['space_travel']], $rules)->passes())->toBeFalse();
+});

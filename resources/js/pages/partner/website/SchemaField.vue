@@ -34,6 +34,7 @@ const optional = computed(() => !props.field.required);
 
 function optionLabel(value) {
     if (props.field.key === 'modules' || props.path.endsWith('.modules')) return props.choices.modules?.find((module) => module.key === value)?.name ?? value;
+    if (props.field.key === 'sector') return props.choices.sectors?.find((sector) => sector.key === value)?.name ?? value;
     if (props.field.key === 'icon') return t(`website.icons.${value}`);
     // A plan by its name (a partner's own plans are known only by id).
     if (props.choices.plans?.includes(value)) return props.choices.plan_names?.[value] ?? value.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());

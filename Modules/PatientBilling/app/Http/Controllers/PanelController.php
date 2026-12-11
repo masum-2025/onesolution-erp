@@ -37,7 +37,7 @@ class PanelController extends Controller
         $page = $this->store->query(Panel::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('name', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('name', $like));
             })
             ->when(isset($filters['kind']), fn ($query) => $query->where('kind', $filters['kind']))
             ->when(isset($filters['is_active']), fn ($query) => $query->where('is_active', (bool) $filters['is_active']))

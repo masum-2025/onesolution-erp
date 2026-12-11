@@ -20,7 +20,7 @@ return [
     'category' => 'business',
     // Outlets and territories are Dealer network's (DealerDirectory); the timer is Attendance's (Timers).
     'requires' => ['dealer_network', 'attendance'],
-    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'retail', 'pharmacy', 'general'],
+    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'garments', 'retail', 'pharmacy', 'general'],
     'plans' => ['*'],
     'permissions' => [
         // Make visits and see one's own.

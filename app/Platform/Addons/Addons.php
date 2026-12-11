@@ -95,7 +95,8 @@ class Addons
         $resolved = $this->resolver->fresh($root)[$module];
         $label = $definition->label();
 
-        if (! $definition->sellable || in_array($resolved->reason->value, ['not_offered', 'sector_not_allowed'], true)) {
+        // The sector is asked directly: outside the plan the resolver's reason is only "not in plan".
+        if (! $definition->sellable || ! $definition->allowsSector($root->sector_key) || in_array($resolved->reason->value, ['not_offered', 'sector_not_allowed'], true)) {
             throw AddonException::notForSale($label);
         }
 

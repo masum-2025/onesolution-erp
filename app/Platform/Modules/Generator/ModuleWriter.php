@@ -42,6 +42,7 @@ final class ModuleWriter
             "{$root}/module.json" => $this->moduleJson(),
             "{$root}/composer.json" => $this->composerJson(),
             "{$root}/manifest.php" => $this->manifest(),
+            "{$root}/guide.php" => $this->guide(),
             "{$root}/app/Providers/{$this->studly}ServiceProvider.php" => $this->provider(),
             "{$root}/app/Exceptions/{$this->studly}Exception.php" => $this->exception(),
             "{$root}/app/Services/{$this->studly}Store.php" => $this->store(),
@@ -120,6 +121,32 @@ final class ModuleWriter
 - A new sector, country or partner needs no code change: labels are texts, numbers are rules.
 
 MD;
+    }
+
+    /** A first info guide (ModuleGuides), the developer's to improve. */
+    private function guide(): string
+    {
+        $d = $this->definition->data;
+        $plurals = array_map(fn (array $entity) => $entity['plural']['en'], array_values($this->definition->entities()));
+        $lines = fn (array $texts) => implode('', array_map(fn (string $text) => '        '.var_export($text, true).",\n", $texts));
+        $summary = var_export($d['description']['en'], true);
+        $does = $lines(array_map(fn (string $plural) => "Keeps {$plural}.", $plurals));
+        $start = $lines(["Turn on {$d['name']['en']} in Modules.", ...array_map(fn (string $plural) => "Open {$plural} and add the first one.", $plurals)]);
+
+        return <<<PHP
+<?php
+
+// The module's info guide, English only: read by App\Platform\Modules\ModuleGuides.
+return [
+    'summary' => {$summary},
+    'does' => [
+{$does}    ],
+    'start' => [
+{$start}    ],
+    'works_with' => [],
+];
+
+PHP;
     }
 
     private function moduleJson(): string
@@ -1064,7 +1091,7 @@ PHP;
         }
         $search = '';
         if ($searchColumns !== []) {
-            $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$inner->where' : '->orWhere')."('{$column}', 'like', \$like)", array_keys($searchColumns), $searchColumns));
+            $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$inner->whereLike' : '->orWhereLike')."('{$column}', \$like)", array_keys($searchColumns), $searchColumns));
             $search = "\n            ->when(\$needle !== '', function (\$query) use (\$needle) {\n                \$like = '%'.addcslashes(\$needle, '%_\\\\').'%';\n                \$query->where(fn (\$inner) => {$ors});\n            })";
         }
         $presenter = lcfirst($entity['class']);

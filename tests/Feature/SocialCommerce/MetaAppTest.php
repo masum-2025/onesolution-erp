@@ -22,7 +22,7 @@ const PARTNER_SECRET = 'fedcba9876543210fedcba9876543210';
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-09 04:00:00', 'UTC'));
-    $this->w = tenancyWorld();
+    $this->w = tenancyWorld('retail');
     $this->ownerUser = createPartnerStaff($this->w->partnerA, PartnerUserRole::Owner);
     $this->owner = partnerToken($this->ownerUser, $this->w->partnerA);
     Http::fake(function (Request $request) {

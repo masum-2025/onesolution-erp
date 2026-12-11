@@ -7,6 +7,7 @@ use App\Platform\Connections\Models\ConnectionGrant;
 use App\Platform\Connections\Services\ConnectionGrants;
 use App\Platform\Connections\Services\ConnectionLinks;
 use App\Platform\Tenancy\Context\CurrentContext;
+use App\Platform\Tenancy\Enums\OrganizationStatus;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Modules\Crm\Models\Contact;
@@ -181,6 +182,15 @@ it('allows only the given actions, and stops at once when taken back, past its d
     toggles()->disable($this->w->c1, 'crm', 'Test');
     app(CurrentContext::class)->clear();
     $this->getJson(($this->contacts)($this->w->c1))->assertForbidden();
+    ($this->enter)($this->providerUser, $this->w->c1)->assertForbidden()->assertJsonPath('code', 'no_grant');
+});
+
+it('lets no one in for a provider that is no longer active', function () {
+    ($this->give)(['crm.view'])->assertOk();
+    ($this->enter)($this->providerUser, $this->w->c1)->assertOk();
+
+    $this->w->c3->forceFill(['status' => OrganizationStatus::Suspended])->save();
+    app(CurrentContext::class)->clear();
     ($this->enter)($this->providerUser, $this->w->c1)->assertForbidden()->assertJsonPath('code', 'no_grant');
 });
 

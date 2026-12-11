@@ -176,6 +176,10 @@ final class ModuleRegistry
             }
         }
 
+        if (isset($manifest['status']) && $manifest['status'] !== 'upcoming') {
+            throw InvalidModuleManifest::because($key, 'status must be \'upcoming\' (not built yet) or left out');
+        }
+
         if (isset($manifest['addon']) && (! is_array($manifest['addon']) || ! is_bool($manifest['addon']['sellable'] ?? true))) {
             throw InvalidModuleManifest::because($key, 'addon must be an array like [\'sellable\' => false]');
         }

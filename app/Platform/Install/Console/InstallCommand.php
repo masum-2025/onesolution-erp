@@ -33,6 +33,7 @@ class InstallCommand extends Command
         {--brand-name=} {--brand-color=} {--support-email=} {--logo= : Path to a PNG, JPG or WebP logo}
         {--owner-name=} {--owner-email=} {--owner-password=}
         {--demo : Add the read-only product demos (/demo/{product})}
+        {--sectors= : Sectors the website shows, comma separated (education,trade); all when left out}
         {--no-website-first : Open the sign-in page on "/" instead of the company website}';
 
     protected $description = 'Install this copy: database, settings, platform owner (then the installer locks)';
@@ -138,6 +139,7 @@ class InstallCommand extends Command
             ? password(__('install.fields.owner_password_confirmation'), required: true) : '');
         $values['demo'] = $this->option('demo') || ($this->input->isInteractive() && confirm(__('install.fields.demo'), default: false));
         $values['website_first'] = ! $this->option('no-website-first');
+        $values['website_sectors'] = array_values(array_filter(array_map('trim', explode(',', (string) $this->option('sectors'))))) ?: null;
 
         return $values;
     }

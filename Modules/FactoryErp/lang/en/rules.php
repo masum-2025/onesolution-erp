@@ -184,7 +184,7 @@ return [
     ],
     'export_permit_required' => [
         'label' => 'Shipments need an export permit',
-        'description' => 'On: a shipment is not shipped without its export permit number (EXP in Bangladesh).',
+        'description' => 'On: an export (a shipment in a foreign currency) is not shipped without its export permit number (EXP in Bangladesh). A sale at home in the company\'s own currency needs none.',
     ],
     'export_permit_label' => [
         'label' => 'Name of the export permit',

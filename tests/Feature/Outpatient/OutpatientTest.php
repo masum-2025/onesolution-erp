@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-02 04:00:00', 'UTC'));
     config(['tenancy.throttle.sensitive' => 1000]);
-    $this->w = tenancyWorld();
+    $this->w = tenancyWorld('hospital');
     // A plan with every module (a new module is in no listed plan until someone adds it).
     setPlan($this->w->g1, 'business');
     foreach (['patients', 'patient_billing', 'outpatient'] as $module) {

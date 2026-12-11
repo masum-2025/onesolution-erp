@@ -91,6 +91,7 @@
         "partner_rules": "সব ক্লায়েন্টের সেটিং",
         "partner_brand": "ব্র্যান্ড",
         "partner_domains": "ডোমেইন",
+        "partner_demos": "লাইভ ডেমো",
         "partner_website": "ওয়েবসাইট",
         "partner_modules": "মডিউল",
         "partner_support": "সাপোর্টের অনুমতি",
@@ -174,7 +175,11 @@
     "states": {
         "loading": "লোড হচ্ছে…",
         "error_title": "লোড করা যায়নি",
-        "offline_title": "আপনি অফলাইনে আছেন"
+        "offline_title": "আপনি অফলাইনে আছেন",
+        "refused_title": "অনুমতি দরকার",
+        "refused_copy": "অনুরোধ কপি করুন",
+        "refused_request": "{organization}-এ আমাকে {permissions} অনুমতি দিন।",
+        "refused_or": "অথবা"
     },
     "theme": {
         "label": "চেহারা",

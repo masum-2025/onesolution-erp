@@ -17,9 +17,16 @@ jobs:
       matrix:
         include:
           - database: mysql
+            connection: mysql
             port: 3306
           - database: pgsql
+            connection: pgsql
             port: 5432
+          # Shared cPanel hosting often has MariaDB only (the first live server: 10.11);
+          # the installer connects to it with the mysql driver, so the tests do too.
+          - database: mariadb
+            connection: mysql
+            port: 3307
 
     services:
       mysql:
@@ -30,8 +37,18 @@ jobs:
         ports: ['3306:3306']
         options: >-
           --health-cmd="mysqladmin ping -psecret" --health-interval=10s --health-timeout=5s --health-retries=5
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: secret
+          MARIADB_DATABASE: onesolution_erp_test
+        ports: ['3307:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10
       postgres:
-        image: postgres:16
+        # The same major version as the runner's pg_dump/psql (Ubuntu 26.04: 18): a dump
+        # from a newer pg_dump holds settings an older server refuses on restore.
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: secret
           POSTGRES_DB: onesolution_erp_test
@@ -40,11 +57,11 @@ jobs:
           --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=5
 
     env:
-      DB_CONNECTION: ${{ matrix.database }}
+      DB_CONNECTION: ${{ matrix.connection }}
       DB_HOST: 127.0.0.1
       DB_PORT: ${{ matrix.port }}
       DB_DATABASE: onesolution_erp_test
-      DB_USERNAME: ${{ matrix.database == 'mysql' && 'root' || 'postgres' }}
+      DB_USERNAME: ${{ matrix.connection == 'mysql' && 'root' || 'postgres' }}
       DB_PASSWORD: secret
 
     steps:
@@ -52,7 +69,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          # The lock file needs PHP 8.4 (Symfony 8), like the servers and local dev.
+          # PHP 8.4 like the servers and local dev (the lock file itself is for PHP 8.3+).
           php-version: '8.4'
           extensions: mbstring, pdo_mysql, pdo_pgsql, intl, sodium
           coverage: none
@@ -65,21 +82,46 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      # Making a whole demo touches thousands of tables in one test transaction; PostgreSQL keeps
+      # a lock per table until the end, more than its default lock table (64 per connection) holds.
+      - name: PostgreSQL lock table for the demo tests
+        if: matrix.connection == 'pgsql'
+        run: |
+          PGPASSWORD=secret psql -h 127.0.0.1 -U postgres -c "ALTER SYSTEM SET max_locks_per_transaction = 1024"
+          docker restart ${{ job.services.postgres.id }}
+          for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -U postgres && break; sleep 2; done
+          PGPASSWORD=secret psql -h 127.0.0.1 -U postgres -tc "SHOW max_locks_per_transaction"
+
       - name: Code style
         run: vendor/bin/pint --test
 
       # Modules made from a blueprint keep the platform's rules (no sector/country in code,
       # bn + en texts, integer money, no raw SQL). Older modules: php artisan module:check --all.
+      # No cache table yet at this point: the check needs no database.
       - name: Module rules
+        env:
+          CACHE_STORE: array
         run: php artisan module:check
 
+      # One folder at a time, each in its own PHP process: the whole suite in one
+      # process ran out of memory.
       - name: Tests
-        run: php artisan test --log-junit=junit.xml
+        run: |
+          set -o pipefail
+          bash scripts/ci-tests.sh 2>&1 | tee tests.log
 
-      # Failed tests as annotations, readable on the run page without the log.
+      # Failed tests as annotations, readable on the run page without the log;
+      # a run that crashed wrote no report, so the end of its output instead.
       - name: Report failed tests
         if: failure()
-        run: php scripts/ci-annotate.php junit.xml
+        run: |
+          found=0
+          for report in junit/*.xml; do
+            [ -s "$report" ] || continue
+            found=1
+            php scripts/ci-annotate.php "$report" | grep -v '^No failed tests' || true
+          done
+          if [ "$found" = 0 ] && [ -s tests.log ]; then php scripts/ci-annotate.php --log tests.log; fi
 
       # Phase 8-2: a real backup with the database's own dump tool, restored into a
       # separate database and checked (the same commands the servers schedule).
@@ -87,9 +129,11 @@ jobs:
         env:
           BACKUP_DRILL_DATABASE: onesolution_erp_restore_drill
         run: |
-          if [ "${{ matrix.database }}" = "mysql" ]; then
-            mysql -h 127.0.0.1 -u root -psecret -e "CREATE DATABASE IF NOT EXISTS onesolution_erp_restore_drill"
+          if [ "${{ matrix.connection }}" = "mysql" ]; then
+            mysql -h 127.0.0.1 -P ${{ matrix.port }} -u root -psecret -e "CREATE DATABASE IF NOT EXISTS onesolution_erp_restore_drill"
           else
+            pg_dump --version
+            PGPASSWORD=secret psql -h 127.0.0.1 -U postgres -tc "SHOW server_version"
             PGPASSWORD=secret createdb -h 127.0.0.1 -U postgres onesolution_erp_restore_drill
           fi
           php artisan migrate --force
@@ -130,7 +174,8 @@ jobs:
           extensions: mbstring, pdo_mysql, intl, sodium
           coverage: pcov
           # Platform code and module code (Modules/*/app); vendor and storage are skipped.
-          ini-values: pcov.directory=., pcov.exclude="~(vendor|storage|node_modules)~"
+          # 3 GB a worker: with 1 GB the workers ran out of memory (4 workers on a 16 GB runner).
+          ini-values: pcov.directory=., pcov.exclude="~(vendor|storage|node_modules)~", memory_limit=3G
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -141,7 +186,13 @@ jobs:
           php artisan key:generate
 
       - name: Tests with coverage
-        run: php artisan test --parallel --coverage-clover=clover.xml
+        run: |
+          set -o pipefail
+          php artisan test --parallel --coverage-clover=clover.xml 2>&1 | tee coverage.log
+
+      - name: Report the end of the test output
+        if: failure()
+        run: if [ -s coverage.log ]; then php scripts/ci-annotate.php --log coverage.log; fi
 
       - name: Critical-path coverage
         run: php scripts/coverage-gate.php clover.xml

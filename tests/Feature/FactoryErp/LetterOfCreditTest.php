@@ -1,7 +1,10 @@
 <?php
 
 use App\Platform\Audit\AuditLog;
+use App\Platform\Rules\RuleContextFactory;
 use Carbon\CarbonImmutable;
+use Modules\FactoryErp\Models\Shipment;
+use Modules\FactoryErp\Services\Shipments;
 
 /*
  * FAC-5: buyers' letters of credit (orders under them, what they have paid
@@ -131,6 +134,17 @@ it('needs the country\'s export permit where it asks for one', function () {
     expect($withPermit)->toMatchArray(['export_permit_no' => 'EXP-1234-0042', 'export_permit_on' => '2026-11-01']);
     expect(($this->as)()->getJson(($this->fac)("shipments/{$made['id']}"))->json('meta.export_permit'))->toBe(['required' => true, 'label' => 'EXP']);
     ($this->as)($this->keeper)->postJson(($this->fac)("shipments/{$made['id']}/ship"), ['base_version' => 2])->assertOk();
+});
+
+it('asks the export permit only of an export, never of a sale at home in the company\'s own currency', function () {
+    orgRule($this->w->c1, 'factory_erp.export_permit_required', true);
+    $context = app(RuleContextFactory::class)->forOrganization($this->w->c1);
+    $shipments = app(Shipments::class);
+
+    expect($shipments->needsExportPermit((new Shipment)->forceFill(['currency' => 'USD']), 'BDT', $context))->toBeTrue()
+        ->and($shipments->needsExportPermit((new Shipment)->forceFill(['currency' => 'BDT']), 'BDT', $context))->toBeFalse();
+    orgRule($this->w->c1, 'factory_erp.export_permit_required', false);
+    expect($shipments->needsExportPermit((new Shipment)->forceFill(['currency' => 'USD']), 'BDT', app(RuleContextFactory::class)->forOrganization($this->w->c1)))->toBeFalse();
 });
 
 it('rings the bell for L/Cs about to expire, and keeps them to the company', function () {

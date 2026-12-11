@@ -12,6 +12,7 @@ use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Partners\Enums\DomainServes;
 use App\Platform\Partners\Enums\DomainStatus;
 use App\Platform\Partners\Models\PartnerDomain;
+use App\Platform\Support\AppPath;
 use App\Platform\Support\LocaleResolver;
 use App\Platform\Support\MoneyText;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,7 @@ class PublicWebsite
         private ModuleRegistry $modules,
         private PlanCatalog $plans,
         private SectorCatalog $sectors,
+        private SectorSwitches $switches,
     ) {}
 
     /** The ready-made colour pairs (main, second) a look link may try (the console offers the same). */
@@ -138,7 +140,8 @@ class PublicWebsite
         $address = fn (string $path, string $code) => $signature === null
             ? $base.($code === $main ? '' : '/'.$code).'/'.$path.$lookQuery
             : $base.'?'.http_build_query([...$signature, 'page' => $path, 'lang' => $code]);
-        $link = function (?string $url) use ($address, $locale, $appBase): string {
+        $onHome = (bool) ($page['is_home'] ?? false);
+        $link = function (?string $url) use ($address, $locale, $appBase, $onHome): string {
             $url = (string) $url;
             if ($url === '') {
                 return '#';
@@ -148,6 +151,11 @@ class PublicWebsite
             }
             if (str_starts_with($url, '/')) {
                 [$path, $anchor] = array_pad(explode('#', $url, 2), 2, null);
+                // A part of the home page from the home page itself ("/#solutions"): stay on this page,
+                // also where it is shown in place at the app's "/" (not "/site#solutions").
+                if ($onHome && $anchor !== null && trim($path, '/') === '') {
+                    return '#'.$anchor;
+                }
 
                 return $address(trim($path, '/'), $locale).($anchor !== null ? '#'.$anchor : '');
             }
@@ -198,8 +206,8 @@ class PublicWebsite
             'ui' => fn (string $key, array $replace = []) => __("marketing.public.{$key}", $replace, $locale),
             'brand' => [
                 'name' => (string) ($brand['name'] ?? $site->partner->name),
-                'mark' => $brand['mark_url'] ?? null,
-                'logo' => $brand['logo_url'] ?? null,
+                'mark' => AppPath::to($brand['mark_url'] ?? null),
+                'logo' => AppPath::to($brand['logo_url'] ?? null),
             ],
             'home' => $link('/'),
             'languages' => collect($snapshot['locales'])->map(fn ($code) => [
@@ -321,6 +329,12 @@ class PublicWebsite
                     'languages' => count($snapshot['locales']),
                     default => $item['value'] ?? null,
                 }], $data['items']);
+                break;
+            case 'cards':
+                $block['data']['items'] = $this->switches->cards($site, $data['items']);
+                if ($block['data']['items'] === []) {
+                    return null;
+                }
                 break;
             case 'ticker':
                 $block['labels'] = $data['source'] === 'modules'

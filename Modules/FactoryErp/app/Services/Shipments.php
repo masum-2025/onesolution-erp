@@ -4,6 +4,7 @@ namespace Modules\FactoryErp\Services;
 
 use App\Models\User;
 use App\Platform\Audit\AuditLogger;
+use App\Platform\Rules\RuleContext;
 use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Support\MoneyText;
@@ -194,6 +195,15 @@ class Shipments
     }
 
     /**
+     * The country's export permit (EXP in Bangladesh) is for exports: where the rule asks for one,
+     * a shipment billed in a foreign currency needs it; a sale at home in the company's own currency does not.
+     */
+    public function needsExportPermit(Shipment $shipment, ?string $own, RuleContext $context): bool
+    {
+        return (bool) $this->rules->get('factory_erp.export_permit_required', $context) && $shipment->currency !== $own;
+    }
+
+    /**
      * Ship: stock out at cost, cost of sales, a draft invoice to the buyer, and the order shipped with its last shipment.
      * The country's export permit must be written where it needs one; an L/C's discrepancies are refused or accepted.
      */
@@ -234,7 +244,7 @@ class Shipments
                 throw FactoryException::noFinishedItem();
             }
             $unitContext = $this->contexts->forOrganization(Organization::query()->find($shipment->unit_id) ?? $company);
-            if ($this->rules->get('factory_erp.export_permit_required', $unitContext) && trim((string) $shipment->export_permit_no) === '') {
+            if ($this->needsExportPermit($shipment, $own, $unitContext) && trim((string) $shipment->export_permit_no) === '') {
                 throw FactoryException::exportPermitNeeded((string) $this->rules->get('factory_erp.export_permit_label', $unitContext));
             }
             $discrepancies = [];

@@ -8,6 +8,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Modules\OnlineOrders\Models\Courier;
+use Modules\OnlineOrders\Models\Order;
 
 /*
  * SC-5b: a company's courier accounts (Steadfast first): keys kept encrypted
@@ -22,7 +23,7 @@ const STEADFAST = 'https://portal.packzy.com/api/v1';
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-10 04:00:00', 'UTC'));
-    $this->w = hrmWorld($this);
+    $this->w = hrmWorld($this, 'retail');
     foreach ([$this->w->g1, $this->w->g2, $this->w->g3] as $group) {
         setPlan($group, 'business');
         foreach (['inventory', 'online_orders', 'accounting', 'crm'] as $module) {
@@ -148,7 +149,7 @@ it('hears the courier through its own token: delivered completes the order, othe
     $first = ($this->book)(($this->confirmed)(), $courier['id'])->json('data');
     $second = ($this->book)(($this->confirmed)(), $courier['id'])->json('data');
     $token = $courier['webhook_token'];
-    $second = Modules\OnlineOrders\Models\Order::inTenantOf($this->w->c1)->withoutGlobalScopes()->whereKey($second['id'])->first();
+    $second = Order::inTenantOf($this->w->c1)->withoutGlobalScopes()->whereKey($second['id'])->first();
     $second->forceFill(['courier_ref' => '2000001'])->save();
 
     // Wrong token, no token, another account's address: one answer, nothing changes.

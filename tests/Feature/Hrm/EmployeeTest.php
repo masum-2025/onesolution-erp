@@ -5,6 +5,7 @@ use App\Platform\Audit\AuditQuery;
 use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Enums\OrganizationType;
+use App\Platform\Tenancy\Exceptions\OrganizationAccessDenied;
 use App\Platform\Tenancy\Exceptions\OrganizationChangeForbidden;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Illuminate\Support\Facades\DB;
@@ -176,6 +177,15 @@ it('still refuses moving a record to another unit outside an HR step', function 
 
     Employee::query()->findOrFail($id)->forceFill(['organization_id' => $this->w->b1->id])->save();
 })->throws(OrganizationChangeForbidden::class);
+
+it('refuses an HR move of a record from another company', function () {
+    $id = hireVia($this, $this->w->token, $this->w->c1)->json('data.id');
+    // Working in company C2: a record of company C1 is not writable from here, so it cannot be pulled over.
+    actInOrganization(createMember($this->w->c2), $this->w->c2);
+
+    $employee = Employee::query()->withoutGlobalScope(OrganizationScope::class)->findOrFail($id);
+    Employee::reassigning(fn () => $employee->forceFill(['organization_id' => $this->w->c2->id])->save());
+})->throws(OrganizationAccessDenied::class);
 
 it('places employees only in a company or its units, never a group', function () {
     $groupOwner = createMember($this->w->g1);

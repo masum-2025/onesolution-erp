@@ -32,8 +32,8 @@ class PatientSearch
 
         return $query->where(function ($inner) use ($term, $mobile, $like) {
             $inner->where('mrn', strtoupper($term))
-                ->orWhere('name', 'like', $like)
-                ->orWhere('name_local', 'like', $like);
+                ->orWhereLike('name', $like)
+                ->orWhereLike('name_local', $like);
             if ($mobile !== null) {
                 $inner->orWhere('mobile', $mobile);
             }

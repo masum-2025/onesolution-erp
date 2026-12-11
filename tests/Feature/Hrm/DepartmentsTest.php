@@ -116,7 +116,7 @@ it('counts the people of each designation, and by department on the dashboard', 
 
     expect(collect($this->asToken($this->w->token)->getJson(($this->hrm)('positions'))->json('data'))->firstWhere('id', $teacher['id'])['employees'])->toBe(1);
 
-    $bars = $this->asToken($this->w->token)->getJson("/api/modules/hrm/dashboard/by_department?lang=en")->assertOk()->json('data.items');
+    $bars = $this->asToken($this->w->token)->getJson('/api/modules/hrm/dashboard/by_department?lang=en')->assertOk()->json('data.items');
     expect($bars)->toBe([['label' => 'D1', 'value' => 1], ['label' => 'In no department', 'value' => 1]]);
 });
 

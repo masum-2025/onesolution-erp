@@ -10,6 +10,8 @@ return [
     'name' => 'multi_currency::module.name',
     'description' => 'multi_currency::module.description',
     'version' => '0.1.0',
+    // No screens yet: shown as coming soon, not for sale. Remove this line when it is built.
+    'status' => 'upcoming',
     'category' => 'platform',
     'requires' => ['accounting'],
     'sectors' => ['*'],

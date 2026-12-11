@@ -568,7 +568,7 @@ PHP;
         if ($entity['blocks']['numbering'] !== null) {
             $search[] = 'number';
         }
-        $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$match->where' : '->orWhere')."('{$column}', 'like', \$like)", array_keys($search), $search));
+        $ors = implode('', array_map(fn ($index, $column) => ($index === 0 ? '$match->whereLike' : '->orWhereLike')."('{$column}', \$like)", array_keys($search), $search));
         $searchText = $search === [] ? "\$term !== '' ? null : \$query" : "\$query->when(\$term !== '', fn (\$inner) => \$inner->where(fn (\$match) => {$ors}))";
         $text = "{$this->key}::portal.{$entity['name']}";
         $details = [];

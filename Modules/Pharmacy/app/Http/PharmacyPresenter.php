@@ -2,8 +2,8 @@
 
 namespace Modules\Pharmacy\Http;
 
-use Modules\Pharmacy\Models\Generic;
 use Modules\Pharmacy\Models\ControlledEntry;
+use Modules\Pharmacy\Models\Generic;
 use Modules\Pharmacy\Models\Manufacturer;
 use Modules\Pharmacy\Models\Medicine;
 use Modules\Pharmacy\Models\Purchase;

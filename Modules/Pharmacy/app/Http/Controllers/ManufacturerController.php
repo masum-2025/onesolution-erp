@@ -37,7 +37,7 @@ class ManufacturerController extends Controller
         $page = $this->store->query(Manufacturer::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('country', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('country', $like));
             })
             ->when(isset($filters['in_use']), fn ($query) => $query->where('in_use', (bool) $filters['in_use']))
             ->orderByDesc('created_at')->orderByDesc('id')->paginate(PerPage::from($request, 25));

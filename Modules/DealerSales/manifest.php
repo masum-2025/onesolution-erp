@@ -19,7 +19,7 @@ return [
     'category' => 'business',
     // Dealers from Dealer network (DealerDirectory), items and stock from Inventory (Stock), dues, invoices and credit notes from Accounting (Customers, Ledger).
     'requires' => ['dealer_network', 'inventory', 'accounting'],
-    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'retail', 'pharmacy', 'general'],
+    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'garments', 'retail', 'pharmacy', 'general'],
     'plans' => ['*'],
     // Which dealers a person sees follows Dealer network (their territories, or all with dealer_network.view_all).
     // DL-3a-1: collect = record money from dealers; clear = deposit, clear, bounce or cancel cheques (never one's own collection).

@@ -45,7 +45,7 @@ class CommissionPlans
         return $this->books->query(CommissionPlan::class, $company)->whereIn('unit_id', $unitIds)
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['basis'] ?? null, fn ($query, $basis) => $query->where('basis', $basis))
-            ->when($term !== '', fn ($query) => $query->where('number', 'like', '%'.addcslashes($term, '%_\\').'%'))
+            ->when($term !== '', fn ($query) => $query->whereLike('number', '%'.addcslashes($term, '%_\\').'%'))
             ->orderByDesc('starts_on')->orderByDesc('number');
     }
 

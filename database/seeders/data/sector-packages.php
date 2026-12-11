@@ -11,6 +11,9 @@ use Database\Seeders\DemoHealthSeeder;
 | is created (ApplySectorPackage), as ordinary company-level data, so all of
 | it stays editable:
 |
+| group:          the sector it belongs to on the website and in the add-on
+|                 store (SHOW-1): education has school, college, madrasa…
+|                 Names in lang/{locale}/packaging.php "sector_groups.{key}".
 | modules:        turned on at the company when the plan includes them;
 |                 the rest are shown as "available on a higher plan".
 | rules:          company-level rule values [key, value, mode = set].
@@ -25,12 +28,15 @@ use Database\Seeders\DemoHealthSeeder;
 return [
     [
         'key' => 'general',
-        'modules' => ['hrm', 'attendance', 'accounting', 'crm', 'fixed_assets'],
+        'group' => 'general',
+        // What the website's "Any business" card promises (SHOW-5e): HR, attendance, leave, payroll, books, CRM, projects.
+        'modules' => ['hrm', 'attendance', 'leave', 'payroll', 'accounting', 'crm', 'projects', 'fixed_assets'],
         'rules' => [],
         'role_templates' => ['administrator', 'manager', 'staff', 'sales_person', 'sales_manager'],
     ],
     [
         'key' => 'school',
+        'group' => 'education',
         'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             // School days start early and buses run late: a short grace period.
@@ -46,6 +52,7 @@ return [
     // (Education > presets); the school chart of accounts fits them (fees, salaries).
     [
         'key' => 'college',
+        'group' => 'education',
         'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'hrm.probation_days', 'value' => 180],
@@ -58,6 +65,7 @@ return [
     ],
     [
         'key' => 'university',
+        'group' => 'education',
         'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'course_registration', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             // Each lecturer takes their own class's attendance.
@@ -76,6 +84,7 @@ return [
     ],
     [
         'key' => 'madrasa',
+        'group' => 'education',
         'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'hrm', 'attendance', 'payroll', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'attendance.late_grace_minutes', 'value' => 10],
@@ -91,6 +100,7 @@ return [
     ],
     [
         'key' => 'coaching',
+        'group' => 'education',
         'modules' => ['education', 'education_exams', 'education_fees', 'education_lectures', 'timetable', 'online_exam', 'lesson_plans', 'library', 'notices', 'calendar', 'recognition', 'student_attendance', 'hrm', 'attendance', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'school'],
@@ -101,6 +111,7 @@ return [
     ],
     [
         'key' => 'factory',
+        'group' => 'manufacturing',
         'modules' => ['hrm', 'attendance', 'payroll', 'inventory', 'crm', 'factory_erp', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'attendance.late_grace_minutes', 'value' => 5],
@@ -109,7 +120,19 @@ return [
         'role_templates' => ['administrator', 'manager', 'hr_officer', 'accountant', 'finance_approver', 'staff', 'merchandiser', 'production_manager', 'line_supervisor', 'qc_inspector', 'packing_supervisor', 'commercial_officer', 'store_keeper'],
     ],
     [
+        // A factory that makes to buyers' orders, with the modules for that on from the start.
+        'key' => 'garments',
+        'group' => 'manufacturing',
+        'modules' => ['hrm', 'attendance', 'payroll', 'inventory', 'crm', 'procurement', 'factory_erp', 'merchandising', 'product_dev', 'production_planning', 'accounting', 'fixed_assets'],
+        'rules' => [
+            ['key' => 'attendance.late_grace_minutes', 'value' => 5],
+            ['key' => 'accounting.chart_template', 'value' => 'factory'],
+        ],
+        'role_templates' => ['administrator', 'manager', 'hr_officer', 'accountant', 'finance_approver', 'staff', 'merchandiser', 'production_manager', 'line_supervisor', 'qc_inspector', 'packing_supervisor', 'commercial_officer', 'store_keeper'],
+    ],
+    [
         'key' => 'retail',
+        'group' => 'trade',
         'modules' => ['inventory', 'pos', 'crm', 'accounting', 'hrm', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],
@@ -118,6 +141,7 @@ return [
     ],
     [
         'key' => 'pharmacy',
+        'group' => 'healthcare',
         'modules' => ['inventory', 'pos', 'pharmacy', 'crm', 'accounting', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'pharmacy'],
@@ -126,6 +150,7 @@ return [
     ],
     [
         'key' => 'diagnostic',
+        'group' => 'healthcare',
         'modules' => ['patients', 'patient_billing', 'diagnostics', 'accounting', 'hrm', 'attendance', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'diagnostic'],
@@ -135,6 +160,7 @@ return [
     ],
     [
         'key' => 'hospital',
+        'group' => 'healthcare',
         'modules' => ['patients', 'patient_billing', 'diagnostics', 'outpatient', 'inpatient', 'inventory', 'pos', 'pharmacy', 'accounting', 'hrm', 'attendance', 'payroll', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'hospital'],
@@ -147,6 +173,7 @@ return [
     [
         // A company selling through distributors, dealers and retailers (FMCG, cement, paint, agro inputs …).
         'key' => 'distribution',
+        'group' => 'trade',
         'modules' => ['inventory', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'trade_schemes', 'hrm', 'attendance', 'field_force', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],
@@ -156,6 +183,7 @@ return [
     [
         // A vehicle or electronics brand / showroom with sub-dealers (serials, warranty and service come in later steps).
         'key' => 'vehicle_dealer',
+        'group' => 'trade',
         'modules' => ['inventory', 'pos', 'crm', 'accounting', 'dealer_network', 'dealer_sales', 'trade_schemes', 'hrm', 'fixed_assets'],
         'rules' => [
             ['key' => 'accounting.chart_template', 'value' => 'retail'],

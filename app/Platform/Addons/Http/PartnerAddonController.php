@@ -9,6 +9,7 @@ use App\Platform\Addons\AddonStore;
 use App\Platform\Addons\Exceptions\AddonException;
 use App\Platform\Billing\Http\Requests\EmptyRequest;
 use App\Platform\Modules\ModuleRegistry;
+use App\Platform\Modules\ModuleSectors;
 use App\Platform\Partners\Http\Controllers\Concerns\PartnerConsole;
 use App\Platform\Partners\Services\PartnerModuleService;
 use App\Platform\Rules\RuleContextFactory;
@@ -38,7 +39,7 @@ class PartnerAddonController extends Controller
         private RuleContextFactory $contexts,
     ) {}
 
-    public function index(): JsonResponse
+    public function index(ModuleSectors $sectors): JsonResponse
     {
         $partner = $this->partner();
         $offered = $this->modules->offered($partner);
@@ -59,6 +60,7 @@ class PartnerAddonController extends Controller
                 'name' => $module->label(),
                 'description' => __($module->description),
                 'category' => $module->category,
+                ...$sectors->describe($module),
                 'prices' => array_map(fn (string $currency) => [
                     'currency' => $currency,
                     'platform_minor' => $this->prices->platformListPrice($key, $currency),
@@ -75,7 +77,7 @@ class PartnerAddonController extends Controller
 
         $edits = $this->hasRole(PartnerUserRole::Owner, PartnerUserRole::Billing);
 
-        return response()->json(['data' => $data, 'currencies' => $currencies, 'can_edit' => $edits && ! $house, 'can_set_platform' => $edits && $house]);
+        return response()->json(['data' => $data, 'sectors' => $sectors->options(), 'currencies' => $currencies, 'can_edit' => $edits && ! $house, 'can_set_platform' => $edits && $house]);
     }
 
     /**

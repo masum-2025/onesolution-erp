@@ -62,7 +62,7 @@ class Orders
             ->when($dealerIds !== null, fn ($query) => $query->whereIn('dealer_id', $dealerIds === [] ? ['-'] : $dealerIds))
             ->when($filters['dealer_id'] ?? null, fn ($query, $id) => $query->where('dealer_id', $id))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['q'] ?? null, fn ($query, $q) => $query->where('number', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'))
+            ->when($filters['q'] ?? null, fn ($query, $q) => $query->whereLike('number', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'))
             ->orderByDesc('order_on')->orderByDesc('number');
     }
 
@@ -254,7 +254,7 @@ class Orders
      * Each item at the dealer's price on the day, in the order's currency; items without one are refused together.
      *
      * @param  list<array{item_id: string, quantity_milli: int}>  $lines
-     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>|null}  The lines (paid, then free goods from schemes) and the schemes that applied or were left out.
+     * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>|null} The lines (paid, then free goods from schemes) and the schemes that applied or were left out.
      */
     private function priced(Organization $company, array $dealer, array $lines, CarbonImmutable $on, string $currency): array
     {

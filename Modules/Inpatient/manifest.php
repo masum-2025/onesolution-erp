@@ -12,7 +12,7 @@ return [
     'version' => '1.0.0',
     'category' => 'business',
     'requires' => ['patients', 'patient_billing'],
-    'sectors' => ['*'],
+    'sectors' => ['hospital'],
     'plans' => ['*'],
     'permissions' => ['inpatient.view', 'inpatient.admit', 'inpatient.nurse', 'inpatient.round', 'inpatient.discharge', 'inpatient.manage'],
     'rules' => [

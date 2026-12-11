@@ -2,8 +2,8 @@
 
 namespace App\Platform\Notifications\Services;
 
-use App\Platform\Partners\Enums\DomainStatus;
 use App\Platform\Partners\Enums\DomainServes;
+use App\Platform\Partners\Enums\DomainStatus;
 use App\Platform\Partners\Models\PartnerDomain;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\Partner;

@@ -161,7 +161,7 @@ final class Installer
         try {
             $websites = app(Websites::class);
             if ($websites->of($house) === null) {
-                $websites->publish($websites->create($house, $owner), $owner);
+                $websites->start($house, $owner, $settings->get('website_sectors'), (bool) $settings->get('demo'));
             }
         } catch (Throwable $e) {
             report($e);

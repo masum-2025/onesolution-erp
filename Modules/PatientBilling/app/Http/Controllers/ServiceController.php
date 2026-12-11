@@ -37,7 +37,7 @@ class ServiceController extends Controller
         $page = $this->store->query(Service::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('code', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('code', $like));
             })
             ->when(isset($filters['category']), fn ($query) => $query->where('category', $filters['category']))
             ->when(isset($filters['is_active']), fn ($query) => $query->where('is_active', (bool) $filters['is_active']))

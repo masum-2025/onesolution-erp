@@ -172,8 +172,9 @@ class ApplySectorPackage
             }
 
             try {
-                // Platform onboarding, like seeders: no maker-checker, but audited.
-                $this->rules->set($target, $entry['key'], RuleMode::from($entry['mode'] ?? 'set'), $entry['value'], $reason, $actor, trusted: true);
+                // Platform onboarding, like seeders: no maker-checker, but audited. A module in
+                // the plan but still off gets its values too (a college's website look).
+                $this->rules->set($target, $entry['key'], RuleMode::from($entry['mode'] ?? 'set'), $entry['value'], $reason, $actor, trusted: true, moduleMayBeOff: true);
                 $set[] = $entry['key'];
             } catch (RuleException $exception) {
                 $skipped[] = ['key' => $entry['key'], 'reason' => $exception->errorCode()];

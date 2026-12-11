@@ -17,6 +17,7 @@ h1,h2,h3{line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
 .topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;min-block-size:40px}
 .topbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .topbar .grow{flex:1}
+.topbar .login{font-weight:700}
 .langs{display:flex;gap:4px}
 .langs a{padding:2px 10px;border:1px solid rgb(255 255 255/.35);border-radius:999px;font-weight:600;font-size:12.5px}
 .langs a[aria-current=true]{background:var(--a);border-color:var(--a);color:#1d2433}

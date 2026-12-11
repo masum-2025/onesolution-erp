@@ -37,7 +37,7 @@ class TripController extends Controller
         $page = $this->store->query(Trip::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('purpose', 'like', $like)->orWhere('destination', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('purpose', $like)->orWhereLike('destination', $like));
             })
             ->when(isset($filters['vehicle_id']), fn ($query) => $query->where('vehicle_id', $filters['vehicle_id']))
             ->when(isset($filters['driver_id']), fn ($query) => $query->where('driver_id', $filters['driver_id']))

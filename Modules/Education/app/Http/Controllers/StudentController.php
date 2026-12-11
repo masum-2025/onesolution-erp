@@ -68,8 +68,8 @@ class StudentController extends Controller
         if (($filters['q'] ?? '') !== '') {
             $term = $filters['q'];
             $phone = preg_replace('/\D/', '', Digits::latin($term));
-            $query->where(fn ($inner) => $inner->where('name', 'like', "%{$term}%")->orWhere('name_local', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")
-                ->when(strlen((string) $phone) >= 5, fn ($or) => $or->orWhere('phone', 'like', "%{$phone}%")));
+            $query->where(fn ($inner) => $inner->whereLike('name', "%{$term}%")->orWhereLike('name_local', "%{$term}%")->orWhereLike('code', "%{$term}%")
+                ->when(strlen((string) $phone) >= 5, fn ($or) => $or->orWhereLike('phone', "%{$phone}%")));
         }
         $query->when($filters['status'] ?? null, fn ($inner, $status) => $inner->where('status', $status))
             ->when($filters['program_id'] ?? null, fn ($inner, $program) => $inner->where('program_id', $program));

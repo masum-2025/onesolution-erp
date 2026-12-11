@@ -19,7 +19,7 @@ return [
     'category' => 'business',
     // Dealers from Dealer network (DealerDirectory), prices and deliveries from Dealer sales (Pricing, SalesFacts), items and categories from Inventory (Stock).
     'requires' => ['dealer_sales'],
-    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'retail', 'pharmacy', 'general'],
+    'sectors' => ['distribution', 'vehicle_dealer', 'factory', 'garments', 'retail', 'pharmacy', 'general'],
     'plans' => ['*'],
     // budget = make and change trade budgets; approve = approve, send back and end schemes, targets, plans, runs and claims (never one's own);
     // settle = work out commission runs, claim an ended scheme's cash-back and settle approved claims as credit notes (never ones you approved).

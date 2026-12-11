@@ -37,7 +37,7 @@ class ReferrerController extends Controller
         $page = $this->store->query(Referrer::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('name', 'like', $like)->orWhere('registration_no', 'like', $like)->orWhere('mobile', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('name', $like)->orWhereLike('registration_no', $like)->orWhereLike('mobile', $like));
             })
             ->when(isset($filters['is_active']), fn ($query) => $query->where('is_active', (bool) $filters['is_active']))
             ->orderByDesc('created_at')->orderByDesc('id')->paginate(PerPage::from($request, 25));

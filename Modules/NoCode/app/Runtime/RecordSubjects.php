@@ -65,7 +65,7 @@ class RecordSubjects implements PortalSubjectPage, PortalSubjectProvider
         $query = $this->shown($workspace, $this->records->search($workspace, ['q' => $term]));
         // Without search fields, an empty search lists the newest records and a term finds none.
         if (trim($term) !== '' && $workspace->entity['search'] === []) {
-            $query->where(fn (Builder $match) => $match->where('number', $term)->orWhere('title', 'like', '%'.addcslashes($term, '%_\\').'%'));
+            $query->where(fn (Builder $match) => $match->where('number', $term)->orWhereLike('title', '%'.addcslashes($term, '%_\\').'%'));
         }
 
         return $query->limit($limit)->get()->map(fn (Record $record) => $this->subject($record))->all();

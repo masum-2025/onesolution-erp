@@ -2,9 +2,9 @@
 
 namespace Modules\EduWebsite\Providers;
 
-use App\Platform\Demo\Contracts\DemoWebsite;
 use App\Platform\Demo\Events\DemoPrepared;
 use App\Platform\Install\Installation;
+use App\Platform\Sites\Contracts\OrganizationWebsite;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Http\Kernel;
@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\EduWebsite\Console\PruneEnquiries;
-use Modules\EduWebsite\Demo\SchoolDemoWebsite;
 use Modules\EduWebsite\Export\WebsiteExporter;
 use Modules\EduWebsite\Http\Middleware\ServeSiteByHost;
 use Modules\EduWebsite\Listeners\PublishSentNotice;
 use Modules\EduWebsite\Listeners\StartDemoWebsite;
+use Modules\EduWebsite\Sites\SchoolWebsite;
 use Modules\Notices\Events\NoticeSent;
 
 /**
@@ -49,8 +49,8 @@ class EduWebsiteServiceProvider extends ServiceProvider
     {
         // The client's data export includes the website (ExportsModuleData).
         $this->app->tag([WebsiteExporter::class], 'module.exporters');
-        // RELEASE-2: a demo school's website opens first from "/demo/{product}".
-        $this->app->tag([SchoolDemoWebsite::class], DemoWebsite::TAG);
+        // SHOW-5a: a school's website comes first on the client's own address, and is offered by "/demo/{product}".
+        $this->app->tag([SchoolWebsite::class], OrganizationWebsite::TAG);
         $this->commands([PruneEnquiries::class]);
     }
 

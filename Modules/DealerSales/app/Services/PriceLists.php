@@ -48,7 +48,7 @@ class PriceLists
         return $this->books->query(PriceList::class, $company)->whereIn('unit_id', $unitIds)
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['dealer_id'] ?? null, fn ($query, $dealer) => $query->where('dealer_id', $dealer))
-            ->when($term !== '', fn ($query) => $query->where('number', 'like', $like))
+            ->when($term !== '', fn ($query) => $query->whereLike('number', $like))
             ->orderByDesc('starts_on')->orderByDesc('number');
     }
 

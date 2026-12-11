@@ -62,9 +62,9 @@ class ProjectBook
             ->when($filters['manager_id'] ?? null, fn ($query, $manager) => $query->where('manager_id', $manager))
             ->when($filters['client_contact_id'] ?? null, fn ($query, $client) => $query->where('client_contact_id', $client))
             ->when($needle !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('name', 'like', '%'.addcslashes($needle, '%_\\').'%')
-                ->orWhere('code', 'like', '%'.addcslashes($needle, '%_\\').'%')
-                ->orWhere('client_name', 'like', '%'.addcslashes($needle, '%_\\').'%')))
+                ->whereLike('name', '%'.addcslashes($needle, '%_\\').'%')
+                ->orWhereLike('code', '%'.addcslashes($needle, '%_\\').'%')
+                ->orWhereLike('client_name', '%'.addcslashes($needle, '%_\\').'%')))
             ->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get();
     }
 

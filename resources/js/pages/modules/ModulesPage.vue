@@ -8,6 +8,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import OrgPicker from '@/components/OrgPicker.vue';
 import ModuleCard from './ModuleCard.vue';
+import ModuleInfoDrawer from './ModuleInfoDrawer.vue';
 import { api } from '@/lib/http';
 import { invalidate } from '@/lib/cache';
 import { useResource } from '@/lib/useResource';
@@ -26,6 +27,7 @@ const orgName = ref(context.name);
 const filter = ref('all');
 const query = ref('');
 const busy = ref(null);
+const infoOf = ref(null); // the module whose info guide is open
 
 const modules = useResource(() => api(`/api/organizations/${orgId.value}/modules`).then((response) => response.data));
 
@@ -245,8 +247,10 @@ async function purge(module) {
                 @consent="consent(module)"
                 @withdraw-consent="withdrawConsent(module)"
                 @purge="purge(module)"
+                @info="infoOf = module"
             />
         </div>
+        <ModuleInfoDrawer :module="infoOf" :org-id="orgId" @close="infoOf = null" />
 
         <p v-if="!manageable && modules.data.value" class="mt-6 text-center text-[12.5px] text-muted">{{ t('modules.read_only') }}</p>
     </PageFrame>

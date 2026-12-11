@@ -37,7 +37,7 @@ class GenericController extends Controller
         $page = $this->store->query(Generic::class, $company)->whereIn('unit_id', $this->store->subtreeIds($unit))
             ->when($needle !== '', function ($query) use ($needle) {
                 $like = '%'.addcslashes($needle, '%_\\').'%';
-                $query->where(fn ($inner) => $inner->where('drug_class', 'like', $like));
+                $query->where(fn ($inner) => $inner->whereLike('drug_class', $like));
             })
             ->when(isset($filters['is_controlled']), fn ($query) => $query->where('is_controlled', (bool) $filters['is_controlled']))
             ->when(isset($filters['in_use']), fn ($query) => $query->where('in_use', (bool) $filters['in_use']))

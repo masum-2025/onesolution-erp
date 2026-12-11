@@ -5,6 +5,8 @@ namespace Modules\EduWebsite\Services;
 use App\Platform\Branding\BrandResolver;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Modules\ModuleResolver;
+use App\Platform\Notifications\Services\LinkBuilder;
+use App\Platform\Support\AppPath;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -44,6 +46,7 @@ class PublicSite
         private Place $place,
         private ModuleResolver $modules,
         private BrandResolver $brands,
+        private LinkBuilder $links,
     ) {}
 
     /**
@@ -91,6 +94,8 @@ class PublicSite
         $brand = $this->brands->for($company->partner);
         $logo = $site->logo_media_id === null ? null : $this->place->query(Media::class, $company)->whereKey($site->logo_media_id)->first();
 
+        $demo = app(Demos::class)->forOrganization($company);
+
         return [
             'site' => $site,
             'locale' => $locale,
@@ -113,8 +118,9 @@ class PublicSite
                 'map_url' => $site->contact['map_url'] ?? null,
             ],
             'powered_by' => $brand['powered_by'] ?? null,
-            // RELEASE-2: a demo school's site says so, with the way into the demo software.
-            'demo' => ($demo = app(Demos::class)->forOrganization($company)) === null ? null : ['app' => url('/demo/'.$demo->product.'/app')],
+            // RELEASE-2: a demo school's site says so; its sign-in is the demo's page (SHOW-5a).
+            'demo' => $demo !== null,
+            'login' => $demo !== null ? $this->links->to('demo/'.$demo->product, null) : $this->login($company, $base),
             'text' => $text,
             'date' => fn (string $date, string $format = 'LL') => $this->date($date, $format, $locale),
             // The company's today (Y-m-d), for what is past.
@@ -122,6 +128,16 @@ class PublicSite
             // A whole number in the visitor's digits and grouping (১,২০০ in Bangla).
             'number' => fn (int $value) => (string) (new \NumberFormatter($locale, \NumberFormatter::DECIMAL))->format($value),
         ];
+    }
+
+    /**
+     * Where the school's people sign in. Pages are kept for all addresses, so this never comes from the
+     * visited one: a white-label client's link is on its own or its partner's domain; a direct client's
+     * stays on the address being visited ("/s/{slug}"), or is the platform's from the site's own host.
+     */
+    private function login(Organization $company, string $base): string
+    {
+        return $company->partner->is_house && $base !== '' ? (string) AppPath::to('/login') : $this->links->to('login', $company->partner, $company);
     }
 
     /**

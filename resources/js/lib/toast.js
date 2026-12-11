@@ -11,7 +11,8 @@ let nextId = 1;
 function push(kind, message, { action = null, duration } = {}) {
     const id = nextId++;
     toasts.push({ id, kind, message, action });
-    const ms = duration ?? (action ? 8000 : kind === 'error' ? 7000 : 4500);
+    // A long message (why an action was refused) stays long enough to read.
+    const ms = duration ?? Math.max(action ? 8000 : kind === 'error' ? 7000 : 4500, Math.min(String(message ?? '').length * 70, 15000));
     setTimeout(() => dismiss(id), ms);
     return id;
 }

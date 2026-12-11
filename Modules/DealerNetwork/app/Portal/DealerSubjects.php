@@ -58,7 +58,7 @@ class DealerSubjects implements PortalSubjectProvider
 
         return $query
             ->when($term !== '', fn ($inner) => $inner->where(fn ($match) => $match
-                ->where('name', 'like', $like)->orWhere('number', 'like', $like)->orWhere('phone', 'like', $like)))
+                ->whereLike('name', $like)->orWhereLike('number', $like)->orWhereLike('phone', $like)))
             ->orderBy('name')->limit($limit)->get()
             ->map(fn (Dealer $dealer) => $this->subject($dealer))
             ->all();

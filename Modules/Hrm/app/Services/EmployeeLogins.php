@@ -132,7 +132,7 @@ class EmployeeLogins
             throw ValidationException::withMessages(['login' => __('hrm::hrm.validation.login_contact_needed')]);
         }
 
-        return DB::transaction(function () use ($employee, $actor, $roleIds, $company, $unit, $defaults) {
+        return DB::transaction(function () use ($employee, $actor, $roleIds, $unit, $defaults) {
             $given = $this->passwords->give(
                 $unit, $employee->full_name, $employee->email, $employee->phone,
                 // A local number ("017…") is read in the company's country, set there or above it.

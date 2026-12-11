@@ -5,13 +5,15 @@ namespace App\Platform\Demo\Console;
 use App\Models\User;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Install\Installation;
+use App\Platform\Marketing\Models\Site;
+use App\Platform\Marketing\Services\Websites;
 use App\Platform\Tenancy\Models\Partner;
 use App\Platform\Tenancy\Models\PartnerUser;
 use Illuminate\Console\Command;
 
 /**
  * Adds the public product demos to an installed copy (the installer's "demo data"
- * choice does the same). Once only: with demos already there it adds nothing.
+ * choice does the same). Run again, it adds only the demos that are missing.
  */
 class PrepareDemos extends Command
 {
@@ -20,7 +22,7 @@ class PrepareDemos extends Command
 
     protected $description = 'Add the read-only product demos (/demo/{product}) with their demo companies';
 
-    public function handle(Installation $installation, Demos $demos): int
+    public function handle(Installation $installation, Demos $demos, Websites $websites): int
     {
         if ($installation->pending()) {
             $this->error(__('demo.console.not_installed'));
@@ -38,6 +40,11 @@ class PrepareDemos extends Command
         $keep = (bool) $this->option('keep-logins') && app()->environment('local');
         foreach ($demos->prepare($owner, $keep) as $demo) {
             $this->line(' • '.url('/demo/'.$demo->product));
+        }
+        // An install without demos has their links off (SHOW-1b): now there is something to open.
+        $site = Site::query()->where('partner_id', $house)->first();
+        if ($site !== null && ! $site->demos_on) {
+            $websites->update($site, ['demos_on' => true], $site->version, $owner);
         }
         $this->info(__('demo.console.done'));
 

@@ -184,6 +184,17 @@
                 <input type="checkbox" id="website_first" name="website_first" value="1" @checked($values['website_first'] ?? true)>
                 <label for="website_first">{{ __('install.fields.website_first') }}<br><small class="hint">{{ __('install.hints.website_first') }}</small></label>
             </div>
+            <fieldset style="margin-block-start:12px;border:0;padding:0">
+                <legend>{{ __('install.fields.website_sectors') }}</legend>
+                <small class="hint">{{ __('install.hints.website_sectors') }}</small>
+                @php($catalog = \App\Platform\Packaging\SectorCatalog::fromDataFile())
+                @foreach ($catalog->groups() as $group => $categories)
+                    <div class="check-row" style="margin-block-start:8px">
+                        <input type="checkbox" id="sector_{{ $group }}" name="website_sectors[]" value="{{ $group }}" @checked(in_array($group, (array) ($values['website_sectors'] ?? null) ?: array_keys($catalog->groups()), true))>
+                        <label for="sector_{{ $group }}">{{ $catalog->groupLabel($group) }}<br><small class="hint">{{ implode(', ', array_map(fn ($key) => $catalog->get($key)->label(), $categories)) }}</small></label>
+                    </div>
+                @endforeach
+            </fieldset>
             <div class="check-row" style="margin-block-start:12px">
                 <input type="checkbox" id="demo" name="demo" value="1" @checked($values['demo'] ?? false)>
                 <label for="demo">{{ __('install.fields.demo') }}<br><small class="hint">{{ __('install.hints.demo') }}</small></label>

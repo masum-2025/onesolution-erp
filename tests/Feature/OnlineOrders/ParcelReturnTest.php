@@ -22,7 +22,7 @@ const RETURN_STEADFAST_API = 'https://portal.packzy.com/api/v1';
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-10 04:00:00', 'UTC'));
-    $this->w = hrmWorld($this);
+    $this->w = hrmWorld($this, 'retail');
     foreach ([$this->w->g1, $this->w->g2, $this->w->g3] as $group) {
         setPlan($group, 'business');
         foreach (['inventory', 'online_orders', 'accounting'] as $module) {

@@ -47,8 +47,8 @@ class ContactDirectory
         $found = $this->crm->query(Contact::class, $company)->where('is_active', true)->whereNull('anonymized_at')
             ->when($kind !== null, fn ($query) => $query->where('kind', $kind))
             ->when($needle !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('name', 'like', $like)->orWhere('company_name', 'like', $like)->orWhere('email', 'like', $like)
-                ->when(strlen((string) $digits) >= 4, fn ($phone) => $phone->orWhere('phone', 'like', '%'.$digits.'%'))))
+                ->whereLike('name', $like)->orWhereLike('company_name', $like)->orWhereLike('email', $like)
+                ->when(strlen((string) $digits) >= 4, fn ($phone) => $phone->orWhereLike('phone', '%'.$digits.'%'))))
             // A few more than asked: the tagged ones are put first below.
             ->orderByDesc('updated_at')->limit($limit * 3)->get()
             ->map(fn (Contact $contact) => self::shape($contact, $tag));

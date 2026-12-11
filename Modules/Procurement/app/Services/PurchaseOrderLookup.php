@@ -55,7 +55,7 @@ class PurchaseOrderLookup
         $query = $this->procurements->query(Order::class, $company)->whereIn('unit_id', $unitIds)->whereIn('status', self::COMMITTED)
             ->when($partyId, fn ($query) => $query->where('party_id', $partyId))->orderByDesc('order_date')->limit($limit);
         if ($search !== null && trim($search) !== '') {
-            $query->where('number', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], trim($search)).'%');
+            $query->whereLike('number', '%'.str_replace(['%', '_'], ['\%', '\_'], trim($search)).'%');
         }
 
         return $query->get()->map(fn (Order $order) => $this->row($order))->values()->all();

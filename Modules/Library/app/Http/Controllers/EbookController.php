@@ -38,7 +38,7 @@ class EbookController extends Controller
         $page = $this->place->query(Ebook::class, $company)
             ->when($filters['level_id'] ?? null, fn ($query, $id) => $query->where('level_id', $id))
             ->when($filters['subject_id'] ?? null, fn ($query, $id) => $query->where('subject_id', $id))
-            ->when(trim((string) ($filters['q'] ?? '')) !== '', fn ($query) => $query->where('search_text', 'like', Catalogue::like((string) $filters['q'])))
+            ->when(trim((string) ($filters['q'] ?? '')) !== '', fn ($query) => $query->whereLike('search_text', Catalogue::like((string) $filters['q'])))
             ->orderByDesc('created_at')->orderBy('id')
             ->paginate(PerPage::from($request, 30));
 

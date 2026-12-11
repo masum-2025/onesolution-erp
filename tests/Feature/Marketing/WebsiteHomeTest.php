@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\URL;
 /*
  * MKT-6: a guest opening "/" of an app address sees the company website first
  * (its menu has the sign-in link); signed-in people, every other path and a
- * client's own address open the app as before. Off unless configured.
+ * client's own address (ClientHomeTest) open the app as before. Off unless configured.
  */
 
 beforeEach(function () {
@@ -74,7 +74,7 @@ it('sends a guest on a partner\'s app address only to that partner\'s own websit
     openHome($this, 'http://erp.partner-b.test/')->assertOk()->assertViewIs('app');
 });
 
-it('always opens the app on a client\'s own address', function () {
+it('never shows a partner\'s website on a client\'s own address', function () {
     homeDomain($this->w->partnerA, 'www.partner-a.test', 'website');
     homeDomain($this->w->partnerA, 'erp.client-one.test', 'app', $this->w->g1->id);
 

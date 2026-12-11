@@ -174,7 +174,7 @@ class Serials
     /**
      * Moves a serial on (arrived, in, done, absent, cancelled).
      *
-     * @return array{serial: Serial, fee_withdrawn: ?bool}  fee_withdrawn: null when there was no fee, false when the bill is already final.
+     * @return array{serial: Serial, fee_withdrawn: ?bool} fee_withdrawn: null when there was no fee, false when the bill is already final.
      */
     public function move(Organization $company, Organization $unit, Serial $serial, string $to, ?string $reason, int $baseVersion, User $actor): array
     {

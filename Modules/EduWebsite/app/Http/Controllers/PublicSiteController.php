@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Platform\Demo\Services\Demos;
 use App\Platform\Modules\ModuleResolver;
 use App\Platform\Sites\SiteResolver;
+use App\Platform\Support\AppPath;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -200,8 +201,8 @@ Sitemap: {$origin}/sitemap.xml
         if ($preview || $state !== []) {
             return $this->guarded($render(), ['Cache-Control' => 'no-store']);
         }
-        // The base is part of the key: links differ between "/s/{slug}" and the site's own host.
-        $cacheKey = "edu_website:page:{$site->getKey()}:{$site->cache_version}:{$locale}:".sha1($base.'|'.$path);
+        // The base is part of the key: links differ between "/s/{slug}" and the site's own host (and the app's folder, for sign-in).
+        $cacheKey = "edu_website:page:{$site->getKey()}:{$site->cache_version}:{$locale}:".sha1(AppPath::base().'|'.$base.'|'.$path);
         $html = Cache::get($cacheKey);
         if ($html === null) {
             $response = $render();

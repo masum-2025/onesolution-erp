@@ -63,7 +63,7 @@ const routes = [
             { path: 'provider', name: 'provider', component: () => import('./pages/provider/ProviderPage.vue'), meta: { context: 'organization', ns: ['provider'] } },
             { path: 'billing', name: 'billing', component: () => import('./pages/billing/BillingPage.vue'), meta: { context: 'organization', ns: ['billing'] } },
             // The add-on store: modules beyond the plan, tried or bought by the account.
-            { path: 'addons', name: 'addons', component: () => import('./pages/addons/AddonStorePage.vue'), meta: { context: 'organization', ns: ['addons'] } },
+            { path: 'addons', name: 'addons', component: () => import('./pages/addons/AddonStorePage.vue'), meta: { context: 'organization', ns: ['addons', 'modules'] } },
             { path: 'billing/invoices/:id', name: 'invoice', component: () => import('./pages/billing/InvoicePage.vue'), meta: { context: 'organization', ns: ['billing'] } },
             // B2B2C portal (Phase 5C-4): a member's own records, and the client's side.
             { path: 'portal', name: 'portal-home', component: () => import('./pages/portal/PortalHomePage.vue'), meta: { context: 'organization', portal: true, ns: ['portal'] } },

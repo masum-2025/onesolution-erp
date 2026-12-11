@@ -5,6 +5,7 @@ namespace Modules\Leave\Export;
 use App\Platform\DataExport\Contracts\ExportsModuleData;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Leave\Models\LeaveApproval;
 use Modules\Leave\Models\LeaveEncashment;
 use Modules\Leave\Models\LeaveEntry;
@@ -54,7 +55,7 @@ class LeaveExporter implements ExportsModuleData
     }
 
     /**
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  class-string<Model>  $model
      * @param  list<string>  $organizationIds
      * @return iterable<array<string, mixed>>
      */

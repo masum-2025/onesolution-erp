@@ -62,8 +62,8 @@ class LetterController extends Controller
             ->when($filters['employee_id'] ?? null, fn ($query, $id) => $query->where('employee_id', $id))
             ->when(($filters['status'] ?? null) === 'issued', fn ($query) => $query->whereNull('revoked_at'))
             ->when(($filters['status'] ?? null) === 'revoked', fn ($query) => $query->whereNotNull('revoked_at'))
-            ->when($filters['q'] ?? null, fn ($query, $q) => $query->where(fn ($inner) => $inner->where('number', 'like', "%{$q}%")
-                ->orWhere('employee_name', 'like', "%{$q}%")->orWhere('employee_code', 'like', "%{$q}%")))
+            ->when($filters['q'] ?? null, fn ($query, $q) => $query->where(fn ($inner) => $inner->whereLike('number', "%{$q}%")
+                ->orWhereLike('employee_name', "%{$q}%")->orWhereLike('employee_code', "%{$q}%")))
             ->orderByDesc('issued_at')->orderByDesc('number')
             ->paginate(PerPage::from($request, 25));
 

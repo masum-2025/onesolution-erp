@@ -4,31 +4,20 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Platform\Access\AccessResolver;
-use App\Platform\Access\Models\Role;
-use App\Platform\Access\Services\RoleService;
-use App\Platform\Modules\Services\ModuleToggleService;
-use App\Platform\Packaging\Actions\ApplySectorPackage;
-use App\Platform\Packaging\SectorCatalog;
-use App\Platform\Tenancy\Actions\AddMember;
-use App\Platform\Tenancy\Actions\CreateOrganization;
 use App\Platform\Tenancy\Context\ContextResolver;
 use App\Platform\Tenancy\Context\CurrentContext;
-use App\Platform\Tenancy\Enums\AccessScope;
-use App\Platform\Tenancy\Enums\MembershipType;
-use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\Partner;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
-use Modules\Accounting\Services\ChartOfAccounts;
 use Modules\Diagnostics\Services\Tests;
-use Modules\Inpatient\Models\Bed;
-use Modules\Inpatient\Services\Admissions;
 use Modules\Inpatient\Services\Beds;
-use Modules\Inpatient\Services\InpatientStore;
 use Modules\Inpatient\Services\Wards;
+use Modules\Outpatient\Models\Serial;
 use Modules\Outpatient\Services\Chambers;
 use Modules\Outpatient\Services\Doctors;
+use Modules\Outpatient\Services\OutpatientStore;
 use Modules\Outpatient\Services\Schedules;
 use Modules\PatientBilling\Services\Services;
 use Modules\Patients\Services\Patients;
@@ -40,23 +29,25 @@ use Modules\Pharmacy\Services\Medicines;
  * the demo group with the hospital package, books on the hospital chart,
  * billing services and prices, 20 lab tests, 25 generics with 100 medicines,
  * three outdoor doctors with their chambers and weekly sessions, a general
- * ward and cabins with beds, a few patients and one admission.
+ * ward and cabins with beds and a few patients; then two weeks of its work
+ * up to the day it runs (SHOW-5b, DemoHospitalDays).
  *
  * Everything goes through the modules' own services, as the screens would
- * do it. It only adds: it stops when the hospital exists. Logins (local
+ * do it. It only adds: it stops when the hospital has outdoor serials. Logins (local
  * only): hospital.owner@, doctor1@ to doctor3@, nurse@, reception@, lab@,
  * pathologist@, pharmacist@ and billing@demo.test, password self::PASSWORD.
  */
 class DemoHealthSeeder extends Seeder
 {
+    use BuildsDemoHealthCompany;
+
     public const PASSWORD = 'One@2002';
 
     public const HOSPITAL = 'Demo City Hospital';
 
-    private Organization $company;
-
-    /** @var array<string, User> */
-    private array $people = [];
+    /** The hospital's people (local logins). */
+    public const LOGINS = ['hospital.owner@demo.test', 'doctor1@demo.test', 'doctor2@demo.test', 'doctor3@demo.test', 'nurse@demo.test', 'reception@demo.test',
+        'lab@demo.test', 'pathologist@demo.test', 'pharmacist@demo.test', 'billing@demo.test'];
 
     public function run(): void
     {
@@ -70,22 +61,38 @@ class DemoHealthSeeder extends Seeder
 
             return;
         }
-        if (Organization::query()->where('parent_id', $group->id)->get()->contains(fn (Organization $org) => $org->name === self::HOSPITAL)) {
+        $there = Organization::query()->where('parent_id', $group->id)->get()->first(fn (Organization $org) => $org->name === self::HOSPITAL);
+        if ($there !== null && app(OutpatientStore::class)->query(Serial::class, $there)->exists()) {
             $this->command?->warn('Demo hospital skipped: it is there already.');
 
             return;
         }
 
         mt_srand(20261111);
+        // SHOW-5b: the hospital opens two weeks back and works up to the moment this runs.
+        $now = CarbonImmutable::now('UTC');
+        $clock = Carbon::getTestNow();
         try {
-            $owner = $this->hospital($group);
-            $this->prices($owner);
-            $this->lab($owner);
-            $this->medicines($owner);
-            $this->outdoor($owner);
-            $this->wards($owner);
-            $this->patients($owner);
+            Carbon::setTestNow($now->subDays(14)->setTime(1, 0));
+            if ($there === null) {
+                $owner = $this->hospital($group);
+                $this->prices($owner);
+                $this->labTests($owner);
+                $this->medicines($owner);
+                $this->outdoor($owner);
+                $this->wards($owner);
+                $this->patients($owner);
+            } else {
+                // Made before the days were added (H-5): its people, then the days.
+                $this->company = $there;
+                foreach (self::LOGINS as $email) {
+                    $this->people[$email] = User::query()->where('email', $email)->firstOrFail();
+                }
+                app(ContextResolver::class)->enterOrganization($this->people['hospital.owner@demo.test'], $there->id);
+            }
+            app(DemoHospitalDays::class)->run($this->company, $this->people, $now);
         } finally {
+            Carbon::setTestNow($clock);
             app(CurrentContext::class)->clear();
             app(AccessResolver::class)->forget();
         }
@@ -98,86 +105,29 @@ class DemoHealthSeeder extends Seeder
     /** The company with the hospital package, its people and books. */
     private function hospital(Organization $group): User
     {
-        $this->company = app(CreateOrganization::class)->handle(OrganizationType::Company, [
-            'name' => ['en' => self::HOSPITAL, 'bn' => 'ডেমো সিটি হাসপাতাল'],
-            'sector_key' => 'hospital',
-        ], parent: $group);
-        app(ApplySectorPackage::class)->handle($this->company->fresh());
-        // On whatever the demo group's plan includes.
-        foreach (app(SectorCatalog::class)->get('hospital')->modules as $module) {
-            app(ModuleToggleService::class)->enable($this->company, $module, 'Demo data');
-        }
-
-        $owner = $this->person('Hospital Owner', 'hospital.owner@demo.test');
-        app(AddMember::class)->handle($this->company, $owner, MembershipType::Owner);
-        app(ContextResolver::class)->enterOrganization($owner, $this->company->id);
-        foreach ([1 => 'Dr. Ayesha Rahman', 2 => 'Dr. Kamrul Hasan', 3 => 'Dr. Nusrat Jahan'] as $n => $name) {
-            $this->staff($this->person($name, "doctor{$n}@demo.test"), ['doctor'], $owner);
-        }
-        foreach ([
+        return $this->openCompany($group, ['en' => self::HOSPITAL, 'bn' => 'ডেমো সিটি হাসপাতাল'], 'hospital', 'Hospital Owner', 'hospital.owner@demo.test', [
+            ['Dr. Ayesha Rahman', 'doctor1@demo.test', ['doctor']],
+            ['Dr. Kamrul Hasan', 'doctor2@demo.test', ['doctor']],
+            ['Dr. Nusrat Jahan', 'doctor3@demo.test', ['doctor']],
             ['Shirin Nurse', 'nurse@demo.test', ['nurse', 'ward_incharge']],
             ['Rubel Reception', 'reception@demo.test', ['receptionist']],
             ['Lima Lab', 'lab@demo.test', ['lab_technician']],
             ['Dr. Faruk Pathologist', 'pathologist@demo.test', ['pathologist']],
             ['Sohel Pharmacist', 'pharmacist@demo.test', ['pharmacist']],
             ['Mitu Billing', 'billing@demo.test', ['billing_officer']],
-        ] as [$name, $email, $templates]) {
-            $this->staff($this->person($name, $email), $templates, $owner);
-        }
-
-        // Books on the hospital chart from the start of the fiscal year (July in Bangladesh).
-        $now = CarbonImmutable::now();
-        app(ChartOfAccounts::class)->setUp($this->company, 'hospital', ($now->month >= 7 ? $now->format('Y') : $now->subYear()->format('Y')).'-07-01', $owner);
-
-        return $owner;
+        ]);
     }
 
-    /** Billing services: doctors' fees, beds and every lab test (code, name, price in paisa). */
+    /** Billing services: doctors' fees and beds (code, name, price in paisa); the lab's tests come with labTests(). */
     private function prices(User $owner): void
     {
-        $services = app(Services::class);
-        $rows = [
+        $this->services($owner, [
             ['FEE-MED', 'Medicine consultation', 'মেডিসিন পরামর্শ', 'consultation', 80000],
             ['FEE-GYN', 'Gynaecology consultation', 'গাইনি পরামর্শ', 'consultation', 100000],
             ['FEE-CHD', 'Child specialist consultation', 'শিশু বিশেষজ্ঞ পরামর্শ', 'consultation', 70000],
             ['BED-GEN', 'General ward bed (a day)', 'সাধারণ ওয়ার্ডের বেড (প্রতিদিন)', 'bed', 100000],
             ['BED-CAB', 'Cabin (a day)', 'কেবিন (প্রতিদিন)', 'bed', 350000],
-        ];
-        foreach (self::tests() as [$code, $en, $bn, , , $price]) {
-            $rows[] = [$code, $en, $bn, 'test', $price];
-        }
-        foreach ($rows as [$code, $en, $bn, $category, $price]) {
-            $services->save($this->company, $this->company, null, ['code' => $code, 'name' => ['en' => $en, 'bn' => $bn], 'category' => $category, 'price_minor' => $price, 'is_active' => true], $owner);
-        }
-    }
-
-    private function lab(User $owner): void
-    {
-        $tests = app(Tests::class);
-        foreach (self::tests() as [$code, $en, $bn, $department, $sample]) {
-            $tests->save($this->company, $this->company, null, [
-                'code' => $code, 'name' => ['en' => $en, 'bn' => $bn], 'department' => $department, 'sample_type' => $sample, 'service_code' => $code, 'is_active' => true,
-            ], $owner);
-        }
-    }
-
-    /** 25 generics, four strengths or forms each: 100 medicines with MRPs (paisa). */
-    private function medicines(User $owner): void
-    {
-        $generics = app(Generics::class);
-        $medicines = app(Medicines::class);
-        foreach (self::generics() as [$en, $bn, $controlled, $variants]) {
-            $generic = $generics->save($this->company, $this->company, null, ['name' => ['en' => $en, 'bn' => $bn], 'is_controlled' => $controlled, 'in_use' => true], $owner);
-            foreach ($variants as $index => [$strength, $form, $mrp]) {
-                $medicines->save($this->company, $this->company, null, [
-                    'brand_name' => ['en' => "{$en} {$strength}", 'bn' => "{$bn} {$strength}"],
-                    'sku' => strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $en), 0, 6)).'-'.($index + 1).'-'.preg_replace('/[^0-9]/', '', $strength),
-                    'generic_id' => $generic->getKey(), 'strength' => $strength, 'form' => $form, 'mrp_minor' => $mrp,
-                    'pieces_per_strip' => in_array($form, ['tablet', 'capsule'], true) ? 10 : null,
-                    'requires_prescription' => $controlled || in_array($form, ['injection'], true),
-                ], $owner);
-            }
-        }
+        ]);
     }
 
     /** Three doctors, two chambers and their weekly sessions; each doctor signs in to see their own queue. */
@@ -216,11 +166,10 @@ class DemoHealthSeeder extends Seeder
         }
     }
 
-    /** A few patients; the first is admitted to the general ward under the first doctor. */
+    /** A few patients (the wards' admissions come with the days: DemoHospitalDays). */
     private function patients(User $owner): void
     {
         $patients = app(Patients::class);
-        $made = [];
         foreach ([
             ['Rahim Uddin', 'male', 58, '01711000101'],
             ['Fatema Begum', 'female', 34, '01811000102'],
@@ -228,35 +177,67 @@ class DemoHealthSeeder extends Seeder
             ['Salma Akter', 'female', 26, '01611000104'],
             ['Jamal Mia', 'male', 71, '01511000105'],
         ] as [$name, $sex, $age, $mobile]) {
-            $made[] = $patients->register($this->company, $this->company, ['name' => $name, 'sex' => $sex, 'age_years' => $age, 'mobile' => $mobile, 'confirm_new' => true], $owner);
+            $patients->register($this->company, $this->company, ['name' => $name, 'sex' => $sex, 'age_years' => $age, 'mobile' => $mobile, 'confirm_new' => true], $owner);
         }
-        $first = app(InpatientStore::class)->query(Bed::class, $this->company)->where('code', 'G-1')->firstOrFail();
-        app(Admissions::class)->admit($this->company, $this->company, [
-            'patient_id' => $made[0]->getKey(), 'bed_id' => $first->getKey(), 'doctor_user_id' => $this->people['doctor1@demo.test']->getKey(),
-            'reason' => 'Chest pain and breathlessness', 'guardian_name' => 'Karim Uddin', 'guardian_mobile' => '01711000199',
-        ], $owner);
     }
 
-    private function person(string $name, string $email): User
+    /** A medicine's stock code: the generic's first letters, its place and its strength's digits. */
+    public static function sku(string $generic, int $index, string $strength): string
     {
-        return $this->people[$email] = User::query()->where('email', $email)->first()
-            ?? User::query()->forceCreate(['name' => $name, 'email' => $email, 'password' => self::PASSWORD, 'email_verified_at' => now()]);
+        return strtoupper(substr((string) preg_replace('/[^A-Za-z]/', '', $generic), 0, 6)).'-'.($index + 1).'-'.preg_replace('/[^0-9]/', '', $strength);
     }
 
     /**
-     * @param  list<string>  $templates
+     * What the lab reports for its common tests (SHOW-5b), as the test setup screen takes it;
+     * "demo" is only for the demo's results: a [low, high] to pick a number from, or the text.
+     *
+     * @return array<string, list<array<string, mixed>>>
      */
-    private function staff(User $person, array $templates, User $owner): void
+    public static function parameters(): array
     {
-        app(AddMember::class)->handle($this->company, $person, MembershipType::Staff, AccessScope::Descendants, actor: $owner);
-        $roles = app(RoleService::class);
-        $ids = [];
-        foreach ($templates as $template) {
-            $ids[] = (Role::query()->where('organization_id', $this->company->id)->where('template_key', $template)->first()
-                ?? $roles->create($this->company, ['en' => __("access.templates.{$template}.name", [], 'en'), 'bn' => __("access.templates.{$template}.name", [], 'bn')],
-                    null, null, $template, $owner, 'Demo data'))->id;
-        }
-        $roles->syncMembershipRoles($this->company->memberships()->where('user_id', $person->id)->sole(), $ids, $owner, 'Demo data');
+        $number = fn (string $en, string $bn, ?string $unit, int $decimals, ?string $low, ?string $high, array $demo) => [
+            'name' => ['en' => $en, 'bn' => $bn], 'unit' => $unit, 'result_type' => 'number', 'decimals' => $decimals,
+            'ranges' => $low === null && $high === null ? [] : [['sex' => 'any', 'low' => $low, 'high' => $high]], 'demo' => $demo,
+        ];
+        $text = fn (string $en, string $bn, string $demo) => ['name' => ['en' => $en, 'bn' => $bn], 'result_type' => 'text', 'demo' => $demo];
+        $choice = fn (string $en, string $bn, array $choices, string $normal) => [
+            'name' => ['en' => $en, 'bn' => $bn], 'result_type' => 'choice', 'choices' => $choices, 'ranges' => [['sex' => 'any', 'normal_text' => $normal]], 'demo' => $normal,
+        ];
+
+        return [
+            'CBC' => [
+                $number('Haemoglobin', 'হিমোগ্লোবিন', 'g/dL', 1, '12', '16', [11, 15]),
+                $number('Total WBC count', 'মোট শ্বেত রক্তকণিকা', '/cmm', 0, '4000', '11000', [5000, 10000]),
+                $number('Platelet count', 'প্লাটিলেট', '/cmm', 0, '150000', '400000', [160000, 350000]),
+                $number('ESR', 'ইএসআর', 'mm/hr', 0, '0', '20', [5, 25]),
+            ],
+            'RBS' => [$number('Random blood sugar', 'র‍্যান্ডম ব্লাড সুগার', 'mmol/L', 1, '3.9', '7.8', [5, 9])],
+            'FBS' => [$number('Fasting blood sugar', 'খালি পেটে ব্লাড সুগার', 'mmol/L', 1, '3.9', '6.1', [5, 8])],
+            'HBA1C' => [$number('HbA1c', 'এইচবিএ১সি', '%', 1, '4', '5.7', [5.5, 7.5])],
+            'LIPID' => [
+                $number('Total cholesterol', 'মোট কোলেস্টেরল', 'mg/dL', 0, null, '200', [160, 230]),
+                $number('Triglycerides', 'ট্রাইগ্লিসারাইড', 'mg/dL', 0, null, '150', [110, 190]),
+                $number('HDL cholesterol', 'এইচডিএল', 'mg/dL', 0, '40', null, [35, 55]),
+                $number('LDL cholesterol', 'এলডিএল', 'mg/dL', 0, null, '130', [90, 150]),
+            ],
+            'CREAT' => [$number('Serum creatinine', 'সিরাম ক্রিয়েটিনিন', 'mg/dL', 2, '0.6', '1.2', [0.7, 1.3])],
+            'SGPT' => [$number('SGPT (ALT)', 'এসজিপিটি', 'U/L', 0, '0', '40', [18, 45])],
+            'TSH' => [$number('TSH', 'টিএসএইচ', 'mIU/L', 2, '0.4', '4.5', [1, 5])],
+            'NS1' => [$choice('Dengue NS1 antigen', 'ডেঙ্গু এনএস১', ['Negative', 'Positive'], 'Negative')],
+            'URE' => [
+                $choice('Colour', 'রং', ['Pale yellow', 'Yellow', 'Reddish'], 'Pale yellow'),
+                $choice('Protein', 'প্রোটিন', ['Nil', 'Trace', '+', '++'], 'Nil'),
+                $choice('Sugar', 'সুগার', ['Nil', '+', '++'], 'Nil'),
+                $number('Pus cells', 'পাস সেল', '/HPF', 0, '0', '5', [1, 6]),
+            ],
+            'SRE' => [
+                $choice('Consistency', 'ধরন', ['Formed', 'Semi-formed', 'Watery'], 'Formed'),
+                $choice('Ova or cyst', 'ডিম বা সিস্ট', ['Not found', 'Found'], 'Not found'),
+            ],
+            'XRCH' => [$text('Impression', 'মতামত', 'No active lung lesion. Heart size normal.')],
+            'USGWA' => [$text('Impression', 'মতামত', 'Liver, gall bladder, kidneys and uterus look normal. No free fluid.')],
+            'ECG' => [$text('Impression', 'মতামত', 'Normal sinus rhythm, rate 78 a minute.')],
+        ];
     }
 
     /**

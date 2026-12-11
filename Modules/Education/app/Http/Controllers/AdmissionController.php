@@ -18,10 +18,10 @@ use Modules\Education\Http\EducationPresenter;
 use Modules\Education\Http\Requests\AdmissionRequest;
 use Modules\Education\Models\Admission;
 use Modules\Education\Models\AdmissionFile;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Modules\Education\Services\Admissions;
 use Modules\Education\Services\Education;
 use Modules\Education\Services\Enrollments;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Applications at the unit in the address and the campuses below, all with
@@ -58,8 +58,8 @@ class AdmissionController extends Controller
             // By number, the applicant's name, or a phone of the applicant or a guardian.
             ->when($filters['q'] ?? null, function ($query, $term) {
                 $digits = Admission::digits($term);
-                $query->where(fn ($inner) => $inner->where('number', 'like', '%'.$term.'%')->orWhere('search_text', 'like', '%'.mb_strtolower($term).'%')
-                    ->when(strlen($digits) >= 5, fn ($or) => $or->orWhere('search_text', 'like', "%{$digits}%")));
+                $query->where(fn ($inner) => $inner->whereLike('number', '%'.$term.'%')->orWhereLike('search_text', '%'.mb_strtolower($term).'%')
+                    ->when(strlen($digits) >= 5, fn ($or) => $or->orWhereLike('search_text', "%{$digits}%")));
             });
         $page = $filtered()->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when(($filters['sort'] ?? null) === 'merit',

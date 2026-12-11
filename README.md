@@ -183,7 +183,7 @@ nwidart's own global on/off (`modules_statuses.json`) keeps every module loaded;
 per-organization on/off is ours.
 
 Installed: hrm, attendance, payroll, accounting, inventory, crm, factory_erp (factory
-sector only), offline_mode, multi_currency, multi_language, api_integration,
+and garments only), offline_mode, multi_currency, multi_language, api_integration,
 external_integrations, document_ai, ai_assistant, energy_monitoring, carbon_management,
 advanced_audit, custom_reports (AI, sustainability and governance: business/enterprise plans).
 
@@ -353,6 +353,15 @@ Code: `app/Platform/Access`. Every permission check answers three questions
 
 Every catalog permission is also a Gate ability: `Gate::authorize('payroll.run', $org)` or
 the `can:payroll.run` route middleware (the target defaults to the current organization).
+
+### Refused actions say why (SHOW-4)
+
+`RefusalExplainer` turns a refused check into a 403 with `message`, `code`
+(`permission_missing`, `module_disabled`, `permission_separated`, `outside_unit`) and
+`missing[]` (key, label, module). Modules do nothing for it: `Gate::authorize(...)`, or a
+bare `abort(403)` right after `Gate::any([...])`, is enough. A 403 with its own text or code
+stays as it is. Portal, support and connection contexts get the general text; no person is
+named. A new sector, country or partner needs no code: labels come from the manifests.
 
 ### Permissions and templates (data)
 
@@ -739,6 +748,11 @@ php artisan addons:cycle
 | GET / PUT | /api/partner/addons, /api/partner/addons/{module} | all / owner, billing |
 | PUT | /api/partner/addons/{module}/platform (kind list or wholesale) | the house's owner, billing |
 | GET / POST | /api/partner/clients/{id}/addons, /addons/{module}/buy, /cancel | all / owner, billing |
+
+Both lists filter by sector (a module for every sector is in each of them) and are also searched
+by English name, sector and category (`ModuleSectors`: sector packages + manifest `sectors`). An
+account with one sector has no filter. A module with `'status' => 'upcoming'` in its manifest (not
+built yet) shows as "Coming soon" and cannot be tried or bought. "Info" on a store card opens the module's guide.
 
 Screens: Add-on store (`/addons`) for the account, Add-on prices (`/partner/addons`) for the
 partner, including one client's add-ons. Audited: `addons.trial_started`, `addons.bought`,
@@ -4258,7 +4272,7 @@ other. Requires HRM; Payroll adds pay fields when it is on. Tables (client datab
 
 ## Factory ERP for garments (FAC-1: buyers, styles, BOM, orders)
 
-Module `factory_erp` (factory sector, every plan) now **requires Inventory, Accounting and CRM**
+Module `factory_erp` (factory and garments sectors, every plan) now **requires Inventory, Accounting and CRM**
 (CRM is in the factory sector package). It reads them only through their public services:
 `Crm\Services\Organizations` (new: organization contacts with a tag; search, many, has, add) and
 `Inventory\Services\Stock` (`items`, `units`, and the new `onHandAll` across the company's
@@ -4307,6 +4321,10 @@ warehouses in use).
   and colour up to ordered + `factory_erp.over_cut_bp` (300 = 3%, rounded down); the first lay
   puts a confirmed order into production; a wrong lay is voided with a reason (`base_version`) and
   stops counting.
+- **No cutting stage** (SHOW-5d-2): a product whose stage template has no `counts_as: cut` stage (a
+  plastic, food or any "make and pack" factory, preset `generic`) is not cut: its pieces ready to make
+  are the order's own quantities (`Progress::cuts`), so output and piece tickets go up to the order;
+  it is put into production with the order's Start step. A product without a template still cuts.
 - Screens: the order page has tabs Pieces / Materials / Cutting (`?tab=`). Store keeper template
   gains `factory_erp.view|issue`, production manager `factory_erp.produce`. `Stock::warehouses` lists
   stores for the issue dialog.
@@ -7465,6 +7483,44 @@ A partner's own marketing website, edited in the partner console; the house part
   `marketing.look_days` days, only its hash kept in `mkt_sites.look_key`). Whoever opens the public site
   with it sees the same panel there (a plain GET form, CSP-safe) and tries the looks; nothing is saved,
   the page is `no-store`, `noindex` and sends no referrer. Visitors without the link never see it.
+- **Switches (SHOW-1a)**: `mkt_sites.website_first` (null: `MARKETING_HOME_REDIRECT`), `sectors`
+  (null: all) and `demos_on`, changed by the owner with `PATCH /api/partner/website`, live at once
+  (no publish), audited. A sector is a `group` in `sector-packages.php` (education, healthcare,
+  trade, manufacturing, general) with its categories; a new one = data + `packaging.sector_groups`
+  names, no code. `SectorSwitches` hides cards (`sector` on a card) and closes `/demo/{product}`.
+  A copy with one address shows the site right at `/` (`no-store`); `www.` added or left out goes
+  on to the configured host; a website host may point at a folder. Screens (SHOW-1b): Company website >
+  Settings > On and off; the installer's sector ticks (`app:install --sectors=education,trade`), and its
+  demo tick sets `demos_on` (`demo:prepare` turns it on later). The service worker keeps only
+  pages with `X-App-Shell` for opening offline. Plan: `docs/plans/showcase.md`.
+- **Demos on partners' pages (SHOW-5f)**: only the house partner makes demos (`demo:prepare`, or its
+  owner on Partner console > Live demos: `POST /api/partner/demos` with one of its own top clients,
+  `DELETE /api/partner/demos/{demo}` with a reason; audited `demo.prepared` / `demo.removed`). Any other
+  partner or reseller gets `house_only` (403): its own client as a demo would never be billed. The
+  house's demos open on the platform's address and on every partner's own app address, in that
+  partner's brand, following that partner's website switches (`HostContext::allowsOrganization` lets
+  a house demo organization through there; never on a client's own address). Every partner sees the
+  open demos (`GET /api/partner/demos`) and where they open for it. Its website's demo cards link
+  only once the demo exists and the partner has its own app address. `platform_demos.partner_id` is
+  the house partner's. Copying demo data per partner (SHOW-5f-2) is not planned now.
+- **See a demo as anyone (SHOW-5h)**: besides the owner (the demo's visitor), `/demo/{product}` offers one
+  button per role of the demo company (a teacher, an accountant, a dealer in the portal), six at once and
+  the rest under "More". `DemoPeople::pick()` (run by `demo:prepare` and when the house makes a client a
+  demo) takes one active, read-only `@demo.test` member per role template into `platform_demo_people`;
+  never a real person, an owner or someone without a role. The button posts the person's id
+  (`EnterDemoRequest`); anything not on that demo's shown list is a 404. Labels are the roles'
+  translatable names and descriptions, so a new sector's demo needs no code. Audit: `demo.entered` with `as`.
+- **Which module is for which sector (SHOW-2a)**: a manifest's `sectors` lists the categories it is
+  for (`['*']`: all); elsewhere the module is off, its data kept. Hospital, lab, pharmacy, online-order
+  and factory modules name theirs. Role templates of one category are offered to its whole group
+  (garments gets the factory's). `ModuleSectorsTest` checks the keys, `requires` and the packages. A
+  new category = one entry in `sector-packages.php`, its names, and its key in those manifests.
+- **Module info guides (SHOW-2b)**: `Modules/{Name}/guide.php` (English only: `summary`, `does`, `start`,
+  `works_with`), read by `ModuleGuides`, which adds the permissions, needed modules and sectors from the
+  manifest. `GET /api/organizations/{organization}/modules/{module}/guide`, also while the module is off;
+  the "Info" button on the Modules page. `make:erp-module` writes a first one. Every module with
+  screens must have one (`ModuleGuideTest`); the seven not built yet (listed there) say so in the drawer.
+  No brand names in the text; a new sector, country or partner needs no code change.
 - **Website first (MKT-6)**: with `MARKETING_HOME_REDIRECT=true`, a guest opening `/` of an app address
   is sent to the company website (its menu's "Sign in" goes back to `/login`). The platform's address
   goes to the house site (`MARKETING_URL`, else the first `MARKETING_HOSTS`); a partner's own app domain

@@ -58,9 +58,9 @@ class DocumentController extends Controller
             ->when($request->filled('to'), fn ($query) => $query->where('issue_date', '<=', $request->string('to')->toString()))
             ->when($request->boolean('overdue'), fn ($query) => $query->whereIn('status', $open)->where('due_date', '<', $this->books->today($company)->toDateString()))
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('number', 'like', '%'.$search.'%')
-                ->orWhere('reference', 'like', '%'.$search.'%')
-                ->orWhereIn('party_id', $this->books->query(Party::class, $company)->where('name', 'like', '%'.$search.'%')->select('id'))))
+                ->whereLike('number', '%'.$search.'%')
+                ->orWhereLike('reference', '%'.$search.'%')
+                ->orWhereIn('party_id', $this->books->query(Party::class, $company)->whereLike('name', '%'.$search.'%')->select('id'))))
             ->orderByDesc('issue_date')->orderByDesc('created_at')
             ->paginate(PerPage::from($request));
 

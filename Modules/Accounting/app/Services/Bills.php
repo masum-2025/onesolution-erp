@@ -57,7 +57,7 @@ class Bills
         }
         if ($search !== null && trim($search) !== '') {
             $needle = '%'.str_replace(['%', '_'], ['\%', '\_'], trim($search)).'%';
-            $query->where(fn ($query) => $query->where('name', 'like', $needle)->orWhere('code', 'like', $needle));
+            $query->where(fn ($query) => $query->whereLike('name', $needle)->orWhereLike('code', $needle));
         }
 
         return $query->get()->map(fn (Party $party) => [

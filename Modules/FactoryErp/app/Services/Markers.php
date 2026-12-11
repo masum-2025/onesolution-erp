@@ -63,7 +63,7 @@ class Markers
         $this->checkItem($company, $order, $data['item_id'] ?? null);
 
         return $this->floor->transaction($company, function () use ($company, $order, $data, $ratios, $actor) {
-            $count = $this->floor->query(Marker::class, $company)->where('order_id', $order->getKey())->lockForUpdate()->count();
+            $count = $this->floor->query(Marker::class, $company)->where('order_id', $order->getKey())->lockForUpdate()->pluck('id')->count();
             $code = trim((string) ($data['code'] ?? '')) ?: 'M'.($count + 1);
             if ($this->floor->query(Marker::class, $company)->where('order_id', $order->getKey())->where('code', $code)->exists()) {
                 throw FactoryException::markerCodeTaken();

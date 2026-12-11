@@ -4,6 +4,7 @@ namespace App\Platform\Tenancy\Policies;
 
 use App\Models\User;
 use App\Platform\Access\AccessResolver;
+use App\Platform\Access\RefusedPermission;
 use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Auth\Access\Response;
@@ -39,10 +40,9 @@ class OrganizationPolicy
 
     public function move(User $user, Organization $organization, ?Organization $newParent = null): Response
     {
-        return $this->allowIf(
-            $this->permits($user, 'organizations.move', $organization)->allowed()
-            && ($newParent === null || $this->access->allows('organizations.move', $newParent)),
-        );
+        $from = $this->permits($user, 'organizations.move', $organization);
+
+        return $from->denied() || $newParent === null ? $from : $this->permits($user, 'organizations.move', $newParent);
     }
 
     public function manageMembers(User $user, Organization $organization): Response
@@ -55,7 +55,9 @@ class OrganizationPolicy
      */
     public function manageOwnership(User $user, Organization $organization): Response
     {
-        return $this->allowIf($this->permits($user, 'members.manage', $organization)->allowed() && $this->access->isOwner());
+        $members = $this->permits($user, 'members.manage', $organization);
+
+        return $members->denied() ? $members : $this->allowIf($this->access->isOwner());
     }
 
     public function manageRoles(User $user, Organization $organization): Response
@@ -68,14 +70,25 @@ class OrganizationPolicy
      */
     public function viewRoles(User $user, Organization $organization): Response
     {
-        return $this->allowIf($this->isActingUser($user) && (
-            $this->access->allows('roles.manage', $organization) || $this->access->allows('members.manage', $organization)
-        ));
+        return $this->permits($user, ['roles.manage', 'members.manage'], $organization);
     }
 
-    private function permits(User $user, string $permission, Organization $organization): Response
+    /**
+     * @param  string|list<string>  $permissions  any one of them is enough
+     */
+    private function permits(User $user, string|array $permissions, Organization $organization): Response
     {
-        return $this->allowIf($this->isActingUser($user) && $this->access->allows($permission, $organization));
+        if (! $this->isActingUser($user)) {
+            return $this->allowIf(false);
+        }
+
+        foreach ((array) $permissions as $permission) {
+            if ($this->access->allows($permission, $organization)) {
+                return Response::allow();
+            }
+        }
+
+        return new RefusedPermission((array) $permissions, $organization);
     }
 
     private function isActingUser(User $user): bool

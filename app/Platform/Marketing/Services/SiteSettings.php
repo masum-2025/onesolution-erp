@@ -4,6 +4,7 @@ namespace App\Platform\Marketing\Services;
 
 use App\Platform\Localization\LanguageRegistry;
 use App\Platform\Marketing\Models\Site;
+use App\Platform\Packaging\SectorCatalog;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -92,7 +93,7 @@ final class SiteSettings
         return $validator->validated();
     }
 
-    /** Rules for the template and languages of a site. @return array<string, mixed> */
+    /** Rules for the template, languages and switches of a site. @return array<string, mixed> */
     public static function siteRules(): array
     {
         return [
@@ -100,6 +101,11 @@ final class SiteSettings
             'locales' => ['sometimes', 'array', 'list', 'min:1', 'max:'.count(LanguageRegistry::codes())],
             'locales.*' => ['required', 'string', 'distinct', Rule::in(LanguageRegistry::codes())],
             'default_locale' => ['sometimes', 'string', Rule::in(LanguageRegistry::codes())],
+            // SHOW-1: the website before sign-in, the sectors shown (null: all), the live demos.
+            'website_first' => ['sometimes', 'boolean'],
+            'sectors' => ['sometimes', 'nullable', 'array', 'list', 'min:1'],
+            'sectors.*' => ['required', 'string', 'distinct', Rule::in(array_keys(app(SectorCatalog::class)->groups()))],
+            'demos_on' => ['sometimes', 'boolean'],
         ];
     }
 

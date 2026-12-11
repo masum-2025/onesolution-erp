@@ -148,6 +148,27 @@
         "remove_text": "The address stops opening your app right away.",
         "read_only": "Only partner owners can manage domains."
     },
+    "demos": {
+        "title": "Live demos",
+        "text": "The platform's live demos. They show on your website and open on your own app address, in your brand; visitors can look at everything but change nothing.",
+        "add": "Choose a demo",
+        "add_title": "Make a client a demo",
+        "client": "Client",
+        "client_hint": "A client itself: a company becomes its sector's demo, a group becomes the demo of every company in it.",
+        "choose_client": "Pick a client",
+        "warning": "While it is a demo this client is not billed and sends no SMS or e-mail. Use a client you filled with sample data, not a paying one.",
+        "make": "Make it a demo",
+        "empty_title": "No demos yet",
+        "empty_text": "The platform has no demos yet.",
+        "no_address": "Your demos open on your own app address. Connect one under Domains (Opens: the app) and the demo links appear on your website.",
+        "open": "Open",
+        "closed": "Closed",
+        "live": "Live",
+        "remove": "Close demo",
+        "remove_title": "Close the demo of {name}?",
+        "remove_text": "Visitors can no longer open it and the client is billed again. The client and all its data stay as they are.",
+        "read_only": "Only the platform makes or closes demos. You can turn them off for your website under Company website > Settings."
+    },
     "modules": {
         "title": "Modules for all clients",
         "text": "Turn a module on or off for every client. Unlocked it is a default each client can change; locked, it decides for everyone.",
@@ -351,6 +372,21 @@
             },
             "mistakes": {
                 "1": "\"Remove\" stops the address at once; tell everyone first."
+            }
+        },
+        "demos": {
+            "title": "How live demos show on your website",
+            "steps": {
+                "1": "The platform makes the demos; they are listed here.",
+                "2": "Under Domains, connect your own app address (Opens: the app).",
+                "3": "Your website's sector cards now open the demos on your address, in your brand.",
+                "4": "Visitors who sign up from there become your clients."
+            },
+            "tips": {
+                "1": "Turn demos or a sector off under Company website > Settings."
+            },
+            "mistakes": {
+                "1": "Without your own app address no demo link shows on your website."
             }
         },
         "modules": {

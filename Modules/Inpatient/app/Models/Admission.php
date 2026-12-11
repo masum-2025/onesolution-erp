@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Databases\UsesTenantDatabase;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+
 /**
  * A patient's stay: number, attending doctor (a staff member), bed, when they
  * came and why, the guardian. Admitted -> discharged; cancelled only before

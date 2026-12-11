@@ -25,6 +25,7 @@ class AccessServiceProvider extends ServiceProvider
 
         // Per request / job: answers depend on the acting membership.
         $this->app->scoped(AccessResolver::class);
+        $this->app->scoped(RefusalExplainer::class);
     }
 
     public function boot(): void
@@ -47,7 +48,9 @@ class AccessServiceProvider extends ServiceProvider
                 && $context->user()?->is($user) === true
                 && $this->app->make(AccessResolver::class)->allows($ability, $target);
 
-            return $allowed ? Response::allow() : Response::deny(__('tenancy.errors.forbidden'));
+            $this->app->make(RefusalExplainer::class)->checked($ability, $target, $allowed);
+
+            return $allowed ? Response::allow() : new RefusedPermission([$ability], $target);
         });
 
         if ($this->app->runningInConsole()) {

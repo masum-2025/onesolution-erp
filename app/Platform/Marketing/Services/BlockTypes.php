@@ -6,6 +6,7 @@ use App\Platform\Localization\LanguageRegistry;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Packaging\Models\PartnerPlan;
 use App\Platform\Packaging\PlanCatalog;
+use App\Platform\Packaging\SectorCatalog;
 use App\Platform\Tenancy\Models\Partner;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -34,7 +35,7 @@ final class BlockTypes
 
     public const COLORS = ['blue', 'green', 'red', 'violet', 'sky', 'amber', 'navy'];
 
-    public const ICONS = ['school', 'university', 'mosque', 'factory', 'shop', 'briefcase', 'buildings', 'person', 'bolt', 'phone', 'lock', 'landmark', 'globe', 'chart', 'users', 'box', 'heart', 'star', 'chat', 'gear'];
+    public const ICONS = ['school', 'university', 'mosque', 'factory', 'shop', 'briefcase', 'buildings', 'person', 'bolt', 'phone', 'lock', 'landmark', 'globe', 'chart', 'users', 'box', 'heart', 'star', 'chat', 'gear', 'book', 'flask', 'pill', 'truck', 'car', 'shirt'];
 
     public function __construct(private ModuleRegistry $modules, private PlanCatalog $plans) {}
 
@@ -95,10 +96,13 @@ final class BlockTypes
             // Cards with an icon: sectors, solutions, services.
             'cards' => [
                 ...$head,
-                'items' => ['required', 'array', 'list', 'min:1', 'max:12'],
+                // Room for one card for each sector category (SHOW-5b).
+                'items' => ['required', 'array', 'list', 'min:1', 'max:16'],
                 'items.*.icon' => ['required', Rule::in(self::ICONS)],
                 'items.*.color' => ['required', Rule::in(self::COLORS)],
                 ...$this->text($main, 'items.*.title', 60, true), ...$this->text($main, 'items.*.text', 200),
+                // SHOW-1: the sector a card is about; hidden while the site has that sector off.
+                'items.*.sector' => ['nullable', 'string', Rule::in(array_keys(app(SectorCatalog::class)->groups()))],
                 'items.*.url' => $this->link(),
             ],
             // The modules, grouped: bento cards, an orbit, or simple lists.

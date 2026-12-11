@@ -41,7 +41,7 @@ class EmployeeSubjects implements PortalSubjectProvider
     public function search(Organization $organization, string $term, int $limit = 20): array
     {
         return $this->query($organization)
-            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('full_name', 'like', '%'.$term.'%')->orWhere('employee_code', 'like', '%'.$term.'%')))
+            ->when($term !== '', fn ($query) => $query->where(fn ($inner) => $inner->whereLike('full_name', '%'.$term.'%')->orWhereLike('employee_code', '%'.$term.'%')))
             ->orderBy('full_name')->limit($limit)->get()
             ->map(fn (Employee $employee) => $this->subject($employee))
             ->all();

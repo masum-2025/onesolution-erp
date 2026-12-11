@@ -46,7 +46,7 @@ class ScholarshipController extends Controller
         $filters = $request->validate(['status' => ['nullable', 'in:active,archived'], 'search' => ['nullable', 'string', 'max:80']]);
         $rows = $this->office->query(Donor::class, $company)->whereIn('unit_id', $this->unitIds($unit))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->whereLike('name', '%'.addcslashes($search, '%_\\').'%'))
             ->orderBy('name')->limit(500)->get();
         $balances = $rows->isEmpty() ? collect() : $this->office->query(FundMove::class, $company)->whereIn('donor_id', $rows->pluck('id'))
             ->get(['donor_id', 'amount_minor'])->groupBy('donor_id')->map(fn ($moves) => (int) $moves->sum('amount_minor'));

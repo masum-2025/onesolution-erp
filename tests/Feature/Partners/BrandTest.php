@@ -83,8 +83,9 @@ it('keeps the brand bands: the header\'s colors and the sidebar\'s', function ()
 
 it('shows the bands to the partner\'s clients only', function (string $client, array $bands) {
     $this->asToken($this->token)->patchJson('/api/partner/brand', ['band_colors' => ['#0f766e', '#f59e0b']])->assertOk();
-    // The token's partner user stays cached in the guard otherwise.
+    // The token's partner user stays cached in the guard otherwise, and its header on every later request.
     auth()->forgetGuards();
+    $this->withoutToken();
 
     spaSession($this, createMember($this->w->{$client}), $this->w->{$client});
     $this->getJson('/api/me')

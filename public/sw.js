@@ -49,7 +49,8 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(request)
                 .then((response) => {
-                    if (response.ok) {
+                    // Only the app's own page opens offline (never the website, a demo or a school's site).
+                    if (response.ok && response.headers.get('X-App-Shell') === '1') {
                         const copy = response.clone();
                         caches.open(SHELL_CACHE).then((cache) => cache.put(SHELL, copy));
                     }

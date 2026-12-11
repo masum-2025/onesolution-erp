@@ -44,7 +44,8 @@ return [
     [
         'key' => 'staff',
         'sector' => null,
-        'permissions' => ['*.view', '*.use', 'leave.request', 'expenses.claim', 'appraisals.self', '!recruitment.view', '!appraisals.view', '!letters.view'],
+        // Staff work on the project tasks they are given (SHOW-5e).
+        'permissions' => ['*.view', '*.use', 'leave.request', 'expenses.claim', 'appraisals.self', 'projects.work', '!recruitment.view', '!appraisals.view', '!letters.view'],
     ],
     [
         'key' => 'accountant',
@@ -65,19 +66,26 @@ return [
         'key' => 'store_keeper',
         'sector' => null,
         // In a factory the store keeper also gives materials to orders on the floor (nothing where Factory ERP is off).
-        'permissions' => ['inventory.view', 'inventory.manage', 'factory_erp.view', 'factory_erp.issue', 'fixed_assets.view', 'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.dispose'],
+        'permissions' => ['inventory.view', 'inventory.manage', 'factory_erp.view', 'factory_erp.issue', 'fixed_assets.view', 'fixed_assets.manage', 'fixed_assets.assign', 'fixed_assets.dispose',
+            // Receives purchase orders at the gate (goods received notes).
+            'procurement.view', 'procurement.receive'],
     ],
     // ── Factory ──────────────────────────────────────────────────────────
     [
         'key' => 'merchandiser',
         'sector' => 'factory',
-        // Buyers live in CRM; styles, bills of materials and orders in Factory ERP.
-        'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'crm.view', 'crm.manage', 'inventory.view'],
+        // Buyers live in CRM; styles, bills of materials and orders in Factory ERP; inquiries, quotations
+        // and TNA in Merchandising; samples, tech packs and cost sheets in Product development (SHOW-5d).
+        'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'crm.view', 'crm.manage', 'inventory.view',
+            'merchandising.view', 'merchandising.manage', 'merchandising.tna', 'product_dev.view', 'product_dev.manage', 'product_dev.cost',
+            'procurement.view', 'procurement.request', 'production_planning.view'],
     ],
     [
         'key' => 'production_manager',
         'sector' => 'factory',
-        'permissions' => ['factory_erp.view', 'factory_erp.produce', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.manage', 'inventory.view', 'hrm.view', 'attendance.view'],
+        // Also plans the lines and asks for the materials a plan is short of (SHOW-5d).
+        'permissions' => ['factory_erp.view', 'factory_erp.produce', 'factory_erp.subcontract', 'factory_erp.pack', 'factory_erp.manage', 'inventory.view', 'hrm.view', 'attendance.view',
+            'production_planning.view', 'production_planning.plan', 'production_planning.manage', 'merchandising.view', 'merchandising.tna', 'product_dev.view', 'procurement.view', 'procurement.request'],
     ],
     [
         'key' => 'line_supervisor',
@@ -101,7 +109,9 @@ return [
         'key' => 'commercial_officer',
         'sector' => 'factory',
         // Export desk: buyers' L/Cs, BTB L/Cs for suppliers (Accounting vendors), amendments, permits.
-        'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.commercial', 'crm.view', 'procurement.view', 'accounting.view'],
+        // Also buys: quotes from suppliers, purchase orders and the suppliers' bills (SHOW-5d).
+        'permissions' => ['factory_erp.view', 'factory_erp.merchandise', 'factory_erp.commercial', 'crm.view', 'procurement.view', 'accounting.view',
+            'procurement.manage', 'merchandising.view', 'accounting.buy'],
     ],
 
     // ── Dealer and distribution network ───────────────────────────────────

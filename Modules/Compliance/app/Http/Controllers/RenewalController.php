@@ -9,6 +9,7 @@ use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -185,9 +186,9 @@ class RenewalController extends Controller
      * Register lines by id, with their lists.
      *
      * @param  list<string>  $ids
-     * @return \Illuminate\Support\Collection<string, Audit>
+     * @return Collection<string, Audit>
      */
-    private function audits(Organization $unit, array $ids): \Illuminate\Support\Collection
+    private function audits(Organization $unit, array $ids): Collection
     {
         if ($ids === []) {
             return collect();

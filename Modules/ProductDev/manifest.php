@@ -21,7 +21,7 @@ return [
     'category' => 'business',
     // Styles, BOM and minutes are FactoryErp's (its StyleCosting service); Procurement's last prices only when on.
     'requires' => ['factory_erp'],
-    'sectors' => ['factory'],
+    'sectors' => ['factory', 'garments'],
     'plans' => ['*'],
     'permissions' => ['product_dev.view', 'product_dev.manage', 'product_dev.cost', 'product_dev.approve'],
     // Who writes a cost sheet does not approve it (also checked per sheet in the services).

@@ -20,6 +20,7 @@ use App\Platform\Countries\Http\CountryController;
 use App\Platform\Dashboard\Http\ModuleDashboardController;
 use App\Platform\Dashboard\Http\ModuleSettingsController;
 use App\Platform\DataExport\Http\DataExportController;
+use App\Platform\Demo\Http\Controllers\PartnerDemoController;
 use App\Platform\Identity\Http\Controllers\AccountController;
 use App\Platform\Identity\Http\Controllers\MfaResetController;
 use App\Platform\Identity\Http\Controllers\MyDataController;
@@ -364,6 +365,7 @@ Route::middleware(['auth:sanctum', 'org'])->group(function () {
     Route::get('page-exports', [PageExportController::class, 'show']);
     Route::post('page-exports', [PageExportController::class, 'store'])->middleware('throttle:page-export');
     Route::get('organizations/{organization}/modules', [ModuleController::class, 'index']);
+    Route::get('organizations/{organization}/modules/{module}/guide', [ModuleController::class, 'guide']);
     Route::middleware('throttle:tenancy-sensitive')->group(function () {
         Route::post('organizations/{organization}/modules/{module}/enable', [ModuleController::class, 'enable']);
         Route::post('organizations/{organization}/modules/{module}/disable', [ModuleController::class, 'disable']);
@@ -552,6 +554,13 @@ Route::middleware(['auth:sanctum', 'partner'])->prefix('partner')->group(functio
         Route::post('studio/packages/export', [StudioController::class, 'exportPackage']);
         Route::post('studio/packages/inspect', [StudioController::class, 'inspectPackage']);
         Route::post('studio/packages/import', [StudioController::class, 'importPackage']);
+    });
+
+    // The live demos of its website: its own clients (SHOW-5f).
+    Route::get('demos', [PartnerDemoController::class, 'index']);
+    Route::middleware('throttle:tenancy-sensitive')->group(function () {
+        Route::post('demos', [PartnerDemoController::class, 'store']);
+        Route::delete('demos/{demo}', [PartnerDemoController::class, 'destroy'])->where('demo', '[0-9A-Za-z]{26}');
     });
 
     // The partner's company website (MKT-1): pages of sections, published as a snapshot.

@@ -92,7 +92,7 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
             ->where('file', 'site\.css|site\.js|fonts/[a-z0-9-]+\.woff2|media/[0-9A-Za-z]{26}/(large|small)\.webp');
     });
 
-// The public product demos (RELEASE-2): the demo company's website first, else one button
+// The public product demos (RELEASE-2): the demo company's website and one button
 // (a form post) into the read-only demo software. Only on the platform's own address.
 Route::prefix('demo/{product}')->where(['product' => '[a-z0-9_-]{2,40}'])->group(function () {
     Route::get('/', [DemoController::class, 'show'])->name('demo.show');

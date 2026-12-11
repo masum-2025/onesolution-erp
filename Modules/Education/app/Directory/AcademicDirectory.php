@@ -209,8 +209,8 @@ class AcademicDirectory
         $digits = (string) preg_replace('/\D/', '', Digits::latin($term));
 
         return $this->education->query(Student::class, $company)->whereIn('unit_id', $unitIds)->whereIn('status', ['active', 'suspended'])
-            ->where(fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('name_local', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")
-                ->when(strlen($digits) >= 5, fn ($or) => $or->orWhere('phone', 'like', "%{$digits}%")))
+            ->where(fn ($query) => $query->whereLike('name', "%{$term}%")->orWhereLike('name_local', "%{$term}%")->orWhereLike('code', "%{$term}%")
+                ->when(strlen($digits) >= 5, fn ($or) => $or->orWhereLike('phone', "%{$digits}%")))
             ->orderBy('name')->limit($limit)->get()->map(fn (Student $student) => $this->studentRecord($student))->values()->all();
     }
 

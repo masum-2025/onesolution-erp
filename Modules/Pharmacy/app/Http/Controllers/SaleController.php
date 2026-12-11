@@ -13,10 +13,10 @@ use Modules\Pharmacy\Http\PharmacyPresenter;
 use Modules\Pharmacy\Http\Requests\SaleRequest;
 use Modules\Pharmacy\Models\SaleLink;
 use Modules\Pharmacy\Services\PharmacyPrescriptions;
+use Modules\Pharmacy\Services\PharmacyRules;
 use Modules\Pharmacy\Services\PharmacySales;
 use Modules\Pharmacy\Services\PharmacyStock;
 use Modules\Pharmacy\Services\PharmacyStore;
-use Modules\Pharmacy\Services\PharmacyRules;
 
 /**
  * The pharmacy counter: what a POS counter sells of medicines (packs, MRP,

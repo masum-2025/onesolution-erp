@@ -1,25 +1,25 @@
 <?php
 
 use App\Models\User;
+use App\Platform\Audit\AuditLog;
 use App\Platform\Portal\Models\PortalLink;
 use App\Platform\Tenancy\Actions\AddMember;
 use App\Platform\Tenancy\Enums\AccessScope;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Models\OrganizationMembership;
-use Modules\DealerNetwork\Portal\DealerSubjects;
-use Modules\DealerSales\Events\DealerCreditChanged;
-use Modules\DealerSales\Events\DealerHealthWarning;
-use Modules\DealerSales\Models\HealthScore;
-use App\Platform\Audit\AuditLog;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Modules\Accounting\Services\Customers;
+use Modules\DealerNetwork\Portal\DealerSubjects;
 use Modules\DealerSales\Events\CollectionBounced;
 use Modules\DealerSales\Events\CollectionReceived;
+use Modules\DealerSales\Events\DealerCreditChanged;
+use Modules\DealerSales\Events\DealerHealthWarning;
 use Modules\DealerSales\Models\DealerCollection;
+use Modules\DealerSales\Models\HealthScore;
 
 /*
  * DL-3a-1: money collected from dealers. Cash, a wallet or a bank deposit

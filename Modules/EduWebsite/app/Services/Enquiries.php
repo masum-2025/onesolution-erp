@@ -13,10 +13,10 @@ use App\Platform\Support\Digits;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Services\OrganizationSettingsResolver;
 use Illuminate\Validation\ValidationException;
+use Modules\Education\Directory\AcademicDirectory;
 use Modules\EduWebsite\Exceptions\WebsiteException;
 use Modules\EduWebsite\Models\Enquiry;
 use Modules\EduWebsite\Models\Site;
-use Modules\Education\Directory\AcademicDirectory;
 
 /**
  * Admission enquiries from the public website. The form carries a signed
@@ -99,7 +99,7 @@ class Enquiries
         $perDay = (int) $this->rules->get('edu_website.enquiry_per_phone_day', $this->contexts->forOrganization($company));
 
         $enquiry = $this->place->transaction($company, function () use ($company, $site, $data, $locale, $phone, $hash, $level, $perDay) {
-            $today = $this->place->query(Enquiry::class, $company)->where('phone_hash', $hash)->where('created_at', '>=', now()->subDay())->lockForUpdate()->count();
+            $today = $this->place->query(Enquiry::class, $company)->where('phone_hash', $hash)->where('created_at', '>=', now()->subDay())->lockForUpdate()->pluck('id')->count();
             if ($today >= $perDay) {
                 throw WebsiteException::tooManyEnquiries();
             }
