@@ -55,6 +55,9 @@ return [
         'invoice_not_of_project' => 'This invoice does not belong to this project. Reload the project.',
         'invoice_not_sendable' => 'Only a posted invoice can go to the client. Submit it in Accounting first (and have it approved if needed).',
         'connection_closed' => 'The connection with this client is paused or ended: nothing can be sent now.',
+        'item_not_found' => 'This checklist item was not found on the task. Reload the task.',
+        'too_many_items' => 'A task\'s checklist can have at most :max items. Split the work into another task.',
+        'checklist_open' => ':count checklist item(s) are still open. Tick them, or remove the ones not needed, then mark the task done.',
         'not_your_task' => 'You can change only the tasks you are on. Ask the project\'s manager.',
     ],
 ];

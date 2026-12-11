@@ -34,6 +34,7 @@ class Tasks
         private RuleContextFactory $contexts,
         private Notifier $notifier,
         private AuditLogger $audit,
+        private Checklists $checklists,
     ) {}
 
     /**
@@ -179,6 +180,9 @@ class Tasks
             $task = $this->locked($task, $baseVersion);
             if ($task->status === $status) {
                 return $task;
+            }
+            if ($status === Task::DONE) {
+                $this->checklists->checkDone($task);
             }
             $old = $task->status;
             $task->forceFill([

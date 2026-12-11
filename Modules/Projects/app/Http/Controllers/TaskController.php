@@ -13,13 +13,16 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Projects\Exceptions\ProjectsException;
 use Modules\Projects\Http\Controllers\Concerns\FindsWorkplace;
 use Modules\Projects\Http\ProjectsPresenter;
+use Modules\Projects\Http\Requests\ChecklistItemRequest;
 use Modules\Projects\Http\Requests\NoteRequest;
 use Modules\Projects\Http\Requests\OrderRequest;
 use Modules\Projects\Http\Requests\PeopleRequest;
 use Modules\Projects\Http\Requests\TaskRequest;
 use Modules\Projects\Http\Requests\TaskStatusRequest;
+use Modules\Projects\Http\Requests\VersionRequest;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
+use Modules\Projects\Services\Checklists;
 use Modules\Projects\Services\ProjectBook;
 use Modules\Projects\Services\Tasks;
 use Modules\Projects\Services\Workplace;
@@ -27,7 +30,8 @@ use Modules\Projects\Services\Workplace;
 /**
  * A project's tasks. projects.manage adds, changes, orders and assigns
  * them; the people a task is for (projects.work) change its status and
- * add notes. "My tasks": everything the signed-in person is on.
+ * add notes and keep its checklist (PJ-1). "My tasks": everything the
+ * signed-in person is on.
  */
 class TaskController extends Controller
 {
@@ -38,6 +42,7 @@ class TaskController extends Controller
         private ProjectBook $projects,
         private Tasks $tasks,
         private ProjectsPresenter $presenter,
+        private Checklists $checklists,
     ) {}
 
     /** The person's own tasks at the unit and below (not done unless asked), with their projects. */
@@ -124,6 +129,55 @@ class TaskController extends Controller
         $note = $this->tasks->note($found, $item, $request->validated('body'), $request->user());
 
         return response()->json(['data' => $this->presenter->note($note)], 201);
+    }
+
+    /** The task's checklist: read like its notes. */
+    public function items(string $organization, string $project, string $task): JsonResponse
+    {
+        $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
+        $found = $this->projects->find($unit, $project);
+        $item = $this->tasks->find($found, $task);
+        if (! Gate::allows('projects.view', $unit) && ! $this->tasks->isOn($item, request()->user())) {
+            throw ProjectsException::notYourTask();
+        }
+
+        return response()->json(['data' => $this->checklists->of($item)->map(fn ($row) => $this->presenter->item($row))->values()]);
+    }
+
+    public function addItem(ChecklistItemRequest $request, string $organization, string $project, string $task): JsonResponse
+    {
+        [$found, $item] = $this->workedOn($organization, $project, $task, $request->user());
+        $made = $this->checklists->add($found, $item, $request->validated('title'), $request->validated('op_id'), $request->user());
+
+        return response()->json(['data' => $this->presenter->item($made), 'task' => $this->shaped($found, $this->tasks->find($found, $task), $request->user())], 201);
+    }
+
+    public function changeItem(ChecklistItemRequest $request, string $organization, string $project, string $task, string $entry): JsonResponse
+    {
+        [$found, $item] = $this->workedOn($organization, $project, $task, $request->user());
+        $data = array_intersect_key($request->validated(), array_flip(['title', 'done']));
+        if (array_key_exists('done', $data)) {
+            $data['done'] = (bool) $data['done'];
+        }
+        $changed = $this->checklists->change($found, $item, $this->checklists->find($item, $entry), (int) $request->validated('base_version'), $data, $request->user());
+
+        return response()->json(['data' => $this->presenter->item($changed), 'task' => $this->shaped($found, $this->tasks->find($found, $task), $request->user())]);
+    }
+
+    public function removeItem(VersionRequest $request, string $organization, string $project, string $task, string $entry): JsonResponse
+    {
+        [$found, $item] = $this->workedOn($organization, $project, $task, $request->user());
+        $this->checklists->remove($found, $item, $this->checklists->find($item, $entry), (int) $request->validated('base_version'));
+
+        return response()->json(['data' => null, 'task' => $this->shaped($found, $this->tasks->find($found, $task), $request->user())]);
+    }
+
+    public function orderItems(OrderRequest $request, string $organization, string $project, string $task): JsonResponse
+    {
+        [$found, $item] = $this->workedOn($organization, $project, $task, $request->user());
+        $this->checklists->reorder($found, $item, $request->validated('ids'));
+
+        return response()->json(['data' => $this->checklists->of($item)->pluck('id')->values()]);
     }
 
     /**

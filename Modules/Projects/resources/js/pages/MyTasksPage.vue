@@ -34,6 +34,10 @@ const GROUPS = ['overdue', 'week', 'later', 'none'];
 
 const openId = ref(null);
 const openTask = computed(() => tasks.value.find((task) => task.id === openId.value) ?? null);
+// Its checklist changed: only the card's "done/total".
+function taskCounted(checklist) {
+    if (openTask.value) openTask.value.checklist = checklist;
+}
 </script>
 
 <template>
@@ -61,6 +65,6 @@ const openTask = computed(() => tasks.value.find((task) => task.id === openId.va
         </div>
 
         <TaskDrawer v-if="openTask" :open="!!openTask" :task="openTask" :project-id="openTask.project.id" :options="opts" :calls="calls"
-            @close="openId = null" @changed="list.reload()" @edit="(task) => router.push({ name: 'project', params: { id: task.project_id }, query: { task: task.id } })" />
+            @close="openId = null" @changed="list.reload()" @counted="taskCounted" @edit="(task) => router.push({ name: 'project', params: { id: task.project_id }, query: { task: task.id } })" />
     </PageFrame>
 </template>

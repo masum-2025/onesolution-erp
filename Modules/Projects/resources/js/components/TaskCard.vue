@@ -1,11 +1,11 @@
 <script setup>
-import { CalendarClock, Star } from 'lucide-vue-next';
+import { CalendarClock, ListChecks, Star } from 'lucide-vue-next';
 import AppBadge from '@/components/AppBadge.vue';
 import { formatDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { initials, taskTone } from '../lib';
 
-/** A task on the board or in a list: title, its people, due day (overdue in red, with words), priority. */
+/** A task on the board or in a list: title, its people, due day (overdue in red, with words), priority, checklist "3/5". */
 defineProps({
     task: { type: Object, required: true },
     showStatus: Boolean,
@@ -28,6 +28,12 @@ const emit = defineEmits(['open']);
                 {{ task.overdue ? t('projects.task.overdue_short', { date: formatDate(task.due_on) }) : formatDate(task.due_on) }}
             </span>
             <AppBadge v-if="task.priority === 'high'" tone="warn">{{ t('projects.priorities.high') }}</AppBadge>
+            <span v-if="task.checklist?.total" class="inline-flex items-center gap-1" :class="task.checklist.done === task.checklist.total ? 'text-ok' : 'text-muted'"
+                :title="t('projects.checklist.count', { done: task.checklist.done, total: task.checklist.total })">
+                <ListChecks class="size-3.5" aria-hidden="true" />
+                <span aria-hidden="true">{{ task.checklist.done }}/{{ task.checklist.total }}</span>
+                <span class="sr-only">{{ t('projects.checklist.count', { done: task.checklist.done, total: task.checklist.total }) }}</span>
+            </span>
             <span class="ms-auto flex -space-x-1.5 rtl:space-x-reverse">
                 <span v-for="person in task.people.slice(0, 4)" :key="person.id" :title="person.name"
                     class="relative grid size-6 place-items-center rounded-full border-2 border-raised bg-subtle text-[10px] font-semibold">

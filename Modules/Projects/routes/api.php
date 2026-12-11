@@ -28,6 +28,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('', [ProjectController::class, 'index']);
         Route::get('{project}', [ProjectController::class, 'show']);
         Route::get('{project}/tasks/{task}/notes', [TaskController::class, 'notes']);
+        Route::get('{project}/tasks/{task}/items', [TaskController::class, 'items']);
         // The project's quotes (CRM) and invoices (Accounting), PRJ-2.
         Route::get('{project}/money', [MoneyController::class, 'show']);
 
@@ -45,6 +46,11 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::post('{project}/tasks/{task}/status', [TaskController::class, 'status']);
             Route::put('{project}/tasks/{task}/people', [TaskController::class, 'people']);
             Route::post('{project}/tasks/{task}/notes', [TaskController::class, 'addNote']);
+            // The task's checklist (PJ-1): its people or a manager; "order" before {entry}.
+            Route::post('{project}/tasks/{task}/items', [TaskController::class, 'addItem']);
+            Route::post('{project}/tasks/{task}/items/order', [TaskController::class, 'orderItems']);
+            Route::patch('{project}/tasks/{task}/items/{entry}', [TaskController::class, 'changeItem']);
+            Route::delete('{project}/tasks/{task}/items/{entry}', [TaskController::class, 'removeItem']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

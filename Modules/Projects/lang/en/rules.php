@@ -21,4 +21,12 @@ return [
         'label' => 'Show task titles to clients in the portal',
         'description' => 'Clients following their projects in your portal see each task\'s title, status and due day. Off: only how many tasks are done.',
     ],
+    'max_checklist_items' => [
+        'label' => 'Checklist items in one task',
+        'description' => 'The most checklist items one task may have.',
+    ],
+    'done_needs_checklist' => [
+        'label' => 'Tick the checklist before a task is done',
+        'description' => 'On: a task cannot be marked done while its checklist has open items.',
+    ],
 ];

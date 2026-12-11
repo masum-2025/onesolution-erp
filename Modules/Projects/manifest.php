@@ -53,6 +53,9 @@ return [
         $rule('overdue_alert', 'boolean', true, ['sort_order' => 40]),
         // In the client portal: whether a client sees the task titles of their projects (else only the counts).
         $rule('portal_shows_tasks', 'boolean', true, ['sort_order' => 50]),
+        // PJ-1: a task's checklist; on: a task with open items cannot be marked done.
+        $rule('max_checklist_items', 'integer', 50, ['schema' => ['minimum' => 1, 'maximum' => 200], 'sort_order' => 60]),
+        $rule('done_needs_checklist', 'boolean', false, ['sort_order' => 70]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

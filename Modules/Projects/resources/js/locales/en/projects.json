@@ -76,6 +76,25 @@
         "add": "Add the note",
         "placeholder": "Write a note for the others on it…"
     },
+    "checklist": {
+        "title": "Checklist",
+        "count": "{done} of {total} done",
+        "loading": "Loading the checklist…",
+        "error": "The checklist could not be loaded.",
+        "retry": "Try again",
+        "none": "No steps yet. Break the task into small steps below.",
+        "none_read": "This task has no checklist.",
+        "add": "Add the step",
+        "placeholder": "A small step of this task…",
+        "rename": "Step name",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove the step",
+        "removed": "Removed \"{title}\".",
+        "undo": "Undo",
+        "ticked_by": "Ticked by {name}",
+        "hint": "Tap a step's name to change it."
+    },
     "list": {
         "title": "Projects",
         "text": "Your projects for clients, with their tasks and who works on them.",
@@ -351,19 +370,20 @@
             "steps": {
                 "1": "Press \"Add a task\": give the task's name, due date, priority and people.",
                 "2": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
-                "3": "Press a task to open it at the side: change its people and write notes there.",
+                "3": "Press a task to open it at the side: change its people, tick its checklist and write notes there.",
                 "4": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
                 "5": "Use the buttons at the top to start, hold or finish the project."
             },
             "tips": {
                 "1": "People added to a task are told.",
-                "2": "When a client says they have paid, check the money, then press \"Record receipt\"."
+                "2": "When a client says they have paid, check the money, then press \"Record receipt\".",
+                "3": "Break a big task into small steps in its checklist; the card shows how many are done (3/5)."
             },
             "mistakes": {
                 "1": "A finished project's tasks no longer change; \"Reopen\" it if needed.",
                 "2": "Write a reason when you hold or cancel: the client and the team see it."
             },
-            "settings": "Late task alerts and whether portal clients see task names are in the projects settings."
+            "settings": "Late task alerts, whether portal clients see task names, how many checklist steps a task may have and whether a task needs its checklist ticked before it is done are in the projects settings."
         },
         "mine": {
             "title": "How to see my tasks",

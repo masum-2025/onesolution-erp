@@ -104,6 +104,10 @@ function taskChanged(task) {
     if (index >= 0) list.splice(index, 1, task);
     data.reload();
 }
+// Its checklist changed: only the card's "done/total".
+function taskCounted(checklist) {
+    if (openTask.value) openTask.value.checklist = checklist;
+}
 function taskSaved(task) {
     taskDialog.value = { open: false, task: null };
     data.reload();
@@ -179,6 +183,6 @@ function taskSaved(task) {
         <ProjectDialog :open="editing" :project="project" :options="opts" :calls="calls" @close="editing = false" @saved="editing = false; data.reload()" />
         <TaskDialog v-if="project" :open="taskDialog.open" :project-id="project.id" :task="taskDialog.task" :options="opts" :calls="calls" @close="taskDialog = { open: false, task: null }" @saved="taskSaved" />
         <TaskDrawer v-if="project" :open="!!openTask && !taskDialog.open" :task="openTask" :project-id="project.id" :options="opts" :calls="calls"
-            @close="openTaskId = null" @changed="taskChanged" @edit="(task) => (taskDialog = { open: true, task })" />
+            @close="openTaskId = null" @changed="taskChanged" @counted="taskCounted" @edit="(task) => (taskDialog = { open: true, task })" />
     </PageFrame>
 </template>

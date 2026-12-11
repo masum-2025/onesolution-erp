@@ -88,6 +88,22 @@ class ProjectsException extends TenancyException
         return new self('too_many_tasks', 422, ['max' => $max]);
     }
 
+    public static function itemNotFound(): self
+    {
+        return new self('item_not_found', 404);
+    }
+
+    public static function tooManyItems(int $max): self
+    {
+        return new self('too_many_items', 422, ['max' => $max]);
+    }
+
+    /** The rule projects.done_needs_checklist: tick every item first. */
+    public static function checklistOpen(int $open): self
+    {
+        return new self('checklist_open', 409, ['count' => $open]);
+    }
+
     /** Quotes need CRM on at the company. */
     public static function adviceNotFound(): self
     {

@@ -24,6 +24,12 @@ export function projectsApi(organizationId) {
         order: (projectId, ids) => api(`${base}/${projectId}/tasks/order`, { method: 'POST', body: { ids } }),
         notes: (projectId, id) => api(`${base}/${projectId}/tasks/${id}/notes`),
         addNote: (projectId, id, body) => api(`${base}/${projectId}/tasks/${id}/notes`, { method: 'POST', body: { body } }),
+        // A task's checklist (PJ-1); writes answer with the task's new "done/total" as `task`.
+        items: (projectId, id) => api(`${base}/${projectId}/tasks/${id}/items`),
+        addItem: (projectId, id, body) => api(`${base}/${projectId}/tasks/${id}/items`, { method: 'POST', body }),
+        changeItem: (projectId, id, itemId, body) => api(`${base}/${projectId}/tasks/${id}/items/${itemId}`, { method: 'PATCH', body }),
+        removeItem: (projectId, id, itemId, version) => api(`${base}/${projectId}/tasks/${id}/items/${itemId}`, { method: 'DELETE', body: { base_version: version } }),
+        orderItems: (projectId, id, ids) => api(`${base}/${projectId}/tasks/${id}/items/order`, { method: 'POST', body: { ids } }),
         // Money (PRJ-2): CRM's quotes and Accounting's invoices of the project.
         money: (projectId) => api(`${base}/${projectId}/money`),
         quote: (projectId, kind, lines) => api(`${base}/${projectId}/quotes`, { method: 'POST', body: { kind, lines } }),

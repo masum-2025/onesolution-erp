@@ -1603,6 +1603,16 @@ is needed; CRM is used for clients when it is on.
   (`projects.work`) change its status (to do, doing, blocked, done) and add notes
   (`prj_task_notes`). Changes carry `base_version`; a task made offline carries `op_id`. Tasks
   change only while the project is open.
+- **Checklists (PJ-1a):** a task's small steps (`prj_task_items`), in order, ticked with who
+  and when. The task's people and managers add, tick, rename, order and remove them; anyone
+  who may read the task's notes reads them. Each item carries `version` (a stale change is a
+  409) and `op_id` (sent twice = one item). The task keeps `items_total`/`items_done` for the
+  card's "3/5" (`checklist` in every task). Rules: `projects.max_checklist_items` (50),
+  `projects.done_needs_checklist` (off; on = a task with open items cannot be marked done,
+  `checklist_open`). API: `{id}/tasks/{task}/items` (GET, POST), `…/items/order`,
+  `…/items/{item}` (PATCH `title`/`done`, DELETE with `base_version`). Screens (PJ-1b): the
+  task drawer's "Checklist" (tick, add, tap a name to rename, up/down, remove with Undo, a
+  progress bar); the card shows "3/5" (green when all are done) on the board and in My tasks.
 - **Who may be given a task:** people holding `projects.work` or `projects.manage` at the
   project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`

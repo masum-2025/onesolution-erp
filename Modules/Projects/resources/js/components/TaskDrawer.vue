@@ -9,11 +9,13 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { TASK_STATUSES, initials, taskTone } from '../lib';
+import ChecklistSection from './ChecklistSection.vue';
 import PeoplePicker from './PeoplePicker.vue';
 
 /**
  * One task: its status (its people or a manager change it), its people
- * (a manager changes them), and notes anyone working on it adds.
+ * (a manager changes them), its checklist (PJ-1) and notes anyone working
+ * on it adds.
  */
 const props = defineProps({
     open: Boolean,
@@ -22,7 +24,8 @@ const props = defineProps({
     options: { type: Object, default: null },
     calls: { type: Object, required: true },
 });
-const emit = defineEmits(['close', 'changed', 'edit']);
+// counted: only the checklist's "done/total" changed (no reload needed).
+const emit = defineEmits(['close', 'changed', 'counted', 'edit']);
 
 const notes = ref([]);
 const note = ref('');
@@ -132,6 +135,8 @@ async function addNote() {
                     </li>
                 </ul>
             </section>
+
+            <ChecklistSection :task="task" :project-id="projectId" :calls="calls" @task="(changed) => emit('counted', changed.checklist)" />
 
             <section :aria-label="t('projects.notes.title')">
                 <h3 class="mb-2 text-[13px] font-semibold text-fg-2">{{ t('projects.notes.title') }}</h3>

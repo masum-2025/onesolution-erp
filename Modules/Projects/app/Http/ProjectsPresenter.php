@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Models\TaskAssignee;
+use Modules\Projects\Models\TaskItem;
 use Modules\Projects\Models\TaskNote;
 use Modules\Projects\Models\Template;
 use Modules\Projects\Models\TemplateTask;
@@ -104,6 +105,8 @@ class ProjectsPresenter
             'due_on' => $task->due_on?->toDateString(),
             'overdue' => $task->status !== Task::DONE && $task->due_on !== null && $task->due_on->lt($today),
             'sort_order' => $task->sort_order,
+            // The checklist's "3/5" (PJ-1).
+            'checklist' => ['total' => $task->items_total ?? 0, 'done' => $task->items_done ?? 0],
             'people' => $people->map(fn (TaskAssignee $person) => ['id' => $person->user_id, 'name' => $this->names[$person->user_id] ?? null, 'lead' => $person->is_lead])->values(),
             'mine' => $mine,
             'done_at' => $task->done_at?->toIso8601String(),
@@ -126,6 +129,24 @@ class ProjectsPresenter
         $this->loadNames([$note->user_id]);
 
         return ['id' => $note->getKey(), 'body' => $note->body, 'by' => $this->names[$note->user_id] ?? null, 'at' => $note->created_at?->toIso8601String()];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function item(TaskItem $item): array
+    {
+        $this->loadNames([$item->done_by]);
+
+        return [
+            'id' => $item->getKey(),
+            'title' => $item->title,
+            'done' => $item->done_at !== null,
+            'done_at' => $item->done_at?->toIso8601String(),
+            'done_by' => $item->done_by === null ? null : ($this->names[$item->done_by] ?? null),
+            'sort_order' => $item->sort_order,
+            'version' => $item->version,
+        ];
     }
 
     /**
