@@ -62,7 +62,7 @@
     },
     "people": {
         "title": "People",
-        "none": "Nobody here works on projects yet. Give people the projects role first.",
+        "none": "Nobody on this project's team works on tasks yet. Add people to the team first.",
         "hint": "Tick everyone who works on it; the star marks who leads it (optional).",
         "lead": "{name} leads it",
         "leads": "Leads it",
@@ -94,6 +94,45 @@
         "undo": "Undo",
         "ticked_by": "Ticked by {name}",
         "hint": "Tap a step's name to change it."
+    },
+    "team": {
+        "title": "Team",
+        "add": "Add a person",
+        "add_button": "Add",
+        "person": "Person",
+        "choose": "Choose a person…",
+        "nobody_left": "Everyone who works on projects here is already on the team",
+        "sees_only": "sees projects only",
+        "role": "Role",
+        "role_of": "Role of {name}",
+        "roles": {
+            "manager": "Manager",
+            "member": "Member",
+            "viewer": "Viewer"
+        },
+        "hints": {
+            "manager": "Runs this project's tasks and its team.",
+            "member": "Works on the tasks given to them, and sees the whole project.",
+            "viewer": "Sees the project and its tasks; changes nothing."
+        },
+        "loading": "Loading the team…",
+        "error": "The team could not be loaded.",
+        "retry": "Try again",
+        "empty": "Nobody is on the team yet. Add the people who will work on this project.",
+        "empty_read": "Nobody is on the team yet.",
+        "project_manager": "Project manager",
+        "open_tasks": "{count} open task(s)",
+        "no_open_tasks": "No open tasks",
+        "has_tasks": "Give their open tasks to someone else first",
+        "remove": "Remove from the team",
+        "remove_name": "Remove {name} from the team",
+        "remove_title": "Remove {name} from the team?",
+        "remove_text": "They will no longer see this project unless they can see all projects. Their done tasks stay as they are.",
+        "added": "{name} is on the team now.",
+        "changed": "{name} is now {role}.",
+        "removed": "{name} was removed from the team.",
+        "undo": "Undo",
+        "you_view": "You are a viewer on this project: you can read everything here, but not change it."
     },
     "list": {
         "title": "Projects",
@@ -368,22 +407,25 @@
         "project": {
             "title": "How to run a project",
             "steps": {
-                "1": "Press \"Add a task\": give the task's name, due date, priority and people.",
-                "2": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
-                "3": "Press a task to open it at the side: change its people, tick its checklist and write notes there.",
-                "4": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
-                "5": "Use the buttons at the top to start, hold or finish the project."
+                "1": "In the \"Team\" part press \"Add a person\" and choose their role: manager, member or viewer.",
+                "2": "Press \"Add a task\": give the task's name, due date, priority and people.",
+                "3": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
+                "4": "Press a task to open it at the side: change its people, tick its checklist and write notes there.",
+                "5": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
+                "6": "Use the buttons at the top to start, hold or finish the project."
             },
             "tips": {
                 "1": "People added to a task are told.",
                 "2": "When a client says they have paid, check the money, then press \"Record receipt\".",
-                "3": "Break a big task into small steps in its checklist; the card shows how many are done (3/5)."
+                "3": "Break a big task into small steps in its checklist; the card shows how many are done (3/5).",
+                "4": "Tasks can be given only to the team's managers and members. A viewer only reads."
             },
             "mistakes": {
                 "1": "A finished project's tasks no longer change; \"Reopen\" it if needed.",
-                "2": "Write a reason when you hold or cancel: the client and the team see it."
+                "2": "Write a reason when you hold or cancel: the client and the team see it.",
+                "3": "Someone with open tasks cannot leave the team: give their tasks to someone else first."
             },
-            "settings": "Late task alerts, whether portal clients see task names, how many checklist steps a task may have and whether a task needs its checklist ticked before it is done are in the projects settings."
+            "settings": "Late task alerts, whether portal clients see task names, how many checklist steps a task may have, whether a task needs its checklist ticked before it is done, and how many people a team may have are in the projects settings."
         },
         "mine": {
             "title": "How to see my tasks",

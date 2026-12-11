@@ -30,6 +30,11 @@ export function projectsApi(organizationId) {
         changeItem: (projectId, id, itemId, body) => api(`${base}/${projectId}/tasks/${id}/items/${itemId}`, { method: 'PATCH', body }),
         removeItem: (projectId, id, itemId, version) => api(`${base}/${projectId}/tasks/${id}/items/${itemId}`, { method: 'DELETE', body: { base_version: version } }),
         orderItems: (projectId, id, ids) => api(`${base}/${projectId}/tasks/${id}/items/order`, { method: 'POST', body: { ids } }),
+        // The project's team (PJ-2): manager, member or viewer.
+        team: (projectId) => api(`${base}/${projectId}/team`),
+        addMember: (projectId, body) => api(`${base}/${projectId}/team`, { method: 'POST', body }),
+        changeMember: (projectId, id, role, version) => api(`${base}/${projectId}/team/${id}`, { method: 'PATCH', body: { role, base_version: version } }),
+        removeMember: (projectId, id, version) => api(`${base}/${projectId}/team/${id}`, { method: 'DELETE', body: { base_version: version } }),
         // Money (PRJ-2): CRM's quotes and Accounting's invoices of the project.
         money: (projectId) => api(`${base}/${projectId}/money`),
         quote: (projectId, kind, lines) => api(`${base}/${projectId}/quotes`, { method: 'POST', body: { kind, lines } }),

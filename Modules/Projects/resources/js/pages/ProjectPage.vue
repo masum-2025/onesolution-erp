@@ -19,6 +19,7 @@ import ResultDialog from '../components/ResultDialog.vue';
 import TaskCard from '../components/TaskCard.vue';
 import TaskDialog from '../components/TaskDialog.vue';
 import TaskDrawer from '../components/TaskDrawer.vue';
+import TeamSection from '../components/TeamSection.vue';
 
 /**
  * One project: its client, manager, days and status with the next steps,
@@ -35,6 +36,9 @@ const data = useResource(() => calls.project(route.params.id));
 const opts = computed(() => options.data.value?.data ?? null);
 const project = computed(() => data.data.value?.data ?? null);
 const board = computed(() => columns(project.value?.task_list ?? []));
+// Tasks go only to the team's managers and members (PJ-2): the pickers offer just them.
+const team = ref([]);
+const taskOptions = computed(() => (opts.value ? { ...opts.value, people: team.value.filter((member) => member.role !== 'viewer').map((member) => ({ id: member.user_id, name: member.name })) } : null));
 
 const openTaskId = ref(route.query.task ?? null);
 const openTask = computed(() => project.value?.task_list.find((task) => task.id === openTaskId.value) ?? null);
@@ -152,12 +156,15 @@ function taskSaved(task) {
                 <p v-if="project.description" class="col-span-2 whitespace-pre-line text-fg-2 lg:col-span-5">{{ project.description }}</p>
             </section>
 
+            <TeamSection :key="project.id" :project-id="project.id" :calls="calls" :stamp="project.task_list.map((task) => `${task.id}.${task.version}`).join()" @team="(list) => (team = list)" />
+
             <MoneySection :project="project" :today="opts?.today ?? ''" :calls="calls" @client-changed="data.reload()" />
 
             <div class="mb-3 flex items-center justify-between gap-3">
                 <h2 class="text-[14.5px] font-semibold">{{ t('projects.board.title') }}</h2>
                 <AppButton v-if="project.can.tasks" variant="primary" :icon="Plus" @click="taskDialog = { open: true, task: null }">{{ t('projects.task.add') }}</AppButton>
             </div>
+            <p v-if="project.my_role === 'viewer' && !project.can.tasks" class="mb-3 rounded-xl border border-line bg-subtle px-4 py-2.5 text-[13px] text-fg-2">{{ t('projects.team.you_view') }}</p>
             <p v-if="!project.task_list.length" class="card px-5 py-6 text-center text-[13.5px] text-muted">{{ t(project.can.tasks ? 'projects.board.empty' : 'projects.board.empty_read') }}</p>
             <!-- Wide screens: a column per status. Phones: the same, one under another. -->
             <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -181,8 +188,8 @@ function taskSaved(task) {
 
         <ResultDialog :open="sendingResult" :project="project" :calls="calls" @close="sendingResult = false" @sent="sendingResult = false" />
         <ProjectDialog :open="editing" :project="project" :options="opts" :calls="calls" @close="editing = false" @saved="editing = false; data.reload()" />
-        <TaskDialog v-if="project" :open="taskDialog.open" :project-id="project.id" :task="taskDialog.task" :options="opts" :calls="calls" @close="taskDialog = { open: false, task: null }" @saved="taskSaved" />
-        <TaskDrawer v-if="project" :open="!!openTask && !taskDialog.open" :task="openTask" :project-id="project.id" :options="opts" :calls="calls"
+        <TaskDialog v-if="project" :open="taskDialog.open" :project-id="project.id" :task="taskDialog.task" :options="taskOptions" :calls="calls" @close="taskDialog = { open: false, task: null }" @saved="taskSaved" />
+        <TaskDrawer v-if="project" :open="!!openTask && !taskDialog.open" :task="openTask" :project-id="project.id" :options="taskOptions" :calls="calls"
             @close="openTaskId = null" @changed="taskChanged" @counted="taskCounted" @edit="(task) => (taskDialog = { open: true, task })" />
     </PageFrame>
 </template>

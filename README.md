@@ -1624,6 +1624,11 @@ is needed; CRM is used for clients when it is on.
   `projects.team_added` tells the person added. The migration puts each project's manager
   (manager) and today's task people (member) on the team. API: `{id}/team` (GET with
   `meta.choices`, POST), `{id}/team/{member}` (PATCH `role`, DELETE, both with `base_version`).
+  Screens (PJ-2b): a "Team" card on the project page (add a person with a role, change a
+  role, remove after a question with Undo; open tasks and "Project manager" shown; a person who
+  only sees projects is offered as a viewer); the task pickers offer only the team's managers
+  and members; a viewer sees a read-only note. The Projects menu shows for anyone with a
+  Projects permission (the list holds only what they may see).
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`

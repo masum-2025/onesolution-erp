@@ -69,9 +69,10 @@ return [
             'icon' => 'kanban',
             'order' => 45,
             'section' => 'business',
-            'permission' => 'projects.view',
+            // PJ-2: anyone with a Projects permission (a team member may hold only projects.work);
+            // the list shows only the projects they may see.
             'children' => [
-                ['key' => 'list', 'label' => 'projects::module.menu_projects', 'route' => '/projects', 'permission' => 'projects.view'],
+                ['key' => 'list', 'label' => 'projects::module.menu_projects', 'route' => '/projects'],
                 ['key' => 'mine', 'label' => 'projects::module.menu_mine', 'route' => '/projects/my-tasks', 'permission' => 'projects.work'],
             ],
         ],
