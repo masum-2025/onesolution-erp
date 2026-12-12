@@ -1,15 +1,17 @@
 <script setup>
-import { CalendarClock, ListChecks, Star } from 'lucide-vue-next';
+import { CalendarClock, Flag, ListChecks, Star } from 'lucide-vue-next';
 import AppBadge from '@/components/AppBadge.vue';
 import { formatDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { initials, taskTone } from '../lib';
 
-/** A task on the board or in a list: title, its people, due day (overdue in red, with words), priority, checklist "3/5". */
+/** A task on the board or in a list: title, its people, due day (overdue in red, with words), priority, checklist "3/5", its milestone. */
 defineProps({
     task: { type: Object, required: true },
     showStatus: Boolean,
     project: { type: Object, default: null },
+    // The name of its milestone (PJ-3), when the board shows all of them.
+    milestone: { type: String, default: null },
 });
 const emit = defineEmits(['open']);
 </script>
@@ -26,6 +28,9 @@ const emit = defineEmits(['open']);
             <span v-if="task.due_on" class="inline-flex items-center gap-1" :class="task.overdue ? 'font-medium text-bad' : 'text-muted'">
                 <CalendarClock class="size-3.5" aria-hidden="true" />
                 {{ task.overdue ? t('projects.task.overdue_short', { date: formatDate(task.due_on) }) : formatDate(task.due_on) }}
+            </span>
+            <span v-if="milestone" class="inline-flex min-w-0 items-center gap-1 text-muted" :title="t('projects.milestones.of_task', { title: milestone })">
+                <Flag class="size-3.5 shrink-0" aria-hidden="true" /><span class="max-w-[9rem] truncate" dir="auto">{{ milestone }}</span>
             </span>
             <AppBadge v-if="task.priority === 'high'" tone="warn">{{ t('projects.priorities.high') }}</AppBadge>
             <span v-if="task.checklist?.total" class="inline-flex items-center gap-1" :class="task.checklist.done === task.checklist.total ? 'text-ok' : 'text-muted'"

@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { projectsApi } from '../api';
 import { TASK_STATUSES, columns, orderAfterDrop, progress, projectTone } from '../lib';
+import MilestoneSection from '../components/MilestoneSection.vue';
 import MoneySection from '../components/MoneySection.vue';
 import ProjectDialog from '../components/ProjectDialog.vue';
 import ResultDialog from '../components/ResultDialog.vue';
@@ -23,7 +24,8 @@ import TeamSection from '../components/TeamSection.vue';
 
 /**
  * One project: its client, manager, days and status with the next steps,
- * and its tasks on a board (one column per status; grouped on phones).
+ * its team and milestones, and its tasks on a board (one column per
+ * status; grouped on phones), which can show one milestone's tasks.
  * A task opens in a drawer; ?task= in the address opens it directly.
  */
 const org = currentOrganization();
@@ -35,10 +37,29 @@ const options = useResource(() => calls.options());
 const data = useResource(() => calls.project(route.params.id));
 const opts = computed(() => options.data.value?.data ?? null);
 const project = computed(() => data.data.value?.data ?? null);
-const board = computed(() => columns(project.value?.task_list ?? []));
+// Milestones (PJ-3): the board may show one milestone's tasks ('' all, 'none' those in none).
+const milestones = ref([]);
+const milestoneFilter = ref('');
+const milestoneNames = computed(() => Object.fromEntries(milestones.value.map((item) => [item.id, item.title])));
+watch(milestones, (list) => {
+    if (milestoneFilter.value && milestoneFilter.value !== 'none' && !list.some((item) => item.id === milestoneFilter.value)) milestoneFilter.value = '';
+});
+const shownTasks = computed(() => {
+    const list = project.value?.task_list ?? [];
+    if (!milestoneFilter.value) return list;
+    return list.filter((task) => (milestoneFilter.value === 'none' ? !task.milestone_id : task.milestone_id === milestoneFilter.value));
+});
+const board = computed(() => columns(shownTasks.value));
+const moneyKey = ref(0);
 // Tasks go only to the team's managers and members (PJ-2): the pickers offer just them.
 const team = ref([]);
-const taskOptions = computed(() => (opts.value ? { ...opts.value, people: team.value.filter((member) => member.role !== 'viewer').map((member) => ({ id: member.user_id, name: member.name })) } : null));
+const taskOptions = computed(() => (opts.value ? {
+    ...opts.value,
+    people: team.value.filter((member) => member.role !== 'viewer').map((member) => ({ id: member.user_id, name: member.name })),
+    milestones: milestones.value.map((item) => ({ id: item.id, title: item.title })),
+    // A new task from the board while it shows one milestone goes into it.
+    milestone_id: milestoneFilter.value && milestoneFilter.value !== 'none' ? milestoneFilter.value : null,
+} : null));
 
 const openTaskId = ref(route.query.task ?? null);
 const openTask = computed(() => project.value?.task_list.find((task) => task.id === openTaskId.value) ?? null);
@@ -158,10 +179,21 @@ function taskSaved(task) {
 
             <TeamSection :key="project.id" :project-id="project.id" :calls="calls" :stamp="project.task_list.map((task) => `${task.id}.${task.version}`).join()" @team="(list) => (team = list)" />
 
-            <MoneySection :project="project" :today="opts?.today ?? ''" :calls="calls" @client-changed="data.reload()" />
+            <MilestoneSection :key="`m-${project.id}`" :project-id="project.id" :calls="calls" :today="opts?.today ?? ''"
+                :stamp="project.task_list.map((task) => `${task.id}.${task.version}.${task.status}`).join()" @milestones="(list) => (milestones = list)" @billed="moneyKey++" />
 
-            <div class="mb-3 flex items-center justify-between gap-3">
+            <MoneySection :key="`money-${moneyKey}`" :project="project" :today="opts?.today ?? ''" :calls="calls" @client-changed="data.reload()" />
+
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-[14.5px] font-semibold">{{ t('projects.board.title') }}</h2>
+                <label v-if="milestones.length" class="ms-auto flex items-center gap-2 text-[12.5px] text-muted">
+                    {{ t('projects.milestones.show') }}
+                    <select v-model="milestoneFilter" class="field-input w-auto py-1 text-[12.5px]">
+                        <option value="">{{ t('projects.milestones.all') }}</option>
+                        <option v-for="item in milestones" :key="item.id" :value="item.id">{{ item.title }}</option>
+                        <option value="none">{{ t('projects.milestones.none') }}</option>
+                    </select>
+                </label>
                 <AppButton v-if="project.can.tasks" variant="primary" :icon="Plus" @click="taskDialog = { open: true, task: null }">{{ t('projects.task.add') }}</AppButton>
             </div>
             <p v-if="project.my_role === 'viewer' && !project.can.tasks" class="mb-3 rounded-xl border border-line bg-subtle px-4 py-2.5 text-[13px] text-fg-2">{{ t('projects.team.you_view') }}</p>
@@ -179,7 +211,7 @@ function taskSaved(task) {
                         <!-- Dragged to another column: its new status (its people or a manager); within one: the order (a manager). -->
                         <div v-for="task in board[status]" :key="task.id" :draggable="task.can.move || task.can.edit" :class="dragging === task.id ? 'opacity-40' : ''"
                             @dragstart="dragStart($event, task)" @dragend="dragging = null; dropOn = null" @dragover.prevent @drop.prevent.stop="drop(status, task.id)">
-                            <TaskCard :task="task" @open="openTaskId = task.id" />
+                            <TaskCard :task="task" :milestone="milestoneFilter ? null : milestoneNames[task.milestone_id]" @open="openTaskId = task.id" />
                         </div>
                     </div>
                 </section>

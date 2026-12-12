@@ -65,7 +65,7 @@ Done 2026-12-12 (PJ-2a c09ae389, PJ-2b a2cb3c8b). PJ-1 done the same day (5e3886
 
 ### PJ-3: milestones and milestone billing (a ≈2h, b ≈1.5h)
 
-PJ-3a (backend) done 2026-12-12; PJ-3b (screens) next.
+PJ-3a (backend) and PJ-3b (screens) done 2026-12-12.
 
 - `prj_milestones`: project_id, title, due_on, amount (minor units) + currency, status, invoice_id.
 - Tasks can belong to a milestone; progress = done tasks / all tasks.

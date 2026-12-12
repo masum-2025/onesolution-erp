@@ -134,6 +134,51 @@
         "undo": "Undo",
         "you_view": "You are a viewer on this project: you can read everything here, but not change it."
     },
+    "milestones": {
+        "title": "Milestones",
+        "one": "Milestone",
+        "name": "Milestone name",
+        "title_hint": "For example: Design approved",
+        "add": "Add a milestone",
+        "add_button": "Add",
+        "amount": "Share of the price",
+        "amount_hint": "The amount is billed when you press \"Bill\" on the milestone. Leave it empty for a milestone that is not billed.",
+        "loading": "Loading the milestones…",
+        "error": "The milestones could not be loaded.",
+        "empty": "No milestones yet. Add the main points of the project, with their dates and share of the price.",
+        "empty_read": "No milestones yet.",
+        "statuses": {
+            "open": "Open",
+            "done": "Reached",
+            "billed": "Billed"
+        },
+        "progress": "{done} of {total} tasks done",
+        "no_tasks": "No tasks in it yet",
+        "totals": "Planned {planned} · billed {billed}",
+        "mark_done": "Reached",
+        "mark_open": "Open again",
+        "reached": "\"{title}\" is reached.",
+        "reopened": "\"{title}\" is open again.",
+        "added": "Milestone \"{title}\" added.",
+        "saved": "Milestone \"{title}\" saved.",
+        "edit_name": "Change {title}",
+        "remove": "Remove the milestone",
+        "remove_name": "Remove {title}",
+        "remove_title": "Remove the milestone \"{title}\"?",
+        "remove_text": "Its tasks stay on the project, without a milestone.",
+        "removed": "Milestone \"{title}\" removed.",
+        "bill": "Bill",
+        "bill_button": "Make the invoice",
+        "bill_title": "Bill \"{title}\"",
+        "bill_text": "A draft invoice of {amount} is made in Accounting for the client. VAT is added and the invoice is posted there.",
+        "billed_toast": "The draft invoice for \"{title}\" is in Accounting.",
+        "billed_note": "Billed: change or void its invoice in Accounting.",
+        "show": "Show",
+        "all": "All milestones",
+        "none": "Tasks in no milestone",
+        "no_milestone": "No milestone",
+        "of_task": "Milestone: {title}"
+    },
     "list": {
         "title": "Projects",
         "text": "Your projects for clients, with their tasks and who works on them.",
@@ -345,7 +390,8 @@
         "late": "Past its due day",
         "progress": "{done} of {total} tasks done",
         "empty_title": "No projects yet",
-        "empty_text": "When {org} starts work for you, it appears here."
+        "empty_text": "When {org} starts work for you, it appears here.",
+        "milestones": "Milestones"
     },
     "advices": {
         "title": "Payments the client told you about",
@@ -409,10 +455,11 @@
             "steps": {
                 "1": "In the \"Team\" part press \"Add a person\" and choose their role: manager, member or viewer.",
                 "2": "Press \"Add a task\": give the task's name, due date, priority and people.",
-                "3": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
-                "4": "Press a task to open it at the side: change its people, tick its checklist and write notes there.",
-                "5": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
-                "6": "Use the buttons at the top to start, hold or finish the project."
+                "3": "In the \"Milestones\" part add the main points with their dates and share of the price; press \"Bill\" when one is reached.",
+                "4": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
+                "5": "Press a task to open it at the side: change its people, tick its checklist and write notes there.",
+                "6": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
+                "7": "Use the buttons at the top to start, hold or finish the project."
             },
             "tips": {
                 "1": "People added to a task are told.",

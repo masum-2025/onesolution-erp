@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { CheckCircle2, Circle, KanbanSquare } from 'lucide-vue-next';
+import { CheckCircle2, Circle, Flag, KanbanSquare } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -15,7 +15,8 @@ import { progress, projectTone, taskTone } from '../lib';
 
 /**
  * A client's projects in the company's portal: status, dates and how far
- * along each is (and, when the company shows them, its tasks). Read only;
+ * along each is (and, when the company shows them, its milestones and its
+ * tasks). Read only;
  * the server sends only the clients linked to the member.
  */
 const route = useRoute();
@@ -69,6 +70,20 @@ const counts = (project) => ({ total: project.tasks_total, done: project.tasks_d
                     <div class="h-2 overflow-hidden rounded-full bg-subtle" role="progressbar" :aria-valuenow="progress(counts(project))" aria-valuemin="0" aria-valuemax="100">
                         <span class="block h-full rounded-full bg-brand" :style="{ width: `${progress(counts(project))}%` }" />
                     </div>
+                </div>
+
+                <!-- Milestones (PJ-3): dates and progress, never money. -->
+                <div v-if="project.milestones?.length" class="mt-4">
+                    <h3 class="mb-1.5 text-[12.5px] font-semibold text-fg-2">{{ t('projects.portal_page.milestones') }}</h3>
+                    <ol class="space-y-1.5">
+                        <li v-for="milestone in project.milestones" :key="milestone.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-subtle/70 px-3 py-2">
+                            <Flag class="size-4 shrink-0" :class="milestone.status === 'done' ? 'text-ok' : 'text-faint'" aria-hidden="true" />
+                            <span class="min-w-0 flex-1 text-[13.5px] font-medium" dir="auto">{{ milestone.title }}</span>
+                            <span v-if="milestone.tasks_total" class="tabular text-[12px] text-muted">{{ t('projects.portal_page.progress', { done: formatNumber(milestone.tasks_done), total: formatNumber(milestone.tasks_total) }) }}</span>
+                            <span v-if="milestone.due_on" class="text-[12px] text-muted">{{ formatDate(milestone.due_on) }}</span>
+                            <AppBadge :tone="milestone.status === 'done' ? 'ok' : 'neutral'">{{ t(`projects.milestones.statuses.${milestone.status}`) }}</AppBadge>
+                        </li>
+                    </ol>
                 </div>
 
                 <ul v-if="project.tasks?.length" class="mt-4 divide-y divide-line border-t border-line">

@@ -35,6 +35,13 @@ export function projectsApi(organizationId) {
         addMember: (projectId, body) => api(`${base}/${projectId}/team`, { method: 'POST', body }),
         changeMember: (projectId, id, role, version) => api(`${base}/${projectId}/team/${id}`, { method: 'PATCH', body: { role, base_version: version } }),
         removeMember: (projectId, id, version) => api(`${base}/${projectId}/team/${id}`, { method: 'DELETE', body: { base_version: version } }),
+        // Milestones (PJ-3): a due day and a share of the price; "bill" makes Accounting's draft invoice.
+        milestones: (projectId) => api(`${base}/${projectId}/milestones`),
+        addMilestone: (projectId, body) => api(`${base}/${projectId}/milestones`, { method: 'POST', body }),
+        changeMilestone: (projectId, id, body) => api(`${base}/${projectId}/milestones/${id}`, { method: 'PATCH', body }),
+        markMilestone: (projectId, id, status, version) => api(`${base}/${projectId}/milestones/${id}/status`, { method: 'POST', body: { status, base_version: version } }),
+        billMilestone: (projectId, id, issueDate, version) => api(`${base}/${projectId}/milestones/${id}/bill`, { method: 'POST', body: { issue_date: issueDate, base_version: version } }),
+        removeMilestone: (projectId, id, version) => api(`${base}/${projectId}/milestones/${id}`, { method: 'DELETE', body: { base_version: version } }),
         // Money (PRJ-2): CRM's quotes and Accounting's invoices of the project.
         money: (projectId) => api(`${base}/${projectId}/money`),
         quote: (projectId, kind, lines) => api(`${base}/${projectId}/quotes`, { method: 'POST', body: { kind, lines } }),

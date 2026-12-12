@@ -11,7 +11,7 @@ import PeoplePicker from './PeoplePicker.vue';
 
 /**
  * Add a task (with its people), or change one's title, description,
- * priority and due day. A task added offline would carry the same op_id
+ * priority, due day and milestone (PJ-3, when the project has any). A task added offline would carry the same op_id
  * again; here each opening of the dialog gets its own.
  */
 const props = defineProps({
@@ -23,7 +23,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'saved']);
 
-const form = reactive({ title: '', description: '', priority: 'normal', due_on: '', people: { ids: [], lead: null } });
+const form = reactive({ title: '', description: '', priority: 'normal', due_on: '', milestone_id: '', people: { ids: [], lead: null } });
 const errors = ref({});
 const saving = ref(false);
 let opId = null;
@@ -36,6 +36,7 @@ watch(() => props.open, (open) => {
         description: props.task?.description ?? '',
         priority: props.task?.priority ?? 'normal',
         due_on: props.task?.due_on ?? '',
+        milestone_id: (props.task ? props.task.milestone_id : props.options?.milestone_id) ?? '',
         people: { ids: [], lead: null },
     });
     errors.value = {};
@@ -46,6 +47,7 @@ async function save() {
     saving.value = true;
     errors.value = {};
     const body = { title: form.title.trim(), description: form.description.trim() || null, priority: form.priority, due_on: form.due_on || null };
+    if (props.options?.milestones?.length) body.milestone_id = form.milestone_id || null;
     try {
         const { data } = editing.value
             ? await props.calls.updateTask(props.projectId, props.task.id, { ...body, base_version: props.task.version })
@@ -76,6 +78,12 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
             </AppField>
             <AppField v-slot="{ id }" :label="t('projects.fields.due_on')" :error="fieldError('due_on')" optional>
                 <DateInput :id="id" v-model="form.due_on" />
+            </AppField>
+            <AppField v-if="options?.milestones?.length" v-slot="{ id }" :label="t('projects.milestones.one')" :error="fieldError('milestone_id')" optional class="sm:col-span-2">
+                <select :id="id" v-model="form.milestone_id" class="field-input">
+                    <option value="">{{ t('projects.milestones.no_milestone') }}</option>
+                    <option v-for="item in options.milestones" :key="item.id" :value="item.id">{{ item.title }}</option>
+                </select>
             </AppField>
             <AppField v-slot="{ id }" :label="t('projects.fields.description')" :error="fieldError('description')" optional class="sm:col-span-2">
                 <textarea :id="id" v-model="form.description" rows="3" class="field-input" maxlength="5000"></textarea>

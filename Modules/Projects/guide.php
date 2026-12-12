@@ -9,6 +9,7 @@ return [
         'Fills in the usual steps from a template.',
         'Tells people about overdue tasks.',
         'Makes a quote or draft invoice for the client.',
+        'Splits a project into milestones and bills each one.',
     ],
     'start' => [
         'Open Task templates in the module\'s settings and write your usual steps.',

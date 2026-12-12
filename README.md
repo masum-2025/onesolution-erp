@@ -1645,6 +1645,12 @@ is needed; CRM is used for clients when it is on.
   with `meta.can`, POST), `{id}/milestones/{m}` (PATCH, DELETE), `…/status` (`open`/`done`),
   `…/bill` (`issue_date`, optional `tax_code_id`), all writes with `base_version`; the project
   page carries `milestones`.
+  Screens (PJ-3b): a "Milestones" card on the project page (add or change inline with the
+  shared date and money fields, progress bar, "Reached"/"Open again", "Bill" with the invoice
+  day, remove after a question with Undo; planned and billed totals for who sees money); the
+  task dialog picks a milestone; the board shows all, one milestone's or no milestone's tasks
+  (a new task goes into the shown milestone) and each card names its milestone; billing reloads
+  the money part. Portal: milestones with dates, "Reached"/"Open" and tasks done.
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`
