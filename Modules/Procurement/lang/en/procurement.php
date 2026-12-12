@@ -26,7 +26,10 @@ return [
         'bills_unavailable' => 'Bills cannot be made now: turn Accounting on and set up its books first.',
         'version_conflict' => 'Someone changed this meanwhile. Reload and try again.',
     ],
+    // PJ-7: how a purchase order shows in a project's budget.
+    'project_cost_label' => 'Purchase order',
     'validation' => [
+        'project' => 'Choose an open project you work on, or leave the project empty.',
         'item' => 'Choose an item in use from the item list.',
         'decimals' => 'This item\'s unit allows at most :decimals decimals.',
         'lines' => 'Add at least one line, or choose an approved requisition with items still to order.',

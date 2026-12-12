@@ -18,6 +18,7 @@ use Modules\Expenses\Models\Advance;
 use Modules\Expenses\Models\Claim;
 use Modules\Expenses\Models\Receipt;
 use Modules\Expenses\Services\Categories;
+use Modules\Expenses\Projects\ProjectLinks;
 use Modules\Expenses\Services\Claims;
 use Modules\Expenses\Services\Place;
 use Modules\Expenses\Services\Receipts;
@@ -69,6 +70,8 @@ class MeController extends Controller
             'advances' => $this->presenter->advances($company, $this->place->query(Advance::class, $company)->where('employee_id', $me->id)->orderByDesc('created_at')->limit(50)->get()),
             'payroll' => $modules->isEnabled('payroll', $company),
             'currency' => $this->claims->currency($company),
+            // PJ-7: open projects the person may book a line to (empty while Projects is off).
+            'projects' => app(ProjectLinks::class)->choices($company, $request->user()),
         ]]);
     }
 
@@ -95,7 +98,7 @@ class MeController extends Controller
         [$unit, $company] = $this->place($organization);
         Gate::authorize('expenses.claim', $unit);
         $found = $this->ownClaim($company, $this->me($company, $request->user()), $claim);
-        $updated = $this->claims->update($company, $found, $request->validated());
+        $updated = $this->claims->update($company, $found, $request->validated(), $request->user());
 
         return response()->json(['data' => $this->presenter->detail($company, $updated, $this->ownCan($updated))]);
     }

@@ -21,6 +21,7 @@ return [
     'validation' => [
         'code_taken' => 'This code is already used by another kind of expense.',
         'line_not_found' => 'This line is not on the claim.',
+        'project' => 'Choose an open project you work on, or leave the project empty.',
         'receipt_size' => 'The file is too big. At most :max KB.',
         'receipt_kind' => 'Only pictures (JPEG, PNG, WebP) and PDF files can be receipts.',
         'future' => 'An expense cannot be in the future.',

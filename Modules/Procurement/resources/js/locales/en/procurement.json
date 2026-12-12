@@ -50,7 +50,8 @@
         "total": "Total",
         "warehouse": "Warehouse",
         "order_date": "Order date",
-        "terms": "Terms"
+        "terms": "Terms",
+        "project": "For project"
     },
     "lines": {
         "title": "Items",
@@ -175,6 +176,8 @@
         "not_found": "This purchase order is not here, or not one you can see.",
         "waiting": "Waiting for someone other than the buyer to approve it.",
         "terms_hint": "For example: payment 30 days after delivery",
+        "project_hint": "Choose the project this order is for; from approval on it counts in that project's budget.",
+        "no_project": "Not for a project",
         "received_line": "Received {received}, rejected {rejected}",
         "deliveries": "Deliveries",
         "all_rejected": "All rejected",

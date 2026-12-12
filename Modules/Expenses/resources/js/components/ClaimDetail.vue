@@ -134,6 +134,7 @@ function paid() {
                             {{ line.category }} · {{ date(line.spent_on) }}
                             <template v-if="line.mileage"> · {{ t('expenses.common.km', { km: kmText(line.distance_tenths) }) }}</template>
                             <template v-if="line.per_diem"> · {{ t('expenses.common.days', { count: line.days ?? 0 }) }}</template>
+                            <template v-if="line.project"> · {{ t('expenses.common.for_project', { name: line.project.code ? `${line.project.code} ${line.project.name}` : line.project.name }) }}</template>
                         </p>
                         <p v-if="receiptsOf(line).length" class="mt-1 flex flex-wrap gap-1.5">
                             <a v-for="receipt in receiptsOf(line)" :key="receipt.id" :href="receipt.url" target="_blank" rel="noopener" class="inline-flex max-w-full items-center gap-1 rounded-lg bg-subtle px-2 py-0.5 text-[12px]">

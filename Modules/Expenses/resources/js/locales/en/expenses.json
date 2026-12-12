@@ -1,5 +1,6 @@
 {
     "common": {
+        "for_project": "for {name}",
         "cancel": "Cancel",
         "close": "Close",
         "save": "Save",
@@ -48,6 +49,9 @@
         "spent_on": "Day spent",
         "description": "What for",
         "description_hint": "For example: Taxi from the airport",
+        "project": "For project",
+        "project_hint": "Choose the project this was spent for; it then counts in that project's budget.",
+        "no_project": "Not for a project",
         "amount": "Amount ({currency})",
         "km": "Kilometres",
         "km_amount": "{rate} a km = {amount}",

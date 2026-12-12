@@ -31,6 +31,8 @@ class ClaimRequest extends StrictFormRequest
             'lines.*.distance_tenths' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'lines.*.per_diem_code' => ['nullable', 'string', 'max:20'],
             'lines.*.days' => ['nullable', 'integer', 'min:1', 'max:60'],
+            // PJ-7: the project the line was spent for (Projects on), else empty.
+            'lines.*.project_id' => ['nullable', 'string', 'size:26'],
             // An advance the claim settles (the employee's own, paid, something left).
             'advance_id' => ['sometimes', 'nullable', 'string', 'size:26'],
         ];

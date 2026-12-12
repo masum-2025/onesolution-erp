@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Modules\Accounting\Services\Bills;
 use Modules\Inventory\Services\Stock;
+use Modules\Procurement\Projects\ProjectLinks;
 use Modules\Procurement\Http\Controllers\Concerns\FindsProcurement;
 use Modules\Procurement\Http\Requests\SupplierProfileRequest;
 use Modules\Procurement\Services\Pending;
@@ -86,6 +87,8 @@ class SupplierController extends Controller
             'vendors' => array_values(array_map(fn (array $vendor) => array_intersect_key($vendor, array_flip(['id', 'name', 'code'])),
                 array_filter($this->bills->vendors($company), fn (array $vendor) => $vendor['is_active']))),
             'currency' => $this->procurements->currency($company),
+            // PJ-7: open projects an order may be for (empty while Projects is off).
+            'projects' => app(ProjectLinks::class)->choices($company, auth()->user()),
         ]]);
     }
 

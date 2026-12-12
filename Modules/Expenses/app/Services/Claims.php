@@ -21,6 +21,7 @@ use Modules\Expenses\Models\Category;
 use Modules\Expenses\Models\Claim;
 use Modules\Expenses\Models\Line;
 use Modules\Expenses\Models\Receipt;
+use Modules\Expenses\Projects\ProjectLinks;
 use Modules\Hrm\Directory\EmployeeDirectory;
 use Modules\Hrm\Directory\EmployeeRecord;
 
@@ -61,7 +62,7 @@ class Claims
                 return $same;
             }
         }
-        $lines = $this->checkedLines($company, $data['lines']);
+        $lines = $this->checkedLines($company, $data['lines'], $actor);
         // An advance it settles: the employee's own, paid and not settled yet.
         $advance = empty($data['advance_id']) ? null : app(Advances::class)->openFor($company, $employee->id, $data['advance_id']);
 
@@ -84,9 +85,11 @@ class Claims
      *
      * @param  array{title?: string, lines?: list<array<string, mixed>>, base_version: int}  $data
      */
-    public function update(Organization $company, Claim $claim, array $data): Claim
+    public function update(Organization $company, Claim $claim, array $data, ?User $actor = null): Claim
     {
-        $lines = isset($data['lines']) ? $this->checkedLines($company, $data['lines']) : null;
+        // A project already on a line stays allowed (it may have closed since); a new one must be open and seen.
+        $kept = $this->place->query(Line::class, $company)->where('claim_id', $claim->getKey())->whereNotNull('project_id')->pluck('project_id')->all();
+        $lines = isset($data['lines']) ? $this->checkedLines($company, $data['lines'], $actor, $kept) : null;
 
         return $this->place->transaction($company, function () use ($company, $claim, $data, $lines) {
             $claim = $this->fresh($company, $claim, (int) $data['base_version']);
@@ -318,8 +321,9 @@ class Claims
      * @param  list<array<string, mixed>>  $lines
      * @return list<array<string, mixed>>
      */
-    private function checkedLines(Organization $company, array $lines): array
+    private function checkedLines(Organization $company, array $lines, ?User $actor = null, array $keptProjects = []): array
     {
+        $projects = app(ProjectLinks::class);
         $context = $this->contexts->forOrganization($company);
         $today = $this->place->today($company);
         $oldest = $today->subDays((int) $this->rules->get('expenses.max_claim_age_days', $context));
@@ -368,7 +372,13 @@ class Claims
             } elseif ($amount <= 0) {
                 $errors["lines.{$index}.amount_minor"] = __('expenses::expenses.validation.amount');
             }
+            // PJ-7: for a project (Projects' ProjectChoices contract).
+            $project = ($line['project_id'] ?? null) ?: null;
+            if ($project !== null && ! in_array($project, $keptProjects, true) && ($actor === null || ! $projects->allows($company, $actor, $project))) {
+                $errors["lines.{$index}.project_id"] = __('expenses::expenses.validation.project');
+            }
             $checked[] = [
+                'project_id' => $project,
                 'id' => $line['id'] ?? null, 'spent_on' => $day->toDateString(), 'category_id' => $category->getKey(),
                 'description' => trim((string) $line['description']), 'amount_minor' => $amount, 'distance_tenths' => $distance,
                 'per_diem_code' => $code, 'days' => $days,

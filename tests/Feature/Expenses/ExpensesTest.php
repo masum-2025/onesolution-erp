@@ -347,3 +347,41 @@ it('shows a portal employee their own sent claims only', function () {
     toggles()->disable($this->w->g1, 'client_portal', 'Not used');
     $this->asToken($portal)->getJson('/api/portal/expenses')->assertForbidden();
 });
+
+it('books a claim line to a project; approved lines are the project\'s actual cost (PJ-7)', function () {
+    $c1 = $this->w->c1;
+    setPlan($this->w->g1, 'business');
+    foreach (['crm', 'projects'] as $module) {
+        toggles()->enable($this->w->g1, $module, 'Test setup');
+    }
+    $biller = orgToken(staffWithRoles($c1, makeRole($c1, ['projects.view', 'projects.manage', 'projects.bill'], 'Project biller')), $c1);
+    $projects = "/api/organizations/{$c1->id}/projects";
+    $project = $this->asToken($biller)->postJson($projects, ['name' => 'Factory audit', 'client_name' => 'Rider Group', 'starts_on' => '2026-10-01'])->assertCreated()->json('data');
+    $forProject = ($this->line)('MEALS', 30000, data: ['project_id' => $project['id']]);
+
+    // Someone who does not see the project: not offered, and refused.
+    expect($this->asToken($this->boss)->getJson(($this->api)('me'))->assertOk()->json('data.projects'))->toBe([]);
+    ($this->draft)([$forProject], $this->boss)->assertUnprocessable()->assertJsonValidationErrors('lines.0.project_id');
+
+    giveRoles($this->workerUser, $c1, makeRole($c1, ['projects.view'], 'Project viewer'));
+    app(\App\Platform\Access\AccessResolver::class)->forget(); // roles changed within the test
+    $worker = orgToken($this->workerUser, $c1);
+    // Not a project of this company: refused.
+    ($this->draft)([($this->line)('MEALS', 100, data: ['project_id' => str_repeat('A', 26)])], $worker)->assertUnprocessable()->assertJsonValidationErrors('lines.0.project_id');
+    expect(array_column($this->asToken($worker)->getJson(($this->api)('me'))->json('data.projects'), 'id'))->toBe([$project['id']]);
+    $claim = ($this->draft)([$forProject, ($this->line)('MEALS', 5000)], $worker)->assertCreated()
+        ->assertJsonPath('data.lines.0.project.name', 'Factory audit')->assertJsonPath('data.lines.1.project_id', null)->json('data');
+
+    // Waiting is not cost; approved is (expenses, the line only).
+    $budget = "{$projects}/{$project['id']}/budget";
+    $claim = ($this->mine)($claim, 'submit', $worker)->assertOk()->json('data');
+    $this->asToken($biller)->getJson($budget)->assertOk()->assertJsonPath('meta.summary.total.spent_minor', 0);
+    ($this->decide)($claim, 'approve', $this->boss)->assertOk()->assertJsonPath('data.status', 'approved');
+    $summary = $this->asToken($biller)->getJson($budget)->assertOk()->json('meta.summary');
+    expect($summary['total']['spent_minor'])->toBe(30000)
+        ->and($summary['costs'][0])->toMatchArray(['module' => 'expenses', 'category' => 'expenses', 'amount_minor' => 30000, 'reference' => $claim['number']]);
+
+    // With Expenses off, its cost is skipped (nothing deleted).
+    toggles()->disable($this->w->g1, 'expenses', 'Test');
+    $this->asToken($biller)->getJson($budget)->assertOk()->assertJsonPath('meta.summary.total.spent_minor', 0);
+});

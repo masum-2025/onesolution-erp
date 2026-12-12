@@ -14,6 +14,7 @@ use Modules\Procurement\Models\OrderLine;
 use Modules\Procurement\Models\Quote;
 use Modules\Procurement\Models\Requisition;
 use Modules\Procurement\Models\RequisitionLine;
+use Modules\Procurement\Projects\ProjectLinks;
 
 /**
  * Purchase orders: one supplier (an Accounting vendor), one warehouse
@@ -51,6 +52,7 @@ class Orders
         $unit = $this->procurements->unit($warehouse['unit_id']);
         $this->lookups->supplier($company, $unit, $data['party_id']);
         $this->checkLines($company, $data['lines']);
+        $this->checkProject($company, $data['project_id'] ?? null, null, $actor);
 
         return $this->procurements->transaction($company, function () use ($company, $data, $warehouse, $actor) {
             $order = new Order;
@@ -59,7 +61,7 @@ class Orders
                 'number' => $this->numbers->next($company, 'order', $this->procurements->today($company)),
                 'party_id' => $data['party_id'], 'warehouse_id' => $warehouse['id'], 'currency_code' => $this->procurements->currency($company),
                 'order_date' => $data['order_date'], 'expected_date' => $data['expected_date'] ?? null, 'terms' => $data['terms'] ?? null,
-                'quote_id' => $data['quote_id'] ?? null, 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null, 'version' => 1,
+                'quote_id' => $data['quote_id'] ?? null, 'project_id' => ($data['project_id'] ?? null) ?: null, 'created_by' => $actor->getKey(), 'op_id' => $data['op_id'] ?? null, 'version' => 1,
             ]);
             $order->total_minor = $this->total($data['lines']);
             $order->save();
@@ -84,10 +86,14 @@ class Orders
         if (isset($data['lines'])) {
             $this->checkLines($company, $data['lines']);
         }
+        if (array_key_exists('project_id', $data)) {
+            $this->checkProject($company, $data['project_id'], $order->project_id, $actor);
+            $data['project_id'] = $data['project_id'] ?: null;
+        }
 
         return $this->procurements->transaction($company, function () use ($company, $order, $baseVersion, $data, $warehouse, $actor) {
             $order = $this->procurements->locked($company, $order, $baseVersion, ['draft']);
-            $order->fill([...array_intersect_key($data, array_flip(['party_id', 'order_date', 'expected_date', 'terms'])), 'warehouse_id' => $warehouse['id'], 'unit_id' => $warehouse['unit_id']]);
+            $order->fill([...array_intersect_key($data, array_flip(['party_id', 'order_date', 'expected_date', 'terms', 'project_id'])), 'warehouse_id' => $warehouse['id'], 'unit_id' => $warehouse['unit_id']]);
             if (isset($data['lines'])) {
                 $this->procurements->query(OrderLine::class, $company)->where('order_id', $order->getKey())->delete();
                 $this->writeLines($company, $order, $data['lines']);
@@ -305,6 +311,14 @@ class Orders
     }
 
     /** @return array<string, mixed> */
+    /** PJ-7: an open project the person sees (Projects' contract); the one already on the order may stay. */
+    private function checkProject(Organization $company, ?string $projectId, ?string $kept, User $actor): void
+    {
+        if ($projectId !== null && $projectId !== '' && $projectId !== $kept && ! app(ProjectLinks::class)->allows($company, $actor, $projectId)) {
+            throw ValidationException::withMessages(['project_id' => __('procurement::procurement.validation.project')]);
+        }
+    }
+
     private function values(Order $order): array
     {
         return [...$order->only(['number', 'status', 'party_id', 'warehouse_id', 'total_minor', 'currency_code', 'quote_id']), 'order_date' => $order->order_date->toDateString()];

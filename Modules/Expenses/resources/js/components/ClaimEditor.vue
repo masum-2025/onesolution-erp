@@ -30,6 +30,8 @@ const props = defineProps({
     // one's paid advances with something left [{ id, number, purpose, outstanding_minor }]
     advances: { type: Array, default: () => [] },
     currency: { type: String, default: 'BDT' },
+    // PJ-7: open projects a line may be for [{ id, code, name }] (empty while Projects is off)
+    projects: { type: Array, default: () => [] },
     // expensesApi(org)
     calls: { type: Object, required: true },
 });
@@ -46,7 +48,8 @@ let nextKey = 1;
 
 const today = () => dayOf();
 const kindOf = (id) => props.categories.find((item) => item.id === id) ?? null;
-const blankLine = () => ({ key: nextKey++, id: null, spent_on: today(), category_id: props.categories[0]?.id ?? '', description: '', amount_minor: null, km: '', per_diem_code: props.perDiemRates[0]?.code ?? '', days: '' });
+const blankLine = () => ({ key: nextKey++, id: null, spent_on: today(), category_id: props.categories[0]?.id ?? '', description: '', amount_minor: null, km: '', per_diem_code: props.perDiemRates[0]?.code ?? '', days: '', project_id: '' });
+const projectLabel = (project) => (project.code ? `${project.code} · ${project.name}` : project.name);
 const rateOf = (code) => props.perDiemRates.find((rate) => rate.code === code)?.amount_minor ?? 0;
 
 function load(claim) {
@@ -58,6 +61,7 @@ function load(claim) {
             key: nextKey++, id: line.id, spent_on: line.spent_on, category_id: line.category_id, description: line.description,
             amount_minor: line.mileage || line.per_diem ? null : line.amount_minor, km: line.mileage ? tenthsToKm(line.distance_tenths) : '',
             per_diem_code: line.per_diem_code ?? props.perDiemRates[0]?.code ?? '', days: line.days ?? '',
+            project_id: line.project_id ?? '', project: line.project ?? null,
         }))
         : [blankLine()];
     saved = JSON.stringify(body());
@@ -102,6 +106,7 @@ function body() {
                 distance_tenths: mileage ? kmToTenths(line.km) : null,
                 per_diem_code: perDiem ? line.per_diem_code : null,
                 days: perDiem ? Number.parseInt(line.days, 10) || null : null,
+                project_id: line.project_id || null,
             };
         }),
     };
@@ -236,6 +241,13 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
                         </AppField>
                         <AppField v-slot="{ id }" :label="t('expenses.editor.description')" :error="fieldError(`lines.${index}.description`)" class="sm:col-span-2">
                             <input :id="id" v-model="line.description" class="field-input" maxlength="300" :placeholder="t('expenses.editor.description_hint')" />
+                        </AppField>
+                        <AppField v-if="projects.length || line.project_id" v-slot="{ id }" :label="t('expenses.editor.project')" :hint="t('expenses.editor.project_hint')" :error="fieldError(`lines.${index}.project_id`)" class="sm:col-span-2" optional>
+                            <select :id="id" v-model="line.project_id" class="field-input">
+                                <option value="">{{ t('expenses.editor.no_project') }}</option>
+                                <option v-if="line.project && line.project_id && !projects.some((item) => item.id === line.project_id)" :value="line.project_id">{{ projectLabel(line.project) }}</option>
+                                <option v-for="item in projects" :key="item.id" :value="item.id">{{ projectLabel(item) }}</option>
+                            </select>
                         </AppField>
                         <template v-if="kindOf(line.category_id)?.per_diem">
                             <AppField v-slot="{ id }" :label="t('expenses.editor.per_diem_place')" :error="fieldError(`lines.${index}.per_diem_code`)">

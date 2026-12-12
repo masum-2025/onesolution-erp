@@ -322,3 +322,42 @@ it('counts late orders on the dashboard and puts them and waiting approvals in t
     toggles()->disable($this->w->g1, 'procurement', 'Test', confirm: true);
     expect($bell($this->head))->not->toHaveKey('procurement.late');
 });
+
+it('marks an order for a project; from approval on it is the project\'s actual cost (PJ-7)', function () {
+    $c1 = $this->w->c1;
+    setPlan($this->w->g1, 'business');
+    foreach (['crm', 'projects'] as $module) {
+        toggles()->enable($this->w->g1, $module, 'Test setup');
+    }
+    $biller = orgToken(staffWithRoles($c1, makeRole($c1, ['projects.view', 'projects.manage', 'projects.bill'], 'Project biller')), $c1);
+    $projects = "/api/organizations/{$c1->id}/projects";
+    $project = $this->asToken($biller)->postJson($projects, ['name' => 'Factory audit', 'client_name' => 'Rider Group', 'starts_on' => '2026-11-01'])->assertCreated()->json('data');
+    $line = [['item_id' => $this->soap['id'], 'quantity_milli' => 10000, 'unit_price_minor' => 1000]];
+
+    // The buyer sees no project: none offered, and one sent is refused.
+    expect(($this->asToken($this->buyer)->getJson(($this->api)('lookups'))->assertOk()->json('data.projects')))->toBe([]);
+    ($this->post)($this->buyer, 'orders', ['party_id' => $this->square, 'warehouse_id' => $this->main['id'], 'order_date' => '2026-11-19', 'lines' => $line, 'project_id' => $project['id']])
+        ->assertUnprocessable()->assertJsonValidationErrors('project_id');
+
+    $buyerUser = staffWithRoles($c1, makeRole($c1, ['procurement.view', 'procurement.manage', 'projects.view'], 'Project buyer'));
+    $buyer = orgToken($buyerUser, $c1);
+    expect(array_column($this->asToken($buyer)->getJson(($this->api)('lookups'))->json('data.projects'), 'id'))->toBe([$project['id']]);
+    $order = $this->asToken($buyer)->postJson(($this->api)('orders'), ['party_id' => $this->square, 'warehouse_id' => $this->main['id'], 'order_date' => '2026-11-19', 'lines' => $line, 'project_id' => $project['id']])
+        ->assertCreated()->assertJsonPath('data.project_id', $project['id'])->assertJsonPath('data.project.name', 'Factory audit')->json('data');
+
+    // A draft is not cost yet; approved it is (materials, in the order's currency).
+    $budget = "{$projects}/{$project['id']}/budget";
+    $this->asToken($biller)->getJson($budget)->assertOk()->assertJsonPath('meta.summary.total.spent_minor', 0);
+    ($this->step)($buyer, 'orders', $order, 'submit')->assertOk()->assertJsonPath('data.status', 'approved');
+    $summary = $this->asToken($biller)->getJson($budget)->assertOk()->json('meta.summary');
+    expect($summary['total']['spent_minor'])->toBe($order['total_minor'])
+        ->and($summary['costs'][0])->toMatchArray(['module' => 'procurement', 'category' => 'materials', 'reference' => $order['number']]);
+
+    // Taken off a draft: the project may be emptied.
+    $draft = $this->asToken($buyer)->postJson(($this->api)('orders'), ['party_id' => $this->square, 'warehouse_id' => $this->main['id'], 'order_date' => '2026-11-19', 'lines' => $line, 'project_id' => $project['id']])->assertCreated()->json('data');
+    $this->asToken($buyer)->patchJson(($this->api)("orders/{$draft['id']}"), ['base_version' => $draft['version'], 'project_id' => null])->assertOk()->assertJsonPath('data.project_id', null);
+
+    // With Procurement off, its cost is skipped (nothing deleted).
+    toggles()->disable($this->w->g1, 'procurement', 'Test');
+    $this->asToken($biller)->getJson($budget)->assertOk()->assertJsonPath('meta.summary.total.spent_minor', 0);
+});

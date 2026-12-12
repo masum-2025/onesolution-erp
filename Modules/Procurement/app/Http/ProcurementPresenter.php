@@ -13,6 +13,7 @@ use Modules\Procurement\Models\Requisition;
 use Modules\Procurement\Models\RequisitionLine;
 use Modules\Procurement\Models\Rfq;
 use Modules\Procurement\Models\RfqLine;
+use Modules\Procurement\Projects\ProjectLinks;
 use Modules\Procurement\Services\Lookups;
 use Modules\Procurement\Services\Procurements;
 
@@ -96,6 +97,7 @@ class ProcurementPresenter
             'total_minor' => $order->total_minor, 'quote_id' => $order->quote_id, 'created_by' => $order->created_by, 'submitted_by' => $order->submitted_by,
             'approved_by' => $order->approved_by, 'approved_at' => $order->approved_at?->toIso8601String(), 'sent_at' => $order->sent_at?->toIso8601String(),
             'reject_reason' => $order->reject_reason, 'version' => $order->version, 'created_at' => $order->created_at?->toIso8601String(),
+            'project_id' => $order->project_id,
         ];
         if ($lines !== null) {
             $items = $this->lookups->items($company, $lines->pluck('item_id')->all());
@@ -108,6 +110,7 @@ class ProcurementPresenter
             ])->values()->all();
             $shape['receipts'] = $receipts ?? [];
             $shape['can'] = $can;
+            $shape['project'] = $order->project_id === null ? null : (app(ProjectLinks::class)->named($company, [$order->project_id])[$order->project_id] ?? null);
         }
 
         return $shape;

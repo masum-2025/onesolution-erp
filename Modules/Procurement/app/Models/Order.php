@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  *   approved -> send -> sent -> receive -> partly_received -> received
  *   partly_received -> close (the rest is not coming);  draft | submitted | approved | sent -> cancel
  */
-#[Fillable(['organization_id', 'unit_id', 'number', 'status', 'party_id', 'warehouse_id', 'currency_code', 'order_date', 'expected_date', 'terms', 'total_minor', 'quote_id', 'created_by', 'op_id', 'version'])]
+#[Fillable(['organization_id', 'unit_id', 'number', 'status', 'party_id', 'warehouse_id', 'currency_code', 'order_date', 'expected_date', 'terms', 'total_minor', 'quote_id', 'created_by', 'op_id', 'version', 'project_id'])]
 class Order extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

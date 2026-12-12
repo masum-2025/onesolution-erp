@@ -161,6 +161,7 @@ const when = (item) => formatDate(item.submitted_at ?? item.created_at, { dateSt
             :per-diem-rates="data?.per_diem_rates ?? []"
             :advances="openAdvances"
             :currency="data?.currency ?? 'BDT'"
+            :projects="data?.projects ?? []"
             :calls="calls"
             @close="editing = null"
             @changed="me.reload()"

@@ -29,11 +29,13 @@ const order = computed(() => record.data.value?.data ?? null);
 const editable = computed(() => isNew.value || order.value?.can?.edit);
 const lookups = useResource(() => procurement.lookups());
 const look = computed(() => lookups.data.value?.data ?? null);
+// PJ-7: the project an order is for (from Projects, when it is on).
+const projectLabel = (project) => (project.code ? `${project.code} · ${project.name}` : project.name);
 const currency = computed(() => order.value?.currency_code ?? look.value?.currency);
 const money = (amount) => formatMoney({ amount, currency: currency.value });
 const warehouseName = (id) => (look.value?.warehouses ?? []).find((row) => row.id === id)?.name ?? '—';
 
-const form = reactive({ party_id: '', warehouse_id: '', order_date: localToday(), expected_date: '', terms: '', lines: [{ item_id: '', quantity: '', unit_price_minor: null, note: '' }] });
+const form = reactive({ party_id: '', warehouse_id: '', order_date: localToday(), expected_date: '', terms: '', project_id: '', lines: [{ item_id: '', quantity: '', unit_price_minor: null, note: '' }] });
 const errors = ref({});
 const saving = ref(false);
 const busy = ref(null);
@@ -42,7 +44,7 @@ const opId = newOpId();
 watch([order, look], () => {
     if (order.value?.can?.edit) {
         Object.assign(form, {
-            party_id: order.value.party_id, warehouse_id: order.value.warehouse_id, order_date: order.value.order_date, expected_date: order.value.expected_date ?? '', terms: order.value.terms ?? '',
+            party_id: order.value.party_id, warehouse_id: order.value.warehouse_id, order_date: order.value.order_date, expected_date: order.value.expected_date ?? '', terms: order.value.terms ?? '', project_id: order.value.project_id ?? '',
             lines: order.value.lines.map((line) => ({ item_id: line.item_id, quantity: milliToText(line.quantity_milli), unit_price_minor: line.unit_price_minor, requisition_line_id: line.requisition_line_id, note: line.note ?? '' })),
         });
     } else if (isNew.value && !form.warehouse_id && look.value?.warehouses?.length) {
@@ -73,7 +75,7 @@ async function save() {
         errors.value = bad;
         return;
     }
-    const body = { party_id: form.party_id, warehouse_id: form.warehouse_id, order_date: form.order_date, expected_date: form.expected_date || null, terms: form.terms.trim() || null, lines };
+    const body = { party_id: form.party_id, warehouse_id: form.warehouse_id, order_date: form.order_date, expected_date: form.expected_date || null, terms: form.terms.trim() || null, project_id: form.project_id || null, lines };
     saving.value = true;
     errors.value = {};
     try {
@@ -198,6 +200,13 @@ const exported = computed(() => (order.value ? {
                 <AppField v-slot="{ id }" :label="t('procurement.fields.terms')" :error="errors.terms?.[0]" optional class="sm:col-span-2">
                     <input :id="id" v-model="form.terms" class="field-input" maxlength="1000" :placeholder="t('procurement.order.terms_hint')" />
                 </AppField>
+                <AppField v-if="look?.projects?.length || form.project_id" v-slot="{ id }" :label="t('procurement.fields.project')" :hint="t('procurement.order.project_hint')" :error="errors.project_id?.[0]" optional class="sm:col-span-2">
+                    <select :id="id" v-model="form.project_id" class="field-input">
+                        <option value="">{{ t('procurement.order.no_project') }}</option>
+                        <option v-if="order?.project && form.project_id && !look?.projects?.some((item) => item.id === form.project_id)" :value="form.project_id">{{ projectLabel(order.project) }}</option>
+                        <option v-for="item in look?.projects ?? []" :key="item.id" :value="item.id">{{ projectLabel(item) }}</option>
+                    </select>
+                </AppField>
             </section>
             <LinesEditor :lines="form.lines" :lookups="look" price="required" :currency="currency" :errors="errors">
                 <template #footer>
@@ -213,6 +222,7 @@ const exported = computed(() => (order.value ? {
                 <div><p class="text-[12.5px] text-muted">{{ t('procurement.fields.warehouse') }}</p><p class="text-[14px] font-medium">{{ warehouseName(order.warehouse_id) }}</p></div>
                 <div><p class="text-[12.5px] text-muted">{{ t('procurement.fields.order_date') }}</p><p class="text-[14px] font-medium">{{ day(order.order_date) }}</p></div>
                 <div><p class="text-[12.5px] text-muted">{{ t('procurement.fields.expected_date') }}</p><p class="text-[14px] font-medium">{{ day(order.expected_date) }}</p></div>
+                <div v-if="order.project" class="col-span-2 sm:col-span-3"><p class="text-[12.5px] text-muted">{{ t('procurement.fields.project') }}</p><p class="text-[14px]">{{ projectLabel(order.project) }}</p></div>
                 <div class="col-span-2 sm:col-span-3"><p class="text-[12.5px] text-muted">{{ t('procurement.fields.terms') }}</p><p class="text-[14px]">{{ order.terms ?? '—' }}</p></div>
                 <div><p class="text-[12.5px] text-muted">{{ t('procurement.fields.total') }}</p><p class="tabular text-[16px] font-semibold text-brand-text">{{ money(order.total_minor) }}</p></div>
             </section>

@@ -33,6 +33,8 @@ class OrderRequest extends StrictFormRequest
             'order_date' => [$required, 'date_format:Y-m-d'],
             'expected_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'terms' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            // PJ-7: the project the order is for (Projects on), else empty.
+            'project_id' => ['sometimes', 'nullable', 'string', 'size:26'],
             'op_id' => [$creating ? 'sometimes' : 'prohibited', 'nullable', 'string', 'max:64'],
             'lines' => [$required, 'array', 'min:1', 'max:300'],
             'lines.*' => ['array:item_id,quantity_milli,unit_price_minor,requisition_line_id,note'],

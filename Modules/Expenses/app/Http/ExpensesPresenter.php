@@ -14,6 +14,7 @@ use Modules\Expenses\Models\Claim;
 use Modules\Expenses\Models\Line;
 use Modules\Expenses\Models\Receipt;
 use Modules\Expenses\Services\Advances;
+use Modules\Expenses\Projects\ProjectLinks;
 use Modules\Expenses\Services\Place;
 use Modules\Expenses\Services\Receipts;
 use Modules\Hrm\Directory\EmployeeDirectory;
@@ -65,6 +66,7 @@ class ExpensesPresenter
         $lines = $this->place->query(Line::class, $company)->where('claim_id', $claim->getKey())->orderBy('line_no')->get();
         $receipts = $this->place->query(Receipt::class, $company)->where('claim_id', $claim->getKey())->orderBy('created_at')->get();
         $approvals = $this->place->query(Approval::class, $company)->where('claim_id', $claim->getKey())->orderBy('step')->get();
+        $projects = app(ProjectLinks::class)->named($company, $lines->pluck('project_id')->filter()->unique()->values()->all());
 
         return [
             ...$this->claims($company, [$claim])[0],
@@ -74,6 +76,8 @@ class ExpensesPresenter
                 'mileage' => (bool) ($categories[$line->category_id]->mileage ?? false), 'description' => $line->description,
                 'amount_minor' => $line->amount_minor, 'distance_tenths' => $line->distance_tenths,
                 'per_diem' => (bool) ($categories[$line->category_id]->per_diem ?? false), 'per_diem_code' => $line->per_diem_code, 'days' => $line->days,
+                'project_id' => $line->project_id,
+                'project' => $line->project_id === null ? null : ($projects[$line->project_id] ?? null),
             ])->values()->all(),
             'receipts' => $receipts->map(fn (Receipt $receipt) => [
                 'id' => $receipt->getKey(), 'line_id' => $receipt->line_id, 'name' => $receipt->name, 'mime' => $receipt->mime,

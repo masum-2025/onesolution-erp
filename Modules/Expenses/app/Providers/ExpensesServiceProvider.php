@@ -14,6 +14,8 @@ use Modules\Expenses\Payroll\AdvancesFromSalary;
 use Modules\Expenses\Payroll\ClaimsWithSalary;
 use Modules\Payroll\Contracts\DeductionSource;
 use Modules\Payroll\Contracts\EarningSource;
+use Modules\Expenses\Projects\ClaimsForProjects;
+use Modules\Projects\Contracts\CostSource;
 use Modules\Payroll\Events\PayrollApproved;
 
 /**
@@ -43,6 +45,10 @@ class ExpensesServiceProvider extends ServiceProvider
         }
         // The client's data export includes expenses (ExportsModuleData).
         $this->app->tag([ExpensesExporter::class], 'module.exporters');
+        // PJ-7: approved and paid lines for a project are its actual cost (Projects' CostSource), when Projects is installed.
+        if (interface_exists(CostSource::class)) {
+            $this->app->tag([ClaimsForProjects::class], 'projects.cost_sources');
+        }
     }
 
     public function boot(): void
