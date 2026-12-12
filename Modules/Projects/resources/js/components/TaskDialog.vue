@@ -11,7 +11,7 @@ import PeoplePicker from './PeoplePicker.vue';
 
 /**
  * Add a task (with its people), or change one's title, description,
- * priority, due day and milestone (PJ-3, when the project has any). A task added offline would carry the same op_id
+ * priority, start and due day (PJ-8) and milestone (PJ-3, when the project has any). A task added offline would carry the same op_id
  * again; here each opening of the dialog gets its own.
  */
 const props = defineProps({
@@ -23,7 +23,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'saved']);
 
-const form = reactive({ title: '', description: '', priority: 'normal', due_on: '', milestone_id: '', people: { ids: [], lead: null } });
+const form = reactive({ title: '', description: '', priority: 'normal', starts_on: '', due_on: '', milestone_id: '', people: { ids: [], lead: null } });
 const errors = ref({});
 const saving = ref(false);
 let opId = null;
@@ -35,6 +35,7 @@ watch(() => props.open, (open) => {
         title: props.task?.title ?? '',
         description: props.task?.description ?? '',
         priority: props.task?.priority ?? 'normal',
+        starts_on: props.task?.starts_on ?? '',
         due_on: props.task?.due_on ?? '',
         milestone_id: (props.task ? props.task.milestone_id : props.options?.milestone_id) ?? '',
         people: { ids: [], lead: null },
@@ -46,7 +47,7 @@ watch(() => props.open, (open) => {
 async function save() {
     saving.value = true;
     errors.value = {};
-    const body = { title: form.title.trim(), description: form.description.trim() || null, priority: form.priority, due_on: form.due_on || null };
+    const body = { title: form.title.trim(), description: form.description.trim() || null, priority: form.priority, starts_on: form.starts_on || null, due_on: form.due_on || null };
     if (props.options?.milestones?.length) body.milestone_id = form.milestone_id || null;
     try {
         const { data } = editing.value
@@ -57,6 +58,7 @@ async function save() {
     } catch (error) {
         errors.value = error.errors ?? {};
         if (['not_assignable', 'too_many_assignees'].includes(error.code)) errors.value = { user_ids: [error.message] };
+        else if (error.code === 'starts_after_due') errors.value = { starts_on: [error.message] };
         else if (!Object.keys(errors.value).length) toast.error(error.message);
     } finally {
         saving.value = false;
@@ -75,6 +77,10 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
                 <select :id="id" v-model="form.priority" class="field-input">
                     <option v-for="priority in options?.priorities ?? ['low', 'normal', 'high']" :key="priority" :value="priority">{{ t(`projects.priorities.${priority}`) }}</option>
                 </select>
+            </AppField>
+            <!-- PJ-8: its start (its bar on the Gantt chart runs from here to the due day). -->
+            <AppField v-slot="{ id }" :label="t('projects.task.starts_on')" :error="fieldError('starts_on')" optional>
+                <DateInput :id="id" v-model="form.starts_on" />
             </AppField>
             <AppField v-slot="{ id }" :label="t('projects.fields.due_on')" :error="fieldError('due_on')" optional>
                 <DateInput :id="id" v-model="form.due_on" />

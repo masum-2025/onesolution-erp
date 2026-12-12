@@ -64,7 +64,9 @@
         "due": "Due {date}",
         "overdue_since": "Overdue: was due {date}",
         "overdue_short": "Overdue · {date}",
-        "done_by": "Done by {name} on {date}"
+        "done_by": "Done by {name} on {date}",
+        "starts_on": "Start day",
+        "starts": "Starts {date}"
     },
     "people": {
         "title": "People",
@@ -550,13 +552,15 @@
                 "4": "Drag a task card into \"To do\", \"Doing\", \"Blocked\" or \"Done\".",
                 "5": "Press a task to open it at the side: change its people, tick its checklist and write notes there.",
                 "6": "In the \"Money\" part make a quote or a draft invoice and send it to the client through the connection.",
-                "7": "Use the buttons at the top to start, hold or finish the project."
+                "7": "Use the buttons at the top to start, hold or finish the project.",
+                "8": "Press \"Gantt\" above the tasks to see them on a timeline. Drag a bar to move a task; if later tasks would start too early, you are asked whether to move them too."
             },
             "tips": {
                 "1": "People added to a task are told.",
                 "2": "When a client says they have paid, check the money, then press \"Record receipt\".",
                 "3": "Break a big task into small steps in its checklist; the card shows how many are done (3/5).",
-                "4": "Tasks can be given only to the team's managers and members. A viewer only reads."
+                "4": "Tasks can be given only to the team's managers and members. A viewer only reads.",
+                "5": "In a task's panel, under \"Order of work\", choose which task must finish first. The chart shows it as an arrow; a red dashed arrow means the task starts too early."
             },
             "mistakes": {
                 "1": "A finished project's tasks no longer change; \"Reopen\" it if needed.",
@@ -804,5 +808,45 @@
         "remove": "Remove rate",
         "remove_title": "Remove this rate?",
         "remove_text": "The rate of {name} from {date} will be removed; their time then uses the rate before it."
+    },
+    "gantt": {
+        "title": "Gantt",
+        "board": "Board",
+        "view": "Show tasks as",
+        "zoom": "Size",
+        "days": "Days",
+        "weeks": "Weeks",
+        "loading": "Loading the chart…",
+        "error": "The chart could not be loaded.",
+        "empty": "No tasks yet. Add tasks with a start and due day to see them on the chart.",
+        "no_days": "No task has days yet. Open a task, press \"Edit\" and give it a start or due day.",
+        "undated_one": "{count} task has no days yet, so it is not on the chart. Open it to give it days:",
+        "undated_other": "{count} tasks have no days yet, so they are not on the chart. Open one to give it days:",
+        "hint_plan": "Drag a bar to move the task; drag its end to change the last day. Press a bar to open the task.",
+        "hint_read": "Press a bar to open the task.",
+        "late": "Late",
+        "clash": "Starts before the task it waits for is finished.",
+        "clash_short": "Starts too early",
+        "chart_label": "Gantt chart of the project's tasks",
+        "after_list": "Starts after: {names}",
+        "shift_title": "Move the later tasks too?",
+        "shift_text_one": "Moving \"{task}\" makes {count} later task start too early. Move it too?",
+        "shift_text_other": "Moving \"{task}\" makes {count} later tasks start too early. Move them too?",
+        "days_later_one": "{count} day later",
+        "days_later_other": "{count} days later",
+        "only_this": "Only this task",
+        "move_all": "Move them too",
+        "moved": "Task moved.",
+        "moved_many_one": "Task moved, and {count} task after it.",
+        "moved_many_other": "Task moved, and {count} tasks after it.",
+        "undone": "The days are back as they were.",
+        "links_title": "Order of work",
+        "starts_after": "This task starts after:",
+        "after_none": "Nothing: it can start any time.",
+        "choose_before": "Choose a task to finish first",
+        "link": "Add",
+        "unlink": "Remove \"{name}\"",
+        "unlinked": "Link removed.",
+        "waits_list": "Waiting for this task: {names}"
     }
 }

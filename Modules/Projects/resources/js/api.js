@@ -77,6 +77,11 @@ export function projectsApi(organizationId) {
         costRates: () => api(`${base}/cost-rates`),
         setCostRate: (body) => api(`${base}/cost-rates`, { method: 'POST', body }),
         removeCostRate: (id, version) => api(`${base}/cost-rates/${id}`, { method: 'DELETE', body: { base_version: version } }),
+        // Gantt (PJ-8): tasks with their days, links and milestones; links; new days (preview first).
+        gantt: (projectId) => api(`${base}/${projectId}/gantt`),
+        addLink: (projectId, fromId, toId) => api(`${base}/${projectId}/links`, { method: 'POST', body: { from_task_id: fromId, to_task_id: toId } }),
+        removeLink: (projectId, id) => api(`${base}/${projectId}/links/${id}`, { method: 'DELETE' }),
+        schedule: (projectId, taskId, body) => api(`${base}/${projectId}/tasks/${taskId}/schedule`, { method: 'POST', body }),
         // Money (PRJ-2): CRM's quotes and Accounting's invoices of the project.
         money: (projectId) => api(`${base}/${projectId}/money`),
         quote: (projectId, kind, lines) => api(`${base}/${projectId}/quotes`, { method: 'POST', body: { kind, lines } }),

@@ -143,6 +143,10 @@ circles refused, rule `projects.max_task_links`); `GET {project}/gantt` (tasks, 
 milestones, today, week start); `POST {project}/tasks/{task}/schedule` with `preview` (lists what
 moves) or `move_following`; done tasks never move, tasks only pushed later; plain days. Agreed
 defaults: no lag, links not in templates, no Gantt in the portal, a link only warns (never blocks).
+PJ-8b (screens) done 2026-12-12: "Board / Gantt" switch on the project page (?view=gantt), own SVG chart
+loaded lazily (day/week size, today line, milestones, arrows, red dashed arrow for a clash, drag a bar
+or its end, "move them too / only this task" dialog, undo), date-ordered list on phones, "Order of
+work" in the task panel (add/remove with undo, circles left out), start day in the task form, guide.
 
 - `prj_task_links`: from_task, to_task, type `finish_to_start`; cycles are refused.
 - Moving a task can move the tasks after it (asked, never silent).

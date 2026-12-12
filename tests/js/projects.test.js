@@ -9,7 +9,7 @@ const keys = (object, prefix = '') => Object.entries(object).flatMap(([key, valu
 describe('projects screens', () => {
     it('registers its screens with the app shell, literal paths before the project', () => {
         const routes = moduleRoutes.filter((route) => route.meta.module === 'projects');
-        expect(routes.map((route) => route.name)).toEqual(['projects', 'projects-mine', 'projects-timesheet', 'projects-templates', 'project', 'projects-portal']);
+        expect(routes.map((route) => route.name)).toEqual(['projects', 'projects-mine', 'projects-timesheet', 'projects-cost-rates', 'projects-templates', 'project', 'projects-portal']);
         // Only the portal page opens for portal members.
         expect(routes.filter((route) => route.meta.portal).map((route) => route.path)).toEqual(['portal/projects/:id']);
         expect(routes.findIndex((route) => route.path === 'projects/my-tasks')).toBeLessThan(routes.findIndex((route) => route.path === 'projects/:id'));
@@ -102,5 +102,47 @@ describe('projects screens', () => {
         expect(shiftDay('2026-12-01', -7)).toBe('2026-11-24');
         expect(timeTone('returned')).toBe('bad');
         expect(timeTone('approved')).toBe('ok');
+    });
+});
+
+describe('projects gantt (PJ-8)', async () => {
+    const { addDays, byDate, chartRange, daysBetween, draggedDays, reaches, span, weekday } = await import('../../Modules/Projects/resources/js/gantt');
+
+    it('counts plain days in UTC', () => {
+        expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+        expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+        expect(daysBetween('2026-11-01', '2026-11-08')).toBe(7);
+        expect(weekday('2026-12-12')).toBe(6);
+    });
+
+    it('draws a bar from start to due, one day when only one is known', () => {
+        expect(span({ starts_on: '2026-11-01', due_on: '2026-11-03' })).toEqual({ begin: '2026-11-01', end: '2026-11-03' });
+        expect(span({ starts_on: null, due_on: '2026-11-03' })).toEqual({ begin: '2026-11-03', end: '2026-11-03' });
+        expect(span({ starts_on: null, due_on: null })).toBeNull();
+        const range = chartRange({ project: { starts_on: '2026-11-01', due_on: null }, today: '2026-10-28', tasks: [{ starts_on: null, due_on: '2026-11-20' }], milestones: [{ due_on: '2026-12-01' }] });
+        expect(range).toEqual({ from: '2026-10-26', to: '2026-12-08' });
+    });
+
+    it('moves a dragged bar keeping its length, or changes its last day', () => {
+        const task = { starts_on: '2026-11-01', due_on: '2026-11-03' };
+        expect(draggedDays(task, 'move', 2)).toEqual({ starts_on: '2026-11-03', due_on: '2026-11-05' });
+        expect(draggedDays(task, 'end', 4)).toEqual({ starts_on: '2026-11-01', due_on: '2026-11-07' });
+        // The end never goes before the start.
+        expect(draggedDays(task, 'end', -5)).toBeNull();
+        // A one-day task (due only) stretched: it gets a start.
+        expect(draggedDays({ starts_on: null, due_on: '2026-11-03' }, 'end', 2)).toEqual({ starts_on: '2026-11-03', due_on: '2026-11-05' });
+        expect(draggedDays({ starts_on: null, due_on: '2026-11-03' }, 'move', -1)).toEqual({ starts_on: null, due_on: '2026-11-02' });
+    });
+
+    it('finds circles and orders tasks by date', () => {
+        const links = [{ from_task_id: 'a', to_task_id: 'b' }, { from_task_id: 'b', to_task_id: 'c' }];
+        expect(reaches(links, 'a', 'c')).toBe(true);
+        expect(reaches(links, 'c', 'a')).toBe(false);
+        const tasks = [
+            { id: 'x', starts_on: null, due_on: null, sort_order: 1 },
+            { id: 'y', starts_on: '2026-11-05', due_on: null, sort_order: 2 },
+            { id: 'z', starts_on: null, due_on: '2026-11-02', sort_order: 3 },
+        ];
+        expect(byDate(tasks).map((task) => task.id)).toEqual(['z', 'y', 'x']);
     });
 });

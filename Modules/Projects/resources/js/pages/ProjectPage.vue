@@ -1,10 +1,11 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, CirclePause, CirclePlay, CircleCheck, LayoutTemplate, ListPlus, PenLine, Plus, RotateCcw, Send, XCircle } from 'lucide-vue-next';
+import { ArrowLeft, ChartGantt, CirclePause, CirclePlay, CircleCheck, SquareKanban, LayoutTemplate, ListPlus, PenLine, Plus, RotateCcw, Send, XCircle } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
+import AppSegmented from '@/components/AppSegmented.vue';
 import { useResource } from '@/lib/useResource';
 import { currentOrganization } from '@/lib/session';
 import { confirmAction } from '@/lib/dialogs';
@@ -26,12 +27,15 @@ import TaskDrawer from '../components/TaskDrawer.vue';
 import TeamSection from '../components/TeamSection.vue';
 import TimeSection from '../components/TimeSection.vue';
 import TemplateTasksDialog from '../components/TemplateTasksDialog.vue';
+// PJ-8: the Gantt loads only when it is chosen.
+const GanttView = defineAsyncComponent(() => import('../components/GanttView.vue'));
 
 /**
  * One project: its client, manager, days and status with the next steps,
  * its team and milestones, and its tasks on a board (one column per
  * status; grouped on phones), which can show one milestone's tasks.
  * A task opens in a drawer; ?task= in the address opens it directly.
+ * The tasks can also be seen as a Gantt chart (PJ-8, ?view=gantt).
  */
 const org = currentOrganization();
 const calls = projectsApi(org.id);
@@ -68,9 +72,20 @@ const taskOptions = computed(() => (opts.value ? {
     milestone_id: milestoneFilter.value && milestoneFilter.value !== 'none' ? milestoneFilter.value : null,
 } : null));
 
+// Board or Gantt (PJ-8), kept in the address (?view=gantt).
+const view = ref(route.query.view === 'gantt' ? 'gantt' : 'board');
+const views = computed(() => [
+    { value: 'board', label: t('projects.gantt.board'), icon: SquareKanban },
+    { value: 'gantt', label: t('projects.gantt.title'), icon: ChartGantt },
+]);
+// A link added or removed in the task panel: the Gantt reloads.
+const linkKey = ref(0);
+const ganttStamp = computed(() => `${linkKey.value}|${(project.value?.task_list ?? []).map((task) => `${task.id}.${task.version}`).join()}`);
+
 const openTaskId = ref(route.query.task ?? null);
 const openTask = computed(() => project.value?.task_list.find((task) => task.id === openTaskId.value) ?? null);
-watch(openTaskId, (id) => router.replace({ query: id ? { task: id } : {} }));
+const address = () => ({ ...(openTaskId.value ? { task: openTaskId.value } : {}), ...(view.value === 'gantt' ? { view: 'gantt' } : {}) });
+watch([openTaskId, view], () => router.replace({ query: address() }));
 
 const editing = ref(false);
 // PJ-4: steps from a template into this project; the project kept as a template.
@@ -203,7 +218,8 @@ function taskSaved(task) {
 
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-[14.5px] font-semibold">{{ t('projects.board.title') }}</h2>
-                <label v-if="milestones.length" class="ms-auto flex items-center gap-2 text-[12.5px] text-muted">
+                <AppSegmented v-model="view" size="sm" :label="t('projects.gantt.view')" :options="views" />
+                <label v-if="milestones.length && view === 'board'" class="ms-auto flex items-center gap-2 text-[12.5px] text-muted">
                     {{ t('projects.milestones.show') }}
                     <select v-model="milestoneFilter" class="field-input w-auto py-1 text-[12.5px]">
                         <option value="">{{ t('projects.milestones.all') }}</option>
@@ -215,7 +231,8 @@ function taskSaved(task) {
                 <AppButton v-if="project.can.tasks" variant="primary" :icon="Plus" @click="taskDialog = { open: true, task: null }">{{ t('projects.task.add') }}</AppButton>
             </div>
             <p v-if="project.my_role === 'viewer' && !project.can.tasks" class="mb-3 rounded-xl border border-line bg-subtle px-4 py-2.5 text-[13px] text-fg-2">{{ t('projects.team.you_view') }}</p>
-            <p v-if="!project.task_list.length" class="card px-5 py-6 text-center text-[13.5px] text-muted">{{ t(project.can.tasks ? 'projects.board.empty' : 'projects.board.empty_read') }}</p>
+            <GanttView v-if="view === 'gantt'" :project-id="project.id" :calls="calls" :stamp="ganttStamp" @open="(id) => (openTaskId = id)" @changed="data.reload()" />
+            <p v-else-if="!project.task_list.length" class="card px-5 py-6 text-center text-[13.5px] text-muted">{{ t(project.can.tasks ? 'projects.board.empty' : 'projects.board.empty_read') }}</p>
             <!-- Wide screens: a column per status. Phones: the same, one under another. -->
             <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <section v-for="status in TASK_STATUSES" :key="status" class="rounded-2xl bg-subtle/70 p-3 transition" :aria-label="t(`projects.task_statuses.${status}`)"
@@ -244,6 +261,6 @@ function taskSaved(task) {
         <ProjectDialog :open="editing" :project="project" :options="opts" :calls="calls" @close="editing = false" @saved="editing = false; data.reload()" />
         <TaskDialog v-if="project" :open="taskDialog.open" :project-id="project.id" :task="taskDialog.task" :options="taskOptions" :calls="calls" @close="taskDialog = { open: false, task: null }" @saved="taskSaved" />
         <TaskDrawer v-if="project" :open="!!openTask && !taskDialog.open" :task="openTask" :project-id="project.id" :options="taskOptions" :calls="calls"
-            @close="openTaskId = null" @changed="taskChanged" @counted="taskCounted" @edit="(task) => (taskDialog = { open: true, task })" />
+            @close="openTaskId = null" @changed="taskChanged" @counted="taskCounted" @linked="linkKey++" @edit="(task) => (taskDialog = { open: true, task })" />
     </PageFrame>
 </template>

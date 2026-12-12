@@ -11,6 +11,7 @@ import { t } from '@/lib/i18n';
 import { TASK_STATUSES, initials, taskTone } from '../lib';
 import ChecklistSection from './ChecklistSection.vue';
 import FileSection from './FileSection.vue';
+import TaskLinksSection from './TaskLinksSection.vue';
 import TimeSection from './TimeSection.vue';
 import PeoplePicker from './PeoplePicker.vue';
 
@@ -28,7 +29,8 @@ const props = defineProps({
     calls: { type: Object, required: true },
 });
 // counted: only the checklist's "done/total" changed (no reload needed).
-const emit = defineEmits(['close', 'changed', 'counted', 'edit']);
+// linked: a "starts after" link was added or removed (PJ-8).
+const emit = defineEmits(['close', 'changed', 'counted', 'edit', 'linked']);
 
 const notes = ref([]);
 const note = ref('');
@@ -135,6 +137,7 @@ async function addNote() {
             <header class="flex flex-wrap items-center gap-2 text-[13px]">
                 <AppBadge :tone="taskTone(task.status)">{{ t(`projects.task_statuses.${task.status}`) }}</AppBadge>
                 <AppBadge v-if="task.priority === 'high'" tone="warn">{{ t('projects.priorities.high') }}</AppBadge>
+                <span v-if="task.starts_on" class="text-muted">{{ t('projects.task.starts', { date: formatDate(task.starts_on) }) }}</span>
                 <span v-if="task.due_on" :class="task.overdue ? 'font-medium text-bad' : 'text-muted'">
                     {{ t(task.overdue ? 'projects.task.overdue_since' : 'projects.task.due', { date: formatDate(task.due_on) }) }}
                 </span>
@@ -184,6 +187,8 @@ async function addNote() {
                     </div>
                 </div>
             </section>
+
+            <TaskLinksSection :task="task" :project-id="projectId" :calls="calls" @linked="emit('linked')" />
 
             <ChecklistSection :task="task" :project-id="projectId" :calls="calls" @task="(changed) => emit('counted', changed.checklist)" />
 
