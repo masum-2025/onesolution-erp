@@ -110,7 +110,10 @@ export (CRM contacts, the student attendance register).
 - `RichTextInput` / `RichText`: longer text with bold, italic, links, headings and lists (`inline`:
   one line, bold, italic and links only). Stored as plain text with a few marks
   (`lib/markdown.js`), shown as Vue elements: never HTML, never `v-html`. Links open only
-  http, https and mailto addresses.
+  http, https and mailto addresses (an address typed without `https://` gets it). Colours are
+  `{red}…{/red}` from a fixed set readable in light and dark themes. Pasted text keeps its links,
+  bold, italic, headings, lists and colours (`htmlToMarkdown`, colours to the nearest of the set);
+  Ctrl/⌘ + Shift + V pastes words only.
 
 ## Rules the tests keep
 

@@ -339,6 +339,17 @@
         "numbers": "Numbered list",
         "preview": "Preview",
         "write": "Write",
-        "nothing": "Nothing written yet."
+        "nothing": "Nothing written yet.",
+        "color": "Colour",
+        "colored_words": "coloured words",
+        "colors": {
+            "red": "Red",
+            "orange": "Orange",
+            "green": "Green",
+            "blue": "Blue",
+            "purple": "Purple",
+            "gray": "Grey",
+            "none": "No colour"
+        }
     }
 }

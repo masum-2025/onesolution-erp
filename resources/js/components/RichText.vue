@@ -4,13 +4,22 @@ import { parse } from '@/lib/markdown';
 
 /**
  * Shows text written with the shared editor (RichTextInput): bold,
- * italic, links, headings and lists. Built from Vue elements, never from
+ * italic, colours, links, headings and lists. Built from Vue elements, never from
  * HTML strings, so typed text cannot run as code. Links open in a new tab
  * without passing on the page. `inline`: one line, for a checklist item.
  *
  *   <RichText :text="project.description" />
  *   <RichText :text="item.title" inline />
  */
+// Readable in light and dark themes (the classes are written out so the CSS build keeps them).
+export const COLOR_CLASSES = {
+    red: 'text-red-700 dark:text-red-400',
+    orange: 'text-orange-700 dark:text-orange-400',
+    green: 'text-green-700 dark:text-green-400',
+    blue: 'text-blue-700 dark:text-blue-400',
+    purple: 'text-purple-700 dark:text-purple-400',
+    gray: 'text-gray-500 dark:text-gray-400',
+};
 const HEADINGS = { 1: 'text-[15px] font-semibold', 2: 'text-[14px] font-semibold', 3: 'text-[13.5px] font-semibold' };
 
 function inline(nodes) {
@@ -19,6 +28,7 @@ function inline(nodes) {
         if (node.type === 'br') return h('br');
         if (node.type === 'strong') return h('strong', { class: 'font-semibold' }, inline(node.children));
         if (node.type === 'em') return h('em', inline(node.children));
+        if (node.type === 'color') return h('span', { class: COLOR_CLASSES[node.color] }, inline(node.children));
         return h('a', { href: node.href, target: '_blank', rel: 'noopener noreferrer nofollow', class: 'text-brand-text underline underline-offset-2 break-words', onClick: (event) => event.stopPropagation() }, inline(node.children));
     });
 }

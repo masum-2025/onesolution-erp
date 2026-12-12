@@ -1,9 +1,9 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { Bold, Eye, Heading, Italic, Link, List, ListOrdered, PenLine } from 'lucide-vue-next';
+import { Bold, Eye, Heading, Italic, Link, List, ListOrdered, Palette, PenLine } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
-import { looksLikeAddress } from '@/lib/markdown';
-import RichText from './RichText.vue';
+import { COLORS, htmlToMarkdown, looksLikeAddress } from '@/lib/markdown';
+import RichText, { COLOR_CLASSES } from './RichText.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -19,7 +19,12 @@ defineOptions({ inheritAttrs: false });
  * Attributes (id, aria-*, maxlength, events such as @keydown and @blur)
  * go to the field itself. Toolbar buttons keep the field's focus, so a
  * field that saves on blur is not saved by pressing them. Keys: Ctrl/⌘ + B,
- * I or K.
+ * I or K. A colour (one of COLORS) goes round the chosen words.
+ *
+ * Pasting keeps what was copied: links, bold, italic, headings, lists and
+ * colours (htmlToMarkdown; colours to the nearest of COLORS). An address
+ * pasted over chosen words makes them a link. Ctrl/⌘ + Shift + V pastes
+ * the words only.
  */
 const props = defineProps({
     modelValue: { type: String, default: '' },
@@ -32,6 +37,9 @@ const emit = defineEmits(['update:modelValue']);
 const field = ref(null);
 const previewing = ref(false);
 const limit = computed(() => (props.maxlength ? Number(props.maxlength) : Infinity));
+
+const coloring = ref(false);
+let plainPaste = false;
 
 function put(value, from, to) {
     if (value.length > limit.value) return;
@@ -91,7 +99,58 @@ function lines(kind) {
     put(value.slice(0, from) + changed + value.slice(to), from, from + changed.length);
 }
 
+/** The chosen words in a colour; "none" takes the colour marks out of them. */
+function color(name) {
+    coloring.value = false;
+    if (name !== 'none') return wrap(`{${name}}`, `{/${name}}`, t('core.rich_text.colored_words'));
+    const el = field.value;
+    if (!el) return;
+    const value = props.modelValue ?? '';
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? value.length;
+    const bare = value.slice(start, end).replace(new RegExp(`\\{/?(${COLORS.join('|')})\\}`, 'g'), '');
+    put(value.slice(0, start) + bare + value.slice(end), start, start + bare.length);
+}
+
+/** Text at the cursor (in place of the chosen words), cut to the field's limit. */
+function insert(text) {
+    const el = field.value;
+    const value = props.modelValue ?? '';
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const room = limit.value - (value.length - (end - start));
+    const fitted = text.slice(0, Math.max(0, room));
+    put(value.slice(0, start) + fitted + value.slice(end), start + fitted.length, start + fitted.length);
+}
+
+function paste(event) {
+    const data = event.clipboardData;
+    if (!data || plainPaste) {
+        plainPaste = false;
+        return;
+    }
+    const el = field.value;
+    const value = props.modelValue ?? '';
+    const picked = el ? value.slice(el.selectionStart, el.selectionEnd) : '';
+    const plain = data.getData('text/plain');
+    // An address pasted over chosen words: they become its link.
+    if (picked.trim() && looksLikeAddress(plain)) {
+        event.preventDefault();
+        return insert(`[${picked}](${plain.trim()})`);
+    }
+    const html = data.getData('text/html');
+    if (!html) return;
+    const text = htmlToMarkdown(html, { inline: props.inline });
+    if (!text) return;
+    event.preventDefault();
+    insert(text);
+}
+
 function keys(event) {
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'v') {
+        plainPaste = true;
+        return;
+    }
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     const key = event.key.toLowerCase();
     if (key === 'b') { event.preventDefault(); wrap('**', '**', t('core.rich_text.bold')); }
@@ -103,6 +162,7 @@ const tools = computed(() => [
     { key: 'bold', icon: Bold, run: () => wrap('**', '**', t('core.rich_text.bold')) },
     { key: 'italic', icon: Italic, run: () => wrap('*', '*', t('core.rich_text.italic')) },
     { key: 'link', icon: Link, run: link },
+    { key: 'color', icon: Palette, run: () => { coloring.value = !coloring.value; } },
     ...(props.inline ? [] : [
         { key: 'heading', icon: Heading, run: () => lines('heading') },
         { key: 'bullets', icon: List, run: () => lines('bullets') },
@@ -115,12 +175,18 @@ const tools = computed(() => [
     <!-- One line (a checklist item): the buttons show while the field is in use. -->
     <div v-if="inline" class="group/rt flex min-w-0 flex-1 items-center gap-1">
         <input ref="field" v-bind="$attrs" :value="modelValue" :maxlength="maxlength" class="field-input min-w-0 flex-1"
-            @input="emit('update:modelValue', $event.target.value)" @keydown="keys" />
+            @input="emit('update:modelValue', $event.target.value)" @keydown="keys" @paste="paste" />
         <span class="hidden shrink-0 items-center group-focus-within/rt:flex" role="toolbar" :aria-label="t('core.rich_text.toolbar')">
             <button v-for="tool in tools" :key="tool.key" type="button" tabindex="-1" class="grid size-7 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg"
                 :title="t(`core.rich_text.${tool.key}`)" :aria-label="t(`core.rich_text.${tool.key}`)" @mousedown.prevent @click="tool.run">
                 <component :is="tool.icon" class="size-3.5" aria-hidden="true" />
             </button>
+            <span v-if="coloring" class="flex items-center gap-1 rounded-md border border-line bg-raised px-1 py-0.5" role="group" :aria-label="t('core.rich_text.color')">
+                <button v-for="name in COLORS" :key="name" type="button" class="grid size-6 place-items-center rounded font-bold" :class="COLOR_CLASSES[name]"
+                    :title="t(`core.rich_text.colors.${name}`)" :aria-label="t(`core.rich_text.colors.${name}`)" @mousedown.prevent @click="color(name)">A</button>
+                <button type="button" class="grid size-6 place-items-center rounded text-[11px] text-muted line-through" :title="t('core.rich_text.colors.none')" :aria-label="t('core.rich_text.colors.none')"
+                    @mousedown.prevent @click="color('none')">A</button>
+            </span>
         </span>
     </div>
 
@@ -131,6 +197,12 @@ const tools = computed(() => [
                     :title="t(`core.rich_text.${tool.key}`)" :aria-label="t(`core.rich_text.${tool.key}`)" @mousedown.prevent @click="tool.run">
                     <component :is="tool.icon" class="size-4" aria-hidden="true" />
                 </button>
+                <span v-if="coloring" class="flex items-center gap-1 rounded-md border border-line bg-raised px-1 py-0.5" role="group" :aria-label="t('core.rich_text.color')">
+                <button v-for="name in COLORS" :key="name" type="button" class="grid size-6 place-items-center rounded font-bold" :class="COLOR_CLASSES[name]"
+                    :title="t(`core.rich_text.colors.${name}`)" :aria-label="t(`core.rich_text.colors.${name}`)" @mousedown.prevent @click="color(name)">A</button>
+                <button type="button" class="grid size-6 place-items-center rounded text-[11px] text-muted line-through" :title="t('core.rich_text.colors.none')" :aria-label="t('core.rich_text.colors.none')"
+                    @mousedown.prevent @click="color('none')">A</button>
+            </span>
             </template>
             <button type="button" class="ms-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-subtle hover:text-fg" :aria-pressed="previewing" @click="previewing = !previewing">
                 <component :is="previewing ? PenLine : Eye" class="size-3.5" aria-hidden="true" />{{ t(previewing ? 'core.rich_text.write' : 'core.rich_text.preview') }}
@@ -141,6 +213,6 @@ const tools = computed(() => [
             <p v-else class="text-muted">{{ t('core.rich_text.nothing') }}</p>
         </div>
         <textarea v-else ref="field" v-bind="$attrs" :value="modelValue" :rows="rows" :maxlength="maxlength" class="field-input w-full"
-            @input="emit('update:modelValue', $event.target.value)" @keydown="keys"></textarea>
+            @input="emit('update:modelValue', $event.target.value)" @keydown="keys" @paste="paste"></textarea>
     </div>
 </template>

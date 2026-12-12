@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import RichText from '@/components/RichText.vue';
 import RichTextInput from '@/components/RichTextInput.vue';
 import { initI18n } from '@/lib/i18n';
-import { parse, parseInline, plainText, safeHref } from '@/lib/markdown';
+import { htmlToMarkdown, nearestColor, parse, parseInline, plainText, safeHref } from '@/lib/markdown';
 import en from '../../resources/js/locales/en/core.json';
 import bn from '../../resources/js/locales/bn/core.json';
 
@@ -52,6 +52,32 @@ describe('markdown (shared text formatting)', () => {
     });
 });
 
+describe('pasting copied pages', () => {
+    it('turns a web page, Word or Google Docs into the marks', () => {
+        expect(htmlToMarkdown('<h1 style="color: rgb(0, 112, 192)">Plan</h1><p>Read <a href="https://example.com/doc">this</a> and <b>sign</b> <i>today</i>.</p><ul><li>One</li><li>Two <a href="www.x.io">www.x.io</a></li></ul><ol><li>A</li><li>B</li></ol>'))
+            .toBe('# {blue}Plan{/blue}\n\nRead [this](https://example.com/doc) and **sign** *today*.\n\n- One\n- Two https://www.x.io\n\n1. A\n2. B');
+        // Google Docs: everything in <b style="font-weight:normal">, bold and colour in span styles, black text plain.
+        expect(htmlToMarkdown('<b style="font-weight:normal" id="docs-internal-guid-1"><p><span style="color:#000000;font-weight:400">Fee is </span><span style="color:#ff0000;font-weight:700">due</span></p></b>'))
+            .toBe('Fee is {red}**due**{/red}');
+        // Word: a coloured paragraph, a line break, marks typed in the text kept as typed.
+        expect(htmlToMarkdown('<p class="MsoNormal" style="color:green">2 * 3 = 6<br>[draft]</p>')).toBe('{green}2 \\* 3 = 6\n\\[draft\\]{/green}');
+        expect(parse(htmlToMarkdown('<p>2 * 3 [draft] wage_sheet</p>'))[0].children).toEqual([{ type: 'text', text: '2 * 3 [draft] wage_sheet' }]);
+        // One line (a checklist item): no headings or list marks.
+        expect(htmlToMarkdown('<h2>Collect</h2><ul><li><a href="https://x.io">sheets</a></li></ul>', { inline: true })).toBe('Collect [sheets](https://x.io)');
+    });
+
+    it('drops what could run, and links only to safe addresses', () => {
+        const text = htmlToMarkdown('<script>alert(1)</script><style>p{}</style><p onclick="x()">Hi <a href="javascript:alert(1)">there</a><img src=x onerror="alert(1)"></p>');
+        expect(text).toBe('Hi there');
+        expect(JSON.stringify(parse(text))).not.toContain('link');
+    });
+
+    it('puts any colour to the nearest readable one', () => {
+        expect(['#c00000', 'rgb(0, 176, 80)', '#0070c0', 'darkorange', '#7030a0', '#808080', '#000', 'white', 'rgba(255,0,0,0)', 'nonsense'].map(nearestColor))
+            .toEqual(['red', 'green', 'blue', 'orange', 'purple', 'gray', null, null, null, null]);
+    });
+});
+
 describe('RichText and RichTextInput', () => {
     it('shows typed HTML as text, never as elements', () => {
         const view = mount(RichText, { props: { text: '<img src=x onerror=alert(1)> **ok** [a](https://x.io)' } });
@@ -77,7 +103,25 @@ describe('RichText and RichTextInput', () => {
         expect(field.props('modelValue')).toBe('hello **world**');
         // Inline (a checklist item): bold, italic and link only.
         const one = mount(RichTextInput, { props: { modelValue: '', inline: true } });
-        expect(one.findAll('[role="toolbar"] button').map((button) => button.attributes('aria-label'))).toEqual(['Bold', 'Italic', 'Link']);
+        expect(one.findAll('[role="toolbar"] button').map((button) => button.attributes('aria-label'))).toEqual(['Bold', 'Italic', 'Link', 'Colour']);
+        field.unmount();
+    });
+
+    it('keeps links, headings, lists and colours of pasted text', async () => {
+        const field = mount(RichTextInput, { props: { modelValue: 'Intro ', 'onUpdate:modelValue': (value) => field.setProps({ modelValue: value }) }, attachTo: document.body });
+        const area = field.find('textarea').element;
+        area.setSelectionRange(6, 6);
+        const html = '<h2 style="color:#c00000">Scope</h2><p>See <a href="https://example.com">the site</a></p>';
+        await field.find('textarea').trigger('paste', { clipboardData: { getData: (kind) => (kind === 'text/html' ? html : 'Scope See the site') } });
+        expect(field.props('modelValue')).toBe('Intro ## {red}Scope{/red}\n\nSee [the site](https://example.com)');
+        // The colour button: the chosen words in a colour.
+        await field.setProps({ modelValue: 'late fee' });
+        area.setSelectionRange(0, 4);
+        await field.find('[aria-label="Colour"]').trigger('click');
+        await field.find('[aria-label="Green"]').trigger('click');
+        expect(field.props('modelValue')).toBe('{green}late{/green} fee');
+        const shown = mount(RichText, { props: { text: field.props('modelValue') } });
+        expect(shown.find('span.text-green-700').text()).toBe('late');
         field.unmount();
     });
 
