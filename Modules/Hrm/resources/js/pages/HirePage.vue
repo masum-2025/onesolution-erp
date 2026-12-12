@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, Check, Plus, UserPlus } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, Check, Plus, RotateCcw, UserPlus } from 'lucide-vue-next';
 import { DateInput, PageFrame } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
@@ -51,6 +51,7 @@ const form = reactive({
     employment_type: '',
     manager_id: '',
     joined_on: today(),
+    employee_code: '',
     custom: {},
 });
 
@@ -60,6 +61,25 @@ const positions = useResource(() => hrm.positions());
 const managers = useResource(() => hrm.employees({ per_page: 100 }));
 
 watch(() => form.organization_id, () => options.reload());
+
+// The employee code: the next one of the company's format, shown before saving.
+// Left as shown, the server gives the next free code when saving; typed over, that code is used.
+const nextCode = useResource(() => hrm.nextCode(form.organization_id, form.joined_on));
+const suggested = computed(() => nextCode.data.value?.data.code ?? '');
+const manualCode = computed(() => nextCode.data.value?.data.manual ?? false);
+const codeTyped = ref(false);
+watch(() => [form.organization_id, form.joined_on], () => nextCode.reload());
+watch(suggested, (code) => {
+    if (!codeTyped.value) form.employee_code = code;
+});
+function typeCode(value) {
+    form.employee_code = value;
+    codeTyped.value = value.trim() !== '' && value.trim() !== suggested.value;
+}
+function resetCode() {
+    codeTyped.value = false;
+    form.employee_code = suggested.value;
+}
 watch(options.data, (value) => {
     const types = value?.data.employment_types ?? [];
     if (!types.some((type) => type.value === form.employment_type)) form.employment_type = types[0]?.value ?? '';
@@ -123,6 +143,8 @@ async function save() {
     try {
         const body = hirePayload(form);
         if (body.organization_id === org.id) delete body.organization_id;
+        // Only a code typed in by hand is sent; otherwise the server gives the next one.
+        if (!codeTyped.value || !manualCode.value) delete body.employee_code;
         // Only the fields of the unit chosen last (another unit may ask other things).
         if (body.custom) body.custom = Object.fromEntries(Object.entries(body.custom).filter(([key]) => customFields.value.some((field) => field.key === key)));
         const { data } = await hrm.hire(body);
@@ -241,6 +263,14 @@ function fieldError(name) {
                     <AppField v-slot="{ id }" :label="t('hrm.fields.joined_on')" :error="fieldError('joined_on')">
                         <DateInput :id="id" v-model="form.joined_on" />
                     </AppField>
+                    <AppField v-slot="{ id }" :label="t('hrm.fields.employee_code')" :error="fieldError('employee_code')"
+                        :hint="manualCode ? (codeTyped ? t('hrm.hire_page.code_typed') : t('hrm.hire_page.code_next')) : t('hrm.hire_page.code_auto')">
+                        <div class="flex gap-2">
+                            <input :id="id" :value="form.employee_code" class="field-input min-w-0 flex-1 font-mono" dir="ltr" maxlength="60" autocomplete="off"
+                                :readonly="!manualCode" :aria-readonly="!manualCode || undefined" @input="typeCode($event.target.value)" />
+                            <AppButton v-if="codeTyped" :icon="RotateCcw" size="icon" :aria-label="t('hrm.hire_page.code_reset')" :title="t('hrm.hire_page.code_reset')" @click="resetCode" />
+                        </div>
+                    </AppField>
                     <AppField v-slot="{ id }" :label="t('hrm.fields.position')" :error="fieldError('position_id')" optional>
                         <div class="flex gap-2">
                             <select :id="id" v-model="form.position_id" class="field-input min-w-0 flex-1">
@@ -266,6 +296,7 @@ function fieldError(name) {
                 <div v-show="step === 2" class="space-y-4">
                     <dl class="grid gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-2">
                         <div><dt class="text-muted">{{ t('hrm.fields.full_name') }}</dt><dd class="font-medium text-fg">{{ form.full_name }}</dd></div>
+                        <div><dt class="text-muted">{{ t('hrm.fields.employee_code') }}</dt><dd class="font-medium text-fg"><span class="font-mono" dir="ltr">{{ form.employee_code }}</span> <span class="text-[12px] font-normal text-muted">{{ codeTyped && manualCode ? t('hrm.hire_page.code_typed_short') : t('hrm.hire_page.code_next_short') }}</span></dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.branch') }}</dt><dd class="font-medium text-fg">{{ unitName(placeOf(allUnits, form.organization_id)) }}</dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.department') }}</dt><dd class="font-medium text-fg">{{ form.organization_id !== placeOf(allUnits, form.organization_id) ? departmentName(form.organization_id) : t('hrm.fields.no_department') }}</dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.position') }}</dt><dd class="font-medium text-fg">{{ (positions.data.value?.data ?? []).find((position) => position.id === form.position_id)?.title ?? t('hrm.fields.no_position') }}</dd></div>

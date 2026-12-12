@@ -15,6 +15,7 @@ use App\Platform\Tenancy\Enums\MembershipStatus;
 use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Models\OrganizationMembership;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,9 @@ use Modules\Hrm\Http\Requests\UpdateEmployeeRequest;
 use Modules\Hrm\Models\CustomField;
 use Modules\Hrm\Models\Employee;
 use Modules\Hrm\Services\CustomFields;
+use Modules\Hrm\Services\EmployeeCodes;
 use Modules\Hrm\Services\EmployeeLifecycle;
+use Modules\Hrm\Services\Units;
 
 /**
  * Employees of the organization in the address and the units below it.
@@ -136,6 +139,24 @@ class EmployeeController extends Controller
                 'view_sensitive' => Gate::allows('hrm.view_sensitive', $unit),
                 'configure' => Gate::allows('hrm.configure', $unit),
             ],
+        ]]);
+    }
+
+    /**
+     * The code the next hire at a unit would get (shown in the hire form; not
+     * taken until the hire is saved) and whether a code may be typed in instead.
+     */
+    public function nextCode(Request $request, string $organization, EmployeeCodes $codes, Units $units): JsonResponse
+    {
+        $request->validate(['unit_id' => ['nullable', 'string', 'size:26'], 'joined_on' => ['nullable', 'date']]);
+        $unit = $this->unitIn($this->findVisible($organization), $request->input('unit_id'));
+        Gate::authorize('hrm.manage', $unit);
+
+        $joinedOn = CarbonImmutable::parse($request->input('joined_on') ?? now()->toDateString());
+
+        return response()->json(['data' => [
+            'code' => $codes->preview($units->companyOf($unit), $unit, $joinedOn),
+            'manual' => $codes->manualAllowed($unit),
         ]]);
     }
 

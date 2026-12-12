@@ -72,6 +72,17 @@ return [
             'sort_order' => 30,
         ],
         [
+            // Whether the hire form and the import may set a code by hand (else the format alone).
+            'key' => 'hrm.employee_code_manual',
+            'type' => 'boolean',
+            'default' => true,
+            'label' => 'hrm::rules.employee_code_manual.label',
+            'description' => 'hrm::rules.employee_code_manual.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company'],
+            'category' => 'numbering',
+            'sort_order' => 31,
+        ],
+        [
             'key' => 'hrm.employment_types',
             'type' => 'multi_enum',
             'schema' => ['items' => ['enum' => ['permanent', 'contract', 'part_time', 'intern', 'daily_wage', 'consultant']], 'minItems' => 1],

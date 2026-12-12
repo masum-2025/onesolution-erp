@@ -46,6 +46,8 @@ class EmployeeImporter
     public const COLUMNS = [
         'full_name', 'employment_type', 'joined_on',
         'full_name_local', 'phone', 'email', 'date_of_birth', 'gender', 'national_id', 'tax_id',
+        // Empty: the code comes from the format (rule hrm.employee_code_format).
+        'employee_code',
         'position_code', 'unit_code', 'department', 'manager_code',
         'address_line1', 'address_city', 'address_district',
         'emergency_name', 'emergency_relation', 'emergency_phone',
@@ -84,6 +86,7 @@ class EmployeeImporter
         private TenantDatabases $databases,
         private AuditLogger $audit,
         private EmployeeLogins $logins,
+        private EmployeeCodes $codes,
     ) {}
 
     /**
@@ -120,6 +123,7 @@ class EmployeeImporter
         $lookups = $this->lookups($unit, $company);
         $checked = [];
         $nationalIds = [];
+        $codes = [];
         foreach ($lines as $rowNo => $cells) {
             [$data, $errors] = $this->row($header, $cells, $unit, $lookups);
 
@@ -129,6 +133,16 @@ class EmployeeImporter
                     $errors['national_id'] = __('hrm::hrm.validation.import_duplicate_in_file', ['row' => $nationalIds[$hash]]);
                 } else {
                     $nationalIds[$hash] = $rowNo;
+                }
+            }
+
+            // The same code twice in the file: only the first row keeps it.
+            $code = isset($data['employee_code']) ? mb_strtolower($data['employee_code']) : null;
+            if ($code !== null && ! isset($errors['employee_code'])) {
+                if (isset($codes[$code])) {
+                    $errors['employee_code'] = __('hrm::hrm.validation.import_code_in_file', ['row' => $codes[$code]]);
+                } else {
+                    $codes[$code] = $rowNo;
                 }
             }
 
@@ -433,6 +447,18 @@ class EmployeeImporter
             'emergency_contact' => array_filter(['name' => $get('emergency_name'), 'relation' => $get('emergency_relation'), 'phone' => $get('emergency_phone')]) ?: null,
         ], fn ($value) => $value !== null);
 
+        // A code typed in: its shape, the company's rule and nobody of the company having it.
+        if (($code = $get('employee_code')) !== null) {
+            if (preg_match(EmployeeCodes::MANUAL_PATTERN, $code) !== 1) {
+                $errors['employee_code'] = __('hrm::hrm.validation.code_format');
+            } elseif (! $this->codes->manualAllowed($unit)) {
+                $errors['employee_code'] = __('hrm::hrm.validation.code_manual_off');
+            } elseif (($holder = $this->codes->holder($this->units->companyOf($unit), $code)) !== null) {
+                $errors['employee_code'] = __('hrm::hrm.validation.code_taken', ['code' => $code, 'name' => $holder->full_name]);
+            } else {
+                $data['employee_code'] = $code;
+            }
+        }
         if (($code = $get('position_code')) !== null) {
             $position = $this->positionFor($lookups['positions'][mb_strtolower($code)] ?? [], $unit);
             if ($position === null) {

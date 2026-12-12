@@ -9,6 +9,8 @@ export function hrmApi(organizationId) {
 
     return {
         formOptions: (unitId) => api(`${base}/form-options`, { query: { unit_id: unitId } }),
+        // The code the next hire would get (not taken until saved) and whether one may be typed in.
+        nextCode: (unitId, joinedOn) => api(`${base}/employee-code/next`, { query: { unit_id: unitId, joined_on: joinedOn || undefined } }),
         positions: (all = false) => api(`${base}/positions`, { query: { all: all ? 1 : undefined } }),
         createPosition: (body) => api(`${base}/positions`, { method: 'POST', body }),
         updatePosition: (id, body) => api(`${base}/positions/${id}`, { method: 'PATCH', body }),

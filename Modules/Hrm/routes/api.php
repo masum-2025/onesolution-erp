@@ -21,6 +21,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:hrm'])
     ->prefix('organizations/{organization}/hrm')
     ->group(function () {
         Route::get('form-options', [EmployeeController::class, 'formOptions']);
+        Route::get('employee-code/next', [EmployeeController::class, 'nextCode']);
         Route::get('positions', [PositionController::class, 'index']);
         Route::get('departments', [DepartmentController::class, 'index']);
         Route::get('org-chart', OrgChartController::class);

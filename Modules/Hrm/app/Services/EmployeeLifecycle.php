@@ -62,8 +62,16 @@ class EmployeeLifecycle
         $joinedOn = CarbonImmutable::parse($data['joined_on'] ?? now()->toDateString());
         $position = $this->position($data['position_id'] ?? null, $company);
         $custom = $this->checkDetails($company, $unit, $data, null, requireAll: true);
+        $manualCode = trim((string) ($data['employee_code'] ?? ''));
+        if ($manualCode !== '' && ! $this->codes->manualAllowed($unit)) {
+            throw ValidationException::withMessages(['employee_code' => __('hrm::hrm.validation.code_manual_off')]);
+        }
 
-        [$employee, $event] = $this->transaction($company, function () use ($unit, $company, $data, $joinedOn, $position, $actor, $custom) {
+        [$employee, $event] = $this->transaction($company, function () use ($unit, $company, $data, $joinedOn, $position, $actor, $custom, $manualCode) {
+            // A code typed in by hand is taken as it is, once nobody of the company has it.
+            if ($manualCode !== '' && ($holder = $this->codes->holder($company, $manualCode)) !== null) {
+                throw ValidationException::withMessages(['employee_code' => __('hrm::hrm.validation.code_taken', ['code' => $manualCode, 'name' => $holder->full_name])]);
+            }
             $probationDays = (int) $this->rules->get('hrm.probation_days', $this->contexts->forOrganization($unit));
 
             $employee = new Employee;
@@ -71,7 +79,7 @@ class EmployeeLifecycle
             $employee->forceFill([
                 'organization_id' => $unit->getKey(),
                 'company_id' => $company->getKey(),
-                'employee_code' => $this->codes->next($company, $unit, $joinedOn),
+                'employee_code' => $manualCode !== '' ? $manualCode : $this->codes->next($company, $unit, $joinedOn),
                 'position_id' => $position?->getKey(),
                 'national_id_hash' => Employee::hashOf($data['national_id'] ?? null),
                 'custom' => $custom === [] ? null : $custom,
@@ -90,7 +98,7 @@ class EmployeeLifecycle
             $this->audit->record('hrm.employee_hired', $employee, new: [
                 'employee_code' => $employee->employee_code, 'unit_id' => $unit->getKey(),
                 'position_id' => $position?->getKey(), 'employment_type' => $employee->employment_type,
-                'joined_on' => $joinedOn->toDateString(),
+                'joined_on' => $joinedOn->toDateString(), 'code_by_hand' => $manualCode !== '',
             ], actor: $actor, organizationId: $unit->getKey());
 
             return [$employee, $event];

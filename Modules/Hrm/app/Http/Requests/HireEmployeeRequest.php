@@ -5,6 +5,7 @@ namespace Modules\Hrm\Http\Requests;
 use App\Platform\Support\Digits;
 use App\Platform\Support\FreePhone;
 use App\Platform\Support\Http\StrictFormRequest;
+use Modules\Hrm\Services\EmployeeCodes;
 
 /**
  * Hiring someone. Which kinds of employment are offered and which details
@@ -72,6 +73,16 @@ class HireEmployeeRequest extends StrictFormRequest
             'position_id' => ['nullable', 'string', 'size:26'],
             'joined_on' => ['required', 'date'],
             'reason' => ['nullable', 'string', 'max:500'],
+            // A code typed in by hand (rule hrm.employee_code_manual); left out, the format gives the next one.
+            'employee_code' => ['nullable', 'string', 'regex:'.EmployeeCodes::MANUAL_PATTERN],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['employee_code.regex' => __('hrm::hrm.validation.code_format')];
     }
 }

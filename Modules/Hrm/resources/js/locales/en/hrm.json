@@ -31,6 +31,12 @@
         "joined": "Joined {date}"
     },
     "hire_page": {
+        "code_next": "The next code of the company's format. Type another to give your own.",
+        "code_typed": "Your own code. It must not belong to anyone else in the company.",
+        "code_auto": "Given by the company's format when you save.",
+        "code_reset": "Use the next code again",
+        "code_next_short": "(next code, given when saved)",
+        "code_typed_short": "(typed in)",
         "title": "Hire someone",
         "text": "Their employee code is given when you save.",
         "steps": {
@@ -230,6 +236,7 @@
         "columns_title": "What goes in the columns",
         "hint_dates": "YYYY-MM-DD or DD/MM/YYYY",
         "hint_kinds": "permanent, contract, part_time, intern, daily_wage, or their names (Permanent, স্থায়ী)",
+        "hint_employee_code": "leave empty for the next code of the company's format; or the person's own code (letters, digits, - _ /)",
         "hint_codes": "codes shown in the app; the manager must already be an employee",
         "unit": "New employees join",
         "unit_hint": "A row can name another unit in unit_code.",
@@ -265,7 +272,7 @@
         "to_list": "See employees",
         "recent": "Recent imports",
         "recent_counts": "{rows} rows, {imported} imported",
-        "hint_department": "the department's name (English or Bangla), within the row's branch",
+        "hint_department": "the department's name (English or Bangla) or its path such as \"Production > Cutting\", within the row's branch",
         "hint_role": "a role name for the login (empty: the company's default roles)",
         "create_logins": "Also give each person a login with the company's first password",
         "create_logins_hint": "They sign in with the phone or email in the file and must choose their own password first.",

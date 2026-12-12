@@ -181,6 +181,7 @@ const rowTone = (status) => ({ invalid: 'bad', failed: 'bad', skipped: 'outline'
                     <ul class="mt-2 space-y-1">
                         <li><span class="font-mono" dir="ltr">joined_on, date_of_birth</span> — {{ t('hrm.import_page.hint_dates') }}</li>
                         <li><span class="font-mono" dir="ltr">employment_type</span> — {{ t('hrm.import_page.hint_kinds') }}</li>
+                        <li><span class="font-mono" dir="ltr">employee_code</span> — {{ t('hrm.import_page.hint_employee_code') }}</li>
                         <li><span class="font-mono" dir="ltr">position_code, unit_code, manager_code</span> — {{ t('hrm.import_page.hint_codes') }}</li>
                         <li><span class="font-mono" dir="ltr">department</span> — {{ t('hrm.import_page.hint_department') }}</li>
                         <li><span class="font-mono" dir="ltr">gender</span> — female, male, other, undisclosed</li>

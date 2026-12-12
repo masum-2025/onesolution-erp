@@ -24,6 +24,12 @@ class HrmException extends TenancyException
         return new self('unknown_step', 404);
     }
 
+    /** A thousand codes in a row already taken: the format needs a longer {SEQ:n} or the year. */
+    public static function codeSpaceFull(): self
+    {
+        return new self('code_space_full', 422);
+    }
+
     public static function positionNotFound(): self
     {
         return new self('position_not_found', 404);

@@ -9,6 +9,10 @@ return [
         'label' => 'Notice period (days)',
         'description' => 'Days of notice required before leaving the job.',
     ],
+    'employee_code_manual' => [
+        'label' => 'Codes typed in by hand',
+        'description' => 'When on, the hire form and the import may set an employee code by hand; when off, every code comes from the format.',
+    ],
     'employee_code_format' => [
         'label' => 'Employee code format',
         'description' => 'Pattern for new employee codes, e.g. EMP-{YYYY}-{SEQ:4}. {UNIT} is the unit\'s code, {YY} the short year.',

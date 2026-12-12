@@ -2531,7 +2531,11 @@ module (`module:hrm` on every route; 403 while off, data kept).
   a unit sees its own and those of the units above.
 - **Employees** (`hrm_employees`): work in a company, branch or department (never a group);
   code from `hrm.employee_code_format` (`{UNIT} {YYYY} {YY} {SEQ:n}`, running number per company
-  and year under a row lock); probation from `hrm.probation_days`; kinds of employment and
+  under a row lock: per year when the format has the year, else one number across years; a code
+  already taken is skipped). The hire form shows the next code first (`GET …/hrm/employee-code/next`,
+  nothing taken); a code may be typed in at hire or in the import's `employee_code` column when
+  `hrm.employee_code_manual` is on (default), never one the company already has (any case); audited
+  as `code_by_hand`. Codes of existing people are not changed (devices, ID cards, bank files); probation from `hrm.probation_days`; kinds of employment and
   required details from rules. National and tax ids are **encrypted**, masked (`••••1234`) in
   every answer; the full values only from `GET …/employees/{id}/sensitive` (`hrm.view_sensitive`,
   recent second step, audited). A keyed hash finds a national id already used in the company.
