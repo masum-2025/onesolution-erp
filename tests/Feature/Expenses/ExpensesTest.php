@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Platform\Access\AccessResolver;
 use App\Platform\Audit\AuditLog;
 use App\Platform\Notifications\Models\NotificationDelivery;
 use App\Platform\Portal\Models\PortalLink;
@@ -364,7 +365,7 @@ it('books a claim line to a project; approved lines are the project\'s actual co
     ($this->draft)([$forProject], $this->boss)->assertUnprocessable()->assertJsonValidationErrors('lines.0.project_id');
 
     giveRoles($this->workerUser, $c1, makeRole($c1, ['projects.view'], 'Project viewer'));
-    app(\App\Platform\Access\AccessResolver::class)->forget(); // roles changed within the test
+    app(AccessResolver::class)->forget(); // roles changed within the test
     $worker = orgToken($this->workerUser, $c1);
     // Not a project of this company: refused.
     ($this->draft)([($this->line)('MEALS', 100, data: ['project_id' => str_repeat('A', 26)])], $worker)->assertUnprocessable()->assertJsonValidationErrors('lines.0.project_id');

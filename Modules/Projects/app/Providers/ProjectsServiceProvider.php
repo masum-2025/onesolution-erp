@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Projects\Console\TellOverdueTasks;
-use Modules\Projects\Export\ProjectsExporter;
 use Modules\Projects\Contracts\ProjectChoices;
+use Modules\Projects\Export\ProjectsExporter;
 use Modules\Projects\Services\People;
 use Modules\Projects\Services\ProjectDirectory;
 

@@ -7,6 +7,7 @@ use App\Platform\Tenancy\Enums\MembershipType;
 use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Modules\Projects\Contracts\CostSource;
+use Modules\Projects\Services\Budgets;
 
 /*
  * PJ-7: budget against actual cost. Budget lines by category in the
@@ -138,8 +139,8 @@ it('counts approved time at the rate of its day and other modules\' cost, warnin
     orgRule($this->w->c1, 'projects.budget_warn_percent', 99);
     ($this->as)($this->boss)->getJson($this->budget)->assertJsonPath('meta.summary.total.state', 'ok')->assertJsonPath('meta.summary.categories.1.state', 'ok');
     orgRule($this->w->c1, 'projects.budget_warn_percent', 80);
-    expect(app(\Modules\Projects\Services\Budgets::class)->needingAttention($this->w->c1, $this->boss))->toBe(1)
-        ->and(app(\Modules\Projects\Services\Budgets::class)->needingAttention($this->w->c1, $this->worker))->toBe(0);
+    expect(app(Budgets::class)->needingAttention($this->w->c1, $this->boss))->toBe(1)
+        ->and(app(Budgets::class)->needingAttention($this->w->c1, $this->worker))->toBe(0);
 
     // With the source's module off, its cost is skipped (nothing deleted).
     toggles()->disable($this->w->g1, 'accounting', 'Test');

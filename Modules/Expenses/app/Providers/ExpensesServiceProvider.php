@@ -12,11 +12,11 @@ use Modules\Expenses\Export\ExpensesExporter;
 use Modules\Expenses\Listeners\PayClaimsWithPayroll;
 use Modules\Expenses\Payroll\AdvancesFromSalary;
 use Modules\Expenses\Payroll\ClaimsWithSalary;
+use Modules\Expenses\Projects\ClaimsForProjects;
 use Modules\Payroll\Contracts\DeductionSource;
 use Modules\Payroll\Contracts\EarningSource;
-use Modules\Expenses\Projects\ClaimsForProjects;
-use Modules\Projects\Contracts\CostSource;
 use Modules\Payroll\Events\PayrollApproved;
+use Modules\Projects\Contracts\CostSource;
 
 /**
  * Expenses: employees' expense claims (HRM's employees, read through its
