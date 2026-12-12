@@ -166,6 +166,21 @@ class Days
         return null;
     }
 
+    /**
+     * The work day a punch at this instant belongs to: the day before while its
+     * window is still open (a night shift checked out after midnight, or any
+     * shift before the next day's window opens), else the instant's local day.
+     */
+    public function workDayAt(Organization $company, EmployeeRecord $employee, CarbonImmutable $instant): CarbonImmutable
+    {
+        $day = $this->workplace->dayOf($company, $instant);
+        $before = $day->subDay();
+        $context = $this->contexts->forOrganization(Organization::query()->findOrFail($employee->unitId));
+        $window = $this->window($company, $this->shiftOn($company, $employee->id, $before), $before, (int) $this->rules->get('attendance.early_punch_minutes', $context));
+
+        return $instant->greaterThanOrEqualTo($window[0]) && $instant->lessThan($window[1]) ? $before : $day;
+    }
+
     /** Work out again the days a punch may belong to (its local day, and the day before for night shifts). */
     public function touch(Organization $company, EmployeeRecord $employee, CarbonImmutable $instant): void
     {

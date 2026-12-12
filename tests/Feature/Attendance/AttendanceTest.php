@@ -68,6 +68,28 @@ it('lets a linked employee check in and out, on time and with over time', functi
         ->and($me['timezone'])->toBe('Asia/Dhaka');
 });
 
+it('lets a night shift check out after midnight on its own night, and tells a second tap from a check-out', function () {
+    $this->asToken($this->hr)->postJson(($this->api)('rosters'), ['employee_ids' => [$this->rahima['id']], 'shift_id' => $this->night['id'], 'from' => '2026-10-14'])->assertCreated();
+    $me = fn () => $this->asToken($this->worker)->getJson(($this->api)('me'))->assertOk()->json('data.today');
+
+    $this->travelTo(CarbonImmutable::parse('2026-10-14 16:05:00', 'UTC')); // 22:05 in Dhaka
+    $in = $this->asToken($this->worker)->postJson(($this->api)('me/punch'))->assertCreated()->json('data');
+    expect($in['repeated'])->toBeFalse()->and($in['day'])->toMatchArray(['work_date' => '2026-10-14', 'last_out_at' => null]);
+    // Tapping again at once is the same check-in, and the answer says so.
+    expect($this->asToken($this->worker)->postJson(($this->api)('me/punch'))->json('data.repeated'))->toBeTrue();
+
+    // 06:05 the next morning: the screen still shows last night, waiting for the check-out.
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 00:05:00', 'UTC'));
+    expect($me())->toMatchArray(['work_date' => '2026-10-14', 'first_in_at' => '2026-10-14T16:05:00+00:00', 'last_out_at' => null]);
+    $out = $this->asToken($this->worker)->postJson(($this->api)('me/punch'))->assertCreated()->json('data');
+    expect($out['repeated'])->toBeFalse()
+        ->and($out['day'])->toMatchArray(['work_date' => '2026-10-14', 'last_out_at' => '2026-10-15T00:05:00+00:00']);
+
+    // Once last night's window is over (18:00 less the early-punch minutes), the screen shows the new night.
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 12:30:00', 'UTC')); // 18:30
+    expect($me()['work_date'])->toBe('2026-10-15');
+});
+
 it('works out late, half days, absences, weekends and holidays', function () {
     $this->asToken($this->hr)->postJson(($this->api)('holidays'), ['on' => '2026-10-08', 'name' => ['en' => 'Durga Puja', 'bn' => 'দুর্গাপূজা']])->assertCreated();
     ($this->punch)($this->rahima, '2026-10-13T09:20')->assertCreated();

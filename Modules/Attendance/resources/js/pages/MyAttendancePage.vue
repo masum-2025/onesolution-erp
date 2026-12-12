@@ -104,7 +104,9 @@ async function punch() {
         }
         const opId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
         const { data: result } = await attendance.punch({ op_id: opId, ...(fix ?? {}) });
-        toast.success(t(action.value === 'in' ? 'attendance.me.checked_in' : 'attendance.me.checked_out', { time: time(result.punch.punched_at) }));
+        // A second tap within a minute is the punch already made: say so, rather than "checked out".
+        if (result.repeated) toast.info(t('attendance.me.already_punched', { time: time(result.punch.punched_at) }));
+        else toast.success(t(action.value === 'in' ? 'attendance.me.checked_in' : 'attendance.me.checked_out', { time: time(result.punch.punched_at) }));
         await Promise.all([me.reload(), days.reload()]);
     } catch (error) {
         if (error.code === 'network') await keepOffline(null);

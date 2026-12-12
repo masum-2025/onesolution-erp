@@ -43,7 +43,8 @@ class MeController extends Controller
     {
         [$unit, $company] = $this->workplace($organization);
         $employee = $this->punches->employeeOf($company, $request->user());
-        $today = $this->workplace->today($company);
+        // The work day a punch now would go to: last night's shift until its window closes.
+        $today = $this->days->workDayAt($company, $employee, CarbonImmutable::now());
         $day = $this->days->compute($company, $employee, $today);
 
         return response()->json(['data' => [
@@ -73,9 +74,14 @@ class MeController extends Controller
         $fix = isset($data['latitude_micro']) ? ['latitude_micro' => (int) $data['latitude_micro'], 'longitude_micro' => (int) $data['longitude_micro'], 'accuracy_m' => (int) $data['accuracy_m']] : null;
 
         $punch = $this->punches->self($company, $request->user(), $data['op_id'] ?? null, $fix);
-        $day = $this->days->compute($company, $employee, $this->workplace->dayOf($company, $punch->punched_at));
+        $day = $this->days->compute($company, $employee, $this->days->workDayAt($company, $employee, $punch->punched_at));
 
-        return response()->json(['data' => ['punch' => $this->presenter->punch($punch), 'day' => $day === null ? null : $this->presenter->day($day)]], 201);
+        return response()->json(['data' => [
+            'punch' => $this->presenter->punch($punch),
+            'day' => $day === null ? null : $this->presenter->day($day),
+            // A second tap within a minute (or the same op_id again) is the punch already made, not a new one.
+            'repeated' => ! $punch->wasRecentlyCreated,
+        ]], 201);
     }
 
     /** Their days of a month (default: this month, up to today). */

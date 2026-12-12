@@ -64,6 +64,7 @@
         "check_in": "Check in",
         "check_out": "Check out",
         "checked_in": "Checked in at {time}.",
+        "already_punched": "Already recorded at {time}. To check out, tap again after a minute.",
         "checked_out": "Checked out at {time}.",
         "no_punch": "Checking in yourself is not available to you here. Your supervisor records your times.",
         "month": "My days",
