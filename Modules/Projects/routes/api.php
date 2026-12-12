@@ -46,6 +46,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::patch('{project}', [ProjectController::class, 'update']);
             Route::post('{project}/tasks', [TaskController::class, 'store']);
             Route::post('{project}/tasks/order', [TaskController::class, 'order']);
+            // PJ-4: a template's steps as tasks here; a task kept as a template's step; the project as a template.
+            Route::post('{project}/tasks/from-template', [TaskController::class, 'fromTemplate']);
+            Route::post('{project}/tasks/{task}/to-template', [TaskController::class, 'toTemplate']);
+            Route::post('{project}/to-template', [ProjectController::class, 'saveAsTemplate']);
             Route::patch('{project}/tasks/{task}', [TaskController::class, 'update']);
             Route::post('{project}/tasks/{task}/status', [TaskController::class, 'status']);
             Route::put('{project}/tasks/{task}/people', [TaskController::class, 'people']);

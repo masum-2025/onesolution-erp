@@ -61,6 +61,8 @@ return [
         // PJ-3: milestones of one project; in the client portal, whether a client sees them and their dates (never amounts).
         $rule('max_milestones', 'integer', 50, ['schema' => ['minimum' => 1, 'maximum' => 200], 'sort_order' => 90]),
         $rule('portal_shows_milestones', 'boolean', true, ['sort_order' => 100]),
+        // PJ-4: steps in one template.
+        $rule('max_template_tasks', 'integer', 200, ['schema' => ['minimum' => 10, 'maximum' => 500], 'sort_order' => 110]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

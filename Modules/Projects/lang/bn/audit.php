@@ -25,6 +25,7 @@ return [
     'milestone_status' => 'প্রজেক্টের মাইলস্টোনে পৌঁছানো বা আবার খোলা',
     'milestone_removed' => 'প্রজেক্টের মাইলস্টোন সরানো',
     'milestone_billed' => 'প্রজেক্টের মাইলস্টোনের বিল',
+    'tasks_from_template' => 'টেমপ্লেট থেকে প্রজেক্টে কাজ যোগ',
     'tasks_ordered' => 'কাজের ক্রম বদল',
     'quote_linked' => 'প্রজেক্টের কোটেশন বানানো',
     'invoice_linked' => 'প্রজেক্টের বিল বানানো',

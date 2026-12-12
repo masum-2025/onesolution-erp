@@ -1651,6 +1651,22 @@ is needed; CRM is used for clients when it is on.
   task dialog picks a milestone; the board shows all, one milestone's or no milestone's tasks
   (a new task goes into the shown milestone) and each card names its milestone; billing reloads
   the money part. Portal: milestones with dates, "Reached"/"Open" and tasks done.
+- **Templates (PJ-4a):** `prj_templates.kind` `tasks` (a list of steps; every older template)
+  or `project` (a whole project's shape, with `planned_days`); steps carry `priority`, a
+  `checklist` (texts per language) and, in a project template, `milestone` (its place from 1);
+  `prj_template_milestones` (days after the start, `share_bp` of the price, at most 100 %
+  together: `shares_over`) and `prj_template_roles` (role, label, people). Opening a project
+  from a project template takes `price_minor` (shared by the milestones; the last takes the
+  rounding) and `team` ([{user_id, role}], checked before anything is made); the due day comes
+  from `planned_days` unless given; tasks get their checklists and milestones; the project
+  keeps `template_version` (changing the template never changes it). Titles in the company's
+  language. `{id}/tasks/from-template` (`template_id`, `steps` places, `milestone_id`, `op_id`):
+  steps as tasks of a running project, due from today once started (else from its start).
+  `{id}/to-template` (`name`): the project as a project template at its company;
+  `{id}/tasks/{task}/to-template` (`template_id`, `base_version`): the task as one more step.
+  Keeping templates needs `projects.configure` where they are kept; `templates?kind=`.
+  Rule `projects.max_template_tasks` (200). Audited (`projects.template_*`,
+  `projects.tasks_from_template`).
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`

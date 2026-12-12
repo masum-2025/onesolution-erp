@@ -25,6 +25,7 @@ return [
     'milestone_status' => 'Project milestone reached or opened again',
     'milestone_removed' => 'Project milestone removed',
     'milestone_billed' => 'Project milestone billed',
+    'tasks_from_template' => 'Tasks added to a project from a template',
     'tasks_ordered' => 'Tasks reordered',
     'quote_linked' => 'Quote made for the project',
     'invoice_linked' => 'Invoice made for the project',

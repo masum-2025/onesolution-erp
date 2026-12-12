@@ -247,6 +247,34 @@ class ProjectsException extends TenancyException
         return new self('milestone_no_amount', 422, [], ['field' => 'amount_minor']);
     }
 
+    /** Milestones, team roles and a step's milestone belong to project templates only. */
+    public static function notProjectTemplate(): self
+    {
+        return new self('not_project_template', 422, [], ['field' => 'milestones']);
+    }
+
+    public static function tooManyTemplateSteps(int $max): self
+    {
+        return new self('too_many_template_steps', 422, ['max' => $max], ['field' => 'steps']);
+    }
+
+    /** The milestones' shares of the price add up to more than 100 %. */
+    public static function sharesOver(): self
+    {
+        return new self('shares_over', 422, [], ['field' => 'milestones']);
+    }
+
+    /** A step names a milestone the template does not have. */
+    public static function stepMilestone(int $index): self
+    {
+        return new self('step_milestone', 422, ['step' => $index + 1], ['field' => "steps.{$index}.milestone"]);
+    }
+
+    public static function noStepsChosen(): self
+    {
+        return new self('no_steps_chosen', 422, [], ['field' => 'steps']);
+    }
+
     /** Someone with projects.work changes only tasks they are on. */
     public static function notYourTask(): self
     {

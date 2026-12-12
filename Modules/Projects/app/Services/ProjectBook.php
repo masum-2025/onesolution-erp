@@ -12,9 +12,12 @@ use App\Platform\Tenancy\Services\OrganizationSettingsResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Modules\Projects\Exceptions\ProjectsException;
+use Modules\Projects\Models\Member;
+use Modules\Projects\Models\Milestone;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Sequence;
-use Modules\Projects\Models\Task;
+use Modules\Projects\Models\Template;
+use Modules\Projects\Models\TemplateMilestone;
 
 /**
  * Projects for clients (PRJ-1). A company or a branch opens one for a
@@ -46,6 +49,7 @@ class ProjectBook
         private OrganizationSettingsResolver $settings,
         private AuditLogger $audit,
         private Teams $teams,
+        private Planting $planting,
     ) {}
 
     /**
@@ -77,26 +81,41 @@ class ProjectBook
     }
 
     /**
-     * Open a project at a company or branch, with its template's tasks.
+     * Open a project at a company or branch, with its template's tasks. A
+     * project template (PJ-4) also brings its milestones (their share of the
+     * price given), its length (the due day, unless given) and the team
+     * chosen for its roles; the project keeps the template's version.
      *
-     * @param  array{name: string, client_contact_id?: string|null, client_name?: string|null, template_id?: string|null, service?: string|null, manager_id?: string|null, starts_on: string, due_on?: string|null, description?: string|null}  $data
+     * @param  array{name: string, client_contact_id?: string|null, client_name?: string|null, template_id?: string|null, service?: string|null, manager_id?: string|null, starts_on: string, due_on?: string|null, description?: string|null, price_minor?: int|null, team?: list<array{user_id: string, role: string}>}  $data
      */
     public function open(Organization $unit, array $data, User $actor): Project
     {
         $this->place->assertWorkplace($unit);
         $company = $this->place->companyOf($unit);
+        $template = empty($data['template_id']) ? null : $this->templates->find($unit, (string) $data['template_id']);
+        $full = $template?->kind === Template::PROJECT;
+        $start = CarbonImmutable::parse($data['starts_on'], 'UTC');
+        if ($full && empty($data['due_on']) && $template->planned_days) {
+            $data['due_on'] = $start->addDays($template->planned_days)->toDateString();
+        }
         $this->checkDates($data['starts_on'], $data['due_on'] ?? null);
         $this->checkManager($unit, $data['manager_id'] ?? null);
-        $template = empty($data['template_id']) ? null : $this->templates->find($unit, (string) $data['template_id']);
         $steps = $template === null ? collect() : $this->templates->steps($template);
-        $max = (int) $this->rules->get('projects.max_tasks', $this->contexts->forOrganization($unit));
+        $milestones = $full ? $this->templates->milestones($template) : collect();
+        $context = $this->contexts->forOrganization($unit);
+        $max = (int) $this->rules->get('projects.max_tasks', $context);
         if ($steps->count() > $max) {
             throw ProjectsException::tooManyTasks($max);
         }
+        $maxMilestones = (int) $this->rules->get('projects.max_milestones', $context);
+        if ($milestones->count() > $maxMilestones) {
+            throw ProjectsException::tooManyMilestones($maxMilestones);
+        }
+        $team = $this->checkTeam($unit, $data['team'] ?? [], $data['manager_id'] ?? null);
         $client = $this->clients->resolve($company, $unit, $data['client_contact_id'] ?? null, $data['client_name'] ?? null, $actor);
         $locale = (string) ($this->settings->values($company)['default_locale'] ?? app()->getLocale());
 
-        return $this->place->transaction($unit, function () use ($unit, $company, $data, $template, $steps, $client, $locale, $actor) {
+        return $this->place->transaction($unit, function () use ($unit, $company, $data, $template, $steps, $milestones, $team, $start, $client, $locale, $actor) {
             $project = new Project([
                 ...array_intersect_key($data, array_flip(['name', 'service', 'manager_id', 'starts_on', 'due_on', 'description'])),
                 ...$client,
@@ -105,33 +124,88 @@ class ProjectBook
                 'company_id' => $company->getKey(),
                 'code' => $this->nextCode($unit, $company, $data['starts_on']),
                 'template_id' => $template?->getKey(),
+                'template_version' => $template?->version,
                 'status' => Project::PLANNED,
                 'created_by' => $actor->getKey(),
                 'version' => 1,
             ]);
             $project->save();
 
-            $start = CarbonImmutable::parse($data['starts_on'], 'UTC');
-            foreach ($steps->values() as $index => $step) {
-                Task::inTenantOf($unit)->withoutGlobalScope(OrganizationScope::class)->create([
-                    'organization_id' => $unit->getKey(),
-                    'project_id' => $project->getKey(),
-                    'title' => mb_substr($step->textIn('title', $locale), 0, 200),
-                    'status' => Task::TODO,
-                    'priority' => 'normal',
-                    'due_on' => $start->addDays($step->due_after_days)->toDateString(),
-                    'sort_order' => $index + 1,
-                    'created_by' => $actor->getKey(),
-                    'version' => 1,
-                ]);
-            }
+            $milestoneIds = $this->plantMilestones($project, $company, $milestones, $start, (int) ($data['price_minor'] ?? 0), $locale, $actor);
+            $this->planting->plant($project, $steps, $start, $locale, $actor, $milestoneIds);
 
-            $this->audit->record('projects.project_opened', $project, new: [...$this->values($project), 'tasks' => $steps->count()],
-                actor: $actor, organizationId: $unit->getKey());
+            $this->audit->record('projects.project_opened', $project, new: [...$this->values($project), 'tasks' => $steps->count(),
+                'milestones' => count($milestoneIds), 'template_version' => $project->template_version], actor: $actor, organizationId: $unit->getKey());
             $this->teams->keepManager($project, $actor);
+            foreach ($team as $member) {
+                $this->teams->add($project, $member['user_id'], $member['role'], null, $actor);
+            }
 
             return $project;
         });
+    }
+
+    /**
+     * The template's milestones for the project: due their days after the
+     * start, each its share of the price (the last takes what rounding left).
+     *
+     * @param  Collection<int, TemplateMilestone>  $milestones
+     * @return array<int, string> template milestone number => project milestone id
+     */
+    private function plantMilestones(Project $project, Organization $company, Collection $milestones, CarbonImmutable $start, int $price, string $locale, User $actor): array
+    {
+        if ($milestones->isEmpty()) {
+            return [];
+        }
+        $currency = $this->place->currency($company);
+        $amounts = $milestones->map(fn (TemplateMilestone $milestone) => intdiv($price * $milestone->share_bp, 10000))->all();
+        if ($price > 0 && $milestones->sum('share_bp') === 10000) {
+            $amounts[count($amounts) - 1] += $price - array_sum($amounts);
+        }
+        $ids = [];
+        foreach ($milestones->values() as $index => $milestone) {
+            $ids[$milestone->sort_order] = Milestone::inTenantOf($project->organization_id)->withoutGlobalScope(OrganizationScope::class)->create([
+                'organization_id' => $project->organization_id,
+                'project_id' => $project->getKey(),
+                'title' => mb_substr($milestone->textIn('title', $locale), 0, 200),
+                'due_on' => $start->addDays($milestone->due_after_days)->toDateString(),
+                'amount_minor' => $amounts[$index],
+                'currency_code' => $currency,
+                'status' => Milestone::OPEN,
+                'created_by' => $actor->getKey(),
+                'version' => 1,
+            ])->getKey();
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The team chosen for the template's roles: each once, may join as that
+     * role here (checked before anything is made), not the manager again.
+     *
+     * @param  list<array{user_id: string, role: string}>  $team
+     * @return list<array{user_id: string, role: string}>
+     */
+    private function checkTeam(Organization $unit, array $team, ?string $managerId): array
+    {
+        $team = collect($team)->reject(fn (array $member) => $member['user_id'] === $managerId)->unique('user_id')->values();
+        if ($team->isEmpty()) {
+            return [];
+        }
+        $max = (int) $this->rules->get('projects.max_team_size', $this->contexts->forOrganization($unit));
+        if ($team->count() + ($managerId === null ? 0 : 1) > $max) {
+            throw ProjectsException::teamFull($max);
+        }
+        $workers = $this->people->teamable($unit, false)->map(fn (User $user) => $user->getKey())->all();
+        $viewers = $this->people->teamable($unit, true)->map(fn (User $user) => $user->getKey())->all();
+        foreach ($team as $member) {
+            if (! in_array($member['user_id'], $member['role'] === Member::VIEWER ? $viewers : $workers, true)) {
+                throw ProjectsException::notTeamable();
+            }
+        }
+
+        return $team->all();
     }
 
     /**

@@ -17,6 +17,7 @@ use Modules\Projects\Http\Controllers\Concerns\FindsWorkplace;
 use Modules\Projects\Http\ProjectsPresenter;
 use Modules\Projects\Http\Requests\ClientRequest;
 use Modules\Projects\Http\Requests\ProjectRequest;
+use Modules\Projects\Http\Requests\SaveAsTemplateRequest;
 use Modules\Projects\Http\Requests\StepRequest;
 use Modules\Projects\Models\Milestone;
 use Modules\Projects\Models\Project;
@@ -144,6 +145,24 @@ class ProjectController extends Controller
         }
 
         return response()->json(['data' => $this->detail($unit, $found, $request->user())]);
+    }
+
+    /**
+     * "Save this project as a template" (PJ-4): a project template kept by
+     * its company (projects.configure there).
+     */
+    public function saveAsTemplate(SaveAsTemplateRequest $request, string $organization, string $project): JsonResponse
+    {
+        $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
+        $found = $this->projects->find($unit, $project);
+        if (! $this->teams->canSee($unit, $found, $request->user())) {
+            throw ProjectsException::projectNotFound();
+        }
+        $company = $this->writable($found->company_id, 'projects.configure');
+        $template = $this->templates->fromProject($company, $found, $request->validated('name'), $request->user());
+
+        return response()->json(['data' => $this->presenter->template($template, $company, $this->templates->steps($template),
+            $this->templates->milestones($template), $this->templates->roles($template))], 201);
     }
 
     public function update(ProjectRequest $request, string $organization, string $project): JsonResponse

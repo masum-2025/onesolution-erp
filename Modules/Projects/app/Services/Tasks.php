@@ -9,6 +9,7 @@ use App\Platform\Rules\RuleContextFactory;
 use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
+use App\Platform\Tenancy\Services\OrganizationSettingsResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -17,6 +18,8 @@ use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Models\TaskAssignee;
 use Modules\Projects\Models\TaskNote;
+use Modules\Projects\Models\Template;
+use Modules\Projects\Models\TemplateTask;
 
 /**
  * A project's tasks, each for one or more people (one may lead it). People
@@ -37,6 +40,9 @@ class Tasks
         private Checklists $checklists,
         private Teams $teams,
         private Milestones $milestones,
+        private Planting $planting,
+        private Templates $templates,
+        private OrganizationSettingsResolver $settings,
     ) {}
 
     /**
@@ -143,6 +149,51 @@ class Tasks
         $this->tellAssigned($project, $made, $added, $actor);
 
         return $made;
+    }
+
+    /**
+     * A template's steps (all, or those chosen by their place from 1) added
+     * as tasks (PJ-4), with their checklists: due their days after today
+     * once the project has started, else after its start; in the milestone
+     * given (else none). The same op_id again adds nothing more.
+     *
+     * @param  list<int>|null  $stepNumbers
+     * @return list<Task>
+     */
+    public function fromTemplate(Project $project, Template $template, ?array $stepNumbers, ?string $milestoneId, ?string $opId, User $actor): array
+    {
+        $unit = Organization::query()->findOrFail($project->organization_id);
+        $company = Organization::query()->findOrFail($project->company_id);
+        $this->milestones->assertOf($project, $milestoneId);
+        $steps = $this->templates->steps($template);
+        if ($stepNumbers !== null) {
+            $steps = $steps->filter(fn (TemplateTask $step) => in_array($step->sort_order, $stepNumbers, true))->values();
+        }
+        if ($steps->isEmpty()) {
+            throw ProjectsException::noStepsChosen();
+        }
+        $locale = (string) ($this->settings->values($company)['default_locale'] ?? app()->getLocale());
+
+        return $this->place->transaction($unit, function () use ($unit, $company, $project, $template, $steps, $milestoneId, $opId, $locale, $actor) {
+            $project = $this->openProject($project);
+            if ($opId !== null && $opId !== '') {
+                $again = $this->query($unit->getKey())->where('project_id', $project->getKey())->where('op_id', "{$opId}:0")->exists();
+                if ($again) {
+                    return $this->query($unit->getKey())->where('project_id', $project->getKey())->where('op_id', 'like', addcslashes($opId, '%_\\').':%')->orderBy('sort_order')->get()->all();
+                }
+            }
+            $max = (int) $this->rules->get('projects.max_tasks', $this->contexts->forOrganization($unit));
+            if ($this->query($unit->getKey())->where('project_id', $project->getKey())->count() + $steps->count() > $max) {
+                throw ProjectsException::tooManyTasks($max);
+            }
+            $today = $this->place->today($company);
+            $from = $project->status === Project::PLANNED || $project->starts_on->gt($today) ? $project->starts_on : $today;
+            $made = $this->planting->plant($project, $steps, $from, $locale, $actor, [], $milestoneId, $opId ?: null);
+            $this->audit->record('projects.tasks_from_template', $project, new: ['template' => $template->getKey(), 'template_version' => $template->version,
+                'tasks' => count($made), 'milestone' => $milestoneId], actor: $actor, organizationId: $unit->getKey());
+
+            return $made;
+        });
     }
 
     /**

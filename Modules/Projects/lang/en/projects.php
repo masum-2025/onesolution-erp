@@ -79,6 +79,11 @@ return [
         'milestone_not_found' => 'This milestone was not found on this project. Open the project again and choose one of its milestones.',
         'too_many_milestones' => 'A project can have at most :max milestones. Join two milestones, or ask your administrator to raise the limit.',
         'milestone_billed' => 'This milestone is already billed, so it can no longer change. Change or void its invoice in Accounting.',
+        'not_project_template' => 'Milestones and team roles belong to project templates. Make a project template for them.',
+        'too_many_template_steps' => 'A template can have at most :max steps. Split it into two templates.',
+        'shares_over' => 'The milestones\' shares add up to more than 100%. Lower one of them.',
+        'step_milestone' => 'Step :step names a milestone this template does not have. Choose one of its milestones.',
+        'no_steps_chosen' => 'Choose at least one step of the template to add.',
         'milestone_no_amount' => 'This milestone has no amount to bill. Enter its share of the price first.',
     ],
 ];

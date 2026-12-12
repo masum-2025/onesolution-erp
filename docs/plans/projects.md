@@ -76,6 +76,13 @@ PJ-3a (backend) and PJ-3b (screens) done 2026-12-12.
 
 ### PJ-4: full project templates (a ≈2h, b ≈2h)
 
+Agreed 2026-12-12: task templates stay (two tabs: task templates, project templates); a running
+project also takes steps from a template ("Add tasks from template") and a task can be kept as a
+template step. Dates in plain days for now (working days need a new Calendar service, later);
+starter sectors: consultancy, IT/agency, construction, events; steps added to a running project
+count from today (from its start while planned). Split 4a backend, 4b screens, 4c starter data.
+PJ-4a done 2026-12-12.
+
 Today a template is a name plus a task list. A full template holds a whole project shape:
 
 - tasks with checklists (PJ-1), team roles to fill (PJ-2), milestones with a day offset and a share

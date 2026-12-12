@@ -31,6 +31,12 @@ class ProjectRequest extends StrictFormRequest
             'starts_on' => [$need, 'date_format:Y-m-d'],
             'due_on' => ['nullable', 'date_format:Y-m-d'],
             'description' => ['nullable', 'string', 'max:5000'],
+            // PJ-4, from a project template: the price its milestones share, and who fills its roles.
+            'price_minor' => [$creating ? 'nullable' : 'prohibited', 'integer', 'min:0', 'max:999999999999'],
+            'team' => [$creating ? 'sometimes' : 'prohibited', 'array', 'max:50'],
+            'team.*' => ['array:user_id,role'],
+            'team.*.user_id' => ['required', 'string', 'size:26'],
+            'team.*.role' => ['required', 'in:manager,member,viewer'],
         ];
     }
 }

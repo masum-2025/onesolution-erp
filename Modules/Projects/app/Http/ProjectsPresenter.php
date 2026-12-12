@@ -17,6 +17,8 @@ use Modules\Projects\Models\TaskAssignee;
 use Modules\Projects\Models\TaskItem;
 use Modules\Projects\Models\TaskNote;
 use Modules\Projects\Models\Template;
+use Modules\Projects\Models\TemplateMilestone;
+use Modules\Projects\Models\TemplateRole;
 use Modules\Projects\Models\TemplateTask;
 use Modules\Projects\Services\ProjectBook;
 
@@ -111,6 +113,8 @@ class ProjectsPresenter
             'unit' => ['id' => $project->organization_id, 'name' => $unit?->displayName(), 'type' => $unit?->type->value],
             'client' => ['contact_id' => $project->client_contact_id, 'name' => $project->client_name],
             'service' => $project->service,
+            // PJ-4: the template it was made from, and that template's version then.
+            'template' => $project->template_id === null ? null : ['id' => $project->template_id, 'version' => $project->template_version],
             'manager' => $project->manager_id === null ? null : ['id' => $project->manager_id, 'name' => $this->names[$project->manager_id] ?? null],
             'status' => $project->status,
             'status_reason' => $project->status_reason,
@@ -205,10 +209,15 @@ class ProjectsPresenter
     }
 
     /**
+     * A template; with its parts when opened: steps (checklist, milestone),
+     * and for a project template (PJ-4) its milestones and team roles.
+     *
      * @param  Collection<int, TemplateTask>|null  $steps
+     * @param  Collection<int, TemplateMilestone>|null  $milestones
+     * @param  Collection<int, TemplateRole>|null  $roles
      * @return array<string, mixed>
      */
-    public function template(Template $template, Organization $at, ?Collection $steps = null): array
+    public function template(Template $template, Organization $at, ?Collection $steps = null, ?Collection $milestones = null, ?Collection $roles = null): array
     {
         $own = $template->organization_id === $at->getKey();
 
@@ -221,8 +230,21 @@ class ProjectsPresenter
             'own' => $own,
             'kept_by' => $own ? null : $this->unit($template->organization_id)?->displayName(),
             'version' => $template->version,
+            'kind' => $template->kind ?? Template::TASKS,
+            'planned_days' => $template->planned_days,
             'steps' => $steps?->map(fn (TemplateTask $step) => [
                 'title' => $step->textIn('title'), 'titles' => $step->texts('title'), 'due_after_days' => $step->due_after_days,
+                'priority' => $step->priority ?? 'normal',
+                'checklist' => $step->checklistIn(),
+                'checklists' => $step->checklist ?? [],
+                'milestone' => $step->milestone_no,
+            ])->values(),
+            'milestones' => $milestones?->map(fn (TemplateMilestone $milestone) => [
+                'title' => $milestone->textIn('title'), 'titles' => $milestone->texts('title'),
+                'due_after_days' => $milestone->due_after_days, 'share_bp' => $milestone->share_bp,
+            ])->values(),
+            'roles' => $roles?->map(fn (TemplateRole $role) => [
+                'role' => $role->role, 'label' => $role->texts('label') === [] ? null : $role->textIn('label'), 'labels' => $role->texts('label'), 'people' => $role->people,
             ])->values(),
         ];
     }

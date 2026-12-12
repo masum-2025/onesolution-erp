@@ -18,7 +18,9 @@ use Modules\Projects\Http\Requests\ChecklistItemRequest;
 use Modules\Projects\Http\Requests\NoteRequest;
 use Modules\Projects\Http\Requests\OrderRequest;
 use Modules\Projects\Http\Requests\PeopleRequest;
+use Modules\Projects\Http\Requests\SaveAsTemplateRequest;
 use Modules\Projects\Http\Requests\TaskRequest;
+use Modules\Projects\Http\Requests\TasksFromTemplateRequest;
 use Modules\Projects\Http\Requests\TaskStatusRequest;
 use Modules\Projects\Http\Requests\VersionRequest;
 use Modules\Projects\Models\Project;
@@ -27,6 +29,7 @@ use Modules\Projects\Services\Checklists;
 use Modules\Projects\Services\ProjectBook;
 use Modules\Projects\Services\Tasks;
 use Modules\Projects\Services\Teams;
+use Modules\Projects\Services\Templates;
 use Modules\Projects\Services\Workplace;
 
 /**
@@ -46,6 +49,7 @@ class TaskController extends Controller
         private ProjectsPresenter $presenter,
         private Checklists $checklists,
         private Teams $teams,
+        private Templates $templates,
     ) {}
 
     /** The person's own tasks at the unit and below (not done unless asked), with their projects. */
@@ -78,6 +82,32 @@ class TaskController extends Controller
         $task = $this->tasks->add($found, $request->validated(), $request->user());
 
         return response()->json(['data' => $this->shaped($found, $task, $request->user())], 201);
+    }
+
+    /** A template's steps as tasks of this project (PJ-4): who runs its tasks. */
+    public function fromTemplate(TasksFromTemplateRequest $request, string $organization, string $project): JsonResponse
+    {
+        [$found] = $this->managed($organization, $project);
+        $template = $this->templates->find(Organization::query()->findOrFail($found->organization_id), $request->validated('template_id'));
+        $made = $this->tasks->fromTemplate($found, $template, $request->validated('steps'), $request->validated('milestone_id'), $request->validated('op_id'), $request->user());
+
+        return response()->json(['data' => array_map(fn (Task $task) => $this->shaped($found, $task, $request->user()), $made)], 201);
+    }
+
+    /** A task kept as one more step of a template: projects.configure where the template is kept. */
+    public function toTemplate(SaveAsTemplateRequest $request, string $organization, string $project, string $task): JsonResponse
+    {
+        $unit = $this->unitWithAny($organization, ['projects.view', 'projects.work']);
+        $found = $this->projects->find($unit, $project);
+        if (! $this->teams->canSee($unit, $found, $request->user())) {
+            throw ProjectsException::projectNotFound();
+        }
+        $item = $this->tasks->find($found, $task);
+        $template = $this->templates->find(Organization::query()->findOrFail($found->organization_id), $request->validated('template_id'));
+        $owner = $this->writable($template->organization_id, 'projects.configure');
+        $saved = $this->templates->addStep($owner, $template, (int) $request->validated('base_version'), $found, $item, $request->user());
+
+        return response()->json(['data' => $this->presenter->template($saved, $owner, $this->templates->steps($saved))]);
     }
 
     public function update(TaskRequest $request, string $organization, string $project, string $task): JsonResponse

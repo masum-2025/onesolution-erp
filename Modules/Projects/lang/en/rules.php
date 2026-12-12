@@ -37,6 +37,10 @@ return [
         'label' => 'Milestones in one project',
         'description' => 'The most milestones one project may have.',
     ],
+    'max_template_tasks' => [
+        'label' => 'Steps in one template',
+        'description' => 'The most steps (tasks) one task or project template may have.',
+    ],
     'portal_shows_milestones' => [
         'label' => 'Clients see milestones in the portal',
         'description' => 'On: a client sees their projects\' milestones with dates and progress in the portal (never the amounts).',
