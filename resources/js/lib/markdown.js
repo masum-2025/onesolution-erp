@@ -184,22 +184,90 @@ export function plainText(text) {
 
 const NAMED = { black: [0, 0, 0], white: [255, 255, 255], red: [255, 0, 0], darkred: [139, 0, 0], maroon: [128, 0, 0], orange: [255, 165, 0], darkorange: [255, 140, 0], yellow: [255, 255, 0], gold: [255, 215, 0], green: [0, 128, 0], darkgreen: [0, 100, 0], lime: [0, 255, 0], teal: [0, 128, 128], blue: [0, 0, 255], navy: [0, 0, 128], darkblue: [0, 0, 139], purple: [128, 0, 128], violet: [238, 130, 238], magenta: [255, 0, 255], fuchsia: [255, 0, 255], gray: [128, 128, 128], grey: [128, 128, 128], silver: [192, 192, 192], brown: [165, 42, 42], crimson: [220, 20, 60], indigo: [75, 0, 130], pink: [255, 192, 203] };
 
-/** A CSS colour (#hex, rgb(), a name) as the nearest of COLORS; null for black, white and the like. */
-export function nearestColor(css) {
-    const value = String(css ?? '').trim().toLowerCase();
-    let rgb = NAMED[value] ?? null;
-    const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+/** Numbers of a CSS colour function: "50% 0.2 30deg / 0.5" → [[50, '%'], [0.2, ''], [30, 'deg']] and the alpha. */
+function numbers(inside) {
+    const [main, alpha] = inside.split('/');
+    const list = main.replace(/,/g, ' ').trim().split(/\s+/).map((part) => {
+        if (part === 'none') return [0, ''];
+        const match = part.match(/^(-?[\d.]+(?:e-?\d+)?)(%|deg|rad|turn)?$/i);
+        return match ? [parseFloat(match[1]), (match[2] ?? '').toLowerCase()] : [NaN, ''];
+    });
+    let a = 1;
+    if (alpha !== undefined) a = alpha.trim().endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha);
+    else if (list.length === 4) a = list[3][1] === '%' ? list[3][0] / 100 : list[3][0];
+    return { list: list.slice(0, 3), alpha: a };
+}
+const degrees = ([value, unit]) => (unit === 'rad' ? (value * 180) / Math.PI : unit === 'turn' ? value * 360 : value);
+const gamma = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(Math.max(x, 0), 1 / 2.4) - 0.055);
+const toByte = (x) => Math.round(Math.min(1, Math.max(0, x)) * 255);
+
+function fromOklab(L, a, b) {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map((x) => toByte(gamma(x)));
+}
+function fromLab(L, a, b) {
+    const fy = (L + 16) / 116;
+    const back = (t) => (t ** 3 > 0.008856 ? t ** 3 : (116 * t - 16) / 903.3);
+    const X = 0.96422 * back(fy + a / 500);
+    const Y = L > 8 ? fy ** 3 : L / 903.3;
+    const Z = 0.82521 * back(fy - b / 200);
+    return [3.1338561 * X - 1.6168667 * Y - 0.4906146 * Z, -0.9787684 * X + 1.9161415 * Y + 0.033454 * Z, 0.0719453 * X - 0.2289914 * Y + 1.4052427 * Z].map((x) => toByte(gamma(x)));
+}
+function fromHsl(h, s, l) {
+    const k = (n) => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    return [0, 8, 4].map((n) => toByte(l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+}
+
+/** Any CSS colour as [r, g, b] (0–255), or null when unknown or see-through. */
+export function cssToRgb(css) {
+    const value = String(css ?? '').trim().toLowerCase().replace(/\s*!important$/, '');
+    if (NAMED[value]) return NAMED[value];
+    const hex = value.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/);
     if (hex) {
-        const h = hex[1].length === 3 ? hex[1].split('').map((c) => c + c).join('') : hex[1];
-        rgb = [0, 2, 4].map((at) => parseInt(h.slice(at, at + 2), 16));
+        const h = hex[1].length <= 4 ? hex[1].split('').map((c) => c + c).join('') : hex[1];
+        if (h.length === 8 && parseInt(h.slice(6), 16) === 0) return null;
+        return [0, 2, 4].map((at) => parseInt(h.slice(at, at + 2), 16));
     }
-    const fn = value.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+%?))?\s*\)$/);
-    if (fn) {
-        if (fn[4] !== undefined && parseFloat(fn[4]) === 0) return null;
-        rgb = fn.slice(1, 4).map(Number);
+    const fn = value.match(/^([a-z-]+)\((.*)\)$/);
+    if (!fn) return null;
+    const { list, alpha } = numbers(fn[2].replace(/^(srgb|srgb-linear|display-p3|a98-rgb|rec2020)\s+/, ''));
+    if (alpha === 0 || list.length < 3 || list.some(([n]) => Number.isNaN(n))) return null;
+    const pct = ([n, unit], whole) => (unit === '%' ? n / 100 : n / whole);
+    switch (fn[1]) {
+        case 'rgb':
+        case 'rgba':
+            return list.map(([n, unit]) => toByte(unit === '%' ? n / 100 : n / 255));
+        case 'hsl':
+        case 'hsla':
+            return fromHsl(degrees(list[0]), pct(list[1], 100), pct(list[2], 100));
+        case 'oklch': {
+            const h = (degrees(list[2]) * Math.PI) / 180;
+            const c = list[1][1] === '%' ? (list[1][0] / 100) * 0.4 : list[1][0];
+            return fromOklab(pct(list[0], 1), c * Math.cos(h), c * Math.sin(h));
+        }
+        case 'oklab':
+            return fromOklab(pct(list[0], 1), list[1][1] === '%' ? (list[1][0] / 100) * 0.4 : list[1][0], list[2][1] === '%' ? (list[2][0] / 100) * 0.4 : list[2][0]);
+        case 'lab':
+            return fromLab(list[0][0], list[1][0], list[2][0]);
+        case 'lch': {
+            const h = (degrees(list[2]) * Math.PI) / 180;
+            return fromLab(list[0][0], list[1][0] * Math.cos(h), list[1][0] * Math.sin(h));
+        }
+        case 'color':
+            return list.map(([n, unit]) => toByte(unit === '%' ? n / 100 : n));
+        default:
+            return null;
     }
+}
+
+/** A CSS colour (#hex, rgb(), hsl(), oklch(), lab(), a name…) as the nearest of COLORS; null for black, white and the like. */
+export function nearestColor(css) {
+    const rgb = cssToRgb(css);
     if (!rgb) return null;
-    const [r, g, b] = rgb.map((v) => Math.min(255, v) / 255);
+    const [r, g, b] = rgb.map((v) => v / 255);
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     const light = (max + min) / 2;
@@ -216,6 +284,13 @@ export function nearestColor(css) {
     if (hue < 170) return 'green';
     if (hue < 255) return 'blue';
     return 'purple';
+}
+
+/** The colour written in an element's own style attribute (or <font color>), as typed. */
+function ownColor(el) {
+    const style = el.getAttribute?.('style') ?? '';
+    const match = style.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+    return match ? match[1].trim() : (el.getAttribute?.('color') ?? null);
 }
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'HEAD', 'TITLE', 'META', 'LINK', 'NOSCRIPT', 'TEMPLATE', 'IMG', 'SVG', 'IFRAME', 'OBJECT', 'EMBED', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA']);
@@ -240,109 +315,138 @@ function looks(el) {
     // Google Docs wraps everything in <b style="font-weight:normal">.
     const bold = weight ? (weight === 'bold' || weight === 'bolder' || Number(weight) >= 600) : boldTag;
     const italic = style.fontStyle === 'italic' || ((tag === 'I' || tag === 'EM') && style.fontStyle !== 'normal');
-    const color = nearestColor(style.color || el.getAttribute?.('color'));
-    return { bold, italic, color };
+    const written = ownColor(el);
+    // Written but black or white: "no colour" here, even inside a coloured part.
+    return { bold, italic, color: nearestColor(written), written: written !== null };
 }
 
-function inlineOf(node, inHeading = false) {
+const paint = (text, color) => (color && text.trim() ? around(text, `{${color}}`, `{/${color}}`) : text);
+
+/**
+ * One element's words with their marks. `inherited`: the colour already
+ * painted around them (from the line or the block they are in), so it is
+ * not written again; an element's own colour differing from it is.
+ */
+function inlineOf(node, inherited = null, inHeading = false) {
     if (node.nodeType === 3) return escapeText(node.nodeValue.replace(/\s+/g, ' '));
     if (node.nodeType !== 1 || SKIP.has(node.tagName)) return '';
     if (node.tagName === 'BR') return '\n';
-    let text = [...node.childNodes].map((child) => inlineOf(child, inHeading)).join('');
+    const { bold, italic, color, written } = looks(node);
+    const here = written ? color : inherited;
+    let text = [...node.childNodes].map((child) => inlineOf(child, here, inHeading)).join('');
     if (node.tagName === 'A') {
         const href = safeHref(node.getAttribute('href'));
         const words = text.replace(/\s+/g, ' ').trim();
         if (href) text = !words || words === href || `https://${words}` === href ? href : `[${words.replace(/\n/g, ' ')}](${href})`;
     }
-    const { bold, italic, color } = looks(node);
     if (italic && text.trim()) text = around(text, '*', '*');
     if (bold && !inHeading && text.trim()) text = around(text, '**', '**');
-    if (color && text.trim()) text = around(text, `{${color}}`, `{/${color}}`);
+    if (written && color && color !== inherited) text = paint(text, color);
     return text;
 }
 
 /**
  * Copied HTML (a web page, Word, Google Docs) as text with these marks:
  * links, bold, italic, colours, headings, lists; everything else as plain
- * words. Parsed by the browser's DOMParser, which runs nothing.
+ * words. A colour set on an outer part (a section, a table cell) carries
+ * to the words inside it. Parsed by the browser's DOMParser, which runs
+ * nothing.
  */
 export function htmlToMarkdown(html, { inline = false } = {}) {
     const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
     const lines = [];
     let line = '';
+    let look = null; // the colour, bold and italic of the block the current line is in
     const flush = () => {
-        const clean = line.replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').trim();
+        let clean = line.replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').trim();
+        if (clean && look) {
+            if (look.italic) clean = around(clean, '*', '*');
+            if (look.bold) clean = around(clean, '**', '**');
+            clean = paint(clean, look.color);
+        }
         if (clean) lines.push(clean);
         line = '';
+        look = null;
     };
     const gap = () => {
         flush();
         if (lines.length && lines[lines.length - 1] !== '') lines.push('');
     };
-    const walk = (node, list = null) => {
+    const add = (text, here) => {
+        if (!line && !text.trim()) return;
+        if (!line) look = here;
+        line += text;
+    };
+    /** A whole element on its own line (a heading, a list item, a table row), in the colour around it. */
+    const own = (node, here, inHeading = false) => {
+        const mine = looks(node);
+        const color = mine.written ? mine.color : here;
+        let words = [...node.childNodes].map((child) => inlineOf(child, color, inHeading)).join('').replace(/\s+/g, ' ').trim();
+        if (mine.italic && words) words = around(words, '*', '*');
+        if (mine.bold && !inHeading && words) words = around(words, '**', '**');
+        return paint(words, color);
+    };
+    const walk = (node, here = null, list = null) => {
         if (node.nodeType === 3) {
-            line += inlineOf(node);
+            add(inlineOf(node, here), { color: here });
             return;
         }
         if (node.nodeType !== 1 || SKIP.has(node.tagName)) return;
         const tag = node.tagName;
         if (!BLOCK.has(tag)) {
-            line += inlineOf(node);
+            add(inlineOf(node, here), { color: here });
             return;
         }
         const heading = tag.match(/^H([1-6])$/);
         if (heading) {
             gap();
-            const words = inlineOf(node, true).replace(/\s+/g, ' ').trim();
+            const words = own(node, here, true);
             if (words) lines.push(`${'#'.repeat(Math.min(Number(heading[1]), 3))} ${words}`);
             gap();
             return;
         }
+        const mine = looks(node);
+        const color = mine.written ? mine.color : here;
         if (tag === 'UL' || tag === 'OL') {
             flush();
             let n = 0;
             for (const child of node.children) {
                 if (child.tagName !== 'LI') {
-                    walk(child, list);
+                    walk(child, color, tag);
                     continue;
                 }
                 n += 1;
-                const own = [...child.childNodes].filter((one) => !(one.nodeType === 1 && (one.tagName === 'UL' || one.tagName === 'OL')));
-                const words = own.map((one) => (one.nodeType === 1 && BLOCK.has(one.tagName) ? inlineOf(one) : inlineOf(one))).join('').replace(/\s+/g, ' ').trim();
+                const nested = [...child.children].filter((one) => one.tagName === 'UL' || one.tagName === 'OL');
+                const shell = child.cloneNode(true);
+                for (const one of [...shell.children]) if (one.tagName === 'UL' || one.tagName === 'OL') one.remove();
+                const words = own(shell, color);
                 if (words) lines.push(`${tag === 'OL' ? `${n}.` : '-'} ${words}`);
-                for (const nested of child.children) if (nested.tagName === 'UL' || nested.tagName === 'OL') walk(nested, tag);
+                const itemLook = looks(child);
+                for (const one of nested) walk(one, itemLook.written ? itemLook.color : color, tag);
             }
             if (!list) gap();
             return;
         }
         if (tag === 'TR') {
             flush();
-            line = [...node.children].map((cell) => inlineOf(cell).replace(/\s+/g, ' ').trim()).filter(Boolean).join(' · ');
-            flush();
+            const cells = [...node.children].map((cell) => own(cell, color)).filter(Boolean);
+            if (cells.length) lines.push(cells.join(' · '));
             return;
         }
         if (tag === 'HR') {
             gap();
             return;
         }
-        if (tag === 'P' || tag === 'BLOCKQUOTE' || tag === 'PRE') gap();
+        const paragraph = tag === 'P' || tag === 'BLOCKQUOTE' || tag === 'PRE';
+        if (paragraph) gap();
         else flush();
-        // A whole block in one look (a coloured paragraph): its words carry it.
-        const { bold, italic, color } = looks(node);
-        const start = lines.length;
-        const before = line;
-        line = '';
-        for (const child of node.childNodes) walk(child, list);
-        if ((bold || italic || color) && lines.length === start) {
-            let text = line;
-            if (italic) text = around(text, '*', '*');
-            if (bold) text = around(text, '**', '**');
-            if (color) text = around(text, `{${color}}`, `{/${color}}`);
-            line = before + text;
-        } else {
-            line = before + line;
+        for (const child of node.childNodes) {
+            const before = line;
+            walk(child, color, list);
+            // Bold or italic set on the block itself: its own line carries them.
+            if ((mine.bold || mine.italic) && !before && line && look) look = { ...look, bold: mine.bold, italic: mine.italic };
         }
-        if (tag === 'P' || tag === 'BLOCKQUOTE' || tag === 'PRE') gap();
+        if (paragraph) gap();
         else flush();
     };
     walk(doc.body);

@@ -66,6 +66,16 @@ describe('pasting copied pages', () => {
         expect(htmlToMarkdown('<h2>Collect</h2><ul><li><a href="https://x.io">sheets</a></li></ul>', { inline: true })).toBe('Collect [sheets](https://x.io)');
     });
 
+    it('keeps colours written in any CSS form, and colours set on an outer part', () => {
+        // This app and many sites write oklch(); others hsl(), lab() or rgb with spaces.
+        expect(htmlToMarkdown('<h2 style="color: oklch(0.505 0.213 27.518)">Late fees</h2>')).toBe('## {red}Late fees{/red}');
+        expect(htmlToMarkdown('<p><span style="color:hsl(120 60% 35%)">paid</span> <span style="color: lab(40 -10 -45)">due</span></p>')).toBe('{green}paid{/green} {blue}due{/blue}');
+        // The colour on a section or a table cell reaches the heading and words inside; black inside stays plain.
+        expect(htmlToMarkdown('<div style="color:#c00000"><h3>Warning</h3><p>Pay by Friday</p></div>')).toBe('### {red}Warning{/red}\n\n{red}Pay by Friday{/red}');
+        expect(htmlToMarkdown('<div style="color:#0070c0"><p>All <span style="color:#000">but</span> this</p></div>')).toBe('{blue}All but this{/blue}');
+        expect(htmlToMarkdown('<ul style="color:green"><li>One</li></ul><table><tr><td style="color:purple">A</td><td>B</td></tr></table>')).toBe('- {green}One{/green}\n\n{purple}A{/purple} · B');
+    });
+
     it('drops what could run, and links only to safe addresses', () => {
         const text = htmlToMarkdown('<script>alert(1)</script><style>p{}</style><p onclick="x()">Hi <a href="javascript:alert(1)">there</a><img src=x onerror="alert(1)"></p>');
         expect(text).toBe('Hi there');
@@ -75,6 +85,8 @@ describe('pasting copied pages', () => {
     it('puts any colour to the nearest readable one', () => {
         expect(['#c00000', 'rgb(0, 176, 80)', '#0070c0', 'darkorange', '#7030a0', '#808080', '#000', 'white', 'rgba(255,0,0,0)', 'nonsense'].map(nearestColor))
             .toEqual(['red', 'green', 'blue', 'orange', 'purple', 'gray', null, null, null, null]);
+        expect(['oklch(0.627 0.194 149.214)', 'oklch(48.8% 0.243 264.376)', 'oklch(0.21 0.006 285.885)', 'hsl(30, 100%, 45%)', 'rgb(124 58 237 / 1)', 'color(srgb 0.8 0 0)', 'oklch(0.5 0.2 30 / 0)'].map(nearestColor))
+            .toEqual(['green', 'blue', null, 'orange', 'purple', 'red', null]);
     });
 });
 
