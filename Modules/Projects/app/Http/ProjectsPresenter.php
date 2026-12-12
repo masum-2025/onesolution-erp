@@ -137,6 +137,8 @@ class ProjectsPresenter
                 'team' => $runs && $project->isOpen(),
                 'send_result' => $manages && $project->connection_id !== null && $project->status !== Project::CANCELLED,
                 'steps' => $manages ? $this->steps($project) : [],
+                // PJ-7: sees the budget (projects.bill or payroll.view; it shows what people cost).
+                'budget' => $unit !== null && (Gate::allows('projects.bill', $unit) || Gate::allows('payroll.view', $unit)),
             ],
         ];
     }

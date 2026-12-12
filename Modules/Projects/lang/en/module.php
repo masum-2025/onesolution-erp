@@ -7,5 +7,6 @@ return [
     'menu_projects' => 'All projects',
     'menu_mine' => 'My tasks',
     'menu_timesheet' => 'My timesheet',
+    'menu_cost_rates' => 'Cost rates',
     'menu_templates' => 'Task and project templates',
 ];

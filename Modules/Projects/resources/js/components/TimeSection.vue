@@ -28,7 +28,7 @@ const props = defineProps({
     taskId: { type: String, default: null },
     today: { type: String, default: '' },
 });
-const emit = defineEmits(['billed', 'rate']);
+const emit = defineEmits(['billed', 'rate', 'changed']);
 
 const entries = ref([]);
 const meta = ref(null);
@@ -108,6 +108,7 @@ async function approve(ids) {
     toast.success(t('projects.time.approved', { count: formatNumber(result.data.length) }));
     picked.value = [];
     await load();
+    emit('changed');
 }
 
 async function answer() {
@@ -121,6 +122,7 @@ async function answer() {
     picked.value = [];
     toast.success(t(ask.kind === 'return' ? 'projects.time.returned' : 'projects.time.unlocked'));
     await load();
+    emit('changed');
 }
 
 async function saveRate() {

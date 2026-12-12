@@ -627,6 +627,22 @@
                 "1": "Old days cannot be changed after the set number of days. Ask your manager instead."
             },
             "settings": "How many days back and the most hours a day are in the projects settings."
+        },
+        "rates": {
+            "title": "How to set cost rates",
+            "steps": {
+                "1": "Press \"Set a rate\" and choose the person.",
+                "2": "Choose the day the rate starts and type what one hour of that person costs the company.",
+                "3": "When the cost changes, set a new rate from the new day. Older time keeps the old rate.",
+                "4": "Open a project: its \"Budget\" card shows labour cost from approved time at these rates."
+            },
+            "tips": {
+                "1": "Count what the hour really costs: salary, benefits and office share, not only salary."
+            },
+            "mistakes": {
+                "1": "A person without a rate: their approved time is not counted in budgets."
+            },
+            "settings": "When the budget turns yellow is in the projects settings."
         }
     },
     "time": {
@@ -717,5 +733,76 @@
         "approve_all": "Approve all ({count})",
         "nothing_waiting": "Nothing waiting for you",
         "nothing_waiting_text": "Time your team sends on projects you run shows here."
+    },
+    "budget": {
+        "title": "Budget",
+        "add": "Add budget line",
+        "loading": "Loading the budget…",
+        "error": "The budget could not be loaded.",
+        "empty": "No budget yet. Add what the project may cost, for example labour and materials.",
+        "empty_read": "This project has no budget yet.",
+        "states": {
+            "ok": "Within budget",
+            "warn": "{percent}% or more of the budget is used",
+            "over": "Over budget"
+        },
+        "used": "{percent}% used",
+        "budget": "Budget",
+        "spent": "Spent",
+        "left": "Left",
+        "category": "Category",
+        "no_budget": "No budget",
+        "categories": {
+            "labour": "Labour (people's time)",
+            "materials": "Materials and purchases",
+            "expenses": "Expenses",
+            "other": "Other"
+        },
+        "labour_note": "Labour: {time} hours of approved time cost {amount}.",
+        "unpriced": "{time} hours of approved time have no cost rate, so they are not counted.",
+        "set_rates": "Set cost rates",
+        "other_currency": "{amount} in another currency ({count}) is not counted.",
+        "lines": "Budget lines",
+        "costs": "Spent from expenses and purchase orders",
+        "show_all": "Show all {count}",
+        "add_title": "Add budget line",
+        "edit_title": "Change budget line",
+        "edit": "Change",
+        "remove": "Remove",
+        "category_hint": "Labour, materials and expenses are counted against what is spent; your own category only shows the budget.",
+        "own_category": "My own category…",
+        "own_name": "Category name",
+        "own_hint": "For example: Site rent",
+        "amount": "Amount ({currency})",
+        "note": "Note",
+        "saved": "Budget saved",
+        "removed": "Budget line removed",
+        "remove_title": "Remove this budget line?",
+        "remove_text": "{name}: {amount} will be removed from the budget."
+    },
+    "rates": {
+        "title": "Cost rates",
+        "text": "What one hour of each person costs the company. A project's labour cost is its approved time at these rates.",
+        "add": "Set a rate",
+        "add_title": "Set a cost rate",
+        "new_rate": "New rate from a day",
+        "person": "Person",
+        "valid_from": "From",
+        "rate": "Rate per hour",
+        "rate_label": "Cost of one hour ({currency})",
+        "valid_from_hint": "Time from this day on uses this rate. Older time keeps the rate it had.",
+        "rate_hint": "Type it here; it is never taken from salaries.",
+        "per_hour": "{amount} an hour",
+        "not_yet": "Starts later",
+        "from": "From {date}",
+        "without": "People without a rate",
+        "without_text": "Their approved time is not counted in project budgets until they have a rate.",
+        "empty": "Nobody on a project team yet",
+        "empty_text": "Add people to a project's team first; then set what one hour of each costs.",
+        "saved": "Cost rate saved",
+        "removed": "Cost rate removed",
+        "remove": "Remove rate",
+        "remove_title": "Remove this rate?",
+        "remove_text": "The rate of {name} from {date} will be removed; their time then uses the rate before it."
     }
 }

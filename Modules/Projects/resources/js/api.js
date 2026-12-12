@@ -69,6 +69,14 @@ export function projectsApi(organizationId) {
         week: (day) => api(`${base}/timesheet`, { query: { week: day } }),
         sendWeek: (day) => api(`${base}/timesheet/submit`, { method: 'POST', body: { week: day } }),
         waitingTime: () => api(`${base}/timesheet/waiting`),
+        // Budget (PJ-7): lines, spent from approved time and other modules; people's cost rates at the company.
+        budget: (projectId) => api(`${base}/${projectId}/budget`),
+        addBudgetLine: (projectId, body) => api(`${base}/${projectId}/budget`, { method: 'POST', body }),
+        changeBudgetLine: (projectId, id, body) => api(`${base}/${projectId}/budget/${id}`, { method: 'PATCH', body }),
+        removeBudgetLine: (projectId, id, version) => api(`${base}/${projectId}/budget/${id}`, { method: 'DELETE', body: { base_version: version } }),
+        costRates: () => api(`${base}/cost-rates`),
+        setCostRate: (body) => api(`${base}/cost-rates`, { method: 'POST', body }),
+        removeCostRate: (id, version) => api(`${base}/cost-rates/${id}`, { method: 'DELETE', body: { base_version: version } }),
         // Money (PRJ-2): CRM's quotes and Accounting's invoices of the project.
         money: (projectId) => api(`${base}/${projectId}/money`),
         quote: (projectId, kind, lines) => api(`${base}/${projectId}/quotes`, { method: 'POST', body: { kind, lines } }),

@@ -95,6 +95,8 @@ return [
                 ['key' => 'mine', 'label' => 'projects::module.menu_mine', 'route' => '/projects/my-tasks', 'permission' => 'projects.work'],
                 // PJ-6: one's own week of time, and time waiting for approval.
                 ['key' => 'timesheet', 'label' => 'projects::module.menu_timesheet', 'route' => '/projects/timesheet', 'permission' => 'projects.work'],
+                // PJ-7: people's cost rates for budgets.
+                ['key' => 'cost_rates', 'label' => 'projects::module.menu_cost_rates', 'route' => '/projects/cost-rates', 'permission' => 'projects.bill'],
             ],
         ],
     ],

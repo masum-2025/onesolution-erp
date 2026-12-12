@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { projectsApi } from '../api';
 import { TASK_STATUSES, columns, orderAfterDrop, progress, projectTone } from '../lib';
+import BudgetSection from '../components/BudgetSection.vue';
 import FileSection from '../components/FileSection.vue';
 import MilestoneSection from '../components/MilestoneSection.vue';
 import MoneySection from '../components/MoneySection.vue';
@@ -55,6 +56,8 @@ const shownTasks = computed(() => {
 });
 const board = computed(() => columns(shownTasks.value));
 const moneyKey = ref(0);
+// PJ-7: the budget reloads when time is approved (its labour cost changes).
+const budgetKey = ref(0);
 // Tasks go only to the team's managers and members (PJ-2): the pickers offer just them.
 const team = ref([]);
 const taskOptions = computed(() => (opts.value ? {
@@ -192,7 +195,9 @@ function taskSaved(task) {
 
             <FileSection :key="`f-${project.id}`" :project-id="project.id" :calls="calls" />
 
-            <TimeSection :key="`t-${project.id}`" :project="project" :calls="calls" :today="opts?.today ?? ''" @billed="moneyKey++" @rate="data.reload()" />
+            <TimeSection :key="`t-${project.id}`" :project="project" :calls="calls" :today="opts?.today ?? ''" @billed="moneyKey++" @rate="data.reload()" @changed="budgetKey++" />
+
+            <BudgetSection v-if="project.can.budget" :key="`b-${project.id}-${budgetKey}`" :project="project" :calls="calls" />
 
             <MoneySection :key="`money-${moneyKey}`" :project="project" :today="opts?.today ?? ''" :calls="calls" @client-changed="data.reload()" />
 

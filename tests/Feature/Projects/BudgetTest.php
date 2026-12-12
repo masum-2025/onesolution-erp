@@ -166,6 +166,8 @@ it('shows the budget only to projects.bill and payroll.view; only projects.bill 
     $line = ($this->as)($this->boss)->postJson($this->budget, ['category' => 'labour', 'amount_minor' => 1000])->assertCreated()->json('data');
 
     // A team member and a viewer see no budget and no rates.
+    ($this->as)($this->boss)->getJson(($this->api)($this->project['id']))->assertOk()->assertJsonPath('data.can.budget', true);
+    ($this->as)($this->worker)->getJson(($this->api)($this->project['id']))->assertOk()->assertJsonPath('data.can.budget', false);
     ($this->as)($this->worker)->getJson($this->budget)->assertForbidden();
     ($this->as)($this->viewer)->getJson($this->budget)->assertForbidden();
     ($this->as)($this->worker)->postJson($this->budget, ['category' => 'labour', 'amount_minor' => 1])->assertForbidden();
