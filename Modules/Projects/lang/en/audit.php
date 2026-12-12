@@ -51,5 +51,8 @@ return [
     'time_unlocked' => 'Approved project time unlocked',
     'time_billed' => 'Project time billed',
     'rate_changed' => 'Project hourly rate changed',
+    'budget_changed' => 'Project budget changed',
+    'cost_rate_changed' => 'Person\'s cost rate set',
+    'cost_rate_removed' => 'Person\'s cost rate removed',
     'quote_declined' => 'Quotation declined by the client',
 ];

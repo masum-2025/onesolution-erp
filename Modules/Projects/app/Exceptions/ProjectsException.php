@@ -353,6 +353,27 @@ class ProjectsException extends TenancyException
         return new self('no_hourly_rate', 422, [], ['field' => 'hourly_rate_minor']);
     }
 
+    public static function budgetLineNotFound(): self
+    {
+        return new self('budget_line_not_found', 404);
+    }
+
+    public static function tooManyBudgetLines(int $max): self
+    {
+        return new self('too_many_budget_lines', 422, ['max' => $max]);
+    }
+
+    public static function costRateNotFound(): self
+    {
+        return new self('cost_rate_not_found', 404);
+    }
+
+    /** A cost rate is only for someone on a team of the company's projects. */
+    public static function notOnAnyTeam(): self
+    {
+        return new self('not_on_any_team', 422, [], ['field' => 'user_id']);
+    }
+
     /** Someone with projects.work changes only tasks they are on. */
     public static function notYourTask(): self
     {

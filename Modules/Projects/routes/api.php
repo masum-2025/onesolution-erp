@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Projects\Http\Controllers\BudgetController;
 use Modules\Projects\Http\Controllers\FileController;
 use Modules\Projects\Http\Controllers\InboxController;
 use Modules\Projects\Http\Controllers\MilestoneController;
@@ -28,6 +29,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         // Timesheets (PJ-6): the person's own week over all projects, and time waiting for their approval.
         Route::get('timesheet', [TimesheetController::class, 'week']);
         Route::get('timesheet/waiting', [TimesheetController::class, 'waiting']);
+        // Budgets (PJ-7): what one hour of each person costs the company (projects.bill, payroll.view).
+        Route::get('cost-rates', [BudgetController::class, 'rates']);
         // Renewal requests from connected clients (optional, over a business connection).
         Route::get('requests', [InboxController::class, 'index']);
         Route::get('templates', [TemplateController::class, 'index']);
@@ -44,12 +47,15 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('{project}/files', [FileController::class, 'index']);
         Route::get('{project}/files/{file}/link', [FileController::class, 'link']);
         Route::get('{project}/time', [TimesheetController::class, 'index']);
+        Route::get('{project}/budget', [BudgetController::class, 'show']);
 
         Route::middleware('throttle:projects-writes')->group(function () {
             Route::post('clients', [ProjectController::class, 'addClient']);
             Route::post('requests/{incoming}/accept', [InboxController::class, 'accept']);
             Route::post('requests/{incoming}/decline', [InboxController::class, 'decline']);
             Route::post('timesheet/submit', [TimesheetController::class, 'submit']);
+            Route::post('cost-rates', [BudgetController::class, 'setRate']);
+            Route::delete('cost-rates/{rate}', [BudgetController::class, 'removeRate']);
             Route::post('templates', [TemplateController::class, 'store']);
             Route::patch('templates/{template}', [TemplateController::class, 'update']);
             Route::post('', [ProjectController::class, 'store']);
@@ -90,6 +96,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::delete('{project}/time/{entry}', [TimesheetController::class, 'destroy']);
             Route::post('{project}/time/{entry}/unlock', [TimesheetController::class, 'unlock']);
             Route::patch('{project}/rate', [TimesheetController::class, 'rate']);
+            // Budget (PJ-7): lines changed by projects.bill, audited.
+            Route::post('{project}/budget', [BudgetController::class, 'store']);
+            Route::patch('{project}/budget/{line}', [BudgetController::class, 'update']);
+            Route::delete('{project}/budget/{line}', [BudgetController::class, 'destroy']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

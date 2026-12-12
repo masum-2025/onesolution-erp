@@ -99,6 +99,10 @@ return [
         'nothing_to_submit' => 'There is no new or returned time in this week to send. Write your time first.',
         'nothing_to_bill' => 'There is no approved billable time left to bill on this project.',
         'no_hourly_rate' => 'This project has no hourly rate yet. Set the price of one hour first.',
+        'budget_line_not_found' => 'This budget line was not found. It may have been removed; reload the budget.',
+        'too_many_budget_lines' => 'A budget can have at most :max lines. Join small lines into one, or ask your administrator to raise the limit.',
+        'cost_rate_not_found' => 'This cost rate was not found. It may have been removed; reload the list.',
+        'not_on_any_team' => 'A cost rate can be set only for someone on a project team of this company. Add the person to a project first.',
         'too_many_files' => 'A project can have at most :max files. Remove files you no longer need, or ask your administrator to raise the limit.',
     ],
     'validation' => [

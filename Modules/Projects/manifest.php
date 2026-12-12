@@ -74,6 +74,9 @@ return [
         // PJ-6: timesheets: how many days back a person may write or change their own time; the most minutes one person writes in a day (all projects).
         $rule('timesheet_edit_days', 'integer', 7, ['schema' => ['minimum' => 0, 'maximum' => 90], 'sort_order' => 160]),
         $rule('timesheet_max_day_minutes', 'integer', 960, ['schema' => ['minimum' => 60, 'maximum' => 1440], 'sort_order' => 170]),
+        // PJ-7: budget: the % of the budget used at which it warns (over 100: over); the most lines in one budget.
+        $rule('budget_warn_percent', 'integer', 80, ['schema' => ['minimum' => 1, 'maximum' => 100], 'sort_order' => 180]),
+        $rule('max_budget_lines', 'integer', 50, ['schema' => ['minimum' => 5, 'maximum' => 200], 'sort_order' => 190]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

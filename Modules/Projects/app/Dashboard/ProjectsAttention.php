@@ -7,6 +7,7 @@ use App\Platform\Attention\Contracts\AttentionProvider;
 use App\Platform\Tenancy\Context\CurrentContext;
 use Illuminate\Support\Facades\Gate;
 use Modules\Projects\Models\Task;
+use Modules\Projects\Services\Budgets;
 use Modules\Projects\Services\Inbox;
 use Modules\Projects\Services\Tasks;
 use Modules\Projects\Services\Timesheets;
@@ -34,6 +35,13 @@ final class ProjectsAttention implements AttentionProvider
         $time = app(Timesheets::class)->waiting($unit, $context->user())->count();
         if ($time > 0) {
             $items[] = new AttentionItem('projects.time', __('projects::dashboard.attention_time'), $time, '/projects/timesheet?tab=approve', 'warn');
+        }
+        // PJ-7: open projects near or over their budget (who sees budgets).
+        if (Gate::allows('projects.bill', $unit) || Gate::allows('payroll.view', $unit)) {
+            $budgets = app(Budgets::class)->needingAttention($unit, $context->user());
+            if ($budgets > 0) {
+                $items[] = new AttentionItem('projects.budget', __('projects::dashboard.attention_budget'), $budgets, '/projects', 'warn');
+            }
         }
         $today = $this->todayAt($context);
         $mine = app(Tasks::class)->mine($unit, $context->user());

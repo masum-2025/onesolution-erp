@@ -69,4 +69,12 @@ return [
         'label' => 'Clients see shared files in the portal',
         'description' => 'On: a client sees and opens the files of their projects that are marked "share with client". Other files are never shown.',
     ],
+    'budget_warn_percent' => [
+        'label' => 'Warn when the budget is used up to (%)',
+        'description' => 'When a project\'s cost reaches this share of its budget, the budget turns yellow and shows on the dashboard. Over 100% it turns red.',
+    ],
+    'max_budget_lines' => [
+        'label' => 'Most lines in one budget',
+        'description' => 'The most budget lines (categories with an amount) one project can have.',
+    ],
 ];
