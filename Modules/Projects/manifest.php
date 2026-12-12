@@ -63,6 +63,10 @@ return [
         $rule('portal_shows_milestones', 'boolean', true, ['sort_order' => 100]),
         // PJ-4: steps in one template.
         $rule('max_template_tasks', 'integer', 200, ['schema' => ['minimum' => 10, 'maximum' => 500], 'sort_order' => 110]),
+        // PJ-4c: the starter project templates (database/data/project-templates.php) a company gets; empty: none.
+        $rule('starter_templates', 'multi_enum', ['consultancy', 'it_agency', 'construction', 'event'], [
+            'schema' => ['items' => ['enum' => ['consultancy', 'it_agency', 'construction', 'event']]], 'sort_order' => 120,
+        ]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

@@ -9,6 +9,7 @@ use App\Platform\Rules\RuleResolver;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use App\Platform\Tenancy\Scopes\OrganizationScope;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Modules\Projects\Exceptions\ProjectsException;
 use Modules\Projects\Models\Member;
@@ -45,6 +46,10 @@ class Templates
      */
     public function usableAt(Organization $unit, bool $all = false, ?string $kind = null): Collection
     {
+        if (in_array($unit->type, [OrganizationType::Company, OrganizationType::Branch], true)) {
+            $this->addStarters($this->place->companyOf($unit));
+        }
+
         return $this->place->query(Template::class, $unit, $this->place->templateOwners($unit))
             ->when(! $all, fn ($query) => $query->where('is_active', true))
             ->when($kind !== null, fn ($query) => $query->where('kind', $kind))
@@ -87,7 +92,7 @@ class Templates
     /**
      * @param  array{kind?: string, name: array<string, string>, service?: string|null, is_active?: bool, base_version?: int, planned_days?: int|null, steps: list<array<string, mixed>>, milestones?: list<array<string, mixed>>, roles?: list<array<string, mixed>>}  $data
      */
-    public function save(Organization $owner, ?Template $template, array $data, User $actor): Template
+    public function save(Organization $owner, ?Template $template, array $data, ?User $actor): Template
     {
         $this->assertOwner($owner, $template);
         $kind = $template?->kind ?? ($data['kind'] ?? Template::TASKS);
@@ -209,6 +214,39 @@ class Templates
 
             return $template;
         });
+    }
+
+    /**
+     * The starter project templates (PJ-4c) the company's rule offers and it
+     * does not have yet, copied as its own (once each; never changed after).
+     */
+    public function addStarters(Organization $company): void
+    {
+        $wanted = (array) $this->rules->get('projects.starter_templates', $this->contexts->forOrganization($company));
+        if ($wanted === []) {
+            return;
+        }
+        $have = $this->place->query(Template::class, $company, [$company->getKey()])->whereNotNull('starter_key')->pluck('starter_key')->all();
+        $missing = array_filter(require module_path('Projects', 'database/data/project-templates.php'),
+            fn (array $starter) => in_array($starter['key'], $wanted, true) && ! in_array($starter['key'], $have, true));
+        foreach ($missing as $starter) {
+            try {
+                $this->place->transaction($company, function () use ($company, $starter) {
+                    $template = $this->save($company, null, [
+                        'kind' => Template::PROJECT,
+                        'name' => $starter['name'],
+                        'service' => $starter['service'] ?? null,
+                        'planned_days' => $starter['planned_days'] ?? null,
+                        'milestones' => array_map(fn (array $row) => ['title' => $row[0], 'due_after_days' => $row[1], 'share_bp' => $row[2]], $starter['milestones'] ?? []),
+                        'roles' => array_map(fn (array $row) => ['role' => $row[0], 'label' => $row[1], 'people' => $row[2]], $starter['roles'] ?? []),
+                        'steps' => array_map(fn (array $row) => ['title' => $row[0], 'due_after_days' => $row[1], 'priority' => $row[2], 'milestone' => $row[3], 'checklist' => $row[4]], $starter['steps']),
+                    ], null);
+                    $template->forceFill(['starter_key' => $starter['key']])->save();
+                });
+            } catch (UniqueConstraintViolationException) {
+                // Copied at the same moment by another request: once is enough.
+            }
+        }
     }
 
     private function assertOwner(Organization $owner, ?Template $template): void

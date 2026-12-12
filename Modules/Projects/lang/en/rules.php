@@ -41,6 +41,10 @@ return [
         'label' => 'Steps in one template',
         'description' => 'The most steps (tasks) one task or project template may have.',
     ],
+    'starter_templates' => [
+        'label' => 'Starter project templates',
+        'description' => 'Ready-made project templates a company gets as its own (consultancy, website or app, construction, event). Choose none to start empty.',
+    ],
     'portal_shows_milestones' => [
         'label' => 'Clients see milestones in the portal',
         'description' => 'On: a client sees their projects\' milestones with dates and progress in the portal (never the amounts).',

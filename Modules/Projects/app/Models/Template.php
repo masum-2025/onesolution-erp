@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /** The usual steps of a kind of work (e.g. "BSCI audit"), kept by a group or a company; switched off, never removed. */
-#[Fillable(['organization_id', 'service', 'is_active', 'version', 'kind', 'planned_days'])]
+#[Fillable(['organization_id', 'service', 'is_active', 'version', 'kind', 'planned_days', 'starter_key'])]
 class Template extends Model
 {
     use BelongsToOrganization, HasTranslatedTexts, HasUlids, UsesTenantDatabase;

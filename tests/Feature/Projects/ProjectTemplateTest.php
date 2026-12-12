@@ -59,6 +59,8 @@ beforeEach(function () {
             ['role' => 'viewer', 'people' => 1],
         ],
     ];
+    // Without the starter templates (PJ-4c, StarterTemplatesTest): only what these tests make.
+    orgRule($this->w->c1, 'projects.starter_templates', []);
     $this->template = fn (array $data) => $this->asToken($this->manager)->postJson(($this->api)('templates'), $data);
 });
 

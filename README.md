@@ -1675,6 +1675,12 @@ is needed; CRM is used for clients when it is on.
   role, and says the due day comes from its length. The project page has "From a template"
   (tick steps, choose the milestone) and "Save as template"; the task panel has "Keep in a
   template".
+  Starter templates (PJ-4c): `Modules/Projects/database/data/project-templates.php` holds ready
+  project templates (consultancy, website or app, construction or interior, event; English and
+  Bangla). A company gets the ones rule `projects.starter_templates` offers (all four unless a
+  partner, plan, group or company narrows it; empty = none) the first time its templates are
+  read, as its own (`starter_key`, copied once; switched off rather than removed, never copied
+  again). A new starter in the file reaches companies that do not have it yet.
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`
