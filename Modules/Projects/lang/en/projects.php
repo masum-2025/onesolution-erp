@@ -85,5 +85,12 @@ return [
         'step_milestone' => 'Step :step names a milestone this template does not have. Choose one of its milestones.',
         'no_steps_chosen' => 'Choose at least one step of the template to add.',
         'milestone_no_amount' => 'This milestone has no amount to bill. Enter its share of the price first.',
+        'file_not_found' => 'This file was not found on this project. It may have been removed; open the project again.',
+        'too_many_files' => 'A project can have at most :max files. Remove files you no longer need, or ask your administrator to raise the limit.',
+    ],
+    'validation' => [
+        'file_type' => 'This file type cannot be added. Use one of: :types.',
+        'file_size' => 'The file is too large. Files up to :max MB can be added; make it smaller (for example, save a PDF or picture at a lower quality).',
+        'file_not_saved' => 'The file could not be saved. Try again in a moment.',
     ],
 ];

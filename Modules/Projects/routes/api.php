@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Projects\Http\Controllers\FileController;
 use Modules\Projects\Http\Controllers\InboxController;
 use Modules\Projects\Http\Controllers\MilestoneController;
 use Modules\Projects\Http\Controllers\MoneyController;
@@ -35,6 +36,9 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('{project}/team', [TeamController::class, 'index']);
         Route::get('{project}/milestones', [MilestoneController::class, 'index']);
         Route::get('{project}/money', [MoneyController::class, 'show']);
+        // Files (PJ-5): the list (only the list is kept offline) and a short signed link to open one.
+        Route::get('{project}/files', [FileController::class, 'index']);
+        Route::get('{project}/files/{file}/link', [FileController::class, 'link']);
 
         Route::middleware('throttle:projects-writes')->group(function () {
             Route::post('clients', [ProjectController::class, 'addClient']);
@@ -68,6 +72,9 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::post('{project}/milestones/{milestone}/status', [MilestoneController::class, 'status']);
             Route::post('{project}/milestones/{milestone}/bill', [MilestoneController::class, 'bill']);
             Route::delete('{project}/milestones/{milestone}', [MilestoneController::class, 'destroy']);
+            Route::post('{project}/files', [FileController::class, 'store']);
+            Route::patch('{project}/files/{file}', [FileController::class, 'update']);
+            Route::delete('{project}/files/{file}', [FileController::class, 'destroy']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

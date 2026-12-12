@@ -241,6 +241,16 @@ class ProjectsException extends TenancyException
         return new self('milestone_billed', 409);
     }
 
+    public static function fileNotFound(): self
+    {
+        return new self('file_not_found', 404);
+    }
+
+    public static function tooManyFiles(int $max): self
+    {
+        return new self('too_many_files', 422, ['max' => $max]);
+    }
+
     /** A milestone with no amount has nothing to bill. */
     public static function milestoneNoAmount(): self
     {

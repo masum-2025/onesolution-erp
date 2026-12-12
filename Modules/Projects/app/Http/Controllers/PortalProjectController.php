@@ -14,16 +14,19 @@ use Illuminate\Http\Request;
 use Modules\Projects\Exceptions\ProjectsException;
 use Modules\Projects\Models\Milestone;
 use Modules\Projects\Models\Project;
+use Modules\Projects\Models\ProjectFile;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Portal\ClientSubjects;
 use Modules\Projects\Services\Clients;
+use Modules\Projects\Services\ProjectFiles;
 use Modules\Projects\Services\Workplace;
 
 /**
  * A client's projects in the company's portal (B2B2C): only those of the
  * clients the company linked to the member, read only. Status, dates, tasks
  * done of all and (by rule) the task titles with their status and due day,
- * and the milestones with their dates and progress (PJ-3); never the people, notes, descriptions, money or other clients. Anything
+ * the milestones with their dates and progress (PJ-3) and (by rule) the
+ * files shared with the client (PJ-5); never the people, notes, descriptions, money or other clients. Anything
  * else is the same 404.
  */
 class PortalProjectController extends Controller
@@ -35,6 +38,7 @@ class PortalProjectController extends Controller
         private CurrentContext $context,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private ProjectFiles $files,
     ) {}
 
     public function show(Request $request): JsonResponse
@@ -66,6 +70,8 @@ class PortalProjectController extends Controller
             ->whereIn('project_id', $projects->modelKeys())->orderBy('created_at')->orderBy('id')
             ->get(['id', 'project_id', 'title', 'due_on', 'status'])
             ->sortBy(fn (Milestone $milestone) => [$milestone->due_on === null ? 1 : 0, $milestone->due_on?->toDateString() ?? ''])->groupBy('project_id');
+        $showsFiles = (bool) $this->rules->get('projects.portal_shows_files', $this->contexts->forOrganization($organization));
+        $files = ! $showsFiles || $projects->isEmpty() ? collect() : $this->files->sharedOf($organization->getKey(), $projects->modelKeys());
         $today = $company === null ? null : $this->place->today($company)->toDateString();
 
         return response()->json(['data' => [
@@ -73,7 +79,7 @@ class PortalProjectController extends Controller
             'clients' => collect($contacts)->map(fn (array $contact) => [
                 'id' => $contact['id'],
                 'name' => $contact['name'],
-                'projects' => $projects->where('client_contact_id', $contact['id'])->map(function (Project $project) use ($tasks, $titles, $today, $showsMilestones, $milestones) {
+                'projects' => $projects->where('client_contact_id', $contact['id'])->map(function (Project $project) use ($tasks, $titles, $today, $showsMilestones, $milestones, $showsFiles, $files) {
                     $mine = $tasks->get($project->getKey(), collect());
 
                     return [
@@ -102,6 +108,15 @@ class PortalProjectController extends Controller
                             'status' => $milestone->status === Milestone::OPEN ? Milestone::OPEN : Milestone::DONE,
                             'tasks_total' => $mine->where('milestone_id', $milestone->getKey())->count(),
                             'tasks_done' => $mine->where('milestone_id', $milestone->getKey())->where('status', Task::DONE)->count(),
+                        ])->values(),
+                        // Only the files shared with the client; each opens through a short signed link.
+                        'files' => ! $showsFiles ? null : $files->get($project->getKey(), collect())->map(fn (ProjectFile $file) => [
+                            'id' => $file->getKey(),
+                            'title' => $file->title,
+                            'type' => ProjectFiles::MIME_TYPES[$file->mime] ?? null,
+                            'size_bytes' => $file->size_bytes,
+                            'created_at' => $file->created_at?->toIso8601String(),
+                            'url' => $this->files->link($file),
                         ])->values(),
                     ];
                 })->values(),

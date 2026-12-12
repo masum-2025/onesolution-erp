@@ -67,6 +67,10 @@ return [
         $rule('starter_templates', 'multi_enum', ['consultancy', 'it_agency', 'construction', 'event'], [
             'schema' => ['items' => ['enum' => ['consultancy', 'it_agency', 'construction', 'event']]], 'sort_order' => 120,
         ]),
+        // PJ-5: files on projects and tasks: the largest file, the most files on one project; whether a client sees the shared ones.
+        $rule('max_file_mb', 'integer', 10, ['schema' => ['minimum' => 1, 'maximum' => 50], 'sort_order' => 130]),
+        $rule('max_files', 'integer', 200, ['schema' => ['minimum' => 10, 'maximum' => 2000], 'sort_order' => 140]),
+        $rule('portal_shows_files', 'boolean', true, ['sort_order' => 150]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

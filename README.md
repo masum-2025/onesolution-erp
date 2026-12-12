@@ -1681,6 +1681,17 @@ is needed; CRM is used for clients when it is on.
   partner, plan, group or company narrows it; empty = none) the first time its templates are
   read, as its own (`starter_key`, copied once; switched off rather than removed, never copied
   again). A new starter in the file reaches companies that do not have it yet.
+- **Files (PJ-5a):** `prj_files` (title, `task_id` or none, mime, size, `shared_with_client`,
+  `op_id`, `version`). Kept on the private `local` disk under `projects/{unit}/{project}/`,
+  never public; opened only through a 5-minute signed link (`GET …/files/{file}/link`, then
+  `/files/projects/{organization}/{file}`), every opening audited, dead while Projects is off.
+  Recognised by content: PDF, JPG, PNG, WEBP, DOCX, XLSX, PPTX (never SVG, HTML or archives);
+  rules `projects.max_file_mb` (10) and `projects.max_files` (200 per project). Who runs the
+  tasks adds, renames, shares and removes; a task's people add to their task and rename or
+  remove their own; everyone who sees the project lists and opens them. Only while the project
+  is open (`project_closed`); a closed project keeps its files. The portal shows a client only
+  the shared files of their projects (rule `projects.portal_shows_files`). Offline: only the
+  list is cached, never a file.
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`

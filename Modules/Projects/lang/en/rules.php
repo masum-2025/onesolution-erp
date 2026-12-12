@@ -49,4 +49,16 @@ return [
         'label' => 'Clients see milestones in the portal',
         'description' => 'On: a client sees their projects\' milestones with dates and progress in the portal (never the amounts).',
     ],
+    'max_file_mb' => [
+        'label' => 'Largest file (MB)',
+        'description' => 'The largest file that can be added to a project or a task, in MB.',
+    ],
+    'max_files' => [
+        'label' => 'Files on one project',
+        'description' => 'The most files one project (with its tasks) may have.',
+    ],
+    'portal_shows_files' => [
+        'label' => 'Clients see shared files in the portal',
+        'description' => 'On: a client sees and opens the files of their projects that are marked "share with client". Other files are never shown.',
+    ],
 ];
