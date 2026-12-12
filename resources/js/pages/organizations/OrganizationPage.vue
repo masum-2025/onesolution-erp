@@ -17,7 +17,7 @@ import MoveDialog from './MoveDialog.vue';
 import OrganizationFormDialog from './OrganizationFormDialog.vue';
 import { api } from '@/lib/http';
 import { useResource } from '@/lib/useResource';
-import { allowedParents, ancestorsOf, childTypesFor, subtreeIds, visibleOrganizations } from '@/lib/organizations';
+import { allowedParents, ancestorsOf, childTypesFor, maxDepth, roomBelow, subtreeIds, visibleOrganizations } from '@/lib/organizations';
 import { can, currentOrganization } from '@/lib/session';
 import { loadSectors } from '@/lib/packaging';
 import { formatDate } from '@/lib/format';
@@ -34,6 +34,7 @@ const organization = useResource(() => api(`/api/organizations/${id.value}`).the
 const settings = useResource(() => api(`/api/organizations/${id.value}/settings`).then((response) => response.data));
 const list = useResource(() => visibleOrganizations());
 const rules = useResource(() => allowedParents(context.id).catch(() => ({})));
+const depthLimit = useResource(() => maxDepth(context.id).catch(() => null));
 const sectors = useResource(() => loadSectors().catch(() => []));
 const sectorName = (key) => (sectors.data.value ?? []).find((sector) => sector.key === key)?.name ?? key;
 
@@ -58,7 +59,8 @@ const creating = ref(false);
 const moving = ref(false);
 
 const childTypes = (parentType) => childTypesFor(parentType, rules.data.value ?? {});
-const canAddChild = computed(() => manage.value && org.value && childTypes(org.value.type).length > 0);
+// Room for one more level under it: tenancy.max_depth (the server checks again).
+const canAddChild = computed(() => manage.value && org.value && childTypes(org.value.type).length > 0 && roomBelow(org.value, depthLimit.data.value));
 const canMove = computed(() => can('organizations.move') && org.value && org.value.type !== 'group' && org.value.id !== context.id);
 
 const moveAllowed = (candidate) => {
@@ -206,7 +208,7 @@ const STATUS_TONES = { active: 'ok', suspended: 'warn', archived: 'neutral' };
                 :open="creating"
                 mode="create"
                 :parent-id="org.id"
-                :parent-allowed="(candidate) => candidate.status === 'active' && childTypes(candidate.type).length > 0"
+                :parent-allowed="(candidate) => candidate.status === 'active' && childTypes(candidate.type).length > 0 && roomBelow(candidate, depthLimit.data.value)"
                 :child-types="childTypes"
                 @close="creating = false"
                 @saved="(created) => router.push(`/organizations/${created.id}`)"

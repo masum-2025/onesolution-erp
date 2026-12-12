@@ -178,7 +178,7 @@ const inheritHint = t('orgs.form.inherit_hint');
                 <AppField :label="t('orgs.form.type')" :error="errors.type" :hint="form.parent_id && !types.length ? t('orgs.form.no_child_types') : ''">
                     <template #default="{ id, invalid, describedby }">
                         <select :id="id" v-model="form.type" class="field-input" :disabled="!types.length" :aria-invalid="invalid || undefined" :aria-describedby="describedby">
-                            <option v-for="type in types" :key="type" :value="type">{{ t(`core.org_types.${type}`) }}</option>
+                            <option v-for="type in types" :key="type" :value="type">{{ t(type === parent?.type ? `core.org_types.sub_${type}` : `core.org_types.${type}`) }}</option>
                         </select>
                     </template>
                 </AppField>

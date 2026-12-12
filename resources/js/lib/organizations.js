@@ -33,6 +33,19 @@ export async function allowedParents(organizationId) {
     });
 }
 
+/** How deep the tree may go, from the rule tenancy.max_depth (the top is depth 0). Null when unknown. */
+export async function maxDepth(organizationId) {
+    return cached('max-depth', async () => {
+        const { data } = await api(`/api/organizations/${organizationId}/rules/tenancy.max_depth`);
+        return Number.isInteger(data.value) ? data.value : null;
+    });
+}
+
+/** Whether a unit at this depth may still hold another level (the server checks again). */
+export function roomBelow(unit, limit) {
+    return limit == null || unit.depth + 1 <= limit;
+}
+
 /** Unit types that may be created under a parent of the given type (groups come from the partner). */
 export function childTypesFor(parentType, rules) {
     return Object.entries(rules)

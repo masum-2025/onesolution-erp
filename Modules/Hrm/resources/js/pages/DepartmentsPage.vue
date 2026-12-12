@@ -46,11 +46,12 @@ const exported = computed(() => ({
         { key: 'employees', label: t('hrm.export.people'), type: 'number' },
         { key: 'status', label: t('hrm.export.status'), value: (row) => (row.status === 'active' ? t('hrm.export.open') : t('hrm.departments.closed_badge')) },
     ],
-    rows: places.value.flatMap((place) => place.shown.map((department) => ({ ...department, branch: place.name }))),
+    rows: places.value.flatMap((place) => place.shown.map((department) => ({ ...department, name: department.path ?? department.name, branch: place.name }))),
 }));
 
-// One dialog: a new department at a branch, a new one at every branch, or a new name.
-const editing = ref(null); // null | { mode: 'new', placeId } | { mode: 'all' } | { mode: 'rename', department }
+// One dialog: a new department at a branch, a sub-department under a department,
+// a new one at every branch, or a new name.
+const editing = ref(null); // null | { mode: 'new' } | { mode: 'sub', department } | { mode: 'all' } | { mode: 'rename', department }
 const saving = ref(false);
 const errors = ref({});
 const form = reactive({ name_en: '', name_bn: '', place_id: '' });
@@ -62,10 +63,12 @@ function open(mode, target = null) {
         place_id: mode === 'new' ? target?.id ?? managed.value[0]?.id ?? '' : '',
     });
     errors.value = {};
-    editing.value = { mode, department: mode === 'rename' ? target : null };
+    editing.value = { mode, department: mode === 'rename' || mode === 'sub' ? target : null };
 }
 
 const name = () => ({ en: form.name_en.trim(), ...(form.name_bn.trim() ? { bn: form.name_bn.trim() } : {}) });
+// "Add at every branch" looks only at the departments right under each branch, not sub-departments.
+const topLevel = (place) => place.departments.filter((department) => !department.level);
 const sameName = (department) => (department.names.en ?? '').trim().toLowerCase() === form.name_en.trim().toLowerCase();
 
 async function save() {
@@ -79,9 +82,12 @@ async function save() {
         } else if (mode === 'new') {
             await hrm.createDepartment(form.place_id, name());
             toast.success(t('hrm.departments.added'));
+        } else if (mode === 'sub') {
+            await hrm.createDepartment(department.id, name());
+            toast.success(t('hrm.departments.added_sub', { name: department.name }));
         } else {
             // Every open branch that has no department of this name yet.
-            const missing = managed.value.filter((place) => !place.departments.some(sameName));
+            const missing = managed.value.filter((place) => !topLevel(place).some(sameName));
             for (const place of missing) await hrm.createDepartment(place.id, name());
             toast.success(t('hrm.departments.added_all', { count: missing.length }));
         }
@@ -110,7 +116,7 @@ async function setOpen(department, opened) {
 }
 
 const fieldError = (key) => errors.value[key]?.[0] ?? null;
-const missingCount = computed(() => managed.value.filter((place) => !place.departments.some(sameName)).length);
+const missingCount = computed(() => managed.value.filter((place) => !topLevel(place).some(sameName)).length);
 </script>
 
 <template>
@@ -146,13 +152,19 @@ const missingCount = computed(() => managed.value.filter((place) => !place.depar
                 </header>
                 <p v-if="!place.shown.length" class="px-5 py-4 text-[13px] text-muted">{{ t('hrm.departments.none_here') }}</p>
                 <ul v-else class="divide-y divide-line">
-                    <li v-for="department in place.shown" :key="department.id" class="flex items-center gap-3 px-5 py-3">
+                    <li v-for="department in place.shown" :key="department.id" class="flex items-center gap-3 py-3 pe-5"
+                        :style="{ paddingInlineStart: `${1.25 + (department.level ?? 0) * 1.25}rem` }">
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate text-[13.5px] font-medium text-fg">{{ department.name }}</span>
+                            <span class="block truncate text-[13.5px] font-medium text-fg">
+                                <span v-if="department.level" class="text-muted" aria-hidden="true">↳ </span>{{ department.name }}
+                            </span>
+                            <span v-if="department.level" class="sr-only">{{ t('hrm.departments.sub_of', { path: department.path }) }}</span>
                             <RouterLink class="text-[12px] text-muted hover:text-fg hover:underline" :to="{ name: 'hrm', query: { unit_id: department.id } }">{{ t('hrm.departments.people', { count: department.employees }) }}</RouterLink>
                         </span>
                         <AppBadge v-if="department.status !== 'active'" tone="outline">{{ t('hrm.departments.closed_badge') }}</AppBadge>
                         <template v-if="place.can_manage">
+                            <AppButton v-if="department.status === 'active' && department.can_add_sub" size="icon-sm" variant="ghost" :icon="Plus"
+                                :title="t('hrm.departments.add_sub', { name: department.name })" :aria-label="t('hrm.departments.add_sub', { name: department.name })" @click="open('sub', department)" />
                             <AppButton size="icon-sm" variant="ghost" :icon="PenLine" :aria-label="t('hrm.departments.rename', { name: department.name })" @click="open('rename', department)" />
                             <AppButton v-if="department.status === 'active'" size="icon-sm" variant="ghost" :icon="Archive" :disabled="department.employees > 0"
                                 :title="department.employees > 0 ? t('hrm.departments.close_blocked') : t('hrm.departments.close')"
@@ -165,7 +177,7 @@ const missingCount = computed(() => managed.value.filter((place) => !place.depar
         </div>
 
         <AppDialog :open="editing !== null"
-            :title="editing?.mode === 'rename' ? t('hrm.departments.rename', { name: editing.department.name }) : editing?.mode === 'all' ? t('hrm.departments.add_all') : t('hrm.departments.add')"
+            :title="editing?.mode === 'rename' ? t('hrm.departments.rename', { name: editing.department.name }) : editing?.mode === 'sub' ? t('hrm.departments.add_sub', { name: editing.department.path ?? editing.department.name }) : editing?.mode === 'all' ? t('hrm.departments.add_all') : t('hrm.departments.add')"
             @close="editing = null">
             <form id="hrm-department" class="grid gap-4 sm:grid-cols-2" novalidate @submit.prevent="save">
                 <AppField v-if="editing?.mode === 'new'" v-slot="{ id }" :label="t('hrm.departments.place')" :error="fieldError('parent_id')" class="sm:col-span-2">

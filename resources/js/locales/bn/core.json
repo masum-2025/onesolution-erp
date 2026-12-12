@@ -140,6 +140,8 @@
         "company": "কোম্পানি",
         "branch": "শাখা",
         "department": "বিভাগ",
+        "sub_branch": "উপ-শাখা",
+        "sub_department": "উপ-বিভাগ",
         "personal": "ব্যক্তিগত"
     },
     "palette": {

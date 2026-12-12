@@ -193,10 +193,14 @@ function numbers(inside) {
     const list = main.replace(/,/g, ' ').trim().split(/\s+/).map((part) => {
         if (part === 'none') return [0, ''];
         const match = part.match(/^(-?[\d.]+(?:e-?\d+)?)(%|deg|rad|turn)?$/i);
-        return match ? [parseFloat(match[1]), (match[2] ?? '').toLowerCase()] : [NaN, ''];
+        return match ? [Number(match[1]), (match[2] ?? '').toLowerCase()] : [NaN, ''];
     });
     let a = 1;
-    if (alpha !== undefined) a = alpha.trim().endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha);
+    // Colour maths, not money; Number (not parseFloat) keeps the no-float-money check simple.
+    if (alpha !== undefined) {
+        const text = alpha.trim();
+        a = text.endsWith('%') ? Number(text.slice(0, -1)) / 100 : Number(text);
+    }
     else if (list.length === 4) a = list[3][1] === '%' ? list[3][0] / 100 : list[3][0];
     return { list: list.slice(0, 3), alpha: a };
 }

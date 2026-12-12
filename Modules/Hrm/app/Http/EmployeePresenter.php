@@ -255,11 +255,13 @@ class EmployeePresenter
     private function placeOf(string $unitId): array
     {
         $unit = $this->unit($unitId);
-        $place = $unit === null ? ['place' => $unitId, 'department' => null] : app(Units::class)->placeOf($unit);
+        $place = $unit === null ? ['place' => $unitId, 'department' => null, 'trail' => []]
+            : app(Units::class)->placeOf($unit, fn (string $id) => $this->unit($id));
 
         return [
             'branch' => ['id' => $place['place'], 'name' => $this->unitName($place['place'])],
-            'department' => $place['department'] === null ? null : ['id' => $place['department'], 'name' => $this->unitName($place['department'])],
+            // A sub-department is named with the departments above it: "Production › Cutting".
+            'department' => $place['department'] === null ? null : ['id' => $place['department'], 'name' => implode(' › ', array_map(fn (string $id) => $this->unitName($id), $place['trail']))],
         ];
     }
 }

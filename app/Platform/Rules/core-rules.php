@@ -34,8 +34,10 @@ return [
             'group' => ['root'],
             // A single company stands alone at the top; several can share a group.
             'company' => ['root', 'group'],
-            'branch' => ['company'],
-            'department' => ['branch', 'company'],
+            // A branch may hold sub-branches (outlets) and a department sub-departments;
+            // tenancy.max_depth keeps the tree shallow. A partner can switch either off.
+            'branch' => ['company', 'branch'],
+            'department' => ['branch', 'company', 'department'],
         ],
         'label' => 'rules.core.tenancy_allowed_parents.label',
         'description' => 'rules.core.tenancy_allowed_parents.description',

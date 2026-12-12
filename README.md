@@ -49,6 +49,15 @@ Partner (house or white-label reseller)
   All subtree queries use `path LIKE 'prefix%'` — no recursive or vendor SQL.
 - Allowed parent types and max depth are rules: `tenancy.allowed_parents`, `tenancy.max_depth`
   (platform / partner level).
+- **Sub-branches and sub-departments (ORG-SUB):** by default a branch may sit under a branch
+  (an outlet under a branch) and a department under a department (Cutting under Production),
+  within `tenancy.max_depth` (6). A partner switches either off by setting
+  `tenancy.allowed_parents` without them. A sub-branch counts against the plan's branch limit.
+  Reports, stock and cost centres of a branch include everything below it (subtree). HR
+  (`Modules/Hrm/app/Services/Units::placeOf`) places a sub-department's people in the nearest
+  unit above it that is not a department and names it by its path ("Production › Cutting");
+  the employee import finds a department by name or path. Screens show "Sub-branch" /
+  "Sub-department" and stop offering a level below the depth limit.
 - `country_code`, `default_locale`, `timezone`, `currency_code`, `region`: `null` means
   inherit from the nearest ancestor, then `config('tenancy.defaults')`.
   `GET /api/organizations/{id}/settings` shows each value and where it comes from.

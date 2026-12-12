@@ -39,16 +39,35 @@ class Units
     }
 
     /**
-     * Where a unit sits for people: its branch (or the company) and its
-     * department, if the unit is one.
+     * Where a unit sits for people: its branch (or the company, or a
+     * sub-branch) and its department, if the unit is one. A sub-department
+     * sits in the nearest unit above it that is not a department; trail is
+     * the departments from that place down to the unit ("Production",
+     * "Cutting").
      *
-     * @return array{place: string, department: string|null}
+     * @param  (callable(string): ?Organization)|null  $find  looks a unit up by id (callers pass their own memo)
+     * @return array{place: string, department: string|null, trail: list<string>}
      */
-    public function placeOf(Organization $unit): array
+    public function placeOf(Organization $unit, ?callable $find = null): array
     {
-        return $unit->type === OrganizationType::Department && $unit->parent_id !== null
-            ? ['place' => $unit->parent_id, 'department' => $unit->getKey()]
-            : ['place' => $unit->getKey(), 'department' => null];
+        if ($unit->type !== OrganizationType::Department || $unit->parent_id === null) {
+            return ['place' => $unit->getKey(), 'department' => null, 'trail' => []];
+        }
+
+        $find ??= fn (string $id): ?Organization => Organization::query()->find($id);
+        $trail = [$unit->getKey()];
+        $current = $unit;
+        // The tree is at most tenancy.max_depth deep, so this walk is short.
+        while ($current->parent_id !== null && ($parent = $find($current->parent_id)) !== null) {
+            if ($parent->type !== OrganizationType::Department) {
+                return ['place' => $parent->getKey(), 'department' => $unit->getKey(), 'trail' => array_reverse($trail)];
+            }
+            $trail[] = $parent->getKey();
+            $current = $parent;
+        }
+
+        // Only departments above (cannot happen under the structure rule): the top one is the place.
+        return ['place' => $current->parent_id ?? $current->getKey(), 'department' => $unit->getKey(), 'trail' => array_reverse($trail)];
     }
 
     /**

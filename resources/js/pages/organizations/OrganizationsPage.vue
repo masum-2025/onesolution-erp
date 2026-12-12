@@ -11,7 +11,7 @@ import OrgTypeIcon from '@/components/OrgTypeIcon.vue';
 import OrgTreeNode from './OrgTreeNode.vue';
 import OrganizationFormDialog from './OrganizationFormDialog.vue';
 import { useResource } from '@/lib/useResource';
-import { allowedParents, ancestorsOf, buildTree, childTypesFor, visibleOrganizations } from '@/lib/organizations';
+import { allowedParents, ancestorsOf, buildTree, childTypesFor, maxDepth, roomBelow, visibleOrganizations } from '@/lib/organizations';
 import { can, currentOrganization } from '@/lib/session';
 import { formatNumber } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -21,6 +21,7 @@ const org = currentOrganization();
 
 const list = useResource(() => visibleOrganizations());
 const rules = useResource(() => allowedParents(org.id).catch(() => ({})));
+const depthLimit = useResource(() => maxDepth(org.id).catch(() => null));
 
 const query = ref('');
 const expanded = reactive(new Set());
@@ -61,7 +62,7 @@ const matches = computed(() => {
 });
 
 const childTypes = (parentType) => childTypesFor(parentType, rules.data.value ?? {});
-const parentAllowed = (candidate) => candidate.status === 'active' && childTypes(candidate.type).length > 0;
+const parentAllowed = (candidate) => candidate.status === 'active' && childTypes(candidate.type).length > 0 && roomBelow(candidate, depthLimit.data.value);
 
 function onCreated(created) {
     list.reload();

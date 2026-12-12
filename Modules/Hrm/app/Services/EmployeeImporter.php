@@ -406,9 +406,11 @@ class EmployeeImporter
         // A department by its name (in any language), under the row's branch (or the company).
         if (($name = $get('department')) !== null && ! isset($errors['unit_code'])) {
             $place = $this->units->placeOf($unit)['place'];
-            $departmentId = $lookups['departments'][$place][mb_strtolower(trim($name))] ?? null;
-            $found = $departmentId === null ? null : Organization::query()->find($departmentId);
-            if ($found === null) {
+            $departmentId = $lookups['departments'][$place][self::departmentKey($name)] ?? null;
+            $found = $departmentId === null || $departmentId === '' ? null : Organization::query()->find($departmentId);
+            if ($departmentId === '') {
+                $errors['department'] = __('hrm::hrm.validation.import_department_twice');
+            } elseif ($found === null) {
                 $errors['department'] = __('hrm::hrm.validation.import_department');
             } else {
                 $unit = $found;
@@ -491,22 +493,31 @@ class EmployeeImporter
     /**
      * Units, positions and managers of the company, looked up once per file.
      *
-     * @return array{units: array<string, string|null>, departments: array<string, array<string, string|null>>, positions: array<string, list<Position>>, managers: array<string, string>}
+     * @return array{units: array<string, string|null>, departments: array<string, array<string, string>>, positions: array<string, list<Position>>, managers: array<string, string>}
      */
     private function lookups(Organization $unit, Organization $company): array
     {
         $units = [];
         $departments = [];
-        foreach (Organization::query()->subtreeOf($unit)->get() as $candidate) {
+        $tree = Organization::query()->subtreeOf($unit)->get()->keyBy(fn (Organization $node) => (string) $node->getKey());
+        $find = function (string $id) use ($tree): ?Organization {
+            return $tree[$id] ??= Organization::query()->find($id);
+        };
+        foreach ($tree->all() as $candidate) {
             $code = mb_strtoupper($this->units->codeOf($candidate));
             // The same code twice is no code at all: the row must say which unit.
             $units[$code] = array_key_exists($code, $units) ? null : $candidate->getKey();
             if ($candidate->type === OrganizationType::Department && $candidate->status === OrganizationStatus::Active && $candidate->parent_id !== null) {
-                foreach (array_filter($candidate->texts('name')) as $text) {
-                    $key = mb_strtolower(trim((string) $text));
-                    // Two departments of one branch with the same name: neither is meant.
-                    $departments[$candidate->parent_id][$key] = isset($departments[$candidate->parent_id][$key]) && $departments[$candidate->parent_id][$key] !== $candidate->getKey()
-                        ? null : $candidate->getKey();
+                // A sub-department belongs to the branch above its departments; it is found by
+                // its own name or by its path from there ("Production › Cutting").
+                $place = $this->units->placeOf($candidate, $find);
+                foreach (array_filter($candidate->texts('name')) as $locale => $text) {
+                    $path = implode(' › ', array_map(fn (string $id) => (string) ($find($id)?->texts('name')[$locale] ?? $find($id)?->displayName()), $place['trail']));
+                    foreach (array_unique([self::departmentKey((string) $text), self::departmentKey($path)]) as $key) {
+                        // Two departments of one branch with the same name: neither is meant ('' = say the path).
+                        $taken = $departments[$place['place']][$key] ?? null;
+                        $departments[$place['place']][$key] = $taken === null || $taken === $candidate->getKey() ? $candidate->getKey() : '';
+                    }
                 }
             }
         }
@@ -528,6 +539,17 @@ class EmployeeImporter
         $roles = Role::query()->whereIn('organization_id', $scope)->get();
 
         return ['units' => $units, 'departments' => $departments, 'positions' => $positions, 'managers' => $managers, 'roles' => $roles];
+    }
+
+    /**
+     * A department name or path as typed in a file, made comparable:
+     * "Production > Cutting", "production›cutting" and "Production › Cutting" are one key.
+     */
+    private static function departmentKey(string $text): string
+    {
+        $parts = array_filter(array_map('trim', preg_split('/[›>]/u', mb_strtolower($text)) ?: []), fn (string $part) => $part !== '');
+
+        return implode(' › ', $parts);
     }
 
     /**

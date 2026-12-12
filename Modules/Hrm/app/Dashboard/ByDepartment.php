@@ -8,6 +8,7 @@ use App\Platform\Tenancy\Context\CurrentContext;
 use App\Platform\Tenancy\Enums\OrganizationType;
 use App\Platform\Tenancy\Models\Organization;
 use Modules\Hrm\Enums\EmployeeStatus;
+use Modules\Hrm\Services\Units;
 
 /** Employed people per department: the six largest, the rest together, and those in no department. */
 final class ByDepartment implements DashboardWidget
@@ -33,14 +34,21 @@ final class ByDepartment implements DashboardWidget
         $counts = $perUnit->filter(fn (int $people, $id) => $departments->has($id))->sortDesc();
         $outside = $perUnit->reject(fn (int $people, $id) => $departments->has($id))->sum();
 
-        // The same name in two branches is told apart by the branch.
-        $names = $departments->map(fn (Organization $unit) => $unit->displayName());
+        // A sub-department is named by its path ("Production › Cutting"); the same name in
+        // two branches is told apart by the branch (or sub-branch) it sits in.
+        $known = $departments->all();
+        $find = function (string $id) use (&$known): ?Organization {
+            return $known[$id] ??= Organization::query()->find($id);
+        };
+        $units = app(Units::class);
+        $places = $departments->map(fn (Organization $unit) => $units->placeOf($unit, $find));
+        $names = $places->map(fn (array $place) => implode(' › ', array_map(fn (string $id) => (string) $find($id)?->displayName(), $place['trail'])));
         $twice = $names->countBy()->filter(fn (int $times) => $times > 1);
-        $label = function (Organization $unit) use ($names, $twice) {
+        $label = function (Organization $unit) use ($names, $twice, $places, $find) {
             $name = $names[$unit->getKey()];
 
-            return $twice->has($name) && $unit->parent_id !== null
-                ? $name.' · '.Organization::query()->find($unit->parent_id)?->displayName()
+            return $twice->has($name)
+                ? $name.' · '.$find($places[$unit->getKey()]['place'])?->displayName()
                 : $name;
         };
 

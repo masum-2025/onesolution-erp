@@ -103,6 +103,7 @@ return [
         'import_unit_code' => 'No unit of this company has this code.',
         'import_position_code' => 'No designation here has this code.',
         'import_department' => 'The branch of this row has no open department with this name.',
+        'import_department_twice' => 'The branch of this row has two departments with this name. Write the path, for example "Production > Cutting".',
         'import_manager_code' => 'No current employee of this company has this code.',
         'import_duplicate_in_file' => 'Row :row of this file has the same national id.',
     ],

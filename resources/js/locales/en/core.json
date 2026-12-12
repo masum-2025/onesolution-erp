@@ -140,6 +140,8 @@
         "company": "Company",
         "branch": "Branch",
         "department": "Department",
+        "sub_branch": "Sub-branch",
+        "sub_department": "Sub-department",
         "personal": "Personal"
     },
     "palette": {
