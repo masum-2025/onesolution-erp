@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Projects\Http\Controllers\InboxController;
+use Modules\Projects\Http\Controllers\MilestoneController;
 use Modules\Projects\Http\Controllers\MoneyController;
 use Modules\Projects\Http\Controllers\PortalProjectController;
 use Modules\Projects\Http\Controllers\ProjectController;
@@ -32,6 +33,7 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('{project}/tasks/{task}/items', [TaskController::class, 'items']);
         // The project's quotes (CRM) and invoices (Accounting), PRJ-2.
         Route::get('{project}/team', [TeamController::class, 'index']);
+        Route::get('{project}/milestones', [MilestoneController::class, 'index']);
         Route::get('{project}/money', [MoneyController::class, 'show']);
 
         Route::middleware('throttle:projects-writes')->group(function () {
@@ -56,6 +58,12 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::post('{project}/team', [TeamController::class, 'store']);
             Route::patch('{project}/team/{member}', [TeamController::class, 'update']);
             Route::delete('{project}/team/{member}', [TeamController::class, 'destroy']);
+            // Milestones (PJ-3): kept by who runs the tasks; billing makes Accounting's invoice.
+            Route::post('{project}/milestones', [MilestoneController::class, 'store']);
+            Route::patch('{project}/milestones/{milestone}', [MilestoneController::class, 'update']);
+            Route::post('{project}/milestones/{milestone}/status', [MilestoneController::class, 'status']);
+            Route::post('{project}/milestones/{milestone}/bill', [MilestoneController::class, 'bill']);
+            Route::delete('{project}/milestones/{milestone}', [MilestoneController::class, 'destroy']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

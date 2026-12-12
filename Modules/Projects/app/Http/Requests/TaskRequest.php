@@ -29,6 +29,8 @@ class TaskRequest extends StrictFormRequest
             'user_ids.*' => ['string', 'size:26'],
             'lead_id' => [$creating ? 'nullable' : 'prohibited', 'string', 'size:26'],
             'op_id' => [$creating ? 'nullable' : 'prohibited', 'string', 'max:64'],
+            // PJ-3: the project's milestone it belongs to (null: none).
+            'milestone_id' => ['nullable', 'string', 'size:26'],
         ];
     }
 }

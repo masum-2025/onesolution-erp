@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /** A task of a project, for one or more people (prj_task_assignees). */
-#[Fillable(['organization_id', 'project_id', 'title', 'description', 'status', 'priority', 'due_on', 'sort_order', 'done_at', 'done_by', 'overdue_told_for', 'op_id', 'created_by', 'version', 'items_total', 'items_done'])]
+#[Fillable(['organization_id', 'project_id', 'title', 'description', 'status', 'priority', 'due_on', 'sort_order', 'done_at', 'done_by', 'overdue_told_for', 'op_id', 'created_by', 'version', 'items_total', 'items_done', 'milestone_id'])]
 class Task extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;

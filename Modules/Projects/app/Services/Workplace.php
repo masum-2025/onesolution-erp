@@ -97,4 +97,10 @@ class Workplace
 
         return CarbonImmutable::parse(($now ?? CarbonImmutable::now())->setTimezone($zone)->toDateString(), 'UTC');
     }
+
+    /** The company's currency (its invoices are in it). */
+    public function currency(Organization $company): string
+    {
+        return (string) ($this->settings->values($company)['currency_code'] ?? config('tenancy.defaults.currency_code'));
+    }
 }

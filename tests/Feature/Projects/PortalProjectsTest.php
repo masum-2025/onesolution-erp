@@ -95,6 +95,21 @@ it('shows only how many tasks are done when the company\'s rule hides task title
         ->and(json_encode($project))->not->toContain('Fire drill');
 });
 
+it('shows a client the milestones with dates and progress, never the amounts; a rule hides them', function () {
+    $milestone = $this->asToken($this->manager)->postJson(($this->api)("{$this->audit['id']}/milestones"), ['title' => 'Audit day', 'due_on' => '2026-11-20', 'amount_minor' => 7777700])
+        ->assertCreated()->json('data');
+    ($this->task)($this->audit, 'Book the auditor', ['milestone_id' => $milestone['id']]);
+    $client = projectsPortalMember($this->w->c1, [$this->rider]);
+
+    $project = $this->asToken($client)->getJson('/api/portal/projects?client='.$this->rider)->assertOk()->json('data.clients.0.projects.0');
+    expect($project['milestones'])->toHaveCount(1)
+        ->and($project['milestones'][0])->toMatchArray(['title' => 'Audit day', 'due_on' => '2026-11-20', 'status' => 'open', 'tasks_total' => 1, 'tasks_done' => 0])
+        ->and(json_encode($project))->not->toContain('77777')->not->toContain('amount')->not->toContain('invoice');
+
+    orgRule($this->w->c1, 'projects.portal_shows_milestones', false);
+    expect($this->asToken($client)->getJson('/api/portal/projects?client='.$this->rider)->assertOk()->json('data.clients.0.projects.0.milestones'))->toBeNull();
+});
+
 it('opens the projects from the portal home, and lets the company find clients to share', function () {
     $client = projectsPortalMember($this->w->c1, [$this->rider]);
     $home = $this->asToken($client)->getJson('/api/portal')->assertOk()->json('data.records');

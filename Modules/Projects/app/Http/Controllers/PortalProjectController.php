@@ -12,6 +12,7 @@ use App\Platform\Tenancy\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Projects\Exceptions\ProjectsException;
+use Modules\Projects\Models\Milestone;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Portal\ClientSubjects;
@@ -21,8 +22,8 @@ use Modules\Projects\Services\Workplace;
 /**
  * A client's projects in the company's portal (B2B2C): only those of the
  * clients the company linked to the member, read only. Status, dates, tasks
- * done of all and (by rule) the task titles with their status and due day;
- * never the people, notes, descriptions, money or other clients. Anything
+ * done of all and (by rule) the task titles with their status and due day,
+ * and the milestones with their dates and progress (PJ-3); never the people, notes, descriptions, money or other clients. Anything
  * else is the same 404.
  */
 class PortalProjectController extends Controller
@@ -58,8 +59,13 @@ class PortalProjectController extends Controller
             ->sortBy(fn (Project $project) => in_array($project->status, Project::OPEN, true) ? 0 : 1)->values();
         $tasks = $projects->isEmpty() ? collect() : $this->place->query(Task::class, $organization, $units)
             ->whereIn('project_id', $projects->modelKeys())->orderBy('sort_order')->orderBy('id')
-            ->get(['id', 'project_id', 'title', 'status', 'due_on'])->groupBy('project_id');
+            ->get(['id', 'project_id', 'milestone_id', 'title', 'status', 'due_on'])->groupBy('project_id');
         $titles = (bool) $this->rules->get('projects.portal_shows_tasks', $this->contexts->forOrganization($organization));
+        $showsMilestones = (bool) $this->rules->get('projects.portal_shows_milestones', $this->contexts->forOrganization($organization));
+        $milestones = ! $showsMilestones || $projects->isEmpty() ? collect() : $this->place->query(Milestone::class, $organization, $units)
+            ->whereIn('project_id', $projects->modelKeys())->orderBy('created_at')->orderBy('id')
+            ->get(['id', 'project_id', 'title', 'due_on', 'status'])
+            ->sortBy(fn (Milestone $milestone) => [$milestone->due_on === null ? 1 : 0, $milestone->due_on?->toDateString() ?? ''])->groupBy('project_id');
         $today = $company === null ? null : $this->place->today($company)->toDateString();
 
         return response()->json(['data' => [
@@ -67,7 +73,7 @@ class PortalProjectController extends Controller
             'clients' => collect($contacts)->map(fn (array $contact) => [
                 'id' => $contact['id'],
                 'name' => $contact['name'],
-                'projects' => $projects->where('client_contact_id', $contact['id'])->map(function (Project $project) use ($tasks, $titles, $today) {
+                'projects' => $projects->where('client_contact_id', $contact['id'])->map(function (Project $project) use ($tasks, $titles, $today, $showsMilestones, $milestones) {
                     $mine = $tasks->get($project->getKey(), collect());
 
                     return [
@@ -87,6 +93,15 @@ class PortalProjectController extends Controller
                             'title' => $task->title,
                             'status' => $task->status,
                             'due_on' => $task->due_on?->toDateString(),
+                        ])->values(),
+                        // Dates and progress only, never amounts or invoices.
+                        'milestones' => ! $showsMilestones ? null : $milestones->get($project->getKey(), collect())->map(fn (Milestone $milestone) => [
+                            'id' => $milestone->getKey(),
+                            'title' => $milestone->title,
+                            'due_on' => $milestone->due_on?->toDateString(),
+                            'status' => $milestone->status === Milestone::OPEN ? Milestone::OPEN : Milestone::DONE,
+                            'tasks_total' => $mine->where('milestone_id', $milestone->getKey())->count(),
+                            'tasks_done' => $mine->where('milestone_id', $milestone->getKey())->where('status', Task::DONE)->count(),
                         ])->values(),
                     ];
                 })->values(),

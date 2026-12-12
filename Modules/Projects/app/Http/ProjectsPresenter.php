@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Projects\Models\Member;
+use Modules\Projects\Models\Milestone;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Models\TaskAssignee;
@@ -158,6 +159,7 @@ class ProjectsPresenter
             'due_on' => $task->due_on?->toDateString(),
             'overdue' => $task->status !== Task::DONE && $task->due_on !== null && $task->due_on->lt($today),
             'sort_order' => $task->sort_order,
+            'milestone_id' => $task->milestone_id,
             // The checklist's "3/5" (PJ-1).
             'checklist' => ['total' => $task->items_total ?? 0, 'done' => $task->items_done ?? 0],
             'people' => $people->map(fn (TaskAssignee $person) => ['id' => $person->user_id, 'name' => $this->names[$person->user_id] ?? null, 'lead' => $person->is_lead])->values(),
@@ -261,6 +263,45 @@ class ProjectsPresenter
             'can' => [
                 'change' => $changes && ! $isProjectManager,
                 'remove' => $changes && ! $isProjectManager && $openTasks === 0,
+            ],
+        ];
+    }
+
+    /**
+     * A milestone (PJ-3) with its progress. The amount and the invoice only
+     * for who sees the project's money (projects.view); who runs the
+     * project's tasks changes it while the project is open and it is not
+     * billed; billing needs the billing rights ($bills).
+     *
+     * @param  array{total?: int, done?: int}  $progress
+     * @return array<string, mixed>
+     */
+    public function milestone(Project $project, Milestone $milestone, array $progress, CarbonImmutable $today, bool $bills): array
+    {
+        $unit = $this->unit($project->organization_id);
+        $money = $unit !== null && Gate::allows('projects.view', $unit);
+        $manages = $unit !== null && $project->isOpen() && ! $milestone->isBilled()
+            && app(CurrentContext::class)->canWriteTo($unit->getKey()) && $this->runsTasks($unit, $project);
+
+        return [
+            'id' => $milestone->getKey(),
+            'project_id' => $milestone->project_id,
+            'title' => $milestone->title,
+            'due_on' => $milestone->due_on?->toDateString(),
+            'late' => $milestone->status === Milestone::OPEN && $milestone->due_on !== null && $milestone->due_on->lt($today),
+            'status' => $milestone->status,
+            'amount_minor' => $money ? $milestone->amount_minor : null,
+            'currency_code' => $money ? $milestone->currency_code : null,
+            'invoice_id' => $money ? $milestone->invoice_id : null,
+            'billed_at' => $milestone->billed_at?->toIso8601String(),
+            'done_at' => $milestone->done_at?->toIso8601String(),
+            'progress' => ['total' => $progress['total'] ?? 0, 'done' => $progress['done'] ?? 0],
+            'version' => $milestone->version,
+            'can' => [
+                'edit' => $manages,
+                'mark' => $manages,
+                'remove' => $manages,
+                'bill' => $bills && ! $milestone->isBilled() && $milestone->amount_minor > 0,
             ],
         ];
     }

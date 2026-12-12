@@ -33,4 +33,12 @@ return [
         'label' => 'People on one project\'s team',
         'description' => 'The most people (managers, members and viewers) one project\'s team may have.',
     ],
+    'max_milestones' => [
+        'label' => 'Milestones in one project',
+        'description' => 'The most milestones one project may have.',
+    ],
+    'portal_shows_milestones' => [
+        'label' => 'Clients see milestones in the portal',
+        'description' => 'On: a client sees their projects\' milestones with dates and progress in the portal (never the amounts).',
+    ],
 ];

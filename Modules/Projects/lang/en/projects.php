@@ -30,6 +30,11 @@ return [
         'member' => 'Member',
         'viewer' => 'Viewer',
     ],
+    'milestone_statuses' => [
+        'open' => 'Open',
+        'done' => 'Reached',
+        'billed' => 'Billed',
+    ],
     'errors' => [
         'not_workplace' => 'Projects run at a company or a branch that is open. Choose one of them.',
         'advice_not_found' => 'This payment advice was not found on this project. Open the project again.',
@@ -71,5 +76,9 @@ return [
         'member_has_tasks' => 'This person still has :count open task(s) here. Give those tasks to someone else first.',
         'not_on_team' => 'Tasks go only to the project\'s managers and members. Add the person to the team first.',
         'not_your_task' => 'You can change only the tasks you are on. Ask the project\'s manager.',
+        'milestone_not_found' => 'This milestone was not found on this project. Open the project again and choose one of its milestones.',
+        'too_many_milestones' => 'A project can have at most :max milestones. Join two milestones, or ask your administrator to raise the limit.',
+        'milestone_billed' => 'This milestone is already billed, so it can no longer change. Change or void its invoice in Accounting.',
+        'milestone_no_amount' => 'This milestone has no amount to bill. Enter its share of the price first.',
     ],
 ];

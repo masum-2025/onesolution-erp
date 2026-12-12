@@ -36,6 +36,7 @@ class Tasks
         private AuditLogger $audit,
         private Checklists $checklists,
         private Teams $teams,
+        private Milestones $milestones,
     ) {}
 
     /**
@@ -103,6 +104,7 @@ class Tasks
         $unit = Organization::query()->findOrFail($project->organization_id);
         $userIds = array_values(array_unique($data['user_ids'] ?? []));
         $this->checkPeople($project, $unit, $userIds, $data['lead_id'] ?? null);
+        $this->milestones->assertOf($project, $data['milestone_id'] ?? null);
 
         $task = $this->place->transaction($unit, function () use ($unit, $project, $data, $userIds, $actor) {
             $project = $this->openProject($project);
@@ -125,6 +127,7 @@ class Tasks
                 'status' => Task::TODO,
                 'priority' => $data['priority'] ?? 'normal',
                 'due_on' => $data['due_on'] ?? null,
+                'milestone_id' => $data['milestone_id'] ?? null,
                 'sort_order' => (int) $this->query($unit->getKey())->where('project_id', $project->getKey())->max('sort_order') + 1,
                 'op_id' => $data['op_id'] ?? null,
                 'created_by' => $actor->getKey(),
@@ -143,19 +146,22 @@ class Tasks
     }
 
     /**
-     * Title, description, priority, due day.
+     * Title, description, priority, due day, milestone (PJ-3).
      *
      * @param  array<string, mixed>  $data
      */
     public function update(Project $project, Task $task, int $baseVersion, array $data, User $actor): Task
     {
         $unit = Organization::query()->findOrFail($project->organization_id);
+        if (array_key_exists('milestone_id', $data)) {
+            $this->milestones->assertOf($project, $data['milestone_id']);
+        }
 
         return $this->place->transaction($unit, function () use ($project, $task, $baseVersion, $data, $actor) {
             $this->openProject($project);
             $task = $this->locked($task, $baseVersion);
             $old = $this->values($task);
-            $task->fill(array_intersect_key($data, array_flip(['title', 'description', 'priority', 'due_on'])));
+            $task->fill(array_intersect_key($data, array_flip(['title', 'description', 'priority', 'due_on', 'milestone_id'])));
             if (! $task->isDirty()) {
                 return $task;
             }
@@ -407,6 +413,6 @@ class Tasks
      */
     private function values(Task $task): array
     {
-        return [...$task->only(['title', 'priority', 'status']), 'due_on' => $task->due_on?->toDateString()];
+        return [...$task->only(['title', 'priority', 'status', 'milestone_id']), 'due_on' => $task->due_on?->toDateString()];
     }
 }

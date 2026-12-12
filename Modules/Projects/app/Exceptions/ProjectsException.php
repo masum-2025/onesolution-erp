@@ -225,6 +225,28 @@ class ProjectsException extends TenancyException
         return new self('not_on_team', 422, [], ['field' => 'user_ids']);
     }
 
+    public static function milestoneNotFound(): self
+    {
+        return new self('milestone_not_found', 404, [], ['field' => 'milestone_id']);
+    }
+
+    public static function tooManyMilestones(int $max): self
+    {
+        return new self('too_many_milestones', 422, ['max' => $max]);
+    }
+
+    /** A billed milestone's money is Accounting's: it no longer changes. */
+    public static function milestoneBilled(): self
+    {
+        return new self('milestone_billed', 409);
+    }
+
+    /** A milestone with no amount has nothing to bill. */
+    public static function milestoneNoAmount(): self
+    {
+        return new self('milestone_no_amount', 422, [], ['field' => 'amount_minor']);
+    }
+
     /** Someone with projects.work changes only tasks they are on. */
     public static function notYourTask(): self
     {

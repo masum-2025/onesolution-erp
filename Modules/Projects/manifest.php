@@ -58,6 +58,9 @@ return [
         $rule('done_needs_checklist', 'boolean', false, ['sort_order' => 70]),
         // PJ-2: the most people on one project's team.
         $rule('max_team_size', 'integer', 50, ['schema' => ['minimum' => 1, 'maximum' => 200], 'sort_order' => 80]),
+        // PJ-3: milestones of one project; in the client portal, whether a client sees them and their dates (never amounts).
+        $rule('max_milestones', 'integer', 50, ['schema' => ['minimum' => 1, 'maximum' => 200], 'sort_order' => 90]),
+        $rule('portal_shows_milestones', 'boolean', true, ['sort_order' => 100]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

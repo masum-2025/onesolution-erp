@@ -1629,6 +1629,22 @@ is needed; CRM is used for clients when it is on.
   only sees projects is offered as a viewer); the task pickers offer only the team's managers
   and members; a viewer sees a read-only note. The Projects menu shows for anyone with a
   Projects permission (the list holds only what they may see).
+- **Milestones (PJ-3a):** `prj_milestones` (title, `due_on`, `amount_minor` + the company's
+  `currency_code`, status `open`/`done`/`billed`, `invoice_id`, `version`, `op_id`);
+  `prj_tasks.milestone_id` (tasks POST/PATCH take `milestone_id`, only a milestone of the same
+  project, `milestone_not_found`). Progress = done tasks / all its tasks. Who runs the
+  project's tasks (projects.manage or the team manager) adds, changes, marks done/open and
+  removes them while the project is open (removing keeps the tasks, without a milestone).
+  "Bill" (`projects.bill` + `accounting.sell`, books kept, client in CRM) makes a draft
+  Accounting invoice of one line (the title, the amount) through the same path as the project's
+  invoices; then the milestone is `billed` and no longer changes (`milestone_billed`); no
+  amount, nothing to bill (`milestone_no_amount`). Amounts and the invoice show only with
+  `projects.view` (team members see dates and progress). Portal: dates, status (billed shows as
+  done) and progress, never money (rule `projects.portal_shows_milestones`, on). Rule
+  `projects.max_milestones` (50). Audited (`projects.milestone_*`). API: `{id}/milestones` (GET
+  with `meta.can`, POST), `{id}/milestones/{m}` (PATCH, DELETE), `…/status` (`open`/`done`),
+  `…/bill` (`issue_date`, optional `tax_code_id`), all writes with `base_version`; the project
+  page carries `milestones`.
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`

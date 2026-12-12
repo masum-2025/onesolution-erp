@@ -18,9 +18,11 @@ use Modules\Projects\Http\ProjectsPresenter;
 use Modules\Projects\Http\Requests\ClientRequest;
 use Modules\Projects\Http\Requests\ProjectRequest;
 use Modules\Projects\Http\Requests\StepRequest;
+use Modules\Projects\Models\Milestone;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Services\Clients;
+use Modules\Projects\Services\Milestones;
 use Modules\Projects\Services\People;
 use Modules\Projects\Services\ProjectBook;
 use Modules\Projects\Services\Tasks;
@@ -44,6 +46,7 @@ class ProjectController extends Controller
         private Workplace $place,
         private ProjectBook $projects,
         private Tasks $tasks,
+        private Milestones $milestones,
         private Templates $templates,
         private People $people,
         private Clients $clients,
@@ -165,7 +168,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * The project with its tasks and their people.
+     * The project with its tasks and their people, and its milestones (PJ-3).
      *
      * @return array<string, mixed>
      */
@@ -183,7 +186,26 @@ class ProjectController extends Controller
         return [
             ...$shaped,
             'task_list' => $tasks->map(fn (Task $task) => $this->presenter->task($task, $people->get($task->getKey(), collect()), $project, $today, $viewer))->values(),
+            'milestones' => $this->milestoneList($project, $tasks, $today, $viewer),
         ];
+    }
+
+    /**
+     * @param  Collection<int, Task>  $tasks
+     * @return list<array<string, mixed>>
+     */
+    private function milestoneList(Project $project, Collection $tasks, CarbonImmutable $today, User $viewer): array
+    {
+        $milestones = $this->milestones->of($project);
+        if ($milestones->isEmpty()) {
+            return [];
+        }
+        $bills = $this->milestones->billable($project, $viewer);
+
+        return $milestones->map(fn (Milestone $milestone) => $this->presenter->milestone($project, $milestone, [
+            'total' => $tasks->where('milestone_id', $milestone->getKey())->count(),
+            'done' => $tasks->where('milestone_id', $milestone->getKey())->where('status', Task::DONE)->count(),
+        ], $today, $bills))->values()->all();
     }
 
     /**
