@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Projects\Http\Controllers\BudgetController;
 use Modules\Projects\Http\Controllers\FileController;
+use Modules\Projects\Http\Controllers\GanttController;
 use Modules\Projects\Http\Controllers\InboxController;
 use Modules\Projects\Http\Controllers\MilestoneController;
 use Modules\Projects\Http\Controllers\MoneyController;
@@ -48,6 +49,8 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('{project}/files/{file}/link', [FileController::class, 'link']);
         Route::get('{project}/time', [TimesheetController::class, 'index']);
         Route::get('{project}/budget', [BudgetController::class, 'show']);
+        // Gantt (PJ-8): tasks with their days, links and milestones in one answer (kept offline).
+        Route::get('{project}/gantt', [GanttController::class, 'show']);
 
         Route::middleware('throttle:projects-writes')->group(function () {
             Route::post('clients', [ProjectController::class, 'addClient']);
@@ -100,6 +103,10 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::post('{project}/budget', [BudgetController::class, 'store']);
             Route::patch('{project}/budget/{line}', [BudgetController::class, 'update']);
             Route::delete('{project}/budget/{line}', [BudgetController::class, 'destroy']);
+            // Gantt (PJ-8): who runs the tasks links them and moves them (later tasks only when asked).
+            Route::post('{project}/links', [GanttController::class, 'storeLink']);
+            Route::delete('{project}/links/{link}', [GanttController::class, 'destroyLink']);
+            Route::post('{project}/tasks/{task}/schedule', [GanttController::class, 'schedule']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

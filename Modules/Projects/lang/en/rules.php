@@ -77,4 +77,8 @@ return [
         'label' => 'Most lines in one budget',
         'description' => 'The most budget lines (categories with an amount) one project can have.',
     ],
+    'max_task_links' => [
+        'label' => 'Most task links in one project',
+        'description' => 'The most "starts after" links between the tasks of one project, shown as arrows on the Gantt chart.',
+    ],
 ];

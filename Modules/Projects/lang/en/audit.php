@@ -55,4 +55,7 @@ return [
     'cost_rate_changed' => 'Person\'s cost rate set',
     'cost_rate_removed' => 'Person\'s cost rate removed',
     'quote_declined' => 'Quotation declined by the client',
+    'task_scheduled' => 'Task days changed on the chart',
+    'task_linked' => 'Task link added',
+    'task_unlinked' => 'Task link removed',
 ];

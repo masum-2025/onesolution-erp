@@ -162,6 +162,7 @@ class ProjectsPresenter
             'description' => $task->description,
             'status' => $task->status,
             'priority' => $task->priority,
+            'starts_on' => $task->starts_on?->toDateString(),
             'due_on' => $task->due_on?->toDateString(),
             'overdue' => $task->status !== Task::DONE && $task->due_on !== null && $task->due_on->lt($today),
             'sort_order' => $task->sort_order,

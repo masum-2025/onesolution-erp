@@ -111,6 +111,7 @@ class Tasks
         $userIds = array_values(array_unique($data['user_ids'] ?? []));
         $this->checkPeople($project, $unit, $userIds, $data['lead_id'] ?? null);
         $this->milestones->assertOf($project, $data['milestone_id'] ?? null);
+        self::assertSpan(new Task(['starts_on' => $data['starts_on'] ?? null, 'due_on' => $data['due_on'] ?? null]));
 
         $task = $this->place->transaction($unit, function () use ($unit, $project, $data, $userIds, $actor) {
             $project = $this->openProject($project);
@@ -132,6 +133,7 @@ class Tasks
                 'description' => $data['description'] ?? null,
                 'status' => Task::TODO,
                 'priority' => $data['priority'] ?? 'normal',
+                'starts_on' => $data['starts_on'] ?? null,
                 'due_on' => $data['due_on'] ?? null,
                 'milestone_id' => $data['milestone_id'] ?? null,
                 'sort_order' => (int) $this->query($unit->getKey())->where('project_id', $project->getKey())->max('sort_order') + 1,
@@ -212,7 +214,8 @@ class Tasks
             $this->openProject($project);
             $task = $this->locked($task, $baseVersion);
             $old = $this->values($task);
-            $task->fill(array_intersect_key($data, array_flip(['title', 'description', 'priority', 'due_on', 'milestone_id'])));
+            $task->fill(array_intersect_key($data, array_flip(['title', 'description', 'priority', 'starts_on', 'due_on', 'milestone_id'])));
+            self::assertSpan($task);
             if (! $task->isDirty()) {
                 return $task;
             }
@@ -464,6 +467,14 @@ class Tasks
      */
     private function values(Task $task): array
     {
-        return [...$task->only(['title', 'priority', 'status', 'milestone_id']), 'due_on' => $task->due_on?->toDateString()];
+        return [...$task->only(['title', 'priority', 'status', 'milestone_id']), 'starts_on' => $task->starts_on?->toDateString(), 'due_on' => $task->due_on?->toDateString()];
+    }
+
+    /** A task starts on or before its due day (PJ-8). */
+    public static function assertSpan(Task $task): void
+    {
+        if ($task->starts_on !== null && $task->due_on !== null && $task->starts_on->gt($task->due_on)) {
+            throw ProjectsException::startsAfterDue();
+        }
     }
 }

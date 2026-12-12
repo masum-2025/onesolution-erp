@@ -77,6 +77,8 @@ return [
         // PJ-7: budget: the % of the budget used at which it warns (over 100: over); the most lines in one budget.
         $rule('budget_warn_percent', 'integer', 80, ['schema' => ['minimum' => 1, 'maximum' => 100], 'sort_order' => 180]),
         $rule('max_budget_lines', 'integer', 50, ['schema' => ['minimum' => 5, 'maximum' => 200], 'sort_order' => 190]),
+        // PJ-8: the most task links ("starts after") in one project.
+        $rule('max_task_links', 'integer', 300, ['schema' => ['minimum' => 1, 'maximum' => 2000], 'sort_order' => 200]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

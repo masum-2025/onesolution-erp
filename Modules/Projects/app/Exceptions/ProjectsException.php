@@ -379,4 +379,43 @@ class ProjectsException extends TenancyException
     {
         return new self('not_your_task', 403);
     }
+
+    /** PJ-8: a task's start is on or before its due day. */
+    public static function startsAfterDue(): self
+    {
+        return new self('starts_after_due', 422, [], ['field' => 'starts_on']);
+    }
+
+    public static function linkNotFound(): self
+    {
+        return new self('link_not_found', 404);
+    }
+
+    /** Both tasks of a link are of this project, and not the same task. */
+    public static function badLink(): self
+    {
+        return new self('bad_link', 422, [], ['field' => 'to_task_id']);
+    }
+
+    public static function linkExists(): self
+    {
+        return new self('link_exists', 422, [], ['field' => 'to_task_id']);
+    }
+
+    /** The link would make a circle (A after B after ... after A). */
+    public static function linkCircle(): self
+    {
+        return new self('link_circle', 422, [], ['field' => 'to_task_id']);
+    }
+
+    public static function tooManyLinks(int $max): self
+    {
+        return new self('too_many_links', 422, ['max' => $max]);
+    }
+
+    /** A task without any day cannot be placed on the chart. */
+    public static function noDates(): self
+    {
+        return new self('no_dates', 422, [], ['field' => 'starts_on']);
+    }
 }

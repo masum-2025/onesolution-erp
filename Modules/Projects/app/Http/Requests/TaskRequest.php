@@ -24,6 +24,8 @@ class TaskRequest extends StrictFormRequest
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'min:2', 'max:200'],
             'description' => ['nullable', 'string', 'max:5000'],
             'priority' => ['sometimes', 'in:'.implode(',', Task::PRIORITIES)],
+            // PJ-8: the day it starts (its bar on the chart); not after the due day.
+            'starts_on' => ['nullable', 'date_format:Y-m-d'],
             'due_on' => ['nullable', 'date_format:Y-m-d'],
             'user_ids' => [$creating ? 'sometimes' : 'prohibited', 'array', 'max:50'],
             'user_ids.*' => ['string', 'size:26'],

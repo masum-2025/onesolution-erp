@@ -138,6 +138,12 @@ remove with undo, approve/return, unlock with a reason, hourly rate, bill hours)
 
 ### PJ-8: Gantt chart and task links (a ≈2h, b ≈3h)
 
+PJ-8a (backend) done 2026-12-12: `prj_tasks.starts_on`; `prj_task_links` (finish_to_start only,
+circles refused, rule `projects.max_task_links`); `GET {project}/gantt` (tasks, links with "clash",
+milestones, today, week start); `POST {project}/tasks/{task}/schedule` with `preview` (lists what
+moves) or `move_following`; done tasks never move, tasks only pushed later; plain days. Agreed
+defaults: no lag, links not in templates, no Gantt in the portal, a link only warns (never blocks).
+
 - `prj_task_links`: from_task, to_task, type `finish_to_start`; cycles are refused.
 - Moving a task can move the tasks after it (asked, never silent).
 - Chart: our own small SVG (no new library, lazy-loaded); on phones a date-ordered list instead.
