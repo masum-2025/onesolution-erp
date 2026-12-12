@@ -13,12 +13,21 @@
  */
 
 const SAFE_LINK = /^(https?:\/\/|mailto:)[^\s<>"']+$/i;
-const BARE_URL = /^https?:\/\/[^\s<>"']+/i;
+const BARE_URL = /^(https?:\/\/|www\.)[^\s<>"']+/i;
+// An address typed without "https://": www.example.com, example.com/page, ঢাকা.বাংলা
+const NO_SCHEME = /^(www\.)?[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)*\.[\p{L}]{2,}(:\d+)?([/?#][^\s<>"']*)?$/u;
 const WORD = /[\p{L}\p{N}]/u;
 
 export function safeHref(url) {
     const value = String(url ?? '').trim();
-    return SAFE_LINK.test(value) ? value : null;
+    if (SAFE_LINK.test(value)) return value;
+    // Typed without "https://" (or the "https://" was typed over): the web address it names.
+    return NO_SCHEME.test(value) ? `https://${value}` : null;
+}
+
+/** Whether typed words are a web address (the link button then uses them as the address). */
+export function looksLikeAddress(text) {
+    return safeHref(text) !== null && !/\s/.test(text.trim()) && !String(text).trim().startsWith('mailto:');
 }
 
 /**
@@ -82,12 +91,12 @@ export function parseInline(text, { links = true, depth = 0 } = {}) {
                 }
             }
         }
-        if (links && (ch === 'h' || ch === 'H') && !WORD.test(text[i - 1] ?? '')) {
+        if (links && 'hHwW'.includes(ch) && !WORD.test(text[i - 1] ?? '')) {
             const match = rest.match(BARE_URL);
             if (match) {
                 const url = match[0].replace(/[.,;:!?)]+$/, '');
                 flush();
-                out.push({ type: 'link', href: url, children: [{ type: 'text', text: url }] });
+                out.push({ type: 'link', href: safeHref(url) ?? url, children: [{ type: 'text', text: url }] });
                 i += url.length;
                 continue;
             }

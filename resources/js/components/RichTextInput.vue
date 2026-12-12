@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { Bold, Eye, Heading, Italic, Link, List, ListOrdered, PenLine } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
+import { looksLikeAddress } from '@/lib/markdown';
 import RichText from './RichText.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -58,9 +59,15 @@ function link() {
     const value = props.modelValue ?? '';
     const start = el.selectionStart ?? value.length;
     const end = el.selectionEnd ?? value.length;
-    const words = value.slice(start, end) || t('core.rich_text.link_words');
+    const picked = value.slice(start, end);
+    // Chosen words that are an address already: the link is ready, its words chosen to be renamed.
+    if (picked && looksLikeAddress(picked)) {
+        const inserted = `[${picked}](${picked.trim()})`;
+        return put(value.slice(0, start) + inserted + value.slice(end), start + 1, start + 1 + picked.length);
+    }
+    const words = picked || t('core.rich_text.link_words');
     const inserted = `[${words}](https://)`;
-    // The address is chosen, ready to be typed or pasted.
+    // The address is chosen, ready to be typed or pasted ("google.com" alone works too).
     const at = start + words.length + 3;
     put(value.slice(0, start) + inserted + value.slice(end), at, at + 8);
 }

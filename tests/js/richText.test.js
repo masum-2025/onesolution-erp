@@ -31,6 +31,13 @@ describe('markdown (shared text formatting)', () => {
         expect(safeHref('javascript:alert(1)')).toBeNull();
         expect(safeHref('data:text/html,<b>')).toBeNull();
         expect(safeHref('mailto:a@b.co')).toBe('mailto:a@b.co');
+        // Typed without "https://" (or it was typed over): still a web link.
+        expect(safeHref('google.com')).toBe('https://google.com');
+        expect(safeHref('www.example.com/a?b=1')).toBe('https://www.example.com/a?b=1');
+        expect(safeHref('hello')).toBeNull();
+        expect(safeHref('notes.txt')).toBe('https://notes.txt');
+        expect(parseInline('[Google](google.com)')[0]).toEqual({ type: 'link', href: 'https://google.com', children: [{ type: 'text', text: 'Google' }] });
+        expect(parseInline('see www.example.com')[1]).toEqual({ type: 'link', href: 'https://www.example.com', children: [{ type: 'text', text: 'www.example.com' }] });
         expect(parseInline('[x](javascript:alert(1))').some((node) => node.type === 'link')).toBe(false);
         expect(JSON.stringify(parse('[x](JavaScript:alert(1)) [y](data:text/html,x)'))).not.toContain('"link"');
     });
