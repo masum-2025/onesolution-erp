@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { CheckCircle2, Circle, Flag, KanbanSquare } from 'lucide-vue-next';
+import { CheckCircle2, Circle, Flag, KanbanSquare, Paperclip } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
+import { appUrl } from '@/lib/basePath';
 import { api } from '@/lib/http';
 import { useResource } from '@/lib/useResource';
 import { formatDate, formatNumber } from '@/lib/format';
@@ -84,6 +85,19 @@ const counts = (project) => ({ total: project.tasks_total, done: project.tasks_d
                             <AppBadge :tone="milestone.status === 'done' ? 'ok' : 'neutral'">{{ t(`projects.milestones.statuses.${milestone.status}`) }}</AppBadge>
                         </li>
                     </ol>
+                </div>
+
+                <!-- Files (PJ-5): only those the company shared; each link works for a few minutes. -->
+                <div v-if="project.files?.length" class="mt-4">
+                    <h3 class="mb-1.5 text-[12.5px] font-semibold text-fg-2">{{ t('projects.portal_page.files') }}</h3>
+                    <ul class="space-y-1.5">
+                        <li v-for="file in project.files" :key="file.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-subtle/70 px-3 py-2">
+                            <Paperclip class="size-4 shrink-0 text-muted" aria-hidden="true" />
+                            <a :href="appUrl(file.url)" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate text-[13.5px] font-medium text-brand hover:underline" dir="auto">{{ file.title }}</a>
+                            <span class="text-[12px] text-muted">{{ [file.type?.toUpperCase(), formatDate(file.created_at)].filter(Boolean).join(' · ') }}</span>
+                        </li>
+                    </ul>
+                    <p class="mt-1 text-[12px] text-muted">{{ t('projects.portal_page.files_hint') }}</p>
                 </div>
 
                 <ul v-if="project.tasks?.length" class="mt-4 divide-y divide-line border-t border-line">

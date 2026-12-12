@@ -26,6 +26,14 @@ export function progress(tasks) {
     return Math.floor((tasks.done * 100) / tasks.total);
 }
 
+/** A file's size to show: whole KB (at least 1) below a megabyte, MB with one decimal above. */
+export function fileSize(bytes) {
+    const mb = 1024 * 1024;
+    if (bytes >= mb) return { unit: 'mb', size: Math.round((bytes / mb) * 10) / 10 };
+
+    return { unit: 'kb', size: Math.max(1, Math.round(bytes / 1024)) };
+}
+
 /** Tasks by status, each column in the project's order. */
 export function columns(tasks) {
     const byStatus = Object.fromEntries(TASK_STATUSES.map((status) => [status, []]));

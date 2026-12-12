@@ -100,6 +100,7 @@ Today a template is a name plus a task list. A full template holds a whole proje
 
 PJ-5a (backend) done 2026-12-12: PDF, pictures, DOCX, XLSX, PPTX only (no ZIP or CSV); a closed
 project keeps its files (no removal). Rules `max_file_mb`, `max_files`, `portal_shows_files`.
+PJ-5b (screens) done 2026-12-12: Files card, files in the task panel, shared files in the portal.
 
 - Stored outside public, served by signed URLs, type and size checked
   (rule `projects.max_file_mb`, default 10); offline: only the file list is cached, never the file.

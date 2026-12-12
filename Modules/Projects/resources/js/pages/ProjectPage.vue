@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { projectsApi } from '../api';
 import { TASK_STATUSES, columns, orderAfterDrop, progress, projectTone } from '../lib';
+import FileSection from '../components/FileSection.vue';
 import MilestoneSection from '../components/MilestoneSection.vue';
 import MoneySection from '../components/MoneySection.vue';
 import ProjectDialog from '../components/ProjectDialog.vue';
@@ -187,6 +188,8 @@ function taskSaved(task) {
 
             <MilestoneSection :key="`m-${project.id}`" :project-id="project.id" :calls="calls" :today="opts?.today ?? ''"
                 :stamp="project.task_list.map((task) => `${task.id}.${task.version}.${task.status}`).join()" @milestones="(list) => (milestones = list)" @billed="moneyKey++" />
+
+            <FileSection :key="`f-${project.id}`" :project-id="project.id" :calls="calls" />
 
             <MoneySection :key="`money-${moneyKey}`" :project="project" :today="opts?.today ?? ''" :calls="calls" @client-changed="data.reload()" />
 

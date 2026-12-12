@@ -185,6 +185,35 @@
         "no_milestone": "No milestone",
         "of_task": "Milestone: {title}"
     },
+    "files": {
+        "title": "Files",
+        "add": "Add a file",
+        "types": "PDF, pictures (JPG, PNG, WEBP), Word, Excel or PowerPoint.",
+        "share_next": "Show to the client",
+        "loading": "Loading the files…",
+        "error": "The files could not be loaded.",
+        "empty": "No files yet. Add the contract, drawings or reports here so the team finds them in one place.",
+        "empty_task": "No files on this task yet.",
+        "empty_read": "No files yet.",
+        "added": "\"{title}\" added.",
+        "open": "Open (the link works for a few minutes)",
+        "name": "File name",
+        "shared": "Client sees it",
+        "share": "Show to the client",
+        "unshare": "Stop showing to the client",
+        "share_name": "Show \"{title}\" to the client",
+        "unshare_name": "Stop showing \"{title}\" to the client",
+        "shared_toast": "The client now sees \"{title}\" in the portal.",
+        "unshared_toast": "The client no longer sees \"{title}\".",
+        "rename_name": "Rename \"{title}\"",
+        "remove": "Remove file",
+        "remove_name": "Remove \"{title}\"",
+        "remove_title": "Remove \"{title}\"?",
+        "remove_text": "The file is deleted for everyone, including the client. This cannot be undone.",
+        "removed": "\"{title}\" removed.",
+        "kb": "{size} KB",
+        "mb": "{size} MB"
+    },
     "list": {
         "title": "Projects",
         "text": "Your projects for clients, with their tasks and who works on them.",
@@ -451,7 +480,9 @@
         "progress": "{done} of {total} tasks done",
         "empty_title": "No projects yet",
         "empty_text": "When {org} starts work for you, it appears here.",
-        "milestones": "Milestones"
+        "milestones": "Milestones",
+        "files": "Files",
+        "files_hint": "If a file does not open, reload the page: each link works for a few minutes."
     },
     "advices": {
         "title": "Payments the client told you about",

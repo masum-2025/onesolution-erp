@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountToMinor, columns, groupMine, initials, orderAfterDrop, progress, projectTone, quantityToMilli } from '../../Modules/Projects/resources/js/lib';
+import { amountToMinor, columns, fileSize, groupMine, initials, orderAfterDrop, progress, projectTone, quantityToMilli } from '../../Modules/Projects/resources/js/lib';
 import { moduleRoutes } from './support/moduleRoutes.js';
 import en from '../../Modules/Projects/resources/js/locales/en/projects.json';
 import bn from '../../Modules/Projects/resources/js/locales/bn/projects.json';
@@ -65,6 +65,13 @@ describe('projects screens', () => {
         expect(quantityToMilli('2')).toBe(2000);
         expect(quantityToMilli('0')).toBeNull();
         expect(quantityToMilli('1.2345')).toBeNull();
+    });
+
+    it('shows file sizes in KB or MB', () => {
+        expect(fileSize(10)).toEqual({ unit: 'kb', size: 1 });
+        expect(fileSize(350 * 1024)).toEqual({ unit: 'kb', size: 350 });
+        expect(fileSize(1024 * 1024)).toEqual({ unit: 'mb', size: 1 });
+        expect(fileSize(2.46 * 1024 * 1024)).toEqual({ unit: 'mb', size: 2.5 });
     });
 
     it('marks people with up to two letters', () => {

@@ -42,6 +42,20 @@ export function projectsApi(organizationId) {
         markMilestone: (projectId, id, status, version) => api(`${base}/${projectId}/milestones/${id}/status`, { method: 'POST', body: { status, base_version: version } }),
         billMilestone: (projectId, id, issueDate, version) => api(`${base}/${projectId}/milestones/${id}/bill`, { method: 'POST', body: { issue_date: issueDate, base_version: version } }),
         removeMilestone: (projectId, id, version) => api(`${base}/${projectId}/milestones/${id}`, { method: 'DELETE', body: { base_version: version } }),
+
+        // Files (PJ-5): a project's or one task's; each opens through a short signed link.
+        files: (projectId, taskId) => api(`${base}/${projectId}/files`, { query: { task: taskId || undefined } }),
+        uploadFile: (projectId, file, { task_id: taskId, shared_with_client: shared, op_id: opId } = {}) => {
+            const body = new FormData();
+            body.append('file', file);
+            if (taskId) body.append('task_id', taskId);
+            if (shared) body.append('shared_with_client', '1');
+            if (opId) body.append('op_id', opId);
+            return api(`${base}/${projectId}/files`, { method: 'POST', body });
+        },
+        changeFile: (projectId, id, body) => api(`${base}/${projectId}/files/${id}`, { method: 'PATCH', body }),
+        removeFile: (projectId, id, version) => api(`${base}/${projectId}/files/${id}`, { method: 'DELETE', body: { base_version: version } }),
+        fileLink: (projectId, id) => api(`${base}/${projectId}/files/${id}/link`),
         // Money (PRJ-2): CRM's quotes and Accounting's invoices of the project.
         money: (projectId) => api(`${base}/${projectId}/money`),
         quote: (projectId, kind, lines) => api(`${base}/${projectId}/quotes`, { method: 'POST', body: { kind, lines } }),

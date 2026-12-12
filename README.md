@@ -1692,6 +1692,10 @@ is needed; CRM is used for clients when it is on.
   is open (`project_closed`); a closed project keeps its files. The portal shows a client only
   the shared files of their projects (rule `projects.portal_shows_files`). Offline: only the
   list is cached, never a file.
+  Screens (PJ-5b): a "Files" card on the project page and the same list for one task in the
+  task panel (`FileSection.vue`): add (with "Show to the client" for who runs the tasks), open
+  in a new tab through a fresh link, show to / hide from the client, rename inline, remove with
+  a confirmation (a removed file cannot come back). The portal page lists the shared files.
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`
