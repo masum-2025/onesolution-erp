@@ -3,6 +3,7 @@
 namespace Modules\Attendance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Platform\Tenancy\Models\Organization;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Modules\Attendance\Services\Days;
 use Modules\Attendance\Services\Locations;
 use Modules\Attendance\Services\Punches;
 use Modules\Attendance\Services\Workplace;
+use Modules\Hrm\Directory\EmployeeRecord;
 
 /**
  * An employee's own attendance, through the login HR linked to them: today,
@@ -55,6 +57,8 @@ class MeController extends Controller
                 ->orderByDesc('punched_at')->limit(20)->get()->map(fn (Punch $punch) => $this->presenter->punch($punch))->values(),
             'timezone' => $this->workplace->timezone($company),
             'can_punch' => Gate::allows('attendance.punch', $unit),
+            // The button: in, break_start, break_end or out; when the check-out opens; since when on a break.
+            'tap' => $this->tap($company, $employee),
             // The phone sends where it is only when the person's unit asks for it.
             'location_required' => $this->locations->required($this->unitOf($employee->unitId)),
         ]]);
@@ -70,10 +74,14 @@ class MeController extends Controller
             'latitude_micro' => ['nullable', 'integer', 'required_with:longitude_micro,accuracy_m'],
             'longitude_micro' => ['nullable', 'integer', 'required_with:latitude_micro'],
             'accuracy_m' => ['nullable', 'integer', 'min:0', 'required_with:latitude_micro'],
+            // The step the screen showed (ATT-BRK); left out, a plain tap as before.
+            'kind' => ['nullable', 'string', 'in:'.implode(',', Punch::KINDS)],
+            // Checking out before it opens, said on purpose ("Leaving early").
+            'early' => ['nullable', 'boolean'],
         ]);
         $fix = isset($data['latitude_micro']) ? ['latitude_micro' => (int) $data['latitude_micro'], 'longitude_micro' => (int) $data['longitude_micro'], 'accuracy_m' => (int) $data['accuracy_m']] : null;
 
-        $punch = $this->punches->self($company, $request->user(), $data['op_id'] ?? null, $fix);
+        $punch = $this->punches->self($company, $request->user(), $data['op_id'] ?? null, $fix, $data['kind'] ?? null, (bool) ($data['early'] ?? false));
         $day = $this->days->compute($company, $employee, $this->days->workDayAt($company, $employee, $punch->punched_at));
 
         return response()->json(['data' => [
@@ -81,7 +89,20 @@ class MeController extends Controller
             'day' => $day === null ? null : $this->presenter->day($day),
             // A second tap within a minute (or the same op_id again) is the punch already made, not a new one.
             'repeated' => ! $punch->wasRecentlyCreated,
+            'tap' => $this->tap($company, $employee),
         ]], 201);
+    }
+
+    /** @return array<string, mixed> */
+    private function tap(Organization $company, EmployeeRecord $employee): array
+    {
+        $tap = $this->days->selfTap($company, $employee, CarbonImmutable::now());
+
+        return [
+            ...$tap,
+            'checkout_from' => $tap['checkout_from']?->toIso8601String(),
+            'on_break_since' => $tap['on_break_since']?->toIso8601String(),
+        ];
     }
 
     /** Their days of a month (default: this month, up to today). */

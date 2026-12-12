@@ -84,6 +84,8 @@ class AttendancePresenter
             'employee_id' => $punch->employee_id,
             'punched_at' => $punch->punched_at->toIso8601String(),
             'source' => $punch->source,
+            // in, break_start, break_end, out; null for machines, HR and older taps.
+            'kind' => $punch->kind,
             'note' => $punch->note,
             'voided' => $punch->voided_at !== null,
             'void_reason' => $punch->void_reason,
@@ -130,6 +132,8 @@ class AttendancePresenter
             'late_minutes' => $day->late_minutes,
             'early_minutes' => $day->early_minutes,
             'overtime_minutes' => $day->overtime_minutes,
+            // Break measured from break taps (null: none tapped, the shift's break counted).
+            'break_minutes' => $day->break_minutes,
         ];
     }
 

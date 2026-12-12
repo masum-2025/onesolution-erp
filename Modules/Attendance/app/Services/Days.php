@@ -59,16 +59,19 @@ class Days
         $shift = $this->shiftOn($company, $employee->id, $day);
         $window = $this->window($company, $shift, $day, (int) $this->rules->get('attendance.early_punch_minutes', $context));
 
-        $punches = $this->workplace->query(Punch::class, $company)->where('employee_id', $employee->id)->whereNull('voided_at')
+        $taps = $this->workplace->query(Punch::class, $company)->where('employee_id', $employee->id)->whereNull('voided_at')
             ->where('punched_at', '>=', $window[0])->where('punched_at', '<', $window[1])
-            ->orderBy('punched_at')->pluck('punched_at')->map(fn ($at) => CarbonImmutable::parse($at, 'UTC'))->values()->all();
+            ->orderBy('punched_at')->get(['punched_at', 'kind'])
+            ->map(fn (Punch $punch) => ['at' => CarbonImmutable::parse($punch->punched_at, 'UTC'), 'kind' => $punch->kind])->values()->all();
+        // Break taps never count as in or out; the time between them is the break taken.
+        [$punches, $breakTaken] = self::splitBreaks($taps);
 
         $now ??= CarbonImmutable::now();
         $timers = $this->timers->timers($company, $employee->id, $day);
         $timed = $timers->isNotEmpty() || ($punches === [] && $this->timers->onDay($company, $unit, $day, $now));
         $result = $timed
-            ? $this->timedDay($company, $unit, $employee->id, $day, $timers, $now, $context)
-            : $this->shiftDay($company, $unit, $employee->id, $day, $shift, $punches, $now, $context);
+            ? [...$this->timedDay($company, $unit, $employee->id, $day, $timers, $now, $context), 'break_minutes' => null]
+            : [...$this->shiftDay($company, $unit, $employee->id, $day, $shift, $punches, $now, $context, $breakTaken), 'break_minutes' => $breakTaken];
 
         $row = $this->workplace->query(AttendanceDay::class, $company)->where('employee_id', $employee->id)->where('work_date', $day->toDateString())->first()
             ?? new AttendanceDay(['organization_id' => $company->getKey(), 'employee_id' => $employee->id, 'work_date' => $day->toDateString()]);
@@ -81,7 +84,7 @@ class Days
      * @param  list<CarbonImmutable>  $punches
      * @return array<string, mixed>
      */
-    private function shiftDay(Organization $company, Organization $unit, string $employeeId, CarbonImmutable $day, ?Shift $shift, array $punches, CarbonImmutable $now, RuleContext $context): array
+    private function shiftDay(Organization $company, Organization $unit, string $employeeId, CarbonImmutable $day, ?Shift $shift, array $punches, CarbonImmutable $now, RuleContext $context, ?int $breakTaken = null): array
     {
         $off = $this->dayOff($company, $unit, $day, $context);
         $rules = [
@@ -92,7 +95,7 @@ class Days
         ];
         $leave = $this->leaveOn($company, $employeeId, $day);
         if ($shift === null) {
-            return DayCalculator::day(null, $off, $punches, $now, $rules, $leave);
+            return DayCalculator::day(null, $off, $punches, $now, $rules, $leave, $breakTaken);
         }
 
         $at = fn (int $minute) => $this->workplace->at($company, $day->addDays(intdiv($minute, 1440)), $minute % 1440);
@@ -100,7 +103,7 @@ class Days
 
         return $shift->split()
             ? SplitDayCalculator::day(['parts' => $parts, 'expected' => $shift->expectedMinutes()], $off, $punches, $now, $rules, $leave)
-            : DayCalculator::day([...$parts[0], 'break' => $shift->break_minutes, 'expected' => $shift->expectedMinutes()], $off, $punches, $now, $rules, $leave);
+            : DayCalculator::day([...$parts[0], 'break' => $shift->break_minutes, 'expected' => $shift->expectedMinutes()], $off, $punches, $now, $rules, $leave, $breakTaken);
     }
 
     /**
@@ -164,6 +167,81 @@ class Days
         }
 
         return null;
+    }
+
+    /**
+     * What a person's own tap would be now, for the check-in screen and the
+     * check on a tap: 'in' before the day starts (or after a check-out),
+     * 'break_end' while on a break, 'out' once the check-out is open, else
+     * 'break_start' (leaving early is still possible, said on purpose). The
+     * check-out opens attendance.checkout_open_minutes before the shift's end,
+     * or that long after the check-in without a shift. A split shift keeps
+     * plain in and out taps (its gap is the break): flow false.
+     *
+     * @return array{next: string, flow: bool, work_date: string, checkout_from: CarbonImmutable|null, on_break_since: CarbonImmutable|null}
+     */
+    public function selfTap(Organization $company, EmployeeRecord $employee, CarbonImmutable $now): array
+    {
+        $day = $this->workDayAt($company, $employee, $now);
+        $context = $this->contexts->forOrganization(Organization::query()->findOrFail($employee->unitId));
+        $shift = $this->shiftOn($company, $employee->id, $day);
+        $window = $this->window($company, $shift, $day, (int) $this->rules->get('attendance.early_punch_minutes', $context));
+        $taps = $this->workplace->query(Punch::class, $company)->where('employee_id', $employee->id)->whereNull('voided_at')
+            ->where('punched_at', '>=', $window[0])->where('punched_at', '<', $window[1])->orderBy('punched_at')->get(['punched_at', 'kind']);
+
+        $base = ['work_date' => $day->toDateString(), 'checkout_from' => null, 'on_break_since' => null];
+        $first = $taps->first();
+        $last = $taps->last();
+        if ($shift?->split()) {
+            return [...$base, 'next' => $taps->count() % 2 === 0 ? 'in' : 'out', 'flow' => false];
+        }
+        // Nothing yet, or checked out (a tap marked out, or an older pair of plain taps): a new check-in.
+        if ($first === null || $last->kind === 'out' || ($last->kind === null && $taps->count() > 1)) {
+            return [...$base, 'next' => 'in', 'flow' => true];
+        }
+
+        $open = (int) $this->rules->get('attendance.checkout_open_minutes', $context);
+        $from = $shift === null
+            ? CarbonImmutable::parse($first->punched_at, 'UTC')->addMinutes($open)
+            : $this->workplace->at($company, $day->addDays(intdiv($shift->parts()[0][1], 1440)), $shift->parts()[0][1] % 1440)->subMinutes($open);
+        $base['checkout_from'] = $from;
+        if ($last->kind === 'break_start') {
+            return [...$base, 'next' => 'break_end', 'flow' => true, 'on_break_since' => CarbonImmutable::parse($last->punched_at, 'UTC')];
+        }
+
+        return [...$base, 'next' => $now->greaterThanOrEqualTo($from) ? 'out' : 'break_start', 'flow' => true];
+    }
+
+    /**
+     * The in/out punches of a day and the minutes of break taken: each break
+     * start up to the next break end (or the check-out after it); an open break
+     * without either is not counted yet. Null minutes: no break was tapped.
+     *
+     * @param  list<array{at: CarbonImmutable, kind: string|null}>  $taps  Sorted.
+     * @return array{0: list<CarbonImmutable>, 1: int|null}
+     */
+    public static function splitBreaks(array $taps): array
+    {
+        $edges = [];
+        $minutes = null;
+        $since = null;
+        foreach ($taps as $tap) {
+            if ($tap['kind'] === 'break_start') {
+                $since ??= $tap['at'];
+                $minutes ??= 0;
+
+                continue;
+            }
+            if ($since !== null && in_array($tap['kind'], ['break_end', 'out'], true)) {
+                $minutes += (int) $since->diffInMinutes($tap['at']);
+                $since = null;
+            }
+            if ($tap['kind'] !== 'break_end') {
+                $edges[] = $tap['at'];
+            }
+        }
+
+        return [$edges, $minutes];
     }
 
     /**

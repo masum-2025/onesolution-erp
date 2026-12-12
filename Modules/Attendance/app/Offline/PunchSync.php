@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Modules\Attendance\Exceptions\AttendanceException;
+use Modules\Attendance\Models\Punch;
 use Modules\Attendance\Services\Punches;
 use Modules\Attendance\Services\Workplace;
 
@@ -59,6 +60,8 @@ class PunchSync implements SyncableRecords
             'latitude_micro' => ['nullable', 'integer', 'required_with:longitude_micro,accuracy_m'],
             'longitude_micro' => ['nullable', 'integer', 'required_with:latitude_micro'],
             'accuracy_m' => ['nullable', 'integer', 'min:0', 'required_with:latitude_micro'],
+            // What the tap was on the phone (ATT-BRK); kept as it is, never refused later.
+            'kind' => ['nullable', 'string', 'in:'.implode(',', Punch::KINDS)],
         ]);
         if ($validator->fails()) {
             return SyncResult::rejected('invalid', $validator->errors()->toArray());
@@ -67,7 +70,7 @@ class PunchSync implements SyncableRecords
         $fix = isset($data['latitude_micro']) ? ['latitude_micro' => (int) $data['latitude_micro'], 'longitude_micro' => (int) $data['longitude_micro'], 'accuracy_m' => (int) $data['accuracy_m']] : null;
 
         try {
-            $punch = $this->punches->offline($this->workplace->companyOf($operation->organization), $operation->user, $operation->madeAt, $operation->opId, $fix);
+            $punch = $this->punches->offline($this->workplace->companyOf($operation->organization), $operation->user, $operation->madeAt, $operation->opId, $fix, $data['kind'] ?? null);
         } catch (AttendanceException $exception) {
             return SyncResult::rejected($exception->errorCode());
         }

@@ -43,6 +43,10 @@ return [
         'label' => 'Employees check in themselves',
         'description' => 'Employees whose login is linked to them may check in and out from their own screen.',
     ],
+    'checkout_open_minutes' => [
+        'label' => 'Check-out opens (minutes)',
+        'description' => 'With a shift: this many minutes before it ends the button turns to Check out; until then it offers a break (leaving early stays possible). Without a shift: this many minutes after the check-in. 0: when the shift ends (at once without a shift).',
+    ],
     'early_punch_minutes' => [
         'label' => 'Earliest check-in before the shift (minutes)',
         'description' => 'A punch this many minutes before the shift starts still counts for that shift; until the same time the next day.',

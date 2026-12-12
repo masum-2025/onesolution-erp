@@ -35,6 +35,8 @@ return [
         'no_workplaces' => 'No workplace is set for your unit yet, so checking in here cannot be checked. Ask HR to add one.',
         'location_vague' => 'Your phone knows your place only within :accuracy m (at most :max m counts). Go outdoors or turn on precise location and try again.',
         'outside_workplace' => 'You are about :metres m outside :name. Check in when you are there.',
+        'checkout_not_open' => 'Check-out opens at :time. Take a break now, or choose "Leaving early" to check out.',
+        'tap_out_of_step' => 'Your screen was out of date. It has been refreshed; tap again.',
         'offline_too_old' => 'This check-in was kept offline for more than :hours hours and no longer counts. Ask for a correction.',
         'offline_future' => 'The phone\'s clock was ahead, so this check-in cannot count. Set the phone\'s time and ask for a correction.',
     ],

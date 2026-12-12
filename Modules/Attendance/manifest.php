@@ -136,6 +136,18 @@ return [
             'sort_order' => 50,
         ],
         [
+            // ATT-BRK: before this, a person's own tap after the check-in is a break (leaving early is said on purpose).
+            'key' => 'attendance.checkout_open_minutes',
+            'type' => 'integer',
+            'schema' => ['minimum' => 0, 'maximum' => 720],
+            'default' => 30,
+            'label' => 'attendance::rules.checkout_open_minutes.label',
+            'description' => 'attendance::rules.checkout_open_minutes.description',
+            'overridable_levels' => ['platform', 'partner', 'group', 'company', 'branch'],
+            'category' => 'check_in',
+            'sort_order' => 51,
+        ],
+        [
             'key' => 'attendance.correction_max_days',
             'type' => 'integer',
             'schema' => ['minimum' => 0, 'maximum' => 366],

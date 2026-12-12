@@ -3146,6 +3146,19 @@ portal member of the company, one employee per login; audited `hrm.login_linked`
   the day panel. Payroll is unchanged (half days and absences as before).
 - On the timer (ATT-4a) split duty needs no shift: clock out after the first part, in again for the next.
 
+### Breaks and when check-out opens (ATT-BRK)
+
+- Rule `attendance.checkout_open_minutes` (default 30, set per company or branch): check-out opens that
+  many minutes before the shift ends; without a shift, that many minutes after check-in.
+- Before it opens, My attendance shows **Break** instead of Check out; on a break it shows **Back from
+  break**. Breaks are unlimited. Taps are stored with `att_punches.kind` (in, break_start, break_end, out);
+  the minutes on break go to `att_days.break_minutes` and replace the shift's fixed break for that day.
+- Leaving early on purpose: the screen asks to confirm and sends `early: true`; the day counts left
+  early as before. A tap out of step answers 409 `tap_out_of_step`; check-out too soon without `early`
+  answers 422 `checkout_not_open` with the opening time. `GET /me` returns `tap` (next step, opening time).
+- Split shifts, machines and old punches without a kind keep the plain in/out order. Offline taps keep
+  their kind and are never refused for it.
+
 ### Future expansion (Attendance)
 
 - A new sector or country changes rules only (weekend days, grace, over-time minimum, early-leave

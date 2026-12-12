@@ -50,12 +50,40 @@ class Punches
      *
      * @param  array{latitude_micro: int, longitude_micro: int, accuracy_m: int}|null  $fix
      */
-    public function self(Organization $company, User $user, ?string $opId, ?array $fix = null): Punch
+    public function self(Organization $company, User $user, ?string $opId, ?array $fix = null, ?string $kind = null, bool $early = false): Punch
     {
         $employee = $this->employeeOf($company, $user);
         $where = $this->checkSelf($company, $employee, $fix);
+        $now = CarbonImmutable::now();
+        if ($kind !== null) {
+            $kind = $this->checkStep($company, $employee, $now, $kind, $early);
+        }
 
-        return $this->write($company, $employee, CarbonImmutable::now(), 'self', $opId, null, $user, sameTap: true, where: $where);
+        return $this->write($company, $employee, $now, 'self', $opId, null, $user, sameTap: true, where: $where, kind: $kind);
+    }
+
+    /**
+     * The tap asked for must be the step due now (Days::selfTap). Checking out
+     * before it opens needs $early (said on purpose); from a break it closes
+     * the break. A split shift keeps plain taps (no kind kept).
+     */
+    private function checkStep(Organization $company, EmployeeRecord $employee, CarbonImmutable $now, string $kind, bool $early): ?string
+    {
+        $due = $this->days->selfTap($company, $employee, $now);
+        if (! $due['flow']) {
+            return null;
+        }
+        if ($kind === $due['next']) {
+            return $kind;
+        }
+        if ($kind === 'out' && in_array($due['next'], ['break_start', 'break_end'], true)) {
+            if ($early) {
+                return 'out';
+            }
+            throw AttendanceException::checkoutNotOpen($due['checkout_from']->setTimezone($this->workplace->timezone($company))->format('H:i'));
+        }
+
+        throw AttendanceException::tapOutOfStep();
     }
 
     /**
@@ -65,7 +93,7 @@ class Punches
      *
      * @param  array{latitude_micro: int, longitude_micro: int, accuracy_m: int}|null  $fix
      */
-    public function offline(Organization $company, User $user, CarbonImmutable $madeAt, string $opId, ?array $fix): Punch
+    public function offline(Organization $company, User $user, CarbonImmutable $madeAt, string $opId, ?array $fix, ?string $kind = null): Punch
     {
         $employee = $this->employeeOf($company, $user);
         $hours = (int) $this->rules->get('attendance.offline_max_age_hours', $this->contexts->forOrganization(Organization::query()->findOrFail($employee->unitId)));
@@ -77,7 +105,7 @@ class Punches
         }
         $where = $this->checkSelf($company, $employee, $fix);
 
-        return $this->write($company, $employee, $madeAt, 'offline', $opId, null, $user, sameTap: true, where: $where);
+        return $this->write($company, $employee, $madeAt, 'offline', $opId, null, $user, sameTap: true, where: $where, kind: $kind);
     }
 
     /** A punch from an attendance machine: its file (DeviceImports) or the machine itself (DevicePunches; no person when scheduled). */
@@ -152,13 +180,13 @@ class Punches
     /**
      * @param  array<string, int|string>  $where  Location fields (see Locations::check).
      */
-    private function write(Organization $company, EmployeeRecord $employee, CarbonImmutable $at, string $source, ?string $opId, ?string $note, ?User $actor, bool $sameTap, array $where = [], bool $recompute = true): Punch
+    private function write(Organization $company, EmployeeRecord $employee, CarbonImmutable $at, string $source, ?string $opId, ?string $note, ?User $actor, bool $sameTap, array $where = [], bool $recompute = true, ?string $kind = null): Punch
     {
         if (! $employee->employedOn($this->workplace->dayOf($company, $at))) {
             throw AttendanceException::notEmployed();
         }
 
-        return $this->workplace->transaction($company, function () use ($company, $employee, $at, $source, $opId, $note, $actor, $sameTap, $where, $recompute) {
+        return $this->workplace->transaction($company, function () use ($company, $employee, $at, $source, $opId, $note, $actor, $sameTap, $where, $recompute, $kind) {
             $punches = fn () => $this->workplace->query(Punch::class, $company)->where('employee_id', $employee->id);
             if ($opId !== null && ($kept = $this->workplace->query(Punch::class, $company)->where('op_id', $opId)->first())) {
                 return $kept;
@@ -170,7 +198,7 @@ class Punches
             $punch = new Punch;
             $punch->fill([
                 'organization_id' => $company->getKey(), 'unit_id' => $employee->unitId, 'employee_id' => $employee->id,
-                'punched_at' => $at->utc(), 'source' => $source, 'op_id' => $opId, 'note' => $note, 'created_by' => $actor?->getKey(), ...$where,
+                'punched_at' => $at->utc(), 'source' => $source, 'op_id' => $opId, 'note' => $note, 'created_by' => $actor?->getKey(), 'kind' => $kind, ...$where,
             ])->save();
             if ($source === 'manual') {
                 $this->audit->record('attendance.punch_written', $punch, new: ['employee_id' => $employee->id, 'punched_at' => $at->toIso8601String(), 'note' => $note],

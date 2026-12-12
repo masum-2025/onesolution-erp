@@ -17,13 +17,16 @@ use LogicException;
  */
 #[Fillable([
     'organization_id', 'unit_id', 'employee_id', 'punched_at', 'source', 'op_id', 'note', 'created_by',
-    'latitude_micro', 'longitude_micro', 'accuracy_m', 'distance_m', 'location_id',
+    'latitude_micro', 'longitude_micro', 'accuracy_m', 'distance_m', 'location_id', 'kind',
 ])]
 class Punch extends Model
 {
     use BelongsToOrganization, HasUlids, UsesTenantDatabase;
 
     public const SOURCES = ['self', 'manual', 'correction', 'device', 'offline'];
+
+    /** What a self tap was; null for machines, HR and older punches (first = in, last = out). */
+    public const KINDS = ['in', 'break_start', 'break_end', 'out'];
 
     protected $table = 'att_punches';
 

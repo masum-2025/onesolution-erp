@@ -1,6 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
-import { ChevronLeft, ChevronRight, CloudOff, Fingerprint, LogIn, LogOut, MapPin, PenLine, UserX } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { ChevronLeft, ChevronRight, CloudOff, Coffee, Fingerprint, LogIn, LogOut, MapPin, PenLine, Play, UserX } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -11,6 +11,7 @@ import { useResource } from '@/lib/useResource';
 import { formatDate } from '@/lib/format';
 import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
+import { confirmAction } from '@/lib/dialogs';
 import { enqueueOffline, keepOfflineRecord, offline, offlineRecords } from '@/lib/offline';
 import { t } from '@/lib/i18n';
 import { attendanceApi } from '../api';
@@ -33,7 +34,25 @@ const attendance = attendanceApi(org.id);
 const me = useResource(() => attendance.me());
 const data = computed(() => me.data.value?.data ?? null);
 const today = computed(() => data.value?.today ?? null);
-const action = computed(() => nextPunch(today.value));
+// The button (ATT-BRK): the server says the step due (in, break_start, break_end, out) and when the
+// check-out opens; the clock turns a break button into Check out at that minute without a reload.
+const nowMs = ref(Date.now());
+const clock = setInterval(() => { nowMs.value = Date.now(); }, 30_000);
+onBeforeUnmount(() => clearInterval(clock));
+const tap = computed(() => data.value?.tap ?? null);
+const checkoutFrom = computed(() => (tap.value?.checkout_from ? Date.parse(tap.value.checkout_from) : null));
+const action = computed(() => {
+    const next = tap.value?.next ?? nextPunch(today.value);
+    return next === 'break_start' && checkoutFrom.value !== null && nowMs.value >= checkoutFrom.value ? 'out' : next;
+});
+const breakMinutes = computed(() => (tap.value?.on_break_since ? Math.max(0, Math.floor((nowMs.value - Date.parse(tap.value.on_break_since)) / 60_000)) : 0));
+const BUTTON = {
+    in: { label: 'attendance.me.check_in', icon: LogIn, done: 'attendance.me.checked_in', tone: 'bg-brand text-brand-fg hover:bg-brand-hover' },
+    break_start: { label: 'attendance.me.break_start', icon: Coffee, done: 'attendance.me.break_started', tone: 'bg-warn-soft text-warn ring-2 ring-warn/40 hover:opacity-90' },
+    break_end: { label: 'attendance.me.break_end', icon: Play, done: 'attendance.me.break_ended', tone: 'bg-brand text-brand-fg hover:bg-brand-hover' },
+    out: { label: 'attendance.me.check_out', icon: LogOut, done: 'attendance.me.checked_out', tone: 'bg-fg text-surface hover:opacity-90' },
+};
+const button = computed(() => BUTTON[action.value] ?? BUTTON.in);
 
 /** The timer as the server has it, or without a network as this phone last saw it. */
 const timer = useResource(async () => {
@@ -81,16 +100,23 @@ watch(() => offline.pending, (now, before) => {
     if (now < before) reload();
 });
 
-async function keepOffline(fix) {
+async function keepOffline(fix, kind = null) {
     if (!offline.enabled) {
         toast.error(t('attendance.me.offline_off'));
         return;
     }
-    await enqueueOffline('attendance.punch', 'create', fix ?? {});
+    await enqueueOffline('attendance.punch', 'create', { ...(fix ?? {}), ...(kind ? { kind } : {}) });
     toast.success(t('attendance.me.kept_offline'));
 }
 
-async function punch() {
+async function leaveEarly() {
+    const time = formatDate(tap.value.checkout_from, { timeStyle: 'short' });
+    if (await confirmAction({ title: t('attendance.me.leave_early_title'), message: t('attendance.me.leave_early_text', { time }), confirmLabel: t('attendance.me.check_out') })) {
+        await punch('out', true);
+    }
+}
+
+async function punch(kind = action.value, early = false) {
     punching.value = true;
     try {
         const fix = data.value.location_required ? await locate() : null;
@@ -99,18 +125,20 @@ async function punch() {
             return;
         }
         if (globalThis.navigator?.onLine === false) {
-            await keepOffline(fix);
+            await keepOffline(fix, tap.value?.flow ? kind : null);
             return;
         }
         const opId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-        const { data: result } = await attendance.punch({ op_id: opId, ...(fix ?? {}) });
+        const { data: result } = await attendance.punch({ op_id: opId, ...(fix ?? {}), ...(tap.value?.flow ? { kind, early } : {}) });
         // A second tap within a minute is the punch already made: say so, rather than "checked out".
         if (result.repeated) toast.info(t('attendance.me.already_punched', { time: time(result.punch.punched_at) }));
-        else toast.success(t(action.value === 'in' ? 'attendance.me.checked_in' : 'attendance.me.checked_out', { time: time(result.punch.punched_at) }));
+        else toast.success(t((BUTTON[kind] ?? BUTTON.in).done, { time: time(result.punch.punched_at) }));
         await Promise.all([me.reload(), days.reload()]);
     } catch (error) {
-        if (error.code === 'network') await keepOffline(null);
+        if (error.code === 'network') await keepOffline(null, tap.value?.flow ? kind : null);
         else toast.error(error.message);
+        // An old screen asked for another step: show the one due now.
+        if (error.code === 'tap_out_of_step' || error.code === 'checkout_not_open') me.reload();
     } finally {
         punching.value = false;
     }
@@ -149,15 +177,22 @@ function sent() {
                     v-if="data.can_punch"
                     type="button"
                     class="grid size-40 place-items-center rounded-full shadow-lg transition focus-visible:outline-4 focus-visible:outline-offset-4 disabled:opacity-60"
-                    :class="action === 'in' ? 'bg-brand text-brand-fg hover:bg-brand-hover' : 'bg-fg text-surface hover:opacity-90'"
+                    :class="button.tone"
                     :disabled="punching"
-                    @click="punch"
+                    @click="punch()"
                 >
                     <span class="grid justify-items-center gap-1.5">
-                        <component :is="punching ? Fingerprint : action === 'in' ? LogIn : LogOut" class="size-9" aria-hidden="true" />
-                        <span class="text-[17px] font-semibold">{{ t(action === 'in' ? 'attendance.me.check_in' : 'attendance.me.check_out') }}</span>
+                        <component :is="punching ? Fingerprint : button.icon" class="size-9" aria-hidden="true" />
+                        <span class="text-[17px] font-semibold">{{ t(button.label) }}</span>
                     </span>
                 </button>
+                <p v-if="data.can_punch && action === 'break_end'" class="text-[13px] text-fg-2" role="status">
+                    {{ t('attendance.me.on_break', { time: time(tap.on_break_since), minutes: breakMinutes }) }}
+                </p>
+                <div v-else-if="data.can_punch && action === 'break_start' && tap?.checkout_from" class="grid justify-items-center gap-1 text-[13px] text-fg-2">
+                    <p>{{ t('attendance.me.checkout_opens', { time: time(tap.checkout_from) }) }}</p>
+                    <button type="button" class="text-[12.5px] text-muted underline hover:text-fg" :disabled="punching" @click="leaveEarly">{{ t('attendance.me.leave_early') }}</button>
+                </div>
                 <p v-else class="rounded-xl bg-subtle px-4 py-3 text-[13px] text-muted">{{ t('attendance.me.no_punch') }}</p>
                 <p v-if="data.can_punch && data.location_required" class="flex items-center gap-1.5 text-[12.5px] text-muted">
                     <MapPin class="size-4" aria-hidden="true" />{{ locating ? t('attendance.me.locating') : t('attendance.me.location_note') }}
@@ -166,15 +201,16 @@ function sent() {
                     <CloudOff class="size-4" aria-hidden="true" />{{ t('attendance.me.waiting_to_send', { count: offline.pending }) }}
                 </p>
 
-                <dl class="grid w-full grid-cols-3 gap-2 text-[13px]">
+                <dl class="grid w-full gap-2 text-[13px]" :class="today?.break_minutes != null ? 'grid-cols-4' : 'grid-cols-3'">
                     <div><dt class="text-muted">{{ t('attendance.day.in') }}</dt><dd class="tabular font-semibold">{{ time(today?.first_in_at) }}</dd></div>
                     <div><dt class="text-muted">{{ t('attendance.day.out') }}</dt><dd class="tabular font-semibold">{{ time(today?.last_out_at) }}</dd></div>
+                    <div v-if="today?.break_minutes != null"><dt class="text-muted">{{ t('attendance.day.break') }}</dt><dd class="tabular font-semibold">{{ duration(today.break_minutes) }}</dd></div>
                     <div><dt class="text-muted">{{ t('attendance.day.worked') }}</dt><dd class="tabular font-semibold">{{ today?.worked_minutes ? duration(today.worked_minutes) : '—' }}</dd></div>
                 </dl>
                 <ul v-if="data.punches.length" class="w-full divide-y divide-line rounded-xl border border-line text-start text-[12.5px]">
                     <li v-for="item in data.punches" :key="item.id" class="flex justify-between px-3 py-1.5">
                         <span class="tabular">{{ formatDate(item.punched_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</span>
-                        <span class="text-muted">{{ t(`attendance.source.${item.source}`) }}</span>
+                        <span class="text-muted">{{ item.kind ? t(`attendance.kind.${item.kind}`) : t(`attendance.source.${item.source}`) }}</span>
                     </li>
                 </ul>
             </section>

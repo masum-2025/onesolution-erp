@@ -16,7 +16,7 @@ use Modules\Attendance\Enums\DayStatus;
  */
 #[Fillable([
     'organization_id', 'unit_id', 'employee_id', 'work_date', 'shift_id', 'status', 'leave',
-    'first_in_at', 'last_out_at', 'parts', 'worked_minutes', 'late_minutes', 'early_minutes', 'overtime_minutes',
+    'first_in_at', 'last_out_at', 'parts', 'worked_minutes', 'late_minutes', 'early_minutes', 'overtime_minutes', 'break_minutes',
 ])]
 class AttendanceDay extends Model
 {
@@ -38,6 +38,8 @@ class AttendanceDay extends Model
             // Left before the shift's end by more than the grace (0 within it).
             'early_minutes' => 'integer',
             'overtime_minutes' => 'integer',
+            // Breaks measured from break taps (null: none tapped; the shift's break is used).
+            'break_minutes' => 'integer',
         ];
     }
 }

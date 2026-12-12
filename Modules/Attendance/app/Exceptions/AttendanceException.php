@@ -118,6 +118,18 @@ class AttendanceException extends TenancyException
         return new self('outside_workplace', 403, ['metres' => (string) $metres, 'name' => $name]);
     }
 
+    /** A check-out before it opens, not said to be leaving early. */
+    public static function checkoutNotOpen(string $time): self
+    {
+        return new self('checkout_not_open', 422, ['time' => $time]);
+    }
+
+    /** The screen asked for another step than the one due now (an old page). */
+    public static function tapOutOfStep(): self
+    {
+        return new self('tap_out_of_step', 409);
+    }
+
     public static function offlineTooOld(int $hours): self
     {
         return new self('offline_too_old', 422, ['hours' => (string) $hours]);

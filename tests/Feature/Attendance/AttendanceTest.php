@@ -90,6 +90,49 @@ it('lets a night shift check out after midnight on its own night, and tells a se
     expect($me()['work_date'])->toBe('2026-10-15');
 });
 
+it('offers a break until the check-out opens, measures the breaks taken, and lets someone leave early on purpose', function () {
+    // Day shift 09:00-17:00 with 60 minutes of break; the check-out opens 30 minutes before the end (16:30).
+    $me = fn () => $this->asToken($this->worker)->getJson(($this->api)('me'))->assertOk()->json('data.tap');
+    $tap = fn (string $kind, bool $early = false) => $this->asToken($this->worker)->postJson(($this->api)('me/punch'), ['kind' => $kind, 'early' => $early]);
+
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 03:00:00', 'UTC')); // 09:00
+    expect($me())->toMatchArray(['next' => 'in', 'flow' => true]);
+    $tap('in')->assertCreated();
+
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 06:00:00', 'UTC')); // 12:00
+    expect($me())->toMatchArray(['next' => 'break_start', 'checkout_from' => '2026-10-15T10:30:00+00:00']);
+    $tap('out')->assertUnprocessable()->assertJsonPath('code', 'checkout_not_open')
+        ->assertJsonPath('message', __('attendance::attendance.errors.checkout_not_open', ['time' => '16:30']));
+    $tap('break_end')->assertConflict()->assertJsonPath('code', 'tap_out_of_step');
+    $tap('break_start')->assertCreated();
+    expect($me())->toMatchArray(['next' => 'break_end', 'on_break_since' => '2026-10-15T06:00:00+00:00']);
+
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 06:45:00', 'UTC')); // 12:45
+    $tap('break_end')->assertCreated();
+    expect($me()['next'])->toBe('break_start');
+
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 10:35:00', 'UTC')); // 16:35
+    expect($me()['next'])->toBe('out');
+    $day = $tap('out')->assertCreated()->json('data.day');
+    // 09:00-16:35 is 455 minutes, less the 45 minutes of break taken (not the shift's 60).
+    expect($day)->toMatchArray(['break_minutes' => 45, 'worked_minutes' => 410, 'early_minutes' => 25, 'last_out_at' => '2026-10-15T10:35:00+00:00'])
+        ->and($me()['next'])->toBe('in');
+});
+
+it('lets a person leave early on purpose and follows the branch\'s own opening time', function () {
+    $tap = fn (string $kind, bool $early = false) => $this->asToken($this->worker)->postJson(($this->api)('me/punch'), ['kind' => $kind, 'early' => $early]);
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 03:00:00', 'UTC'));
+    // Rules take effect from when they are set.
+    trustedOrgRule($this->w->b1, 'attendance.checkout_open_minutes', 120); // opens 15:00
+    $tap('in')->assertCreated();
+    $this->travelTo(CarbonImmutable::parse('2026-10-15 08:30:00', 'UTC')); // 14:30
+    expect($this->asToken($this->worker)->getJson(($this->api)('me'))->json('data.tap.checkout_from'))->toBe('2026-10-15T09:00:00+00:00');
+    $day = $tap('out', early: true)->assertCreated()->json('data.day');
+    // No break tapped: the shift's 60 minutes count, as before.
+    expect($day)->toMatchArray(['break_minutes' => null, 'worked_minutes' => 270, 'early_minutes' => 150]);
+    // Plain taps without a kind (older phones) stay first in, last out: the first test of this file.
+});
+
 it('works out late, half days, absences, weekends and holidays', function () {
     $this->asToken($this->hr)->postJson(($this->api)('holidays'), ['on' => '2026-10-08', 'name' => ['en' => 'Durga Puja', 'bn' => 'দুর্গাপূজা']])->assertCreated();
     ($this->punch)($this->rahima, '2026-10-13T09:20')->assertCreated();
