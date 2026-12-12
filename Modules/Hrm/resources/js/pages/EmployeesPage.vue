@@ -166,7 +166,7 @@ function clear() {
                     <option value="">{{ t('hrm.filters.all_departments') }}</option>
                     <optgroup v-for="place in placeChoices" :key="place.id" :label="place.name">
                         <option :value="place.id">{{ t('hrm.filters.whole', { name: place.name }) }}</option>
-                        <option v-for="department in place.departments" :key="department.id" :value="department.id">{{ department.name }}</option>
+                        <option v-for="department in place.departments" :key="department.id" :value="department.id">{{ department.path ?? department.name }}</option>
                     </optgroup>
                 </select>
             </AppField>

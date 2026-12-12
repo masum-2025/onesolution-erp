@@ -144,17 +144,39 @@ export function workPlaces(units) {
     return units.filter((unit) => PLACE_TYPES.includes(unit.type) && unit.status === 'active');
 }
 
-/** The open departments right under a branch (or the company). */
+/**
+ * The open departments of a branch (or the company), sub-departments included,
+ * in tree order: each department followed by the ones under it. A sub-department
+ * carries its path as label ("Production › Cutting"); a closed department hides
+ * what is under it too.
+ */
 export function departmentsOf(units, placeId) {
     if (!placeId) return [];
-    return units.filter((unit) => unit.type === 'department' && unit.parent_id === placeId && unit.status === 'active');
+    const out = [];
+    const walk = (parentId, trail) => {
+        units.filter((unit) => unit.type === 'department' && unit.parent_id === parentId && unit.status === 'active').forEach((unit) => {
+            const path = [...trail, unit.display_name];
+            out.push({ ...unit, label: path.join(' › '), level: trail.length });
+            walk(unit.id, path);
+        });
+    };
+    walk(placeId, []);
+    return out;
 }
 
-/** The branch (or company) of a unit: a department's parent, else the unit itself; '' when none. */
+/**
+ * The branch (or company) of a unit: for a department or sub-department, the
+ * nearest unit above it that is not a department; else the unit itself; '' when none.
+ */
 export function placeOf(units, unitId) {
-    const unit = units.find((item) => item.id === unitId);
+    let unit = units.find((item) => item.id === unitId);
     if (!unit) return '';
-    return unit.type === 'department' && unit.parent_id ? unit.parent_id : unit.id;
+    while (unit.type === 'department' && unit.parent_id) {
+        const parent = units.find((item) => item.id === unit.parent_id);
+        if (!parent) return unit.parent_id;
+        unit = parent;
+    }
+    return unit.id;
 }
 
 /** Today as "YYYY-MM-DD" by the reader's clock (UTC is yesterday before 6 am in Dhaka). */

@@ -16,7 +16,7 @@ import { currentOrganization } from '@/lib/session';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 import { hrmApi } from '../api';
-import { addDays, hirePayload, missingCustom, missingRequired, placeOf, today } from '../lib';
+import { addDays, departmentsOf, hirePayload, missingCustom, missingRequired, placeOf, today } from '../lib';
 import CustomFieldInputs from '../components/CustomFieldInputs.vue';
 import UnitPicker from '../components/UnitPicker.vue';
 
@@ -71,6 +71,8 @@ const required = computed(() => new Set(opts.value?.required_fields ?? []));
 const customFields = computed(() => opts.value?.custom_fields ?? []);
 const allUnits = computed(() => units.data.value?.data ?? []);
 const unitName = (id) => allUnits.value.find((unit) => unit.id === id)?.display_name ?? opts.value?.unit.name ?? '';
+// A sub-department by its path: "Production › Cutting".
+const departmentName = (id) => departmentsOf(allUnits.value, placeOf(allUnits.value, id)).find((unit) => unit.id === id)?.label ?? unitName(id);
 
 // A designation added on the spot, chosen at once.
 const newPosition = reactive({ open: false, en: '', bn: '', saving: false, error: null });
@@ -265,7 +267,7 @@ function fieldError(name) {
                     <dl class="grid gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-2">
                         <div><dt class="text-muted">{{ t('hrm.fields.full_name') }}</dt><dd class="font-medium text-fg">{{ form.full_name }}</dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.branch') }}</dt><dd class="font-medium text-fg">{{ unitName(placeOf(allUnits, form.organization_id)) }}</dd></div>
-                        <div><dt class="text-muted">{{ t('hrm.fields.department') }}</dt><dd class="font-medium text-fg">{{ form.organization_id !== placeOf(allUnits, form.organization_id) ? unitName(form.organization_id) : t('hrm.fields.no_department') }}</dd></div>
+                        <div><dt class="text-muted">{{ t('hrm.fields.department') }}</dt><dd class="font-medium text-fg">{{ form.organization_id !== placeOf(allUnits, form.organization_id) ? departmentName(form.organization_id) : t('hrm.fields.no_department') }}</dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.position') }}</dt><dd class="font-medium text-fg">{{ (positions.data.value?.data ?? []).find((position) => position.id === form.position_id)?.title ?? t('hrm.fields.no_position') }}</dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.employment_type') }}</dt><dd class="font-medium text-fg">{{ opts?.employment_types.find((type) => type.value === form.employment_type)?.label }}</dd></div>
                         <div><dt class="text-muted">{{ t('hrm.fields.joined_on') }}</dt><dd class="font-medium text-fg">{{ formatDate(form.joined_on) }}</dd></div>

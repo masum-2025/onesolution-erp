@@ -37,7 +37,7 @@ const indent = (unit) => '— '.repeat(Math.max(0, unit.depth - (places.value[0]
         <AppField v-slot="{ id }" :label="t('hrm.fields.department')" :hint="place && !departments.length ? t('hrm.fields.no_departments') : ''" optional>
             <select :id="id" :value="department" class="field-input" :disabled="!place || !departments.length" @change="emit('update:modelValue', $event.target.value || place)">
                 <option value="">{{ t('hrm.fields.no_department') }}</option>
-                <option v-for="unit in departments" :key="unit.id" :value="unit.id">{{ unit.display_name }}</option>
+                <option v-for="unit in departments" :key="unit.id" :value="unit.id">{{ unit.label }}</option>
             </select>
         </AppField>
     </div>

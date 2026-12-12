@@ -124,6 +124,25 @@ describe('HRM screens', () => {
         expect(placeOf(units, "nope")).toBe("");
     });
 
+    it("offers sub-departments under their department, by path, in the branch above them", () => {
+        const units = [
+            { id: "b1", type: "branch", parent_id: "c", depth: 2, status: "active", display_name: "B1" },
+            { id: "o1", type: "branch", parent_id: "b1", depth: 3, status: "active", display_name: "Outlet" },
+            { id: "p", type: "department", parent_id: "b1", depth: 3, status: "active", display_name: "Production" },
+            { id: "q", type: "department", parent_id: "b1", depth: 3, status: "active", display_name: "Quality" },
+            { id: "cut", type: "department", parent_id: "p", depth: 4, status: "active", display_name: "Cutting" },
+            { id: "line", type: "department", parent_id: "cut", depth: 5, status: "active", display_name: "Line 1" },
+            { id: "old", type: "department", parent_id: "q", depth: 4, status: "archived", display_name: "Old" },
+            { id: "s", type: "department", parent_id: "o1", depth: 4, status: "active", display_name: "Sales" },
+        ];
+        expect(departmentsOf(units, "b1").map((unit) => [unit.id, unit.label, unit.level])).toEqual([
+            ["p", "Production", 0], ["cut", "Production › Cutting", 1], ["line", "Production › Cutting › Line 1", 2], ["q", "Quality", 0],
+        ]);
+        expect(departmentsOf(units, "o1").map((unit) => unit.id)).toEqual(["s"]);
+        expect(placeOf(units, "line")).toBe("b1");
+        expect(placeOf(units, "s")).toBe("o1");
+    });
+
     it("dates today by the reader clock, not UTC", () => {
         expect(today(new Date(2026, 9, 28, 1, 30))).toBe("2026-10-28");
     });
