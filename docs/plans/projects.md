@@ -81,7 +81,7 @@ project also takes steps from a template ("Add tasks from template") and a task 
 template step. Dates in plain days for now (working days need a new Calendar service, later);
 starter sectors: consultancy, IT/agency, construction, events; steps added to a running project
 count from today (from its start while planned). Split 4a backend, 4b screens, 4c starter data.
-PJ-4a done 2026-12-12.
+PJ-4a and PJ-4b done 2026-12-12; PJ-4c (starter templates) next.
 
 Today a template is a name plus a task list. A full template holds a whole project shape:
 

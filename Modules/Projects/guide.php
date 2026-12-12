@@ -10,9 +10,10 @@ return [
         'Tells people about overdue tasks.',
         'Makes a quote or draft invoice for the client.',
         'Splits a project into milestones and bills each one.',
+        'Keeps whole projects as templates: tasks, checklists, milestones and team.',
     ],
     'start' => [
-        'Open Task templates in the module\'s settings and write your usual steps.',
+        'Open Task and project templates in the module\'s settings and write your usual work.',
         'Open All projects and press New project.',
         'Choose the client, manager, dates and a template.',
         'Give each task its people and due day.',

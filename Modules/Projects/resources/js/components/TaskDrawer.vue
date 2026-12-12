@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { PenLine, Send, Star, Users } from 'lucide-vue-next';
+import { LayoutTemplate, PenLine, Send, Star, Users } from 'lucide-vue-next';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDrawer from '@/components/AppDrawer.vue';
@@ -15,7 +15,8 @@ import PeoplePicker from './PeoplePicker.vue';
 /**
  * One task: its status (its people or a manager change it), its people
  * (a manager changes them), its checklist (PJ-1) and notes anyone working
- * on it adds.
+ * on it adds. Who keeps templates may keep it, with its checklist, as one
+ * more step of a task template (PJ-4).
  */
 const props = defineProps({
     open: Boolean,
@@ -33,10 +34,15 @@ const busy = ref(false);
 const choosing = ref(false);
 const people = ref({ ids: [], lead: null });
 const peopleError = ref(null);
+// "Keep in a template": the task templates kept here (not those kept above).
+const keeping = ref(false);
+const keepable = ref([]);
+const keepIn = ref('');
 
 watch(() => [props.open, props.task?.id], async ([open]) => {
     if (!open || !props.task) return;
     choosing.value = false;
+    keeping.value = false;
     note.value = '';
     try {
         notes.value = (await props.calls.notes(props.projectId, props.task.id)).data;
@@ -75,6 +81,32 @@ async function savePeople() {
         choosing.value = false;
     } catch (error) {
         peopleError.value = error.message;
+    } finally {
+        busy.value = false;
+    }
+}
+
+async function startKeep() {
+    keeping.value = true;
+    keepIn.value = '';
+    try {
+        keepable.value = (await props.calls.templates(false, 'tasks')).data.filter((template) => template.own);
+    } catch (error) {
+        keepable.value = [];
+        toast.error(error.message);
+    }
+}
+async function keep() {
+    const template = keepable.value.find((item) => item.id === keepIn.value);
+    if (!template) return;
+    busy.value = true;
+    try {
+        await props.calls.taskToTemplate(props.projectId, props.task.id, template.id, template.version);
+        toast.success(t('projects.keep_template.saved', { name: template.name }));
+        keeping.value = false;
+    } catch (error) {
+        toast.error(error.message);
+        if (error.code === 'version_conflict') await startKeep();
     } finally {
         busy.value = false;
     }
@@ -134,6 +166,21 @@ async function addNote() {
                         <Star v-if="person.lead" class="size-3.5 text-warn" fill="currentColor" :aria-label="t('projects.people.leads')" />
                     </li>
                 </ul>
+            </section>
+
+            <section v-if="options?.can?.templates" :aria-label="t('projects.keep_template.title')">
+                <AppButton v-if="!keeping" size="sm" variant="ghost" :icon="LayoutTemplate" @click="startKeep">{{ t('projects.keep_template.button') }}</AppButton>
+                <div v-else class="rounded-xl border border-line bg-subtle/60 p-3">
+                    <p class="mb-2 text-[12.5px] text-muted">{{ t('projects.keep_template.text') }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        <select v-model="keepIn" class="field-input min-w-0 flex-1" :aria-label="t('projects.fields.template')">
+                            <option value="" disabled>{{ keepable.length ? t('projects.keep_template.choose') : t('projects.keep_template.none') }}</option>
+                            <option v-for="template in keepable" :key="template.id" :value="template.id">{{ template.name }}</option>
+                        </select>
+                        <AppButton size="sm" variant="primary" :loading="busy" :disabled="!keepIn" @click="keep">{{ t('projects.keep_template.add') }}</AppButton>
+                        <AppButton size="sm" variant="ghost" @click="keeping = false">{{ t('projects.common.cancel') }}</AppButton>
+                    </div>
+                </div>
             </section>
 
             <ChecklistSection :task="task" :project-id="projectId" :calls="calls" @task="(changed) => emit('counted', changed.checklist)" />

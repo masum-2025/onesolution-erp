@@ -1667,6 +1667,14 @@ is needed; CRM is used for clients when it is on.
   Keeping templates needs `projects.configure` where they are kept; `templates?kind=`.
   Rule `projects.max_template_tasks` (200). Audited (`projects.template_*`,
   `projects.tasks_from_template`).
+  Screens (PJ-4b): the templates page has two tabs (task templates, project templates); the
+  editor gives each step its days, priority and checklist (one item per line, other languages
+  kept for unchanged lines) and, in a project template, its milestone, plus the length,
+  milestones (days, share %, total shown) and team roles (role, label, people). The new-project
+  dialog groups templates by kind; a project template asks for the price and who fills each
+  role, and says the due day comes from its length. The project page has "From a template"
+  (tick steps, choose the milestone) and "Save as template"; the task panel has "Keep in a
+  template".
 - **Who may be given a task:** the project's team managers and members (`not_on_team`), who
   hold `projects.work` or `projects.manage` at the project's unit (owners included).
 - **Telling people:** `projects.task_assigned` to each person added; `projects:overdue-tasks`

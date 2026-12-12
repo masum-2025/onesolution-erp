@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, CirclePause, CirclePlay, CircleCheck, PenLine, Plus, RotateCcw, Send, XCircle } from 'lucide-vue-next';
+import { ArrowLeft, CirclePause, CirclePlay, CircleCheck, LayoutTemplate, ListPlus, PenLine, Plus, RotateCcw, Send, XCircle } from 'lucide-vue-next';
 import { PageFrame } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
@@ -17,10 +17,12 @@ import MilestoneSection from '../components/MilestoneSection.vue';
 import MoneySection from '../components/MoneySection.vue';
 import ProjectDialog from '../components/ProjectDialog.vue';
 import ResultDialog from '../components/ResultDialog.vue';
+import SaveTemplateDialog from '../components/SaveTemplateDialog.vue';
 import TaskCard from '../components/TaskCard.vue';
 import TaskDialog from '../components/TaskDialog.vue';
 import TaskDrawer from '../components/TaskDrawer.vue';
 import TeamSection from '../components/TeamSection.vue';
+import TemplateTasksDialog from '../components/TemplateTasksDialog.vue';
 
 /**
  * One project: its client, manager, days and status with the next steps,
@@ -66,6 +68,9 @@ const openTask = computed(() => project.value?.task_list.find((task) => task.id 
 watch(openTaskId, (id) => router.replace({ query: id ? { task: id } : {} }));
 
 const editing = ref(false);
+// PJ-4: steps from a template into this project; the project kept as a template.
+const fromTemplate = ref(false);
+const savingTemplate = ref(false);
 const sendingResult = ref(false);
 const taskDialog = ref({ open: false, task: null });
 const busy = ref(false);
@@ -152,6 +157,7 @@ function taskSaved(task) {
         </template>
         <template #actions>
             <AppButton v-if="project.can.edit" variant="ghost" :icon="PenLine" @click="editing = true">{{ t('projects.common.edit') }}</AppButton>
+            <AppButton v-if="opts?.can.templates" variant="ghost" :icon="LayoutTemplate" @click="savingTemplate = true">{{ t('projects.save_template.button') }}</AppButton>
             <AppButton v-if="project.can.send_result" :icon="Send" @click="sendingResult = true">{{ t('projects.result.button') }}</AppButton>
             <AppButton v-for="name in project.can.steps" :key="name" :variant="name === 'cancel' ? 'ghost' : 'secondary'" :class="name === 'cancel' ? 'text-bad' : ''"
                 :icon="STEP_ICONS[name]" :disabled="busy" @click="step(name)">{{ t(`projects.steps.${name}`) }}</AppButton>
@@ -194,6 +200,7 @@ function taskSaved(task) {
                         <option value="none">{{ t('projects.milestones.none') }}</option>
                     </select>
                 </label>
+                <AppButton v-if="project.can.tasks && opts?.templates?.length" variant="secondary" :icon="ListPlus" @click="fromTemplate = true">{{ t('projects.from_template.button') }}</AppButton>
                 <AppButton v-if="project.can.tasks" variant="primary" :icon="Plus" @click="taskDialog = { open: true, task: null }">{{ t('projects.task.add') }}</AppButton>
             </div>
             <p v-if="project.my_role === 'viewer' && !project.can.tasks" class="mb-3 rounded-xl border border-line bg-subtle px-4 py-2.5 text-[13px] text-fg-2">{{ t('projects.team.you_view') }}</p>
@@ -218,6 +225,10 @@ function taskSaved(task) {
             </div>
         </template>
 
+        <TemplateTasksDialog v-if="project" :open="fromTemplate" :project-id="project.id" :templates="opts?.templates ?? []" :milestones="milestones"
+            :milestone-id="taskOptions?.milestone_id ?? null" :started="project.status !== 'planned'" :calls="calls"
+            @close="fromTemplate = false" @added="fromTemplate = false; data.reload()" />
+        <SaveTemplateDialog :open="savingTemplate" :project="project" :calls="calls" @close="savingTemplate = false" @saved="savingTemplate = false; options.reload()" />
         <ResultDialog :open="sendingResult" :project="project" :calls="calls" @close="sendingResult = false" @sent="sendingResult = false" />
         <ProjectDialog :open="editing" :project="project" :options="opts" :calls="calls" @close="editing = false" @saved="editing = false; data.reload()" />
         <TaskDialog v-if="project" :open="taskDialog.open" :project-id="project.id" :task="taskDialog.task" :options="taskOptions" :calls="calls" @close="taskDialog = { open: false, task: null }" @saved="taskSaved" />

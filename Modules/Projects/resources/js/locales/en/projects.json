@@ -45,7 +45,13 @@
         "saved": "Project {code} saved.",
         "client_hint_plain": "The client's name.",
         "template_hint": "Its usual steps become the project's tasks, due from the start day.",
-        "no_template": "No template"
+        "no_template": "No template",
+        "due_from_template": "Left empty: {days} days after the start (from the template).",
+        "price": "Price of the project",
+        "price_hint": "Shared between its {count} milestone(s) as the template says. Leave empty to set amounts later.",
+        "team": "Team",
+        "team_hint": "Choose who fills each place; you can also add people later.",
+        "later": "Later"
     },
     "task": {
         "title": "Task",
@@ -245,14 +251,11 @@
         "planned": "{reason}"
     },
     "templates": {
-        "title": "Task templates",
-        "text": "The usual steps of a kind of work. Opening a project from a template adds them as tasks.",
-        "add": "New template",
+        "title": "Templates",
+        "text": "The usual work, written once. A task template is a list of steps; a project template is a whole project with milestones and team.",
         "edit": "Change {name}",
         "saved": "Template saved.",
         "show_off": "Show the ones switched off",
-        "empty_title": "No templates yet",
-        "empty_text": "Write down the usual steps once (e.g. a BSCI audit) and open projects from them.",
         "kept_by": "kept by {name}",
         "off": "Off",
         "name": "Template name",
@@ -265,7 +268,64 @@
         "remove": "Remove the step",
         "step_title": "Step",
         "add_step": "Add a step",
-        "in_use": "In use"
+        "in_use": "In use",
+        "kinds": {
+            "tasks": "Task templates",
+            "project": "Project templates"
+        },
+        "kind_text": {
+            "tasks": "A list of usual steps, each with its checklist. Use it when opening a project, or add its steps to a running project.",
+            "project": "A whole project: its steps, milestones with their share of the price, the team it needs and how long it runs."
+        },
+        "add_tasks": "New task template",
+        "add_project": "New project template",
+        "empty_tasks": "No task templates yet",
+        "empty_tasks_text": "Write down the usual steps once (e.g. a BSCI audit) and use them in projects.",
+        "empty_project": "No project templates yet",
+        "empty_project_text": "Make one here, or open a finished project and press \"Save as template\".",
+        "days": "{days} days",
+        "planned_days": "Length (days)",
+        "planned_days_hint": "A project from it is due this many days after its start, unless a due day is given.",
+        "milestones_hint": "Each due some days after the start, with its share of the price (together at most 100%).",
+        "share": "Share",
+        "share_total": "Together: {total}%",
+        "roles": "Team",
+        "roles_hint": "The people this kind of project needs; you choose them when opening a project.",
+        "role_label": "Called (e.g. Auditor)",
+        "people": "People",
+        "add_role": "Add a role",
+        "checklist_hint": "One item per line."
+    },
+    "from_template": {
+        "button": "From a template",
+        "title": "Add tasks from a template",
+        "text_started": "Their due days count from today.",
+        "text_planned": "Their due days count from the project's start.",
+        "choose": "Choose a template…",
+        "none": "No templates yet",
+        "loading": "Loading the template…",
+        "steps": "Steps: {chosen} of {total} chosen",
+        "all": "Choose all",
+        "none_chosen": "Choose none",
+        "after": "{days} days after",
+        "add": "Add {count} task(s)",
+        "added": "{count} task(s) added."
+    },
+    "save_template": {
+        "button": "Save as template",
+        "title": "Save this project as a template",
+        "text": "Its tasks and checklists, milestones (as shares of the price), team roles and length become a project template. Dates are kept as days after the start.",
+        "saved": "Template \"{name}\" saved.",
+        "open": "Open templates"
+    },
+    "keep_template": {
+        "title": "Keep in a template",
+        "button": "Keep in a template",
+        "text": "This task, with its checklist, becomes one more step of the template.",
+        "choose": "Choose a task template…",
+        "none": "No task templates kept here yet",
+        "add": "Add",
+        "saved": "Added to \"{name}\"."
     },
     "money": {
         "title": "Money",
@@ -490,20 +550,22 @@
             "settings": "Late task alerts are in the projects settings."
         },
         "templates": {
-            "title": "How to make task templates",
+            "title": "How to make templates",
             "steps": {
-                "1": "Press \"New template\" and give a name and (if you like) a service.",
-                "2": "Write each step with \"Add a step\" and the number of days after the start it is due.",
-                "3": "Order the steps with the arrows, then press \"Save\".",
-                "4": "Pick the template when opening a new project."
+                "1": "Choose \"Task templates\" or \"Project templates\" at the top.",
+                "2": "Press \"New task template\" (or \"New project template\") and give a name and, if you like, a service.",
+                "3": "Write each step with \"Add a step\": the days after the start it is due, its priority and its checklist, one item per line.",
+                "4": "In a project template also add milestones with their share of the price, the team roles and the length in days.",
+                "5": "Press \"Save\". Pick the template when opening a new project, or use \"From a template\" on a running project."
             },
             "tips": {
-                "1": "For example, write all the steps of a BSCI audit once."
+                "1": "A finished project can become a template: open it and press \"Save as template\".",
+                "2": "One task can be kept in a task template from its side panel: \"Keep in a template\"."
             },
             "mistakes": {
                 "1": "Do not delete an old template, turn it off: past projects stay right."
             },
-            "settings": "The most tasks a project may have (template steps too) is in the projects settings."
+            "settings": "The most steps a template may have, and the most tasks a project may have, are in the projects settings."
         },
         "portal": {
             "title": "How to see your projects",

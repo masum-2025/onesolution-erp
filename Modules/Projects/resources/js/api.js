@@ -63,9 +63,13 @@ export function projectsApi(organizationId) {
         },
         mine: (done = false) => api(`${base}/my-tasks`, { query: { done: done ? 1 : undefined } }),
 
-        templates: (all = false) => api(`${base}/templates`, { query: { all: all ? 1 : undefined } }),
+        templates: (all = false, kind = undefined) => api(`${base}/templates`, { query: { all: all ? 1 : undefined, kind } }),
         template: (id) => api(`${base}/templates/${id}`),
         addTemplate: (body) => api(`${base}/templates`, { method: 'POST', body }),
         updateTemplate: (id, body) => api(`${base}/templates/${id}`, { method: 'PATCH', body }),
+        // PJ-4: a template's steps as tasks here; the project, or one task, kept as a template.
+        tasksFromTemplate: (projectId, body) => api(`${base}/${projectId}/tasks/from-template`, { method: 'POST', body }),
+        saveAsTemplate: (projectId, name) => api(`${base}/${projectId}/to-template`, { method: 'POST', body: { name } }),
+        taskToTemplate: (projectId, taskId, templateId, version) => api(`${base}/${projectId}/tasks/${taskId}/to-template`, { method: 'POST', body: { template_id: templateId, base_version: version } }),
     };
 }

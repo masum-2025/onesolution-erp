@@ -6,5 +6,5 @@ return [
     'menu' => 'Projects',
     'menu_projects' => 'All projects',
     'menu_mine' => 'My tasks',
-    'menu_templates' => 'Task templates',
+    'menu_templates' => 'Task and project templates',
 ];
