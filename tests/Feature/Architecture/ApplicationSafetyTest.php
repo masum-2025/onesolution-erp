@@ -110,6 +110,8 @@ it('searches with whereLike, so a search finds "Rahim" for "rahim" on PostgreSQL
         'app/Platform/Tenancy/Models/Organization.php', 'Modules/EducationFees/app/Services/Billing.php',
         'Modules/Expenses/app/Services/Advances.php', 'Modules/Expenses/app/Services/Claims.php',
         'Modules/Pharmacy/app/Services/SupplierReturns.php',
+        // PJ-4a: a template's tasks sent again offline, found by their own op_id prefix.
+        'Modules/Projects/app/Services/Tasks.php',
     ];
 
     $like = safetyLines(safetySources(APP_CODE), '/\bwhere\(.*?,\s*[\'"]like[\'"]\s*,|orWhere\(.*?,\s*[\'"]like[\'"]\s*,/i');

@@ -42,6 +42,8 @@ class Project extends Model
             'due_on' => 'immutable_date',
             'finished_on' => 'immutable_date',
             'version' => 'integer',
+            // PJ-6: the price of one billable hour (minor units, company currency); set only through Timesheets.
+            'hourly_rate_minor' => 'integer',
             'template_version' => 'integer',
         ];
     }

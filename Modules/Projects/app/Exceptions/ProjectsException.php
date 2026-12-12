@@ -285,6 +285,74 @@ class ProjectsException extends TenancyException
         return new self('no_steps_chosen', 422, [], ['field' => 'steps']);
     }
 
+    // PJ-6: timesheets.
+    public static function timeNotFound(): self
+    {
+        return new self('time_not_found', 404);
+    }
+
+    /** Only the project's managers and members write time on it, while it is open. */
+    public static function cannotLogTime(): self
+    {
+        return new self('cannot_log_time', 403);
+    }
+
+    public static function notYourTime(): self
+    {
+        return new self('not_your_time', 403);
+    }
+
+    public static function timeInFuture(): self
+    {
+        return new self('time_in_future', 422, [], ['field' => 'worked_on']);
+    }
+
+    public static function timeTooOld(int $days): self
+    {
+        return new self('time_too_old', 422, ['days' => $days], ['field' => 'worked_on']);
+    }
+
+    public static function dayTooLong(int $max, int $used): self
+    {
+        return new self('day_too_long', 422, ['max' => intdiv($max, 60), 'left' => max(0, $max - $used)], ['field' => 'minutes']);
+    }
+
+    /** Submitted or approved time no longer changes (approved: until a manager unlocks it). */
+    public static function timeLocked(): self
+    {
+        return new self('time_locked', 409);
+    }
+
+    public static function timeBilled(): self
+    {
+        return new self('time_billed', 409);
+    }
+
+    public static function timeNotWaiting(): self
+    {
+        return new self('time_not_waiting', 409);
+    }
+
+    public static function timeNotApproved(): self
+    {
+        return new self('time_not_approved', 409);
+    }
+
+    public static function nothingToSubmit(): self
+    {
+        return new self('nothing_to_submit', 422);
+    }
+
+    public static function nothingToBill(): self
+    {
+        return new self('nothing_to_bill', 422);
+    }
+
+    public static function noHourlyRate(): self
+    {
+        return new self('no_hourly_rate', 422, [], ['field' => 'hourly_rate_minor']);
+    }
+
     /** Someone with projects.work changes only tasks they are on. */
     public static function notYourTask(): self
     {

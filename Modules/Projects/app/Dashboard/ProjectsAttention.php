@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Projects\Models\Task;
 use Modules\Projects\Services\Inbox;
 use Modules\Projects\Services\Tasks;
+use Modules\Projects\Services\Timesheets;
 
 /** In the bell: the person's own tasks past their due day (or blocked), at the signed-in unit and below. */
 final class ProjectsAttention implements AttentionProvider
@@ -28,6 +29,11 @@ final class ProjectsAttention implements AttentionProvider
             if ($waiting > 0) {
                 $items[] = new AttentionItem('projects.requests', __('projects::dashboard.attention_requests'), $waiting, '/projects?requests=1', 'warn');
             }
+        }
+        // PJ-6: submitted time on projects the person runs.
+        $time = app(Timesheets::class)->waiting($unit, $context->user())->count();
+        if ($time > 0) {
+            $items[] = new AttentionItem('projects.time', __('projects::dashboard.attention_time'), $time, '/projects/timesheet?tab=approve', 'warn');
         }
         $today = $this->todayAt($context);
         $mine = app(Tasks::class)->mine($unit, $context->user());

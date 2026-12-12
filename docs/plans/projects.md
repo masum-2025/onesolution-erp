@@ -109,6 +109,11 @@ PJ-5b (screens) done 2026-12-12: Files card, files in the task panel, shared fil
 
 ### PJ-6: timesheets (a ≈2.5h, b ≈2h)
 
+PJ-6a (backend) done 2026-12-12: own time per day (rules `timesheet_edit_days`, `timesheet_max_day_minutes`),
+week by `regional.week_start`, week sent, approved/returned per entry, unlock with a reason, hourly rate
+per project (`projects.bill`), billing one line per task. Attendance timer link left for later (its
+timer is a whole working day, not a task).
+
 - `prj_time_entries`: project_id, task_id, user_id, worked_on, minutes, note, billable,
   op_id, base_version (offline-capable).
 - "Log time" on a task and a weekly sheet per person; the manager approves; after approval the

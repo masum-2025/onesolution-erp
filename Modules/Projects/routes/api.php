@@ -10,6 +10,7 @@ use Modules\Projects\Http\Controllers\ProjectController;
 use Modules\Projects\Http\Controllers\TaskController;
 use Modules\Projects\Http\Controllers\TeamController;
 use Modules\Projects\Http\Controllers\TemplateController;
+use Modules\Projects\Http\Controllers\TimesheetController;
 
 /*
 | Projects API (loaded by ProjectsServiceProvider under /api, group "api"):
@@ -24,6 +25,9 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         Route::get('options', [ProjectController::class, 'options']);
         Route::get('clients', [ProjectController::class, 'clients']);
         Route::get('my-tasks', [TaskController::class, 'mine']);
+        // Timesheets (PJ-6): the person's own week over all projects, and time waiting for their approval.
+        Route::get('timesheet', [TimesheetController::class, 'week']);
+        Route::get('timesheet/waiting', [TimesheetController::class, 'waiting']);
         // Renewal requests from connected clients (optional, over a business connection).
         Route::get('requests', [InboxController::class, 'index']);
         Route::get('templates', [TemplateController::class, 'index']);
@@ -39,11 +43,13 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
         // Files (PJ-5): the list (only the list is kept offline) and a short signed link to open one.
         Route::get('{project}/files', [FileController::class, 'index']);
         Route::get('{project}/files/{file}/link', [FileController::class, 'link']);
+        Route::get('{project}/time', [TimesheetController::class, 'index']);
 
         Route::middleware('throttle:projects-writes')->group(function () {
             Route::post('clients', [ProjectController::class, 'addClient']);
             Route::post('requests/{incoming}/accept', [InboxController::class, 'accept']);
             Route::post('requests/{incoming}/decline', [InboxController::class, 'decline']);
+            Route::post('timesheet/submit', [TimesheetController::class, 'submit']);
             Route::post('templates', [TemplateController::class, 'store']);
             Route::patch('templates/{template}', [TemplateController::class, 'update']);
             Route::post('', [ProjectController::class, 'store']);
@@ -75,6 +81,15 @@ Route::middleware(['auth:sanctum', 'org', 'module:projects'])
             Route::post('{project}/files', [FileController::class, 'store']);
             Route::patch('{project}/files/{file}', [FileController::class, 'update']);
             Route::delete('{project}/files/{file}', [FileController::class, 'destroy']);
+            // Timesheets (PJ-6): own time; approval by who runs the tasks; rate and billing with projects.bill.
+            Route::post('{project}/time', [TimesheetController::class, 'store']);
+            Route::post('{project}/time/approve', [TimesheetController::class, 'approve']);
+            Route::post('{project}/time/return', [TimesheetController::class, 'giveBack']);
+            Route::post('{project}/time/bill', [TimesheetController::class, 'bill']);
+            Route::patch('{project}/time/{entry}', [TimesheetController::class, 'update']);
+            Route::delete('{project}/time/{entry}', [TimesheetController::class, 'destroy']);
+            Route::post('{project}/time/{entry}/unlock', [TimesheetController::class, 'unlock']);
+            Route::patch('{project}/rate', [TimesheetController::class, 'rate']);
             Route::post('{project}/quotes', [MoneyController::class, 'quote'])->name('projects.quote');
             Route::post('{project}/quotes/{quote}/send', [MoneyController::class, 'sendQuote']);
             Route::post('{project}/invoices/{invoice}/send', [MoneyController::class, 'sendInvoice']);

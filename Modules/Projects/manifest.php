@@ -71,6 +71,9 @@ return [
         $rule('max_file_mb', 'integer', 10, ['schema' => ['minimum' => 1, 'maximum' => 50], 'sort_order' => 130]),
         $rule('max_files', 'integer', 200, ['schema' => ['minimum' => 10, 'maximum' => 2000], 'sort_order' => 140]),
         $rule('portal_shows_files', 'boolean', true, ['sort_order' => 150]),
+        // PJ-6: timesheets: how many days back a person may write or change their own time; the most minutes one person writes in a day (all projects).
+        $rule('timesheet_edit_days', 'integer', 7, ['schema' => ['minimum' => 0, 'maximum' => 90], 'sort_order' => 160]),
+        $rule('timesheet_max_day_minutes', 'integer', 960, ['schema' => ['minimum' => 60, 'maximum' => 1440], 'sort_order' => 170]),
     ],
     // A client (CRM contact) following their projects in the company's portal.
     'portal_subjects' => [ClientSubjects::class],

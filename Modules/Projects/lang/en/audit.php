@@ -46,5 +46,10 @@ return [
     'payment_recorded' => 'Client\'s payment recorded as a receipt',
     'payment_not_received' => 'Client told the payment did not arrive',
     'quote_accepted' => 'Quotation accepted by the client',
+    'time_approved' => 'Project time approved',
+    'time_returned' => 'Project time returned to the person',
+    'time_unlocked' => 'Approved project time unlocked',
+    'time_billed' => 'Project time billed',
+    'rate_changed' => 'Project hourly rate changed',
     'quote_declined' => 'Quotation declined by the client',
 ];

@@ -57,6 +57,14 @@ return [
         'label' => 'Files on one project',
         'description' => 'The most files one project (with its tasks) may have.',
     ],
+    'timesheet_edit_days' => [
+        'label' => 'Days back to write time',
+        'description' => 'How many days back a person may write or change their own time. 0: only today. Approved time is changed only after a manager unlocks it.',
+    ],
+    'timesheet_max_day_minutes' => [
+        'label' => 'Most minutes in a day',
+        'description' => 'The most time one person may write for one day, over all projects, in minutes (960 = 16 hours).',
+    ],
     'portal_shows_files' => [
         'label' => 'Clients see shared files in the portal',
         'description' => 'On: a client sees and opens the files of their projects that are marked "share with client". Other files are never shown.',
