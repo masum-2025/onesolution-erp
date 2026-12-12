@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountToMinor, columns, fileSize, groupMine, initials, orderAfterDrop, progress, projectTone, quantityToMilli } from '../../Modules/Projects/resources/js/lib';
+import { amountToMinor, columns, fileSize, groupMine, hoursText, initials, minutesFromText, orderAfterDrop, progress, projectTone, quantityToMilli, shiftDay, timeTone, weekDays } from '../../Modules/Projects/resources/js/lib';
 import { moduleRoutes } from './support/moduleRoutes.js';
 import en from '../../Modules/Projects/resources/js/locales/en/projects.json';
 import bn from '../../Modules/Projects/resources/js/locales/bn/projects.json';
@@ -9,10 +9,11 @@ const keys = (object, prefix = '') => Object.entries(object).flatMap(([key, valu
 describe('projects screens', () => {
     it('registers its screens with the app shell, literal paths before the project', () => {
         const routes = moduleRoutes.filter((route) => route.meta.module === 'projects');
-        expect(routes.map((route) => route.name)).toEqual(['projects', 'projects-mine', 'projects-templates', 'project', 'projects-portal']);
+        expect(routes.map((route) => route.name)).toEqual(['projects', 'projects-mine', 'projects-timesheet', 'projects-templates', 'project', 'projects-portal']);
         // Only the portal page opens for portal members.
         expect(routes.filter((route) => route.meta.portal).map((route) => route.path)).toEqual(['portal/projects/:id']);
         expect(routes.findIndex((route) => route.path === 'projects/my-tasks')).toBeLessThan(routes.findIndex((route) => route.path === 'projects/:id'));
+        expect(routes.findIndex((route) => route.path === 'projects/timesheet')).toBeLessThan(routes.findIndex((route) => route.path === 'projects/:id'));
     });
 
     it('says everything in Bangla and English', () => {
@@ -78,5 +79,28 @@ describe('projects screens', () => {
         expect(initials('Ayesha Siddika Rahman')).toBe('AR');
         expect(initials('karim')).toBe('KA');
         expect(initials('')).toBe('?');
+    });
+
+    it('reads typed time as minutes and shows it as h:mm (PJ-6)', () => {
+        expect(minutesFromText('1:30')).toBe(90);
+        expect(minutesFromText('১:৩০')).toBe(90);
+        expect(minutesFromText('1.5')).toBe(90);
+        expect(minutesFromText('1,25h')).toBe(75);
+        expect(minutesFromText('90m')).toBe(90);
+        expect(minutesFromText(' 2 ')).toBe(120);
+        expect(minutesFromText('0')).toBeNull();
+        expect(minutesFromText('25')).toBeNull();
+        expect(minutesFromText('1:75')).toBeNull();
+        expect(minutesFromText('abc')).toBeNull();
+        expect(hoursText(90)).toBe('1:30');
+        expect(hoursText(5)).toBe('0:05');
+        expect(hoursText(0)).toBe('0:00');
+    });
+
+    it('lists a week from its first day and moves days across months (PJ-6)', () => {
+        expect(weekDays('2026-11-28')).toEqual(['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']);
+        expect(shiftDay('2026-12-01', -7)).toBe('2026-11-24');
+        expect(timeTone('returned')).toBe('bad');
+        expect(timeTone('approved')).toBe('ok');
     });
 });

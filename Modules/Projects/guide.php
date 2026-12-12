@@ -11,6 +11,7 @@ return [
         'Makes a quote or draft invoice for the client.',
         'Splits a project into milestones and bills each one.',
         'Keeps whole projects as templates: tasks, checklists, milestones and team.',
+        'Keeps everyone\'s time on tasks, approves it and bills the hours.',
     ],
     'start' => [
         'Open Task and project templates in the module\'s settings and write your usual work.',

@@ -90,6 +90,8 @@ return [
             'children' => [
                 ['key' => 'list', 'label' => 'projects::module.menu_projects', 'route' => '/projects'],
                 ['key' => 'mine', 'label' => 'projects::module.menu_mine', 'route' => '/projects/my-tasks', 'permission' => 'projects.work'],
+                // PJ-6: one's own week of time, and time waiting for approval.
+                ['key' => 'timesheet', 'label' => 'projects::module.menu_timesheet', 'route' => '/projects/timesheet', 'permission' => 'projects.work'],
             ],
         ],
     ],

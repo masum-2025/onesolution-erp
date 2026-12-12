@@ -1,4 +1,4 @@
-import { amountToMinor } from '@/lib/numbers';
+import { amountToMinor, latinDigits } from '@/lib/numbers';
 import { quantityToMilli as sharedQuantityToMilli } from '@/lib/quantities';
 
 // Shared helpers, passed on so this module's screens keep importing them from here.
@@ -89,4 +89,46 @@ export function groupMine(tasks, today) {
         else groups.later.push(task);
     }
     return groups;
+}
+
+/**
+ * Typed time -> whole minutes (PJ-6): "1:30", "1.5" (hours), "90m", "2h"; Bangla digits too.
+ * Null when empty, not above zero, or over a day.
+ */
+export function minutesFromText(text) {
+    const clean = latinDigits(text).trim().toLowerCase().replace(/\s+/g, '');
+    let minutes = null;
+    let match;
+    if ((match = clean.match(/^(\d{1,2}):([0-5]\d)$/))) minutes = Number(match[1]) * 60 + Number(match[2]);
+    else if ((match = clean.match(/^(\d{1,4})m$/))) minutes = Number(match[1]);
+    else if ((match = clean.match(/^(\d{1,2}(?:[.,]\d{1,2})?)h?$/))) minutes = Math.round(Number(match[1].replace(',', '.')) * 60);
+    return minutes !== null && minutes > 0 && minutes <= 1440 ? minutes : null;
+}
+
+/** Minutes as "h:mm" (Latin digits; the screens pass it through formatNumber where needed). */
+export function hoursText(minutes) {
+    const total = Math.max(0, Math.round(minutes ?? 0));
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** The seven "YYYY-MM-DD" days of a week starting on `start`. */
+export function weekDays(start) {
+    const first = new Date(`${start}T00:00:00Z`);
+    return Array.from({ length: 7 }, (_, index) => {
+        const day = new Date(first);
+        day.setUTCDate(first.getUTCDate() + index);
+        return day.toISOString().slice(0, 10);
+    });
+}
+
+/** A day moved by whole days ("YYYY-MM-DD"). */
+export function shiftDay(day, days) {
+    const date = new Date(`${day}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+}
+
+/** Badge tone of a time entry's status; its word is always shown next to it. */
+export function timeTone(status) {
+    return { draft: 'neutral', submitted: 'warn', approved: 'ok', returned: 'bad' }[status] ?? 'neutral';
 }

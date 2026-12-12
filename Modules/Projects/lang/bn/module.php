@@ -6,5 +6,6 @@ return [
     'menu' => 'প্রজেক্ট',
     'menu_projects' => 'সব প্রজেক্ট',
     'menu_mine' => 'আমার কাজ',
+    'menu_timesheet' => 'আমার টাইমশিট',
     'menu_templates' => 'টাস্ক ও প্রজেক্ট টেমপ্লেট',
 ];

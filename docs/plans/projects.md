@@ -113,6 +113,9 @@ PJ-6a (backend) done 2026-12-12: own time per day (rules `timesheet_edit_days`, 
 week by `regional.week_start`, week sent, approved/returned per entry, unlock with a reason, hourly rate
 per project (`projects.bill`), billing one line per task. Attendance timer link left for later (its
 timer is a whole working day, not a task).
+PJ-6b (screens) done 2026-12-12: Time card on the project page and in the task panel (log, change,
+remove with undo, approve/return, unlock with a reason, hourly rate, bill hours), "My timesheet" page
+(`/projects/timesheet`: day cards for the week, send week; "To approve" tab), menu link, guide.
 
 - `prj_time_entries`: project_id, task_id, user_id, worked_on, minutes, note, billable,
   op_id, base_version (offline-capable).

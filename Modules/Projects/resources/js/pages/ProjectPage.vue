@@ -23,6 +23,7 @@ import TaskCard from '../components/TaskCard.vue';
 import TaskDialog from '../components/TaskDialog.vue';
 import TaskDrawer from '../components/TaskDrawer.vue';
 import TeamSection from '../components/TeamSection.vue';
+import TimeSection from '../components/TimeSection.vue';
 import TemplateTasksDialog from '../components/TemplateTasksDialog.vue';
 
 /**
@@ -190,6 +191,8 @@ function taskSaved(task) {
                 :stamp="project.task_list.map((task) => `${task.id}.${task.version}.${task.status}`).join()" @milestones="(list) => (milestones = list)" @billed="moneyKey++" />
 
             <FileSection :key="`f-${project.id}`" :project-id="project.id" :calls="calls" />
+
+            <TimeSection :key="`t-${project.id}`" :project="project" :calls="calls" :today="opts?.today ?? ''" @billed="moneyKey++" @rate="data.reload()" />
 
             <MoneySection :key="`money-${moneyKey}`" :project="project" :today="opts?.today ?? ''" :calls="calls" @client-changed="data.reload()" />
 

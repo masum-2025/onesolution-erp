@@ -11,6 +11,7 @@ import { t } from '@/lib/i18n';
 import { TASK_STATUSES, initials, taskTone } from '../lib';
 import ChecklistSection from './ChecklistSection.vue';
 import FileSection from './FileSection.vue';
+import TimeSection from './TimeSection.vue';
 import PeoplePicker from './PeoplePicker.vue';
 
 /**
@@ -187,6 +188,9 @@ async function addNote() {
             <ChecklistSection :task="task" :project-id="projectId" :calls="calls" @task="(changed) => emit('counted', changed.checklist)" />
 
             <FileSection :key="`f-${task.id}`" :project-id="projectId" :task-id="task.id" :calls="calls" />
+
+            <!-- PJ-6: time on this task (one's own; who runs the project sees everyone's). -->
+            <TimeSection :key="`t-${task.id}`" :project="{ id: projectId, code: '', name: '', task_list: [task] }" :task-id="task.id" :calls="calls" :today="options?.today ?? ''" />
 
             <section :aria-label="t('projects.notes.title')">
                 <h3 class="mb-2 text-[13px] font-semibold text-fg-2">{{ t('projects.notes.title') }}</h3>
