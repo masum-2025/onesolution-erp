@@ -6,6 +6,7 @@
  *   **bold**   *italic* or _italic_   [words](https://…)   https://… on its own
  *   # / ## / ### heading     - or * bullet     1. numbered     blank line: new paragraph
  *   {red}words{/red}  (one of COLORS: readable in light and dark themes)
+ *   {mark-yellow}words{/mark-yellow}  (a highlight behind the words, one of MARKS)
  *
  * Pasted text keeps its links, bold, italic, headings, lists and colours:
  * htmlToMarkdown() turns the copied page's HTML into these marks (colours to
@@ -18,7 +19,8 @@
  */
 
 export const COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'gray'];
-const COLOR_MARK = new RegExp(`^\\{(${COLORS.join('|')})\\}`);
+export const MARKS = ['yellow', 'green', 'blue', 'pink', 'orange'];
+const COLOR_MARK = new RegExp(`^\\{(${COLORS.join('|')}|mark-(?:${MARKS.join('|')}))\\}`);
 
 const SAFE_LINK = /^(https?:\/\/|mailto:)[^\s<>"']+$/i;
 const BARE_URL = /^(https?:\/\/|www\.)[^\s<>"']+/i;
@@ -70,7 +72,8 @@ export function parseInline(text, { links = true, depth = 0 } = {}) {
             const end = color ? text.indexOf(`{/${color}}`, i + color.length + 2) : -1;
             if (end > -1) {
                 flush();
-                out.push({ type: 'color', color, children: parseInline(text.slice(i + color.length + 2, end), { links, depth: depth + 1 }) });
+                const children = parseInline(text.slice(i + color.length + 2, end), { links, depth: depth + 1 });
+                out.push(color.startsWith('mark-') ? { type: 'mark', color: color.slice(5), children } : { type: 'color', color, children });
                 i = end + color.length + 3;
                 continue;
             }
@@ -286,6 +289,49 @@ export function nearestColor(css) {
     return 'purple';
 }
 
+/**
+ * A background colour as the nearest highlight of MARKS; null for white,
+ * grey and dark backgrounds (a page's own background is not a highlight).
+ */
+export function nearestMark(css) {
+    const rgb = cssToRgb(css);
+    if (!rgb) return null;
+    const [r, g, b] = rgb.map((v) => v / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const light = (max + min) / 2;
+    const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * light - 1));
+    if (sat < 0.25 || light < 0.3 || light > 0.96) return null;
+    let hue = 0;
+    if (max === r) hue = ((g - b) / (max - min)) % 6;
+    else if (max === g) hue = (b - r) / (max - min) + 2;
+    else hue = (r - g) / (max - min) + 4;
+    hue = (hue * 60 + 360) % 360;
+    if (hue < 15 || hue >= 300) return 'pink';
+    if (hue < 50) return 'orange';
+    if (hue < 75) return 'yellow';
+    if (hue < 170) return 'green';
+    if (hue < 260) return 'blue';
+    return 'pink';
+}
+
+/** The highlight written on an element: background(-color), Word's mso-highlight, or <mark>. */
+function ownBackground(el) {
+    const style = el.getAttribute?.('style') ?? '';
+    const pick = (name) => style.match(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`, 'i'))?.[1].trim() ?? null;
+    const highlight = pick('mso-highlight');
+    if (highlight) return highlight;
+    const color = pick('background-color');
+    if (color) return color;
+    const shorthand = pick('background');
+    if (shorthand) {
+        // "yellow", "#ff0 none", "rgb(255, 255, 0) url(...)": the colour in it.
+        const token = shorthand.match(/#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|\b[a-z]+\b/i);
+        return token ? token[0] : shorthand;
+    }
+    return el.tagName === 'MARK' ? 'yellow' : null;
+}
+
 /** The colour written in an element's own style attribute (or <font color>), as typed. */
 function ownColor(el) {
     const style = el.getAttribute?.('style') ?? '';
@@ -316,23 +362,29 @@ function looks(el) {
     const bold = weight ? (weight === 'bold' || weight === 'bolder' || Number(weight) >= 600) : boldTag;
     const italic = style.fontStyle === 'italic' || ((tag === 'I' || tag === 'EM') && style.fontStyle !== 'normal');
     const written = ownColor(el);
-    // Written but black or white: "no colour" here, even inside a coloured part.
-    return { bold, italic, color: nearestColor(written), written: written !== null };
+    const background = ownBackground(el);
+    // Written but black or white: "no colour" here, even inside a coloured part (the same for backgrounds).
+    return { bold, italic, color: nearestColor(written), written: written !== null, mark: nearestMark(background), marked: background !== null };
 }
 
 const paint = (text, color) => (color && text.trim() ? around(text, `{${color}}`, `{/${color}}`) : text);
+const highlight = (text, mark) => paint(text, mark ? `mark-${mark}` : null);
+/** The colour and highlight inside an element: its own when written, else those around it. */
+const within = (mine, around) => ({ color: mine.written ? mine.color : around.color, mark: mine.marked ? mine.mark : around.mark });
+const NONE = { color: null, mark: null };
 
 /**
  * One element's words with their marks. `inherited`: the colour already
  * painted around them (from the line or the block they are in), so it is
  * not written again; an element's own colour differing from it is.
  */
-function inlineOf(node, inherited = null, inHeading = false) {
+function inlineOf(node, inherited = NONE, inHeading = false) {
     if (node.nodeType === 3) return escapeText(node.nodeValue.replace(/\s+/g, ' '));
     if (node.nodeType !== 1 || SKIP.has(node.tagName)) return '';
     if (node.tagName === 'BR') return '\n';
-    const { bold, italic, color, written } = looks(node);
-    const here = written ? color : inherited;
+    const mine = looks(node);
+    const { bold, italic } = mine;
+    const here = within(mine, inherited);
     let text = [...node.childNodes].map((child) => inlineOf(child, here, inHeading)).join('');
     if (node.tagName === 'A') {
         const href = safeHref(node.getAttribute('href'));
@@ -341,7 +393,8 @@ function inlineOf(node, inherited = null, inHeading = false) {
     }
     if (italic && text.trim()) text = around(text, '*', '*');
     if (bold && !inHeading && text.trim()) text = around(text, '**', '**');
-    if (written && color && color !== inherited) text = paint(text, color);
+    if (mine.written && mine.color && mine.color !== inherited.color) text = paint(text, mine.color);
+    if (mine.marked && mine.mark && mine.mark !== inherited.mark) text = highlight(text, mine.mark);
     return text;
 }
 
@@ -362,7 +415,7 @@ export function htmlToMarkdown(html, { inline = false } = {}) {
         if (clean && look) {
             if (look.italic) clean = around(clean, '*', '*');
             if (look.bold) clean = around(clean, '**', '**');
-            clean = paint(clean, look.color);
+            clean = highlight(paint(clean, look.color), look.mark);
         }
         if (clean) lines.push(clean);
         line = '';
@@ -380,21 +433,21 @@ export function htmlToMarkdown(html, { inline = false } = {}) {
     /** A whole element on its own line (a heading, a list item, a table row), in the colour around it. */
     const own = (node, here, inHeading = false) => {
         const mine = looks(node);
-        const color = mine.written ? mine.color : here;
-        let words = [...node.childNodes].map((child) => inlineOf(child, color, inHeading)).join('').replace(/\s+/g, ' ').trim();
+        const inside = within(mine, here);
+        let words = [...node.childNodes].map((child) => inlineOf(child, inside, inHeading)).join('').replace(/\s+/g, ' ').trim();
         if (mine.italic && words) words = around(words, '*', '*');
         if (mine.bold && !inHeading && words) words = around(words, '**', '**');
-        return paint(words, color);
+        return highlight(paint(words, inside.color), inside.mark);
     };
-    const walk = (node, here = null, list = null) => {
+    const walk = (node, here = NONE, list = null) => {
         if (node.nodeType === 3) {
-            add(inlineOf(node, here), { color: here });
+            add(inlineOf(node, here), { ...here });
             return;
         }
         if (node.nodeType !== 1 || SKIP.has(node.tagName)) return;
         const tag = node.tagName;
         if (!BLOCK.has(tag)) {
-            add(inlineOf(node, here), { color: here });
+            add(inlineOf(node, here), { ...here });
             return;
         }
         const heading = tag.match(/^H([1-6])$/);
@@ -406,7 +459,7 @@ export function htmlToMarkdown(html, { inline = false } = {}) {
             return;
         }
         const mine = looks(node);
-        const color = mine.written ? mine.color : here;
+        const color = within(mine, here);
         if (tag === 'UL' || tag === 'OL') {
             flush();
             let n = 0;
@@ -422,7 +475,7 @@ export function htmlToMarkdown(html, { inline = false } = {}) {
                 const words = own(shell, color);
                 if (words) lines.push(`${tag === 'OL' ? `${n}.` : '-'} ${words}`);
                 const itemLook = looks(child);
-                for (const one of nested) walk(one, itemLook.written ? itemLook.color : color, tag);
+                for (const one of nested) walk(one, within(itemLook, color), tag);
             }
             if (!list) gap();
             return;

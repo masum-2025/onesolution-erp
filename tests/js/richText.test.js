@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import RichText from '@/components/RichText.vue';
 import RichTextInput from '@/components/RichTextInput.vue';
 import { initI18n } from '@/lib/i18n';
-import { htmlToMarkdown, nearestColor, parse, parseInline, plainText, safeHref } from '@/lib/markdown';
+import { htmlToMarkdown, nearestColor, nearestMark, parse, parseInline, plainText, safeHref } from '@/lib/markdown';
 import en from '../../resources/js/locales/en/core.json';
 import bn from '../../resources/js/locales/bn/core.json';
 
@@ -76,6 +76,19 @@ describe('pasting copied pages', () => {
         expect(htmlToMarkdown('<ul style="color:green"><li>One</li></ul><table><tr><td style="color:purple">A</td><td>B</td></tr></table>')).toBe('- {green}One{/green}\n\n{purple}A{/purple} · B');
     });
 
+    it('keeps highlights behind words, never a page\'s own background', () => {
+        // Google Docs, Word (mso-highlight / background shorthand), <mark>.
+        expect(htmlToMarkdown('<p><span style="background-color:#ffff00">check</span> this</p>')).toBe('{mark-yellow}check{/mark-yellow} this');
+        expect(htmlToMarkdown("<p class=MsoNormal><span style='background:lime;mso-highlight:lime'>ok</span></p>")).toBe('{mark-green}ok{/mark-green}');
+        expect(htmlToMarkdown('<p><mark>new</mark> and <span style="background: #ffc000 none">soon</span></p>')).toBe('{mark-yellow}new{/mark-yellow} and {mark-orange}soon{/mark-orange}');
+        // Colour and highlight together.
+        expect(htmlToMarkdown('<p><span style="color:#c00000;background-color:yellow">late</span></p>')).toBe('{mark-yellow}{red}late{/red}{/mark-yellow}');
+        // White, grey and dark backgrounds (the page, a code box, a dark button) are not highlights.
+        expect(htmlToMarkdown('<div style="background-color:#ffffff"><p style="background:#f3f4f6">Plain</p><span style="background:#111827;color:#fff">Go</span></div>')).toBe('Plain\n\nGo');
+        expect(['#ffff00', 'lime', '#00b0f0', '#ff99cc', '#ffc000', 'white', '#f5f5f5', '#1f2937', 'transparent'].map(nearestMark))
+            .toEqual(['yellow', 'green', 'blue', 'pink', 'orange', null, null, null, null]);
+    });
+
     it('drops what could run, and links only to safe addresses', () => {
         const text = htmlToMarkdown('<script>alert(1)</script><style>p{}</style><p onclick="x()">Hi <a href="javascript:alert(1)">there</a><img src=x onerror="alert(1)"></p>');
         expect(text).toBe('Hi there');
@@ -115,7 +128,7 @@ describe('RichText and RichTextInput', () => {
         expect(field.props('modelValue')).toBe('hello **world**');
         // Inline (a checklist item): bold, italic and link only.
         const one = mount(RichTextInput, { props: { modelValue: '', inline: true } });
-        expect(one.findAll('[role="toolbar"] button').map((button) => button.attributes('aria-label'))).toEqual(['Bold', 'Italic', 'Link', 'Colour']);
+        expect(one.findAll('[role="toolbar"] button').map((button) => button.attributes('aria-label'))).toEqual(['Bold', 'Italic', 'Link', 'Colour', 'Highlight']);
         field.unmount();
     });
 
@@ -134,6 +147,24 @@ describe('RichText and RichTextInput', () => {
         expect(field.props('modelValue')).toBe('{green}late{/green} fee');
         const shown = mount(RichText, { props: { text: field.props('modelValue') } });
         expect(shown.find('span.text-green-700').text()).toBe('late');
+        field.unmount();
+    });
+
+    it('shows and gives highlights', async () => {
+        const shown = mount(RichText, { props: { text: '{mark-yellow}due **now**{/mark-yellow}' } });
+        expect(shown.find('mark').classes()).toContain('bg-yellow-200');
+        expect(shown.find('mark strong').text()).toBe('now');
+        const field = mount(RichTextInput, { props: { modelValue: 'pay fee', 'onUpdate:modelValue': (value) => field.setProps({ modelValue: value }) }, attachTo: document.body });
+        const area = field.find('textarea').element;
+        area.setSelectionRange(4, 7);
+        await field.find('[aria-label="Highlight"]').trigger('click');
+        await field.find('[aria-label="Pink highlight"]').trigger('click');
+        expect(field.props('modelValue')).toBe('pay {mark-pink}fee{/mark-pink}');
+        await nextTick();
+        area.setSelectionRange(0, field.props('modelValue').length);
+        await field.find('[aria-label="Highlight"]').trigger('click');
+        await field.find('[aria-label="No highlight"]').trigger('click');
+        expect(field.props('modelValue')).toBe('pay fee');
         field.unmount();
     });
 

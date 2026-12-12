@@ -1,9 +1,9 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { Bold, Eye, Heading, Italic, Link, List, ListOrdered, Palette, PenLine } from 'lucide-vue-next';
+import { Bold, Eye, Heading, Highlighter, Italic, Link, List, ListOrdered, Palette, PenLine } from 'lucide-vue-next';
 import { t } from '@/lib/i18n';
-import { COLORS, htmlToMarkdown, looksLikeAddress } from '@/lib/markdown';
-import RichText, { COLOR_CLASSES } from './RichText.vue';
+import { COLORS, MARKS, htmlToMarkdown, looksLikeAddress } from '@/lib/markdown';
+import RichText, { COLOR_CLASSES, MARK_CLASSES } from './RichText.vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -19,7 +19,8 @@ defineOptions({ inheritAttrs: false });
  * Attributes (id, aria-*, maxlength, events such as @keydown and @blur)
  * go to the field itself. Toolbar buttons keep the field's focus, so a
  * field that saves on blur is not saved by pressing them. Keys: Ctrl/⌘ + B,
- * I or K. A colour (one of COLORS) goes round the chosen words.
+ * I or K. A colour (one of COLORS) or a highlight behind them (one of MARKS)
+ * goes round the chosen words.
  *
  * Pasting keeps what was copied: links, bold, italic, headings, lists and
  * colours (htmlToMarkdown; colours to the nearest of COLORS). An address
@@ -38,7 +39,11 @@ const field = ref(null);
 const previewing = ref(false);
 const limit = computed(() => (props.maxlength ? Number(props.maxlength) : Infinity));
 
-const coloring = ref(false);
+// The open colour picker: 'color' (the words) or 'mark' (a highlight behind them).
+const picking = ref(null);
+const swatches = computed(() => (picking.value === 'mark'
+    ? MARKS.map((name) => ({ name, mark: `mark-${name}`, classes: `${MARK_CLASSES[name]} text-fg`, label: `core.rich_text.marks.${name}` }))
+    : COLORS.map((name) => ({ name, mark: name, classes: `${COLOR_CLASSES[name]} font-bold`, label: `core.rich_text.colors.${name}` }))));
 let plainPaste = false;
 
 function put(value, from, to) {
@@ -99,16 +104,18 @@ function lines(kind) {
     put(value.slice(0, from) + changed + value.slice(to), from, from + changed.length);
 }
 
-/** The chosen words in a colour; "none" takes the colour marks out of them. */
-function color(name) {
-    coloring.value = false;
-    if (name !== 'none') return wrap(`{${name}}`, `{/${name}}`, t('core.rich_text.colored_words'));
+/** The chosen words in a colour or highlight; "none" takes those marks (of the open picker) out of them. */
+function color(mark) {
+    const kind = picking.value;
+    picking.value = null;
+    if (mark !== 'none') return wrap(`{${mark}}`, `{/${mark}}`, t('core.rich_text.colored_words'));
     const el = field.value;
     if (!el) return;
     const value = props.modelValue ?? '';
     const start = el.selectionStart ?? 0;
     const end = el.selectionEnd ?? value.length;
-    const bare = value.slice(start, end).replace(new RegExp(`\\{/?(${COLORS.join('|')})\\}`, 'g'), '');
+    const names = kind === 'mark' ? MARKS.map((name) => `mark-${name}`) : COLORS;
+    const bare = value.slice(start, end).replace(new RegExp(`\\{/?(${names.join('|')})\\}`, 'g'), '');
     put(value.slice(0, start) + bare + value.slice(end), start, start + bare.length);
 }
 
@@ -162,7 +169,8 @@ const tools = computed(() => [
     { key: 'bold', icon: Bold, run: () => wrap('**', '**', t('core.rich_text.bold')) },
     { key: 'italic', icon: Italic, run: () => wrap('*', '*', t('core.rich_text.italic')) },
     { key: 'link', icon: Link, run: link },
-    { key: 'color', icon: Palette, run: () => { coloring.value = !coloring.value; } },
+    { key: 'color', icon: Palette, run: () => { picking.value = picking.value === 'color' ? null : 'color'; } },
+    { key: 'mark', icon: Highlighter, run: () => { picking.value = picking.value === 'mark' ? null : 'mark'; } },
     ...(props.inline ? [] : [
         { key: 'heading', icon: Heading, run: () => lines('heading') },
         { key: 'bullets', icon: List, run: () => lines('bullets') },
@@ -181,11 +189,11 @@ const tools = computed(() => [
                 :title="t(`core.rich_text.${tool.key}`)" :aria-label="t(`core.rich_text.${tool.key}`)" @mousedown.prevent @click="tool.run">
                 <component :is="tool.icon" class="size-3.5" aria-hidden="true" />
             </button>
-            <span v-if="coloring" class="flex items-center gap-1 rounded-md border border-line bg-raised px-1 py-0.5" role="group" :aria-label="t('core.rich_text.color')">
-                <button v-for="name in COLORS" :key="name" type="button" class="grid size-6 place-items-center rounded font-bold" :class="COLOR_CLASSES[name]"
-                    :title="t(`core.rich_text.colors.${name}`)" :aria-label="t(`core.rich_text.colors.${name}`)" @mousedown.prevent @click="color(name)">A</button>
-                <button type="button" class="grid size-6 place-items-center rounded text-[11px] text-muted line-through" :title="t('core.rich_text.colors.none')" :aria-label="t('core.rich_text.colors.none')"
-                    @mousedown.prevent @click="color('none')">A</button>
+            <span v-if="picking" class="flex items-center gap-1 rounded-md border border-line bg-raised px-1 py-0.5" role="group" :aria-label="t(`core.rich_text.${picking}`)">
+                <button v-for="swatch in swatches" :key="swatch.mark" type="button" class="grid size-6 place-items-center rounded" :class="swatch.classes"
+                    :title="t(swatch.label)" :aria-label="t(swatch.label)" @mousedown.prevent @click="color(swatch.mark)">A</button>
+                <button type="button" class="grid size-6 place-items-center rounded text-[11px] text-muted line-through" :title="t(`core.rich_text.${picking === 'mark' ? 'marks' : 'colors'}.none`)"
+                    :aria-label="t(`core.rich_text.${picking === 'mark' ? 'marks' : 'colors'}.none`)" @mousedown.prevent @click="color('none')">A</button>
             </span>
         </span>
     </div>
@@ -197,11 +205,11 @@ const tools = computed(() => [
                     :title="t(`core.rich_text.${tool.key}`)" :aria-label="t(`core.rich_text.${tool.key}`)" @mousedown.prevent @click="tool.run">
                     <component :is="tool.icon" class="size-4" aria-hidden="true" />
                 </button>
-                <span v-if="coloring" class="flex items-center gap-1 rounded-md border border-line bg-raised px-1 py-0.5" role="group" :aria-label="t('core.rich_text.color')">
-                <button v-for="name in COLORS" :key="name" type="button" class="grid size-6 place-items-center rounded font-bold" :class="COLOR_CLASSES[name]"
-                    :title="t(`core.rich_text.colors.${name}`)" :aria-label="t(`core.rich_text.colors.${name}`)" @mousedown.prevent @click="color(name)">A</button>
-                <button type="button" class="grid size-6 place-items-center rounded text-[11px] text-muted line-through" :title="t('core.rich_text.colors.none')" :aria-label="t('core.rich_text.colors.none')"
-                    @mousedown.prevent @click="color('none')">A</button>
+                <span v-if="picking" class="flex items-center gap-1 rounded-md border border-line bg-raised px-1 py-0.5" role="group" :aria-label="t(`core.rich_text.${picking}`)">
+                <button v-for="swatch in swatches" :key="swatch.mark" type="button" class="grid size-6 place-items-center rounded" :class="swatch.classes"
+                    :title="t(swatch.label)" :aria-label="t(swatch.label)" @mousedown.prevent @click="color(swatch.mark)">A</button>
+                <button type="button" class="grid size-6 place-items-center rounded text-[11px] text-muted line-through" :title="t(`core.rich_text.${picking === 'mark' ? 'marks' : 'colors'}.none`)"
+                    :aria-label="t(`core.rich_text.${picking === 'mark' ? 'marks' : 'colors'}.none`)" @mousedown.prevent @click="color('none')">A</button>
             </span>
             </template>
             <button type="button" class="ms-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-subtle hover:text-fg" :aria-pressed="previewing" @click="previewing = !previewing">

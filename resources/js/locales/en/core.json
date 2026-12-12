@@ -350,6 +350,15 @@
             "purple": "Purple",
             "gray": "Grey",
             "none": "No colour"
+        },
+        "mark": "Highlight",
+        "marks": {
+            "yellow": "Yellow highlight",
+            "green": "Green highlight",
+            "blue": "Blue highlight",
+            "pink": "Pink highlight",
+            "orange": "Orange highlight",
+            "none": "No highlight"
         }
     }
 }

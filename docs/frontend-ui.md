@@ -111,8 +111,9 @@ export (CRM contacts, the student attendance register).
   one line, bold, italic and links only). Stored as plain text with a few marks
   (`lib/markdown.js`), shown as Vue elements: never HTML, never `v-html`. Links open only
   http, https and mailto addresses (an address typed without `https://` gets it). Colours are
-  `{red}…{/red}` from a fixed set readable in light and dark themes. Pasted text keeps its links,
-  bold, italic, headings, lists and colours (`htmlToMarkdown`, colours to the nearest of the set);
+  `{red}…{/red}` and highlights `{mark-yellow}…{/mark-yellow}` from fixed sets readable in light and
+  dark themes (white, grey and dark backgrounds are never taken as highlights). Pasted text keeps its links,
+  bold, italic, headings, lists, colours and highlights (`htmlToMarkdown`, to the nearest of each set);
   Ctrl/⌘ + Shift + V pastes words only.
 
 ## Rules the tests keep
