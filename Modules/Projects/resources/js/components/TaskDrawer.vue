@@ -5,6 +5,7 @@ import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppDrawer from '@/components/AppDrawer.vue';
 import AppSegmented from '@/components/AppSegmented.vue';
+import { RichText, RichTextInput } from '@/ui';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
@@ -144,7 +145,7 @@ async function addNote() {
                 <span v-if="task.done_at" class="text-muted">{{ t('projects.task.done_by', { name: task.done_by ?? '—', date: formatDate(task.done_at) }) }}</span>
                 <AppButton v-if="task.can.edit" size="sm" variant="ghost" class="ms-auto" :icon="PenLine" @click="emit('edit', task)">{{ t('projects.common.edit') }}</AppButton>
             </header>
-            <p v-if="task.description" class="whitespace-pre-line text-[13.5px] text-fg-2">{{ task.description }}</p>
+            <RichText v-if="task.description" :text="task.description" class="text-[13.5px] text-fg-2" />
 
             <section v-if="task.can.move" :aria-label="t('projects.task.status')">
                 <h3 class="mb-2 text-[13px] font-semibold text-fg-2">{{ t('projects.task.status') }}</h3>
@@ -202,13 +203,13 @@ async function addNote() {
                 <p v-if="!notes.length" class="text-[13px] text-muted">{{ t('projects.notes.none') }}</p>
                 <ol v-else class="space-y-2">
                     <li v-for="item in notes" :key="item.id" class="rounded-lg bg-subtle px-3 py-2 text-[13px]">
-                        <p class="whitespace-pre-line">{{ item.body }}</p>
+                        <RichText :text="item.body" />
                         <p class="mt-1 text-[12px] text-muted">{{ item.by ?? '—' }} · {{ formatDateTime(item.at) }}</p>
                     </li>
                 </ol>
                 <form v-if="task.can.move" class="mt-3 flex items-end gap-2" @submit.prevent="addNote">
                     <label class="sr-only" for="task-note">{{ t('projects.notes.add') }}</label>
-                    <textarea id="task-note" v-model="note" rows="2" class="field-input flex-1" maxlength="2000" :placeholder="t('projects.notes.placeholder')"></textarea>
+                    <RichTextInput id="task-note" v-model="note" rows="2" maxlength="2000" :placeholder="t('projects.notes.placeholder')" />
                     <AppButton type="submit" size="icon" variant="primary" :icon="Send" :loading="busy" :disabled="!note.trim()" :aria-label="t('projects.notes.add')" />
                 </form>
             </section>

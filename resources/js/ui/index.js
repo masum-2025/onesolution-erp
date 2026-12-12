@@ -35,6 +35,9 @@ export { default as DateInput } from '@/components/DateInput.vue';
 export { default as PhoneInput } from '@/components/PhoneInput.vue';
 export { default as CountInput } from '@/components/CountInput.vue';
 export { default as TranslatedFields } from '@/components/TranslatedFields.vue';
+// Text with bold, italic, links and lists (plain text with a few marks; never HTML)
+export { default as RichTextInput } from '@/components/RichTextInput.vue';
+export { default as RichText } from '@/components/RichText.vue';
 
 // Windows
 export { default as AppDialog } from '@/components/AppDialog.vue';

@@ -107,6 +107,10 @@ export (CRM contacts, the student attendance register).
   collection (never zero or minus), the POS till, and lines of documents and journals.
 - `DateInput`: `v-model` "YYYY-MM-DD"; `not-future` / `not-past` use the reader's own today.
 - `StatusBadge`: `:status` + `:tones` map, the word in the slot (never colour alone).
+- `RichTextInput` / `RichText`: longer text with bold, italic, links, headings and lists (`inline`:
+  one line, bold, italic and links only). Stored as plain text with a few marks
+  (`lib/markdown.js`), shown as Vue elements: never HTML, never `v-html`. Links open only
+  http, https and mailto addresses.
 
 ## Rules the tests keep
 

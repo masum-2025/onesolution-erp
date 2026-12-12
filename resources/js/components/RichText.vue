@@ -1,0 +1,47 @@
+<script>
+import { h } from 'vue';
+import { parse } from '@/lib/markdown';
+
+/**
+ * Shows text written with the shared editor (RichTextInput): bold,
+ * italic, links, headings and lists. Built from Vue elements, never from
+ * HTML strings, so typed text cannot run as code. Links open in a new tab
+ * without passing on the page. `inline`: one line, for a checklist item.
+ *
+ *   <RichText :text="project.description" />
+ *   <RichText :text="item.title" inline />
+ */
+const HEADINGS = { 1: 'text-[15px] font-semibold', 2: 'text-[14px] font-semibold', 3: 'text-[13.5px] font-semibold' };
+
+function inline(nodes) {
+    return nodes.map((node) => {
+        if (node.type === 'text') return node.text;
+        if (node.type === 'br') return h('br');
+        if (node.type === 'strong') return h('strong', { class: 'font-semibold' }, inline(node.children));
+        if (node.type === 'em') return h('em', inline(node.children));
+        return h('a', { href: node.href, target: '_blank', rel: 'noopener noreferrer nofollow', class: 'text-brand-text underline underline-offset-2 break-words', onClick: (event) => event.stopPropagation() }, inline(node.children));
+    });
+}
+
+export default {
+    name: 'RichText',
+    props: {
+        text: { type: String, default: '' },
+        inline: Boolean,
+        tag: { type: String, default: null },
+    },
+    setup(props) {
+        return () => {
+            const blocks = parse(props.text, { inline: props.inline });
+            if (props.inline) return h(props.tag ?? 'span', { dir: 'auto' }, blocks.length ? inline(blocks[0].children) : []);
+            return h(props.tag ?? 'div', { class: 'space-y-2 break-words', dir: 'auto' }, blocks.map((block) => {
+                if (block.type === 'h') return h('p', { class: HEADINGS[block.level], role: 'heading', 'aria-level': block.level + 3 }, inline(block.children));
+                if (block.type === 'ul' || block.type === 'ol') {
+                    return h(block.type, { class: block.type === 'ul' ? 'list-disc space-y-0.5 ps-5' : 'list-decimal space-y-0.5 ps-5' }, block.items.map((item) => h('li', inline(item))));
+                }
+                return h('p', inline(block.children));
+            }));
+        };
+    },
+};
+</script>

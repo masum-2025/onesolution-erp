@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue';
 import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from 'lucide-vue-next';
 import AppButton from '@/components/AppButton.vue';
+import { RichText, RichTextInput } from '@/ui';
+import { plainText } from '@/lib/markdown';
 import { toast } from '@/lib/toast';
 import { t } from '@/lib/i18n';
 
@@ -136,14 +138,14 @@ async function restore(item, before) {
             <li v-for="(item, index) in items" :key="item.id" class="group flex items-center gap-2 px-2.5 py-1.5">
                 <button type="button" class="grid size-5 shrink-0 place-items-center rounded border transition"
                     :class="item.done ? 'border-ok bg-ok text-white' : 'border-line-strong bg-raised'"
-                    :disabled="!canChange || busy" role="checkbox" :aria-checked="item.done" :aria-label="item.title" @click="tick(item)">
+                    :disabled="!canChange || busy" role="checkbox" :aria-checked="item.done" :aria-label="plainText(item.title)" @click="tick(item)">
                     <Check v-if="item.done" class="size-3.5" aria-hidden="true" />
                 </button>
-                <input v-if="editing?.id === item.id" v-model="editing.title" class="field-input min-w-0 flex-1 py-1 text-[13px]" maxlength="200"
+                <RichTextInput v-if="editing?.id === item.id" v-model="editing.title" inline class="py-1 text-[13px]" maxlength="200"
                     :aria-label="t('projects.checklist.rename')" @keydown.enter.prevent="rename" @keydown.esc="editing = null" @blur="rename" />
                 <span v-else class="min-w-0 flex-1 text-[13px]" :class="item.done ? 'text-muted line-through' : 'text-fg'"
                     @click="canChange && (editing = { id: item.id, title: item.title })">
-                    {{ item.title }}
+                    <RichText :text="item.title" inline />
                     <span v-if="item.done && item.done_by" class="block text-[11.5px] no-underline text-muted">{{ t('projects.checklist.ticked_by', { name: item.done_by }) }}</span>
                 </span>
                 <span v-if="canChange" class="flex shrink-0 items-center opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
@@ -156,7 +158,7 @@ async function restore(item, before) {
 
         <form v-if="canChange && state === 'ready'" class="mt-2 flex items-center gap-2" @submit.prevent="add">
             <label class="sr-only" for="checklist-new">{{ t('projects.checklist.add') }}</label>
-            <input id="checklist-new" v-model="title" class="field-input flex-1" maxlength="200" :placeholder="t('projects.checklist.placeholder')" />
+            <RichTextInput id="checklist-new" v-model="title" inline maxlength="200" :placeholder="t('projects.checklist.placeholder')" />
             <AppButton type="submit" size="icon" variant="primary" :icon="Plus" :loading="busy" :disabled="!title.trim()" :aria-label="t('projects.checklist.add')" />
         </form>
         <p v-if="canChange && items.length" class="mt-1 text-[11.5px] text-muted">{{ t('projects.checklist.hint') }}</p>

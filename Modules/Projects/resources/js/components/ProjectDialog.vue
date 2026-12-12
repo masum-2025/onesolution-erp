@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { DateInput, MoneyInput } from '@/ui';
+import { DateInput, MoneyInput, RichTextInput } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
@@ -168,7 +168,7 @@ const fieldError = (...names) => names.map((name) => errors.value[name]?.[0]).fi
                 </fieldset>
             </template>
             <AppField v-slot="{ id }" :label="t('projects.fields.description')" :error="fieldError('description')" optional class="sm:col-span-2">
-                <textarea :id="id" v-model="form.description" rows="3" class="field-input" maxlength="5000"></textarea>
+                <RichTextInput :id="id" v-model="form.description" rows="4" maxlength="5000" />
             </AppField>
         </form>
         <template #footer>

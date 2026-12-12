@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeft, ChartGantt, CirclePause, CirclePlay, CircleCheck, SquareKanban, LayoutTemplate, ListPlus, PenLine, Plus, RotateCcw, Send, XCircle } from 'lucide-vue-next';
-import { PageFrame } from '@/ui';
+import { PageFrame, RichText } from '@/ui';
 import AppBadge from '@/components/AppBadge.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppSegmented from '@/components/AppSegmented.vue';
@@ -200,7 +200,7 @@ function taskSaved(task) {
                     </p>
                 </div>
                 <p v-if="project.status_reason" class="col-span-2 rounded-lg bg-subtle px-3 py-2 text-[13px] lg:col-span-5">{{ t(`projects.reason.${project.status}`, { reason: project.status_reason }) }}</p>
-                <p v-if="project.description" class="col-span-2 whitespace-pre-line text-fg-2 lg:col-span-5">{{ project.description }}</p>
+                <RichText v-if="project.description" :text="project.description" class="col-span-2 text-fg-2 lg:col-span-5" />
             </section>
 
             <TeamSection :key="project.id" :project-id="project.id" :calls="calls" :stamp="project.task_list.map((task) => `${task.id}.${task.version}`).join()" @team="(list) => (team = list)" />

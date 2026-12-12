@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { DateInput } from '@/ui';
+import { DateInput, RichTextInput } from '@/ui';
 import AppButton from '@/components/AppButton.vue';
 import AppDialog from '@/components/AppDialog.vue';
 import AppField from '@/components/AppField.vue';
@@ -92,7 +92,7 @@ const fieldError = (name) => errors.value[name]?.[0] ?? null;
                 </select>
             </AppField>
             <AppField v-slot="{ id }" :label="t('projects.fields.description')" :error="fieldError('description')" optional class="sm:col-span-2">
-                <textarea :id="id" v-model="form.description" rows="3" class="field-input" maxlength="5000"></textarea>
+                <RichTextInput :id="id" v-model="form.description" rows="4" maxlength="5000" />
             </AppField>
             <div v-if="!editing" class="sm:col-span-2">
                 <PeoplePicker v-model="form.people" :people="options?.people ?? []" :error="fieldError('user_ids')" />

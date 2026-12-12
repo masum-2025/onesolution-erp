@@ -327,5 +327,18 @@
         "save_live": "Once saved, every client sees it straight away; no new version is needed.",
         "rule_find": "Choose a module at the side, or type a setting's name in the search box.",
         "rule_open": "Click a setting; its value and history open at the side."
+    },
+    "rich_text": {
+        "toolbar": "Text formatting",
+        "bold": "Bold",
+        "italic": "Italic",
+        "link": "Link",
+        "link_words": "link text",
+        "heading": "Heading",
+        "bullets": "Bullet list",
+        "numbers": "Numbered list",
+        "preview": "Preview",
+        "write": "Write",
+        "nothing": "Nothing written yet."
     }
 }
