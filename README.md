@@ -803,6 +803,27 @@ with Symfony's `DkimSigner`, only while all four check out; a later failed check
 Otherwise mail comes from `MAIL_FROM_ADDRESS` with the partner's product name. Rule
 `mail.custom_domain_allowed` (platform) can switch own domains off per partner.
 
+### A company's own mail server (MAIL-CO)
+
+- General settings (`/settings`) → **Email server**: a company's admin (`organizations.manage` at the
+  company) saves its SMTP host, port (587, 465, 25, 2525), STARTTLS or SSL (never plain), user name,
+  password, From address and name, and an optional reply-to. Table `company_mail_servers`, one row per
+  company; the password is encrypted and never sent back (empty on save = keep it).
+- It is used only after **Send test email** went through. Then the modules' notices (attendance, leave,
+  pay…) and member invitations of the company and all its branches leave from its own address
+  (`NotificationCatalog::companyMaySend`). Sign-in codes, password, billing, security and transfer mails
+  always go the platform's way, so a broken server never locks anyone out.
+- A failed send goes out the usual way at once; the server is marked `failing` with a short reason
+  (no addresses, no password) for the admin, and is used again when a send works.
+- Only public servers: the host is looked up on save, on test and before every send, and the checked
+  IP itself is connected to (certificate checked against the host name). Private, loopback and reserved
+  addresses are refused (`host_not_public`).
+- Rule `mail.company_smtp_allowed` (platform, partner, plan; default on) switches it per plan or partner.
+- API: `GET|PUT|DELETE /api/organizations/{id}/mail-server`, `POST …/mail-server/test` (rate limited).
+  Saves, removals and tests are audited (`organization.mail_server_*`), without the password.
+- A new sector, country or partner needs no code change: any SMTP provider works, the rule decides who
+  may use it.
+
 ### SMS
 
 `SmsGateway` contract (driver `SMS_DRIVER`, `log` until a provider is added in 5C). A

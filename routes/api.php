@@ -41,6 +41,7 @@ use App\Platform\Modules\Http\Controllers\ModuleConsentController;
 use App\Platform\Modules\Http\Controllers\ModuleController;
 use App\Platform\Modules\Http\Controllers\ModulePurgeController;
 use App\Platform\Modules\Http\Controllers\ReportsController;
+use App\Platform\Notifications\Http\Controllers\CompanyMailServerController;
 use App\Platform\Notifications\Http\Controllers\PartnerMessagingController;
 use App\Platform\Notifications\Http\Controllers\PartnerTemplateController;
 use App\Platform\Offline\Http\Controllers\MyDevicesController;
@@ -234,6 +235,14 @@ Route::middleware(['auth:sanctum', 'org'])->group(function () {
         Route::delete('organizations/{organization}/profile/logo', [CompanyProfileController::class, 'destroyLogo']);
     });
     Route::post('organizations/{organization}/profile/logo', [CompanyProfileController::class, 'storeLogo'])->middleware('throttle:partner-heavy');
+
+    // A company's own mail server (MAIL-CO): its notices from its own address.
+    Route::get('organizations/{organization}/mail-server', [CompanyMailServerController::class, 'show']);
+    Route::middleware('throttle:tenancy-sensitive')->group(function () {
+        Route::put('organizations/{organization}/mail-server', [CompanyMailServerController::class, 'update']);
+        Route::delete('organizations/{organization}/mail-server', [CompanyMailServerController::class, 'destroy']);
+    });
+    Route::post('organizations/{organization}/mail-server/test', [CompanyMailServerController::class, 'test'])->middleware('throttle:partner-heavy');
 
     // The client's provider, legal documents and moving provider (Phase 5B-4).
     Route::get('organizations/{organization}/provider', [ClientProviderController::class, 'show']);

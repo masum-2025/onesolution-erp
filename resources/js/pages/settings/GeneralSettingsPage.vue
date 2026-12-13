@@ -9,6 +9,7 @@ import ErrorState from '@/components/ErrorState.vue';
 import SkeletonRows from '@/components/SkeletonRows.vue';
 import TranslatedFields from '@/components/TranslatedFields.vue';
 import OrganizationFormDialog from '../organizations/OrganizationFormDialog.vue';
+import MailServerCard from './MailServerCard.vue';
 import { api } from '@/lib/http';
 import { visibleOrganizations } from '@/lib/organizations';
 import { can, loadMe, session } from '@/lib/session';
@@ -146,58 +147,61 @@ async function regionalSaved() {
         <SkeletonRows v-else-if="loading" :rows="5" />
         <EmptyState v-else-if="!data" :icon="Building2" :title="t('settings.no_company')" />
         <div v-else class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <form class="space-y-6" novalidate @submit.prevent="save">
-                <p v-if="!data.can_edit" class="flex items-center gap-2 rounded-xl bg-subtle p-3 text-[13px] text-fg-2"><Lock class="size-4 text-muted" aria-hidden="true" />{{ t('settings.read_only') }}</p>
+            <div class="space-y-6">
+                <form class="space-y-6" novalidate @submit.prevent="save">
+                    <p v-if="!data.can_edit" class="flex items-center gap-2 rounded-xl bg-subtle p-3 text-[13px] text-fg-2"><Lock class="size-4 text-muted" aria-hidden="true" />{{ t('settings.read_only') }}</p>
 
-                <fieldset class="card space-y-4 p-5" :disabled="!data.can_edit">
-                    <h2 class="text-[14px] font-semibold">{{ t('settings.identity') }}</h2>
-                    <div class="space-y-2">
-                        <p class="text-[13px] font-medium text-fg">{{ t('settings.logo') }}</p>
-                        <p class="text-[12.5px] text-muted">{{ t('settings.logo_hint') }}</p>
-                        <div v-if="data.can_edit" class="flex flex-wrap gap-2">
-                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong bg-surface px-3.5 py-2 text-[13.5px] font-medium text-fg hover:bg-subtle">
-                                <ImageUp class="size-4" aria-hidden="true" />{{ uploading ? t('core.states.loading') : t('settings.upload') }}
-                                <input type="file" accept="image/png,image/webp,image/jpeg" class="sr-only" :disabled="uploading" @change="upload" />
-                            </label>
-                            <AppButton v-if="data.logo_url" variant="danger-soft" :icon="Trash2" @click="removeLogo">{{ t('settings.remove_logo') }}</AppButton>
+                    <fieldset class="card space-y-4 p-5" :disabled="!data.can_edit">
+                        <h2 class="text-[14px] font-semibold">{{ t('settings.identity') }}</h2>
+                        <div class="space-y-2">
+                            <p class="text-[13px] font-medium text-fg">{{ t('settings.logo') }}</p>
+                            <p class="text-[12.5px] text-muted">{{ t('settings.logo_hint') }}</p>
+                            <div v-if="data.can_edit" class="flex flex-wrap gap-2">
+                                <label class="inline-flex cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong bg-surface px-3.5 py-2 text-[13.5px] font-medium text-fg hover:bg-subtle">
+                                    <ImageUp class="size-4" aria-hidden="true" />{{ uploading ? t('core.states.loading') : t('settings.upload') }}
+                                    <input type="file" accept="image/png,image/webp,image/jpeg" class="sr-only" :disabled="uploading" @change="upload" />
+                                </label>
+                                <AppButton v-if="data.logo_url" variant="danger-soft" :icon="Trash2" @click="removeLogo">{{ t('settings.remove_logo') }}</AppButton>
+                            </div>
+                            <label class="flex items-center gap-2 text-[13px]"><input v-model="form.show_logo" type="checkbox" class="size-4 shrink-0 rounded accent-brand" />{{ t('settings.show_logo') }}</label>
                         </div>
-                        <label class="flex items-center gap-2 text-[13px]"><input v-model="form.show_logo" type="checkbox" class="size-4 shrink-0 rounded accent-brand" />{{ t('settings.show_logo') }}</label>
-                    </div>
-                    <TranslatedFields v-model="form.name" :label="t('settings.name')" :errors="errors" />
-                    <p class="text-[12.5px] text-muted">{{ t('settings.name_hint', { name: textIn(data.company.name) }) }}</p>
-                </fieldset>
+                        <TranslatedFields v-model="form.name" :label="t('settings.name')" :errors="errors" />
+                        <p class="text-[12.5px] text-muted">{{ t('settings.name_hint', { name: textIn(data.company.name) }) }}</p>
+                    </fieldset>
 
-                <fieldset class="card space-y-4 p-5" :disabled="!data.can_edit">
-                    <h2 class="text-[14px] font-semibold">{{ t('settings.contact') }}</h2>
-                    <TranslatedFields v-model="form.address" :label="t('settings.address')" :errors="errors" error-prefix="address" :maxlength="300" multiline />
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <AppField v-for="[field, type, max] in [['phone', 'tel', 40], ['email', 'email', 150], ['website', 'text', 150]]" :key="field" :label="t(`settings.${field}`)" :error="errors[field]">
-                            <template #default="{ id, invalid, describedby }"><input :id="id" v-model="form[field]" :type="type" :maxlength="max" class="field-input" dir="ltr" :aria-invalid="invalid || undefined" :aria-describedby="describedby" /></template>
-                        </AppField>
-                    </div>
-                </fieldset>
-
-                <fieldset class="card space-y-3 p-5" :disabled="!data.can_edit">
-                    <h2 class="text-[14px] font-semibold">{{ t('settings.registrations') }}</h2>
-                    <p class="text-[12.5px] text-muted">{{ t('settings.registrations_hint') }}</p>
-                    <div v-for="(item, index) in form.registrations" :key="index">
-                        <div class="flex items-center gap-2">
-                            <input v-model="item.label" class="field-input" maxlength="40" :aria-label="t('settings.label')" :placeholder="t('settings.label')" />
-                            <input v-model="item.number" class="field-input" maxlength="60" dir="ltr" :aria-label="`${item.label} ${t('settings.number')}`" :placeholder="t('settings.number')" />
-                            <AppButton v-if="data.can_edit" variant="ghost" size="sm" :icon="Trash2" :aria-label="t('settings.remove_number')" @click="form.registrations.splice(index, 1)" />
+                    <fieldset class="card space-y-4 p-5" :disabled="!data.can_edit">
+                        <h2 class="text-[14px] font-semibold">{{ t('settings.contact') }}</h2>
+                        <TranslatedFields v-model="form.address" :label="t('settings.address')" :errors="errors" error-prefix="address" :maxlength="300" multiline />
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <AppField v-for="[field, type, max] in [['phone', 'tel', 40], ['email', 'email', 150], ['website', 'text', 150]]" :key="field" :label="t(`settings.${field}`)" :error="errors[field]">
+                                <template #default="{ id, invalid, describedby }"><input :id="id" v-model="form[field]" :type="type" :maxlength="max" class="field-input" dir="ltr" :aria-invalid="invalid || undefined" :aria-describedby="describedby" /></template>
+                            </AppField>
                         </div>
-                        <p v-if="errors[`registrations.${index}.label`] || errors[`registrations.${index}.number`]" class="mt-1 text-[12.5px] text-bad" role="alert">{{ errors[`registrations.${index}.label`] ?? errors[`registrations.${index}.number`] }}</p>
-                    </div>
-                    <AppButton v-if="data.can_edit && form.registrations.length < 8" size="sm" :icon="Plus" @click="form.registrations.push({ label: '', number: '' })">{{ t('settings.add_number') }}</AppButton>
-                </fieldset>
+                    </fieldset>
 
-                <fieldset class="card space-y-4 p-5" :disabled="!data.can_edit">
-                    <h2 class="text-[14px] font-semibold">{{ t('settings.papers') }}</h2>
-                    <TranslatedFields v-model="form.footer" :label="t('settings.footer')" :errors="errors" error-prefix="footer" :maxlength="300" multiline />
-                </fieldset>
+                    <fieldset class="card space-y-3 p-5" :disabled="!data.can_edit">
+                        <h2 class="text-[14px] font-semibold">{{ t('settings.registrations') }}</h2>
+                        <p class="text-[12.5px] text-muted">{{ t('settings.registrations_hint') }}</p>
+                        <div v-for="(item, index) in form.registrations" :key="index">
+                            <div class="flex items-center gap-2">
+                                <input v-model="item.label" class="field-input" maxlength="40" :aria-label="t('settings.label')" :placeholder="t('settings.label')" />
+                                <input v-model="item.number" class="field-input" maxlength="60" dir="ltr" :aria-label="`${item.label} ${t('settings.number')}`" :placeholder="t('settings.number')" />
+                                <AppButton v-if="data.can_edit" variant="ghost" size="sm" :icon="Trash2" :aria-label="t('settings.remove_number')" @click="form.registrations.splice(index, 1)" />
+                            </div>
+                            <p v-if="errors[`registrations.${index}.label`] || errors[`registrations.${index}.number`]" class="mt-1 text-[12.5px] text-bad" role="alert">{{ errors[`registrations.${index}.label`] ?? errors[`registrations.${index}.number`] }}</p>
+                        </div>
+                        <AppButton v-if="data.can_edit && form.registrations.length < 8" size="sm" :icon="Plus" @click="form.registrations.push({ label: '', number: '' })">{{ t('settings.add_number') }}</AppButton>
+                    </fieldset>
 
-                <AppButton v-if="data.can_edit" type="submit" variant="primary" :loading="saving">{{ t('settings.save') }}</AppButton>
-            </form>
+                    <fieldset class="card space-y-4 p-5" :disabled="!data.can_edit">
+                        <h2 class="text-[14px] font-semibold">{{ t('settings.papers') }}</h2>
+                        <TranslatedFields v-model="form.footer" :label="t('settings.footer')" :errors="errors" error-prefix="footer" :maxlength="300" multiline />
+                    </fieldset>
+
+                    <AppButton v-if="data.can_edit" type="submit" variant="primary" :loading="saving">{{ t('settings.save') }}</AppButton>
+                </form>
+                <MailServerCard v-if="data.can_edit" :key="companyId" :company-id="companyId" />
+            </div>
 
             <div class="space-y-6">
                 <section class="card" :aria-label="t('settings.preview')">

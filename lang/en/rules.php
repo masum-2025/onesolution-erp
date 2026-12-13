@@ -211,6 +211,10 @@ return [
             'label' => 'Own sending domain allowed',
             'description' => 'Whether the partner may send email from its own domain once its DNS records check out.',
         ],
+        'mail_company_smtp_allowed' => [
+            'label' => 'Own mail server for companies allowed',
+            'description' => 'Whether a client company may send its notices (attendance, leave, pay…) through its own mail server, from its own address.',
+        ],
         'notifications_sms_enabled' => [
             'label' => 'Send SMS',
             'description' => 'Send text messages as well as email. Each message costs money.',

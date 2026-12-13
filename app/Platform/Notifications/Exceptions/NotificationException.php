@@ -66,4 +66,42 @@ class NotificationException extends TenancyException
     {
         return new self('role_not_allowed', 403);
     }
+
+    // ── A company's own mail server (MAIL-CO) ──
+
+    public static function companySmtpNotAllowed(): self
+    {
+        return new self('company_smtp_not_allowed', 403);
+    }
+
+    public static function mailServerForbidden(): self
+    {
+        return new self('mail_server_forbidden', 403);
+    }
+
+    public static function noMailServer(): self
+    {
+        return new self('no_mail_server', 404);
+    }
+
+    public static function hostUnknown(): self
+    {
+        return new self('host_unknown', 422, [], ['field' => 'host']);
+    }
+
+    /** Points into a private or reserved network: never reached from our servers. */
+    public static function hostNotPublic(): self
+    {
+        return new self('host_not_public', 422, [], ['field' => 'host']);
+    }
+
+    public static function mailTestFailed(string $reason): self
+    {
+        return new self('mail_test_failed', 422, ['reason' => $reason]);
+    }
+
+    public static function mailServerVersionConflict(int $current): self
+    {
+        return new self('mail_server_version_conflict', 409, [], ['current_version' => $current]);
+    }
 }

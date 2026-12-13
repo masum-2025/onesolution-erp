@@ -12,8 +12,10 @@ use App\Platform\DataExport\Events\DataExportReady;
 use App\Platform\Legal\Events\LegalDocumentPublished;
 use App\Platform\Notifications\Console\DecideSmsSender;
 use App\Platform\Notifications\Contracts\SmsGateway;
+use App\Platform\Notifications\Contracts\SmtpConnector;
 use App\Platform\Notifications\Listeners\SendPlatformNotifications;
 use App\Platform\Notifications\Services\LogSmsGateway;
+use App\Platform\Notifications\Services\SocketSmtpConnector;
 use App\Platform\Partners\Events\CompanyAddedToGroup;
 use App\Platform\Payments\Events\MerchantAccountChangeApplied;
 use App\Platform\Payments\Events\MerchantAccountChangeRequested;
@@ -39,6 +41,8 @@ class NotificationsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(NotificationCatalog::class);
+        // How a company's own mail server is reached (MAIL-CO); a fake in tests.
+        $this->app->bind(SmtpConnector::class, SocketSmtpConnector::class);
 
         // One provider per installation; the log driver until a real one is added (5C).
         $this->app->singleton(SmsGateway::class, fn () => match (config('notifications.sms.driver')) {

@@ -347,6 +347,18 @@ return [
         'sort_order' => 100,
     ],
     [
+        'key' => 'mail.company_smtp_allowed',
+        'type' => 'boolean',
+        // Whether a client company may send its notices through its own mail server (MAIL-CO).
+        'default' => true,
+        'label' => 'rules.core.mail_company_smtp_allowed.label',
+        'description' => 'rules.core.mail_company_smtp_allowed.description',
+        'overridable_levels' => ['platform', 'partner', 'plan'],
+        'partner_editable' => true,
+        'category' => 'messages',
+        'sort_order' => 101,
+    ],
+    [
         'key' => 'notifications.sms_enabled',
         'type' => 'boolean',
         // SMS costs money per message: off until the partner turns it on.

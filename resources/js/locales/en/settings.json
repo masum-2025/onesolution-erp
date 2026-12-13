@@ -51,5 +51,34 @@
                 "1": "Check the registration numbers: customers get them on every invoice."
             }
         }
+    },
+    "mail": {
+        "title": "Email server",
+        "text": "Send your notices (attendance, leave, pay…) from your own address, through your own mail server (SMTP). Ask your email provider for these details.",
+        "not_allowed": "Your plan does not include your own mail server. Your notices go out through your provider's address. Ask your provider to turn it on.",
+        "status_none": "No server set: your notices go out through the provider's address.",
+        "status_active": "In use: your notices go out from {from}.",
+        "status_untested": "Saved, not in use yet. Send a test email to start using it.",
+        "status_failing": "The last email failed, so it went out through the provider's address. Check the details and send a test email.",
+        "last_error": "{when}: {error}",
+        "tested_at": "Last test went through: {when}",
+        "host": "SMTP server",
+        "host_hint": "Only the name, e.g. smtp.gmail.com or mail.yourcompany.com",
+        "port": "Port",
+        "encryption": "Security",
+        "starttls": "STARTTLS (587, 25, 2525)",
+        "ssl": "SSL/TLS (465)",
+        "username": "User name",
+        "password": "Password",
+        "password_kept": "Leave empty to keep the saved password.",
+        "from_address": "From address",
+        "from_name": "From name",
+        "reply_to": "Replies go to (optional)",
+        "which": "Sign-in codes, password and billing emails always go through the provider, so a broken server never locks anyone out.",
+        "save": "Save server",
+        "test": "Send test email",
+        "remove": "Remove server",
+        "remove_title": "Remove the email server?",
+        "remove_text": "Your notices will go out through the provider's address again. You can add the server again later."
     }
 }

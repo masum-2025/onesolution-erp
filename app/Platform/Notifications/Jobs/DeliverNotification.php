@@ -75,6 +75,8 @@ class DeliverNotification implements ShouldQueue
             ['label' => $action, 'url' => $values['link'] ?? ''],
             $delivery->locale,
             $delivery->organization_id === null ? null : Organization::query()->find($delivery->organization_id),
+            // Module notices may go through the company's own server (MAIL-CO); sign-in, billing and security mails never.
+            app(NotificationCatalog::class)->companyMaySend($delivery->notification_key),
         );
 
         $this->finish($delivery, NotificationDelivery::SENT, $sender);

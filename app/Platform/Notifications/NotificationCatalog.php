@@ -283,6 +283,16 @@ final class NotificationCatalog
         return ($this->notifications[$key]['lang'] ?? 'notifications').".{$section}.".self::slug($key);
     }
 
+    /**
+     * Whether a client's own mail server may carry it (MAIL-CO): the modules'
+     * notices and the company adding its people. The platform's and the
+     * provider's own messages (billing, security, sign-in) never.
+     */
+    public function companyMaySend(string $key): bool
+    {
+        return ! array_key_exists($key, self::NOTIFICATIONS) || in_array($key, ['members.invited', 'members.added'], true);
+    }
+
     /** "support.requested" -> "support_requested" (translation keys). */
     public static function slug(string $key): string
     {

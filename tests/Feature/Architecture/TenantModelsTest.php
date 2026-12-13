@@ -50,6 +50,7 @@ use App\Platform\Modules\Models\OrganizationModule;
 use App\Platform\Monitoring\Models\SecurityAlert;
 use App\Platform\Notifications\Models\NotificationDelivery;
 use App\Platform\Notifications\Models\NotificationTemplate;
+use App\Platform\Notifications\Models\CompanyMailServer;
 use App\Platform\Notifications\Models\PartnerMailDomain;
 use App\Platform\Notifications\Models\PartnerSmsSender;
 use App\Platform\Offline\Models\Device;
@@ -188,6 +189,8 @@ const PLATFORM_MODELS = [
     // wording) and the record of messages sent, written by queued jobs without
     // a tenant context; the console reads them filtered by the context's partner.
     PartnerMailDomain::class,
+    // A company's own mail server (MAIL-CO): platform table, one row per company, reached only through its settings.
+    CompanyMailServer::class,
     PartnerSmsSender::class,
     NotificationTemplate::class,
     NotificationDelivery::class,

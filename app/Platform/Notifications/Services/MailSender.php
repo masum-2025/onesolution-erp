@@ -27,18 +27,45 @@ class MailSender
         private LinkBuilder $links,
         private RuleResolver $rules,
         private RuleContextFactory $contexts,
+        private CompanyMailServers $servers,
     ) {}
 
     /**
      * @param  array{label: string, url: string}|null  $action
+     * @param  bool  $viaCompany  May go through the client's own mail server (MAIL-CO); never for sign-in mails.
      * @return string The From address used.
      */
-    public function send(?Partner $partner, string $to, string $subject, string $body, ?array $action, string $locale, ?Organization $client = null): string
+    public function send(?Partner $partner, string $to, string $subject, string $body, ?array $action, string $locale, ?Organization $client = null, bool $viaCompany = false): string
     {
         $brand = $this->brands->for($partner, $client);
-        $sender = $this->sender($partner, $brand);
         ['html' => $html, 'text' => $text] = $this->render($partner, $body, $action, $locale, $brand);
 
+        // The company's own server first; when it fails the notice still goes out the usual way.
+        $server = $viaCompany && $client !== null ? $this->servers->usableFor($client) : null;
+        if ($server !== null) {
+            $own = ['address' => $server->from_address, 'name' => $server->from_name ?? $brand['name'], 'reply_to' => $server->reply_to, 'dkim' => null];
+            if ($this->servers->deliver($server, $this->email($own, $to, $subject, $text, $html))) {
+                return $server->from_address;
+            }
+        }
+
+        $sender = $this->sender($partner, $brand);
+        $email = $this->email($sender, $to, $subject, $text, $html);
+
+        $message = $sender['dkim'] === null
+            ? $email
+            : (new DkimSigner($sender['dkim']['key'], $sender['dkim']['domain'], $sender['dkim']['selector']))->sign($email);
+
+        Mail::mailer()->getSymfonyTransport()->send($message, Envelope::create($email));
+
+        return $sender['address'];
+    }
+
+    /**
+     * @param  array{address: string, name: string, reply_to: string|null}  $sender
+     */
+    public function email(array $sender, string $to, string $subject, string $text, string $html): Email
+    {
         $email = (new Email)
             ->from(new Address($sender['address'], $sender['name']))
             ->to($to)
@@ -50,13 +77,7 @@ class MailSender
             $email->replyTo($sender['reply_to']);
         }
 
-        $message = $sender['dkim'] === null
-            ? $email
-            : (new DkimSigner($sender['dkim']['key'], $sender['dkim']['domain'], $sender['dkim']['selector']))->sign($email);
-
-        Mail::mailer()->getSymfonyTransport()->send($message, Envelope::create($email));
-
-        return $sender['address'];
+        return $email;
     }
 
     /**
